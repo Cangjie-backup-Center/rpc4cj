@@ -1,39 +1,33 @@
 package grpc
 
-interface Stream  {
-    func sendMsg(m: object): Bool
+public interface Stream  {
+    func sendMsg(m: Any): Unit
 
-    func recvMsg(m: object): Bool
+    func recvMsg(): Any
 }
 
 public class ClientStream <: Stream{
-    private cc: ClientConn
-    private method: String
-    private codec: baseCodec
-    private cp: Compressor
-    private comp: encoding.Compressor
-
-    private attempt: csAttempt
+    private var cc: ClientConn
+    private var method: String
+    private var codec: BaseCodec = BaseCodec()
 
     init(cc: ClientConn, method: String) {
         this.cc = cc
-        this.method =method
+        this.method = method
     }
 
-    public func sendMsg(m: Any): Bool {
-        var (hdr, payload, data) = prepareMsg(m, codec, cp, comp)
-		csAttempt.sendMsg(m, hdr, payload, data)
-	    withRetry()
+    public func sendMsg(m: Any): Unit {
+        var (hdr, payload, data) = prepareMsg(m, codec)
     }
 
-    func prepareMsg(m: Any, codec: baseCodec, cp: Compressor, comp: encoding.Compressor): (Array<Byte>, Array<Byte>, Array<Byte>) {
-	    var data: Array<Byte> = encode(codec, m)
-	    var compData: Array<Byte> = compress(data, cp, comp)
-	    var (hdr, payload) = msgHeader(data, compData)
-	    return (hdr, payload, data)
+    func prepareMsg(m: Any, codec: BaseCodec): (Array<Byte>, Array<Byte>, Array<Byte>) {
+        var data: Array<Byte> = encode(codec, m)
+        var (hdr, payload) = msgHeader(data)
+        return (hdr, payload, data)
     }
     
     public func recvMsg(): Any {
-
+        //TODO
     }
 }
+

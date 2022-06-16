@@ -1,0 +1,14 @@
+{
+  "cjc_version": "0.29.1",
+  "organization": "cangjie",
+  "name": "grpc",
+  "description": "nothing here",
+  "version": "1.0.0",
+  "requires": {},
+  "package_requires": {
+    "protobuf/protobuf": "./protobuf/protobuf/protobuf.cjo"
+  },
+  "foreign_requires": {},
+  "output_type": "dynamic",
+  "command_option": ""
+}

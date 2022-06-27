@@ -1,7 +1,20 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
+
+/**
+ * @file
+ *
+ */
 package grpc
 
 from std import collection.*
 
+/**
+ * The interface is Stream
+ * @author chenshushen
+ * @since 0.29.3
+ */
 public interface Stream  {
     func sendMsg(m: Any): Unit
 
@@ -20,6 +33,11 @@ class StreamDesc {
     }
 }
 
+/**
+ * The class is ClientStream inherited from Stream
+ * @author chenshushen
+ * @since 0.29.3
+ */
 public class ClientStream <: Stream{
     private var cc: ClientConn = ClientConn()
     private var method: String = ""
@@ -32,6 +50,14 @@ public class ClientStream <: Stream{
 
     init() {}
 
+    /**
+     * The Function is sendMsg
+     *
+     * @param m of Any
+     *
+     * @return Type of Unit
+     * @since 0.29.3
+     */
     public func sendMsg(m: Any): Unit {
         var (hdr, payload, data) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt()
@@ -43,7 +69,13 @@ public class ClientStream <: Stream{
         var (hdr, payload) = msgHeader(data)
         return (hdr, payload, data)
     }
-    
+
+    /**
+     * The Function is recvMsg
+     *
+     * @return Type of Any
+     * @since 0.29.3
+     */
     public func recvMsg(): Any {
         //TODO
     }

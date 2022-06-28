@@ -5,7 +5,7 @@
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.28.4-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.29.3-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-90%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -32,8 +32,6 @@
 <p align="center">
 <img src="./doc/assets/milestone.png" width="100%" >
 </p>
-
-
 
 ##    <img alt="" src="./doc/assets/readme-icon-framework.png" style="display: inline-block;" width=3%/> 软件架构
 
@@ -125,19 +123,11 @@ func WriteHeader(s :Stream, md :metadata.MD): Bool
 func WriteStatus(s ：Stream, st :status.Status): Bool
 ```
 
-#### func xxxx
-
-Top level函数功能描述
-
-```cangjie
-func xxxx(): Unit
-```
-
-## <img alt="" src="./doc/assets/readme-icon-compile.png" style="display: inline-block;" width=3%/>编译执行
+## <img alt="" src="./doc/assets/readme-icon-compile.png" style="display: inline-block;" width=3%/> 编译执行
 
 ### 编译
 
-编译描述和具体shell命令
+编译描述和具体 shell 命令
 
 ```shell
 cpm update
@@ -158,8 +148,6 @@ import xxx.*
 ```shell
 xxx
 ```
-
-
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/>参与贡献
 

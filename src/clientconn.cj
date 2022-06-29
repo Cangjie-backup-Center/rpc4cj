@@ -16,7 +16,7 @@ from std import collection.*
  * @since 0.29.3
  */
 public class ClientConn {
-    private var target: String = ""
+    public var target: String = ""
 
     init(target: String) {
         this.target = target
@@ -33,10 +33,10 @@ public class ClientConn {
      * @return Type of Any
      * @since 0.29.3
      */
-    public func invoke(method: String, input: Any): Any {
+    public func invoke(method: String, input: Any, output: Any): Any {
         var cs = ClientStream(this, method, StreamDesc(false,false))
-        cs.sendMsg(input)
-        return cs.recvMsg()
+        var result: ArrayList<UInt8> = cs.sendMsg(input)
+        return cs.recvMsg(output, result)
     }
 }
 

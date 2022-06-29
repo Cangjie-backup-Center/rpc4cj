@@ -28,8 +28,9 @@ class TransportStream {
  */
 class ClientTransport {
     init() {}
-    func Write(s: TransportStream, hdr: ArrayList<Byte>, data: ArrayList<Byte>) {
-        Http2Client.Write(s,hdr,data)
+
+    func Write(target: String, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
+        return Http2Client().Write(target,hdr,data)
     }
 }
 
@@ -51,26 +52,5 @@ class WriteQuota {
      */
     public init(quota: Int32) {
         this.quota = quota
-    }
-
-    /**
-     * The Function is get
-     *
-     * @param sz of Int32
-     * @since 0.29.3
-     */
-    public func get(sz: Int32) {
-        while(true) {
-            if (quota > 0) {
-                quota -sz
-                break
-            }
-            if (quota <- ch) {
-                continue
-            }
-            if (quota <- done) {
-                throw Exception("error stream")
-            }
-        }
     }
 }

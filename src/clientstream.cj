@@ -9,6 +9,7 @@
 package grpc
 
 from std import collection.*
+from protobuf import protobuf.*
 
 /**
  * The interface is Stream
@@ -16,9 +17,9 @@ from std import collection.*
  * @since 0.29.3
  */
 public interface Stream  {
-    func sendMsg(m: Any): Unit
+    func sendMsg(m: Any): ArrayList<UInt8>
 
-    func recvMsg(): Any
+    func recvMsg(output: Any, data: ArrayList<UInt8>): Unit
 }
 
 class StreamDesc {
@@ -58,10 +59,10 @@ public class ClientStream <: Stream{
      * @return Type of Unit
      * @since 0.29.3
      */
-    public func sendMsg(m: Any): Unit {
+    public func sendMsg(m: Any): ArrayList<UInt8> {
         var (hdr, payload, data) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt()
-        csAttemp.sendMsg(m, hdr, payload, data)
+        return csAttemp.sendMsg(cc.target, method, hdr, payload, data)
     }
 
     func prepareMsg(m: Any, codec: BaseCodec): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>) {
@@ -76,8 +77,12 @@ public class ClientStream <: Stream{
      * @return Type of Any
      * @since 0.29.3
      */
-    public func recvMsg(): Any {
-        //TODO
+    public func recvMsg(output: Any, data: ArrayList<UInt8>): Unit {
+        if (output is MessageLite){
+            (output as MessageLite).getOrThrow().unpack(data)
+        }else {
+            throw Exception("reply value is not protobuf value")
+        }
     }
 }
 
@@ -88,7 +93,7 @@ class ClientStreamAttempt {
 
     init(){}
 
-    func sendMsg(m: Any, hdr: ArrayList<Byte>, payload: ArrayList<Byte>, data: ArrayList<Byte>){
-        t.Write(s, hdr, payload)
+    func sendMsg(target: String, method: String, hdr: ArrayList<Byte>, payload: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8>{
+        return t.Write(target + method, hdr, data)
     }
 }

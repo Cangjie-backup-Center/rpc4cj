@@ -9,7 +9,6 @@
 package grpc
 
 from std import collection.*
-
 from protobuf import protobuf.*
 
 /*

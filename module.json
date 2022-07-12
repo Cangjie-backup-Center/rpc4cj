@@ -7,7 +7,7 @@
   "requires": {
   },
   "package_requires": {
-    "protobuf/protobuf": "./protobuf/protobuf/protobuf.cjo",
+    "protobuf/protobuf": "./protobuf/protobuf.cjo",
     "http2/http": "./ci_lib/http2/http.cjo",
     "http2/buffer": "./ci_lib/http2/buffer.cjo",
     "http2/common": "./ci_lib/http2/common.cjo",

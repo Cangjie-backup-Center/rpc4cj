@@ -10,6 +10,13 @@ package grpc
 
 from std import collection.*
 
+
+type GoAwayReason = UInt8
+
+let GOAWAY_INVALID: UInt8 = 0
+let GOAWAY_NOREASON: UInt8 = 1
+let GOAWAY_TOOMANYPINGS: UInt8 = 2
+
 /*
  * The class is TransportStream
  * @author chenshushen
@@ -53,4 +60,12 @@ class WriteQuota {
     public init(quota: Int32) {
         this.quota = quota
     }
+}
+
+class ConnectOptions {
+    var userAgent: String = ""
+    var failOnNonTempDialError: Bool = false
+    var readBufferSize: Int64 = 0
+    var initialWindowSize: Int32 = 0
+    var initialConnWindowSize: Int32 = 0
 }

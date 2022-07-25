@@ -18,6 +18,21 @@ let PAYLOAD_LEN: UInt32 = 1
 let SIZE_LEN: UInt32    = 4
 let HEADER_LEN: UInt32  = PAYLOAD_LEN + SIZE_LEN
 
+class CallInfo {
+    var compressorType: String = ""
+    var failFast: Bool = false
+    var maxReceiveMessageSize: Int64 = 0
+    var maxSendMessageSize: Int64 = 0
+    var contentSubtype: String = ""
+    var maxRetryRPCBufferSize: Int64 = 0
+    var codec: BaseCodec = BaseCodec()
+}
+
+interface CallOption {
+    func before(c: CallInfo): Unit
+    func after(c: CallInfo, attempt: ClientStreamAttempt): Unit
+}
+
 func prepareMsg(m: Any, codec: BaseCodec): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>) {
     var data: ArrayList<Byte> = encode(codec, m)
     var (hdr, payload) = msgHeader(data)
@@ -41,4 +56,53 @@ func msgHeader(data: ArrayList<Byte>): (ArrayList<Byte>, ArrayList<Byte>) {
     hdr.append(UInt8(s >> 8))
     hdr.append(UInt8(s))
     return (hdr, data)
+}
+
+func handleTarget(target: String): (String, UInt16) {
+    var ipaddress = target.split('/')[0]
+    var address = ipaddress.split(':')
+    return (address[0].toString(), parseUInt16(address[1].toString()).getOrThrow())
+}
+
+func handleData(hdr: ArrayList<Byte>, data: ArrayList<Byte>): StringStream {
+    var grpcHdr: Array<UInt8> = Array<UInt8>(hdr)
+    var grpcData: Array<UInt8> = Array<UInt8>(data)
+    var ss: StringStream = StringStream(String.fromUtf8(grpcHdr))
+    ss.appends(String.fromUtf8(grpcData))
+    return ss
+}
+
+func maxCallRecvMsgSize(bytes: Int64): CallOption {
+    return MaxRecvMsgSizeCallOption(bytes)
+}
+
+class MaxRecvMsgSizeCallOption <: CallOption{
+    var maxRecvMsgSize: Int64
+
+    init (maxRecvMsgSize: Int64) {
+        this.maxRecvMsgSize = maxRecvMsgSize
+    }
+
+    public func before(c: CallInfo): Unit {
+        c.maxReceiveMessageSize = maxRecvMsgSize
+    }
+
+    public func after(c: CallInfo, attempt: ClientStreamAttempt): Unit {}
+}
+
+func callCustomCodec(codec: BaseCodec): CallOption {
+    return CustomCodecCallOption(codec)
+}
+
+class CustomCodecCallOption <: CallOption {
+    var codec: BaseCodec
+
+    init (codec: BaseCodec) {
+        this.codec = codec
+    }
+
+    public func before(c: CallInfo): Unit {
+        c.codec = this.codec
+    }
+    public func after(c: CallInfo, attempt: ClientStreamAttempt): Unit {}
 }

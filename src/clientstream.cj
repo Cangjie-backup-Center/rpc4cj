@@ -23,10 +23,10 @@ public interface Stream  {
 }
 
 class StreamDesc {
-	var streamName: String = ""
+    var streamName: String = ""
 
-	var serverStreams: Bool
-	var clientStreams: Bool
+    var serverStreams: Bool
+    var clientStreams: Bool
 
     init (serverStreams: Bool, clientStreams: Bool) {
         this.serverStreams = serverStreams
@@ -40,7 +40,7 @@ class StreamDesc {
  * @since 0.29.3
  */
 public class ClientStream <: Stream{
-    private var cc: ClientConn = ClientConn()
+    private var cc: ClientConn
     private var method: String = ""
     private var codec: BaseCodec = BaseCodec()
 
@@ -49,7 +49,7 @@ public class ClientStream <: Stream{
         this.method = method
     }
 
-    init() {}
+
 
     /**
      * The Function is sendMsg
@@ -61,8 +61,8 @@ public class ClientStream <: Stream{
      */
     public func sendMsg(m: Any): ArrayList<UInt8> {
         var (hdr, payload, data) = prepareMsg(m, codec)
-        var csAttemp = ClientStreamAttempt()
-        return csAttemp.sendMsg(cc.target, method, hdr, payload, data)
+        var csAttemp = ClientStreamAttempt(this)
+        return csAttemp.sendMsg(cc.getTarget(), method, hdr, payload, data)
     }
 
     func prepareMsg(m: Any, codec: BaseCodec): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>) {
@@ -87,11 +87,13 @@ public class ClientStream <: Stream{
 }
 
 class ClientStreamAttempt {
-	private var cs: ClientStream = ClientStream()
-	private var t: ClientTransport = ClientTransport()
-	private var s: TransportStream = TransportStream()
+    private var cs: ClientStream
+    private var t: ClientTransport = ClientTransport()
+    private var s: TransportStream = TransportStream()
 
-    init(){}
+    init(cs: ClientStream){
+        this.cs = cs
+    }
 
     func sendMsg(target: String, method: String, hdr: ArrayList<Byte>, payload: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8>{
         return t.Write(target + method, hdr, data)

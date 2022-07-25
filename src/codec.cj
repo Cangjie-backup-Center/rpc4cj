@@ -16,7 +16,7 @@ from protobuf import protobuf.*
  * @author chenshushen
  * @since 0.29.3
  */
-class BaseCodec {
+public class BaseCodec {
     /**
      * The Function is marshal
      *

@@ -38,20 +38,6 @@ class Http2Client {
         return handleResponse(reSp)
     }
 
-    func handleTarget(target: String): (String, UInt16) {
-        var ipaddress = target.split('/')[0]
-        var address = ipaddress.split(':')
-        return (address[0].toString(), parseUInt16(address[1].toString()).getOrThrow())
-    }
-
-    func handleData(hdr: ArrayList<Byte>, data: ArrayList<Byte>): StringStream {
-        var grpcHdr: Array<UInt8> = Array<UInt8>(hdr)
-        var grpcData: Array<UInt8> = Array<UInt8>(data)
-        var ss: StringStream = StringStream(String.fromUtf8(grpcHdr))
-        ss.appends(String.fromUtf8(grpcData))
-        return ss
-    }
-
     func handleResponse(resp: H2Response): ArrayList<UInt8> {
         var data = resp.datas[0].getData()[0].getBuf()
         var dataSize = UInt32(data[1]) << 24

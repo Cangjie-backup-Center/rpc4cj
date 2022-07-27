@@ -28,11 +28,11 @@ class Http2Client {
         let (ip, port) = handleTarget(target)
         let socket: Socket = Socket(TCP, ip, port)
         socket.connect()
-        sleep(1000*1000*1000)
         let conn = H2ClientConn.createClientConn(H2Transport(), socket)
         var ss: StringStream = handleData(hdr, data)
         var req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
         req.header.set("content-type","application/grpc")
+        req.header.set("te","trailers")
         req.body = ss
         var reSp: H2Response = conn.doRequest(req)
         return handleResponse(reSp)

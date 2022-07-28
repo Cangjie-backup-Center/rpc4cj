@@ -4,7 +4,7 @@
 
 /**
  * @file
- *
+ * The file declars the Http2Client class.
  */
 package grpc
 
@@ -21,9 +21,18 @@ from http2 import proto.*
 /*
  * The class is Http2Client
  * @author chenshushen
- * @since 0.29.3
+ * @since 0.30.4
  */
 class Http2Client {
+    /*
+     * The Function is Write
+     *
+     * @param target of String
+     * @param hdr of ArrayList<Byte>
+     * @param data of ArrayList<Byte>
+     *
+     * @return Type of ArrayList<UInt8>
+     */
     func Write(target: String, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
         let (ip, port) = handleTarget(target)
         let socket: Socket = Socket(TCP, ip, port)
@@ -38,6 +47,13 @@ class Http2Client {
         return handleResponse(reSp)
     }
 
+    /*
+     * The Function is handleResponse
+     *
+     * @param resp of H2Response
+     *
+     * @return Type of ArrayList<UInt8>
+     */
     func handleResponse(resp: H2Response): ArrayList<UInt8> {
         var data = resp.datas[0].getData()[0].getBuf()
         var dataSize = UInt32(data[1]) << 24

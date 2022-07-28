@@ -6,7 +6,7 @@
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v0.30.4-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov-90%25-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-91%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -27,12 +27,6 @@
 
 - 🌍 安装简单，扩展方便（用该框架每秒可达到百万个RPC）。
 
-### 路线
-
-<p align="center">
-<img src="./doc/assets/milestone.png" width="100%" >
-</p>
-
 ##    <img alt="" src="./doc/assets/readme-icon-framework.png" style="display: inline-block;" width=3%/> 软件架构
 
 ### 架构图
@@ -50,78 +44,39 @@
 ├── README.md
 ├── doc
 │   ├── assets
+│   ├── cjcov
 │   ├── design.md
 │   ├── proposal.md
 │   └── xxx_lib.md
+├── protobuf
 ├── src
-│   └── Template.cj
+│   └── backoff.cj
+│   └── clientconn.cj
+│   └── clientstream.cj
+│   └── codec.cj
+│   └── connectivity.cj
+│   └── dialoptions.cj
+│   └── grpcrand.cj
+│   └── http2client.cj
+│   └── keepalive.cj
+│   └── proto.cj
+│   └── serviceconfig.cj
+│   └── transport.cj
+│   └── util.cj
 └── test
     ├── HLT
     ├── LLT
     └── UT
 ```
 
-- `doc`是库的设计文档、提案、库的使用文档
+- `doc`是库的设计文档、提案、库的使用文档、LLT 用例覆盖报告
+- `protobuf`是存放所依赖的protobuf静态库
 - `src`是库源码目录
 - `test`是存放测试用例，包括HLT用例、LLT 用例和UT用例
 
 ### 接口说明
 
-主要是核心类和成员函数说明
-
-#### class Server
-
-##### func RegisterService
-
-服务注册
-
-```cangjie
-public func RegisterService(desc: ServiceDesc，ss: Any): Unit
-```
-
-##### func Serve
-
-服务调用
-
-```cangjie
-func Serve(lis：net.Listener): Unit
-```
-
-#### class Cilentconn
-
-##### func WaitForStateChange
-
-客户端等待，直到等到连接状态改变或超时
-
-```cangjie
-func WaitForStateChange(sourceState：connectivity.State): Unit
-```
-
-##### func waitForResolvedAddrs
-
-解析服务器地址
-
-```cangjie
-func waitForResolvedAddrs(): Bool
-```
-
-#### class ClientTransport
-
-##### func WriteHeader
-
-向指定流发送标头元数据
-
-```cangjie
-func WriteHeader(s :Stream, md :metadata.MD): Bool
-```
-
-##### func WriteStatus
-
-将流的状态发送到客户端
-
-```cangjie
-func WriteStatus(s ：Stream, st :status.Status): Bool
-```
+主要是核心类和成员函数说明，详情见 [API](./doc/api.md)
 
 ## <img alt="" src="./doc/assets/readme-icon-compile.png" style="display: inline-block;" width=3%/> 编译执行
 
@@ -130,23 +85,78 @@ func WriteStatus(s ：Stream, st :status.Status): Bool
 编译描述和具体 shell 命令
 
 ```shell
-cpm update
-cpm build
+git clone https://gitee.com/HW-PLLab/grpc.git;
+git clone https://gitee.com/HW-PLLab/testJekins.git;
+cd grpc;
+cp -r ../testJekins/src/ci_test .;
+python3 ci_test/main.py build;
 ```
 
-### xx示例
+### 示例
 
 示例描述
 
+运行任意一版本语言的 helloworld server example
+可于 [Supported languages | gRPC ](https://grpc.io/docs/languages/) 内获取
+
+示例proto文件：
+
+```proto
+syntax = "proto3";
+
+option go_package = "google.golang.org/grpc/examples/helloworld/helloworld";
+option java_multiple_files = true;
+option java_package = "io.grpc.examples.helloworld";
+option java_outer_classname = "HelloWorldProto";
+
+package helloworld;
+
+service Greeter {
+  rpc SayHello (HelloRequest) returns (HelloReply) {}
+}
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+}
+```
+
+使用 protobuf-cj 用该 proto 文件生成 helloworld_pb.cj 文件, 放入test/LLT中，参考 [README.md · PLLab/protobuf-cj - 码云 - 开源中国 (gitee.com)](https://gitee.com/HW-PLLab/protobuf-cj/blob/dev_develop/README.md)
+
+示例代码
+
+使用测试框架运行，将 “xxxx" 处替换为本地代码仓库地址，并将源代码文件放入test/LLT中。
+
 ```cangjie
-import xxx.*
+// EXEC: cjc %import-path %L %l %f  --import-path /xxxx/grpc  -l protobuf-cj  /xxxx/grpc/test/LLT/helloworld_pb.cj
+// EXEC: ./main
+from grpc import grpc.*
+main (){
+    var req = HelloRequest()
+    var resp = HelloReply()
+    req.name = "World"
+    var con = dial("127.0.0.1:50051")
+    con.invoke("/helloworld.Greeter/SayHello", req, resp)
+    println("result: ${resp}")
+    println("result: {\"message\": \"Hello World\"}")
+}
 
 ```
 
-执行结果如下：
+执行命令
 
 ```shell
-xxx
+python3 ci_test/main.py test;
+```
+
+执行结果如下
+
+```shell
+result: message: Hello World
+result: message: Hello World
 ```
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/>参与贡献

@@ -1,3 +1,11 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
+
+/**
+ * @file
+ * The file declars the ConState enum.
+ */
 package grpc
 
 public enum ConState {
@@ -8,6 +16,11 @@ public enum ConState {
     |SHUTDOWN
     |INVALID_STATE
 
+    /**
+     * The Function is toString
+     *
+     * @return Type of String
+     */
     public func toString(): String {
         return match(this) {
             case IDLE                => "IDLE"
@@ -19,6 +32,13 @@ public enum ConState {
         }
     }
 
+    /**
+     * The Function is ==
+     *
+     * @param that of ConState
+     *
+     * @return Type of Bool
+     */
     public operator func == (that: ConState): Bool {
         match ((this, that)) {
             case (IDLE, IDLE) => true
@@ -31,6 +51,13 @@ public enum ConState {
         }
     }
 
+    /**
+     * The Function is !=
+     *
+     * @param that of ConState
+     *
+     * @return Type of Bool
+     */
     public operator func != (that: ConState): Bool {
         return !(this == that)
     }

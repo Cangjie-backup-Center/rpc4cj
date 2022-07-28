@@ -4,17 +4,17 @@
 
 /**
  * @file
- *
+ * The file declars the BaseCodec class.
  */
 package grpc
 
 from std import collection.*
 from protobuf import protobuf.*
 
-/*
+/**
  * The class is BaseCodec
  * @author chenshushen
- * @since 0.29.3
+ * @since 0.30.4
  */
 public class BaseCodec {
     /**
@@ -23,7 +23,6 @@ public class BaseCodec {
      * @param m of Any
      *
      * @return Type of ArrayList<Byte>
-     * @since 0.29.3
      */
     public func marshal(m: Any): ArrayList<Byte> {
         if (m is MessageLite){

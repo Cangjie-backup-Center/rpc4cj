@@ -180,17 +180,4 @@ class AddrConn {
         }
         this.state = s
     }
-
-    func adjustParams(r: GoAwayReason) {
-        match(r) {
-            case 2 => 
-                var v = ClientParameters.Time
-                cc.mu.lock()
-                if (v > cc.mkp.Time) {
-                    cc.mkp.Time = v
-                }
-                cc.mu.unlock()
-            case _ => ()
-        }
-    }
 }

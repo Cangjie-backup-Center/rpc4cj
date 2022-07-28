@@ -45,19 +45,19 @@ public func withReadBufferSize(s: Int64): DialOption {
     }})
 }
 
-func withInitialWindowSize(s: Int32): DialOption {
+public func withInitialWindowSize(s: Int32): DialOption {
     return newFuncDialOption({dos: DialOptions => {
         dos.copts.initialWindowSize = s
     }})
 }
 
-func withInitialConnWindowSize(s: Int32): DialOption {
+public func withInitialConnWindowSize(s: Int32): DialOption {
     return newFuncDialOption({dos: DialOptions => {
         dos.copts.initialConnWindowSize = s
     }})
 }
 
-func withMaxMsgSize(s: Int64): DialOption {
+public func withMaxMsgSize(s: Int64): DialOption {
     var arr = ArrayList<CallOption>()
     arr.append(maxCallRecvMsgSize(s))
     return withDefaultCallOptions(arr)

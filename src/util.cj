@@ -33,12 +33,6 @@ interface CallOption {
     func after(c: CallInfo, attempt: ClientStreamAttempt): Unit
 }
 
-func prepareMsg(m: Any, codec: BaseCodec): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>) {
-    var data: ArrayList<Byte> = encode(codec, m)
-    var (hdr, payload) = msgHeader(data)
-    return (hdr, payload, data)
-}
-
 func encode(bc: BaseCodec, msg: Any): ArrayList<Byte> {
     var data = bc.marshal(msg)
     if (data.size() > Int64(math.MaxUInt32)) {
@@ -81,6 +75,7 @@ class MaxRecvMsgSizeCallOption <: CallOption{
 
     init (maxRecvMsgSize: Int64) {
         this.maxRecvMsgSize = maxRecvMsgSize
+        before(CallInfo())
     }
 
     public func before(c: CallInfo): Unit {
@@ -99,6 +94,7 @@ class CustomCodecCallOption <: CallOption {
 
     init (codec: BaseCodec) {
         this.codec = codec
+        before(CallInfo())
     }
 
     public func before(c: CallInfo): Unit {

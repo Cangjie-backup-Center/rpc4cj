@@ -1,0 +1,13 @@
+from grpc import grpc.*
+
+main (){
+    var dia = DialOptions()
+    var failntd = failOnNonTempDialError(true)
+    failntd.apply(dia)
+    var wt = withAuthority("test")
+    wt.apply(dia)
+    var wiw = withInitialWindowSize(12)
+    wiw.apply(dia)
+    println("true")
+    ()
+}

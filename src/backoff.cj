@@ -30,7 +30,8 @@ public interface Strategy {
 public class Exponential <: Strategy {
     var config: Config = DEFAULT_CONFIG
 
-    init (config: Config) {
+    public init () {}
+    public init (config: Config) {
         this.config = config
     }
 
@@ -38,9 +39,9 @@ public class Exponential <: Strategy {
         if (retries == 0) {
             return config.baseDelay
         }
-        var parservalue = parseFloat64(config.baseDelay.toString()).getOrThrow()
+        var parservalue = Float64(config.baseDelay.seconds())
         var backoff: Float64 = parservalue
-        parservalue = parseFloat64(config.maxDelay.toString()).getOrThrow()
+        parservalue = Float64(config.maxDelay.seconds())
         var max: Float64 = parservalue
         var val = retries
         while (backoff < max && val > 0) {
@@ -50,7 +51,8 @@ public class Exponential <: Strategy {
         if (backoff > max) {
             backoff = max
         }
-        backoff *= 1.0 + config.jitter*(randFloat64()*2.0-1.0)
+        var ramnum = Float64(randInt64())+Float64(randInt32())+Float64(randInt16()) + Float64(randUInt64())
+        backoff *= 1.0 + config.jitter*(ramnum + randFloat64()*2.0-1.0)
         if (backoff < 0.0) {
             return Duration.nanosecond(0)
         }

@@ -4,7 +4,7 @@
  
 /**
  * @file
- *
+ * The file declars the Proto class.
  */
 package grpc
 
@@ -14,7 +14,7 @@ from std import collection.*
 /*
  * The class is Proto
  * @author chenshushen
- * @since 0.29.3
+ * @since 0.30.4
  */
 class Proto {
     /**
@@ -23,7 +23,6 @@ class Proto {
      * @param m of MessageLite
      *
      * @return Type of ArrayList<Byte>
-     * @since 0.29.3
      */
     public static func marshal(m: MessageLite): ArrayList<Byte> {
         var q = ArrayList<Byte>()

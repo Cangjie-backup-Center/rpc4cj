@@ -1,11 +1,25 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
+
+/**
+ * @file
+ * The file declars some random func.
+ */
 package grpc
 
 from std import random.*
 from std import time.*
 
 
+/* var member randMu type is ReentrantMutex */
 var randMu: ReentrantMutex = ReentrantMutex()
 
+/*
+ * The Function is randInt64
+ *
+ * @return Type of Int64
+ */
 func randInt64():Int64 {
     randMu.lock()
     let r: Random = Random()
@@ -18,6 +32,11 @@ func randInt64():Int64 {
     }
 }
 
+/*
+ * The Function is randInt32
+ *
+ * @return Type of Int32
+ */
 func randInt32():Int32 {
     randMu.lock()
     let r: Random = Random()
@@ -30,6 +49,11 @@ func randInt32():Int32 {
     }
 }
 
+/*
+ * The Function is randInt16
+ *
+ * @return Type of Int16
+ */
 func randInt16():Int16 {
     randMu.lock()
     let r: Random = Random()
@@ -42,6 +66,11 @@ func randInt16():Int16 {
     }
 }
 
+/*
+ * The Function is randFloat64
+ *
+ * @return Type of Float64
+ */
 func randFloat64():Float64 {
     randMu.lock()
     let r: Random = Random()
@@ -54,6 +83,11 @@ func randFloat64():Float64 {
     }
 }
 
+/*
+ * The Function is randUInt64
+ *
+ * @return Type of UInt64
+ */
 func randUInt64():UInt64 {
     randMu.lock()
     let r: Random = Random()

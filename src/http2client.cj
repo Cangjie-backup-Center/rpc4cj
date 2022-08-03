@@ -38,7 +38,7 @@ class Http2Client {
         let socket: Socket = Socket(TCP, ip, port)
         socket.connect()
         let conn = H2ClientConn.createClientConn(H2Transport(), socket)
-        var ss: StringStream = handleData(hdr, data)
+        var ss: ByteArrayStream = handleData(hdr, data)
         var req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
         req.header.set("content-type","application/grpc")
         req.header.set("te","trailers")
@@ -55,11 +55,17 @@ class Http2Client {
      * @return Type of ArrayList<UInt8>
      */
     func handleResponse(resp: H2Response): ArrayList<UInt8> {
-        var data = resp.datas[0].getData()[0].getBuf()
-        var dataSize = UInt32(data[1]) << 24
-        dataSize += UInt32(data[2]) << 16
-        dataSize += UInt32(data[3]) << 8
-        dataSize += UInt32(data[4])
-        return data[5..5+Int64(dataSize)]
+        if (resp.status != "200 Ok") {
+            throw Exception("receive errer")
+        }
+        if (!resp.datas.isEmpty()) {
+            var data = resp.datas[0].getData()[0].getBuf()
+            var dataSize = UInt32(data[1]) << 24
+            dataSize += UInt32(data[2]) << 16
+            dataSize += UInt32(data[3]) << 8
+            dataSize += UInt32(data[4])
+            return data[5..5+Int64(dataSize)]
+        }
+        return ArrayList<UInt8>()
     }
 }

@@ -1,5 +1,5 @@
 {
-  "cjc_version": "0.30.4",
+  "cjc_version": "0.31.4",
   "organization": "cangjie",
   "name": "grpc",
   "description": "nothing here",
@@ -7,13 +7,13 @@
   "requires": {
   },
   "package_requires": {
-    "protobuf/protobuf": "./protobuf/protobuf.cjo",
-    "http2/http": "./ci_lib/http2/http.cjo",
-    "http2/buffer": "./ci_lib/http2/buffer.cjo",
-    "http2/common": "./ci_lib/http2/common.cjo",
-    "http2/frame": "./ci_lib/http2/frame.cjo",
-    "http2/proto": "./ci_lib/http2/proto.cjo"
-
+    "protobuf/protobuf-cj": "./protobuf/protobuf.cjo",
+    "http2/http2_http": "./ci_lib/http2/http.cjo",
+    "http2/http2_buffer": "./ci_lib/http2/buffer.cjo",
+    "http2/http2_common": "./ci_lib/http2/common.cjo",
+    "http2/http2_frame": "./ci_lib/http2/frame.cjo",
+    "http2/http2_proto": "./ci_lib/http2/proto.cjo",
+    "json/json_json": "./ci_lib/json/json.cjo"
   },
   "foreign_requires": {},
   "output_type": "dynamic",

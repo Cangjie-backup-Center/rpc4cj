@@ -102,4 +102,12 @@ class ConnectOptions {
     var initialWindowSize: Int32 = 0
     /* var member initialConnWindowSize type is Int32 */
     var initialConnWindowSize: Int32 = 0
+    /* var member writeBufferSize type is Int64 */
+    var writeBufferSize: Int64 = 0
+    /* var member useProxy type is Bool */
+    var useProxy: Bool = false
+    /* var member maxHeaderListSize type is UInt32 */
+    var maxHeaderListSize: UInt32 = 0
+    /* var member transportCredentials type is TransportCredentials */
+    var transportCredentials: TransportCredentials = InsecureTC()
 }

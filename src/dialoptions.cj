@@ -8,6 +8,8 @@
  */
 package grpc
 
+let HealthChecker = { newStream: (String) -> Any, setConnectivityState: (ConState) -> Unit, serviceName: String => }
+
 /**
  * The interface is DialOption
  * @author chenshushen
@@ -38,6 +40,26 @@ public class DialOptions{
     var bs: Strategy = Exponential(DEFAULT_CONFIG)
     /* var member callOptions type is ArrayList<CallOption> */
     var callOptions: ArrayList<CallOption> = ArrayList<CallOption>()
+    var block: Bool = false
+    var returnLastError: Bool = false
+    var timeout: Duration = Duration.nanosecond(0)
+    var disableServiceConfig: Bool = false
+    var disableRetry: Bool = false
+    var disableHealthCheck: Bool = false
+    var defaultServiceConfigRawJSON: String = ""
+    var healthCheckFunc = HealthChecker
+}
+
+
+func defaultDialOptions(): DialOptions {
+    var opts = DialOptions()
+    var copts = ConnectOptions()
+    opts.healthCheckFunc = HealthChecker
+    copts.writeBufferSize = DEFAULT_WRITE_BUF_SIZE
+    copts.readBufferSize = DEFAULT_READ_BUF_SIZE
+    copts.useProxy = true
+    opts.copts = copts
+    return opts
 }
 
 /**
@@ -179,6 +201,149 @@ public func withCodec(c: BaseCodec): DialOption {
     var arr = ArrayList<CallOption>()
     arr.append(callCustomCodec(c))
     return withDefaultCallOptions(arr)
+}
+
+/**
+ * The Function is withBlock
+ *
+ * @return Type of DialOption
+ */
+public func withBlock(): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.block = true
+    }})
+}
+
+/**
+ * The Function is withWriteBufferSize
+ *
+ * @param s of Int64
+ *
+ * @return Type of DialOption
+ */
+public func withWriteBufferSize(s: Int64): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.copts.writeBufferSize = s
+    }})
+}
+
+/**
+ * The Function is withUserAgent
+ *
+ * @param s of String
+ *
+ * @return Type of DialOption
+ */
+public func withUserAgent(s: String): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.copts.userAgent = s
+    }})
+}
+
+/**
+ * The Function is withTimeout
+ *
+ * @param d of Duration
+ *
+ * @return Type of DialOption
+ */
+public func withTimeout(d: Duration): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.timeout = d
+    }})
+}
+
+/**
+ * The Function is withReturnConnectionError
+ *
+ * @return Type of DialOption
+ */
+public func withReturnConnectionError(): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.block = true
+        dos.returnLastError = true
+    }})
+}
+
+/**
+ * The Function is withNoProxy
+ *
+ * @return Type of DialOption
+ */
+public func withNoProxy(): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.copts.useProxy = false
+    }})
+}
+
+/**
+ * The Function is withMaxHeaderListSize
+ *
+ * @param s of UInt32
+ *
+ * @return Type of DialOption
+ */
+public func withMaxHeaderListSize(s: UInt32): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.copts.maxHeaderListSize = s
+    }})
+}
+
+/**
+ * The Function is withInsecure
+ *
+ * @return Type of DialOption
+ */
+public func withInsecure(): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.copts.transportCredentials = InsecureTC()
+    }})
+}
+
+/**
+ * The Function is withDisableServiceConfig
+ *
+ * @return Type of DialOption
+ */
+public func withDisableServiceConfig(): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.disableServiceConfig = true
+    }})
+}
+
+/**
+ * The Function is withDisableRetry
+ *
+ * @return Type of DialOption
+ */
+public func withDisableRetry(): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.disableRetry = true
+    }})
+}
+
+/**
+ * The Function is withDisableHealthCheck
+ *
+ * @return Type of DialOption
+ */
+public func withDisableHealthCheck(): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.disableHealthCheck = true
+    }})
+}
+
+/**
+ * The Function is withDefaultServiceConfig
+ *
+ * @param s of String
+ *
+ * @return Type of DialOption
+ */
+public func withDefaultServiceConfig(s: String): DialOption {
+    return newFuncDialOption({dos: DialOptions => {
+        dos.defaultServiceConfigRawJSON = s
+    }})
 }
 
 /**

@@ -11,6 +11,11 @@ package grpc
 from std import sync.*
 from std import collection.*
 
+let DEFAULT_CLIENT_MAX_RECEIVE_MESSAGE_SIZE = 1024 * 1024 * 4
+let DEFAULT_CLIENT_MAX_SEND_MESSAGE_SIZE   = Int32.Max
+let DEFAULT_WRITE_BUF_SIZE = 32 * 1024
+let DEFAULT_READ_BUF_SIZE  = 32 * 1024
+
 /**
  * The class is ClientConn
  * @author chenshushen
@@ -31,6 +36,7 @@ public class ClientConn {
     protected var mu: ReentrantMutex = ReentrantMutex()
     /* var member mkp type is ClientParameters */
     var mkp: ClientParameters = ClientParameters()
+    var dopts=             defaultDialOptions()
 
     /*
      * The Function is init constructor
@@ -177,7 +183,14 @@ public func dial(target: String): ClientConn {
     if (target.isEmpty()) {
         throw Exception("empty address")
     }
-    return dialContext(target)
+    return dialContext(target, ArrayList<DialOption>())
+}
+
+public func dial(target: String, opts: ArrayList<DialOption>): ClientConn {
+    if (target.isEmpty()) {
+        throw Exception("empty address")
+    }
+    return dialContext(target,opts)
 }
 
 /*
@@ -187,7 +200,7 @@ public func dial(target: String): ClientConn {
  *
  * @return Type of ClientConn
  */
-func dialContext(target: String): ClientConn {
+func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
     let (ip, port) = handleTarget(target)
     let socket: Socket = Socket(TCP, ip, port)
     try {
@@ -195,7 +208,11 @@ func dialContext(target: String): ClientConn {
     } catch(e: Exception) {
         println("connect failed")
     }
-    return ClientConn(target, socket)
+    var con = ClientConn(target, socket)
+    for (opt in opts) {
+        opt.apply(con.dopts)
+    }
+    return con
 }
 
 /*

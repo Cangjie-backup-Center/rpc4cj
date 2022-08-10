@@ -80,7 +80,7 @@ interface CallOption {
  */
 func encode(bc: BaseCodec, msg: Any): ArrayList<Byte> {
     var data = bc.marshal(msg)
-    if (data.size() > Int64(math.MaxUInt32)) {
+    if (data.size() > Int64(UInt32.Max)) {
         throw Exception("message too large")
     }
     return data
@@ -125,11 +125,12 @@ func handleTarget(target: String): (String, UInt16) {
  *
  * @return Type of StringStream
  */
-func handleData(hdr: ArrayList<Byte>, data: ArrayList<Byte>): StringStream {
+func handleData(hdr: ArrayList<Byte>, data: ArrayList<Byte>): ByteArrayStream {
     var grpcHdr: Array<UInt8> = Array<UInt8>(hdr)
     var grpcData: Array<UInt8> = Array<UInt8>(data)
-    var ss: StringStream = StringStream(String.fromUtf8(grpcHdr))
-    ss.appends(String.fromUtf8(grpcData))
+    var ss: ByteArrayStream = ByteArrayStream()
+    ss.write(grpcHdr)
+    ss.write(grpcData)
     return ss
 }
 

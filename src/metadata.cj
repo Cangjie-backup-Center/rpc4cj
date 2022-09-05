@@ -1,0 +1,185 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
+
+/**
+ * @file
+ * The file declars the MataData class.
+ */
+package grpc
+from std import io.*
+
+/**
+ * The class is MataData
+ * @author chenshushen
+ * @since 0.31.4
+ */
+public class MataData  {
+    /* var member md type is HashMap<String,ArrayList<String>> */
+    var md: HashMap<String,ArrayList<String>> = HashMap<String,ArrayList<String>>()
+
+/*
+ * The Function is init constructor
+ *
+ */
+    public init() {}
+
+    /**
+     * The Function is init constructor
+     *
+     * @param m of HashMap<String,ArrayList<String>>
+     */
+    public init(m: HashMap<String,ArrayList<String>>) {
+        for ((k,v) in m){
+            var key = k.toAsciiLower()
+            md.put(key, v)
+        }
+    }
+
+    /**
+     * The Function is pairs
+     *
+     * @param kv of ArrayList<String>
+     *
+     * @return Type of MataData
+     */
+    public func pairs(kv: ArrayList<String>): MataData {
+        if ((kv.size())%2 == 1) {
+            throw Exception("metadata: Pairs got the odd number of input pairs for metadata: ${kv.size()}")
+        }
+        var i: Int64 = 0
+        while (i < kv.size()) {
+            var key = kv[i].toAsciiLower()
+            var val = ArrayList<String>()
+            val.append(kv[i+1])
+            md.put(key, val)
+            i += 2
+        }
+        return this
+    }
+
+    /**
+     * The Function is len
+     *
+     * @return Type of Int64
+     */
+    public func len(): Int64 {
+        return md.size()
+    }
+
+
+    /**
+     * The Function is copy
+     *
+     * @return Type of MataData
+     */
+    public func copy(): MataData {
+        var arr = ArrayList<MataData>()
+        arr.append(this)
+        return join(arr)
+    }
+
+
+    /**
+     * The Function is get
+     *
+     * @param k of String
+     *
+     * @return Type of ArrayList<String>
+     */
+    public func get(k: String): ArrayList<String> {
+        var key = k.toAsciiLower()
+        return md[key]
+    }
+
+    /**
+     * The Function is set
+     *
+     * @param k of String
+     * @param v of ArrayList<String>
+     *
+     * @return Type of Unit
+     */
+    public func set(k: String, v: ArrayList<String>): Unit {
+        if (v.isEmpty()) {
+            return
+        }
+        var key = k.toAsciiLower()
+        md.put(key, v)
+    }
+
+/*
+ * The Function is append
+ *
+ * @param k of String
+ * @param v of ArrayList<String>
+ *
+ * @return Type of Unit
+ */
+    public func append(k: String, v: ArrayList<String>): Unit {
+        if (v.isEmpty()) {
+            return
+        }
+        var key = k.toAsciiLower()
+        if (md.contains(key)) {
+            var newval = get(key)
+            newval.appendAll(v)
+            md[key] = newval
+            return
+        }
+        md.put(key,v)
+    }
+
+/*
+ * The Function is delete
+ *
+ * @param k of String
+ */
+    public func delete(k: String) {
+        var key = k.toAsciiLower()
+        md.remove(k)
+    }
+    
+    @fastCall
+    public operator func[](key: String): ArrayList<String> {
+        return this.get(key)
+    }
+
+    @fastCall
+    public operator func[](key: String, value!: ArrayList<String>): Unit {
+        return this.set(key, value)
+    }
+
+}
+
+/**
+ * The Function is DecodeKeyValue
+ *
+ * @param k of String
+ * @param v of String
+ *
+ * @return Type of (String, String)
+ */
+public func DecodeKeyValue(k: String, v: String): (String, String) {
+    return (k, v)
+}
+
+/**
+ * The Function is join
+ *
+ * @param mds of ArrayList<MataData>
+ *
+ * @return Type of MataData
+ */
+public func join(mds: ArrayList<MataData>): MataData {
+    var out: MataData = MataData()
+    for (data in mds) {
+        for ((k, v) in data.md) {
+            out.append(k, v)
+        }
+    }
+    return out
+}
+
+
+

@@ -9,7 +9,6 @@
 package grpc
 
 from std import collection.*
-
 from std import math.*
 
 /* let member COMPRESSION_NONE type is UInt8 */
@@ -28,7 +27,7 @@ let HEADER_LEN: UInt32  = PAYLOAD_LEN + SIZE_LEN
  * @author chenshushen
  * @since 0.30.4
  */
-class CallInfo {
+public class CallInfo {
     /* var member compressorType type is String */
     var compressorType: String = ""
     /* var member failFast type is Bool */
@@ -43,6 +42,7 @@ class CallInfo {
     var maxRetryRPCBufferSize: Int64 = 0
     /* var member codec type is BaseCodec */
     var codec: BaseCodec = BaseCodec()
+    var creds: Option<PerRPCCredentials> = None
 }
 
 /*
@@ -50,7 +50,7 @@ class CallInfo {
  * @author chenshushen
  * @since 0.30.4
  */
-interface CallOption {
+public interface CallOption {
     /*
      * The Function is before
      *
@@ -59,7 +59,8 @@ interface CallOption {
      * @return Type of Unit
      */
     func before(c: CallInfo): Unit
-    /*
+
+    /**
      * The Function is after
      *
      * @param c of CallInfo
@@ -67,7 +68,7 @@ interface CallOption {
      *
      * @return Type of Unit
      */
-    func after(c: CallInfo, attempt: ClientStreamAttempt): Unit
+    func after(attempt: ClientStream): Unit
 }
 
 /*
@@ -141,7 +142,7 @@ func handleData(hdr: ArrayList<Byte>, data: ArrayList<Byte>): ByteArrayStream {
  *
  * @return Type of CallOption
  */
-func maxCallRecvMsgSize(bytes: Int64): CallOption {
+public func maxCallRecvMsgSize(bytes: Int64): CallOption {
     return MaxRecvMsgSizeCallOption(bytes)
 }
 
@@ -183,7 +184,7 @@ class MaxRecvMsgSizeCallOption <: CallOption{
      *
      * @return Type of Unit
      */
-    public func after(c: CallInfo, attempt: ClientStreamAttempt): Unit {}
+    public func after(attempt: ClientStream): Unit {}
 }
 
 /*
@@ -193,7 +194,7 @@ class MaxRecvMsgSizeCallOption <: CallOption{
  *
  * @return Type of CallOption
  */
-func callCustomCodec(codec: BaseCodec): CallOption {
+public func callCustomCodec(codec: BaseCodec): CallOption {
     return CustomCodecCallOption(codec)
 }
 
@@ -233,5 +234,327 @@ class CustomCodecCallOption <: CallOption {
      *
      * @return Type of Unit
      */
-    public func after(c: CallInfo, attempt: ClientStreamAttempt): Unit {}
+    public func after(attempt: ClientStream): Unit {}
+}
+
+/**
+ * The Function is CallContentSubtype
+ *
+ * @param contentSubtype of String
+ *
+ * @return Type of CallOption
+ */
+public func CallContentSubtype(contentSubtype: String): CallOption {
+    return ContentSubtypeCallOption(contentSubtype.toAsciiLower())
+}
+
+class ContentSubtypeCallOption <: CallOption {
+    private var contentSubtype: String
+
+    /*
+     * The Function is init constructor
+     *
+     * @param contentSubtype of String
+     */
+    init(contentSubtype: String) {
+        this.contentSubtype = contentSubtype
+    }
+
+    /**
+     * The Function is before
+     *
+     * @param c of CallInfo
+     *
+     * @return Type of Unit
+     */
+    public func before(c: CallInfo): Unit {
+        c.contentSubtype = this.contentSubtype
+    }
+
+    /**
+     * The Function is after
+     *
+     * @param attempt of ClientStream
+     *
+     * @return Type of Unit
+     */
+    public func after(attempt: ClientStream): Unit {}
+}
+
+/**
+ * The Function is failFast
+ *
+ * @param failFast of Bool
+ *
+ * @return Type of CallOption
+ */
+public func failFast(failFast: Bool): CallOption {
+    return FailFastCallOption(failFast)
+}
+
+class FailFastCallOption <: CallOption {
+    private var failFast: Bool
+
+    /*
+     * The Function is init constructor
+     *
+     * @param failFast of Bool
+     */
+    init(failFast: Bool) {
+        this.failFast = failFast
+    }
+
+    /**
+     * The Function is before
+     *
+     * @param c of CallInfo
+     *
+     * @return Type of Unit
+     */
+    public func before(c: CallInfo): Unit {
+        c.failFast = this.failFast
+    }
+
+    /**
+     * The Function is after
+     *
+     * @param attempt of ClientStream
+     *
+     * @return Type of Unit
+     */
+    public func after(attempt: ClientStream): Unit {}
+}
+
+/**
+ * The Function is forceCodec
+ *
+ * @param codec of BaseCodec
+ *
+ * @return Type of CallOption
+ */
+public func forceCodec(codec: BaseCodec): CallOption {
+    return ForceCodecCallOption(codec)
+}
+
+class ForceCodecCallOption <: CallOption {
+    private var codec: BaseCodec
+
+    /*
+     * The Function is init constructor
+     *
+     * @param codec of BaseCodec
+     */
+    init(codec: BaseCodec) {
+        this.codec = codec
+    }
+
+    /**
+     * The Function is before
+     *
+     * @param c of CallInfo
+     *
+     * @return Type of Unit
+     */
+    public func before(c: CallInfo): Unit {
+        c.codec = this.codec
+    }
+
+    /**
+     * The Function is after
+     *
+     * @param attempt of ClientStream
+     *
+     * @return Type of Unit
+     */
+    public func after(attempt: ClientStream): Unit {}
+}
+
+/**
+ * The Function is maxCallSendMsgSize
+ *
+ * @param bytes of Int64
+ *
+ * @return Type of CallOption
+ */
+public func maxCallSendMsgSize(bytes: Int64): CallOption {
+    return MaxSendMsgSizeCallOption(bytes)
+}
+
+class MaxSendMsgSizeCallOption <: CallOption{
+    var maxSendMessageSize: Int64
+
+    /*
+     * The Function is init constructor
+     *
+     * @param maxSendMessageSize of Int64
+     */
+    init (maxSendMessageSize: Int64) {
+        this.maxSendMessageSize = maxSendMessageSize
+    }
+
+    /**
+     * The Function is before
+     *
+     * @param c of CallInfo
+     *
+     * @return Type of Unit
+     */
+    public func before(c: CallInfo): Unit {
+        c.maxSendMessageSize = this.maxSendMessageSize
+    }
+
+    /**
+     * The Function is after
+     *
+     * @param attempt of ClientStream
+     *
+     * @return Type of Unit
+     */
+    public func after(attempt: ClientStream): Unit {}
+}
+
+/**
+ * The Function is maxRetryRPCBufferSize
+ *
+ * @param bytes of Int64
+ *
+ * @return Type of CallOption
+ */
+public func maxRetryRPCBufferSize(bytes: Int64): CallOption {
+    return MaxRetryRPCBufferSizeCallOption(bytes)
+
+    
+}
+
+class MaxRetryRPCBufferSizeCallOption <: CallOption {
+    private var maxRetryRPCBufferSize: Int64
+
+    /*
+     * The Function is init constructor
+     *
+     * @param maxRetryRPCBufferSize of Int64
+     */
+    init (maxRetryRPCBufferSize: Int64) {
+        this.maxRetryRPCBufferSize = maxRetryRPCBufferSize
+    }
+
+    /**
+     * The Function is before
+     *
+     * @param c of CallInfo
+     *
+     * @return Type of Unit
+     */
+    public func before(c: CallInfo): Unit {
+        c.maxRetryRPCBufferSize = this.maxRetryRPCBufferSize
+    }
+
+    /**
+     * The Function is after
+     *
+     * @param attempt of ClientStream
+     *
+     * @return Type of Unit
+     */
+    public func after(attempt: ClientStream): Unit {}
+}
+
+/**
+ * The Function is useCompressor
+ *
+ * @param name of String
+ *
+ * @return Type of CallOption
+ */
+public func useCompressor(name: String): CallOption {
+    return CompressorCallOption(name)
+}
+
+class CompressorCallOption <: CallOption {
+    private var compressorType: String
+
+    /*
+     * The Function is init constructor
+     *
+     * @param compressorType of String
+     */
+    init (compressorType: String) {
+        this.compressorType = compressorType
+    }
+
+    /**
+     * The Function is before
+     *
+     * @param c of CallInfo
+     *
+     * @return Type of Unit
+     */
+    public func before(c: CallInfo): Unit {
+        c.compressorType = this.compressorType
+    }
+
+    /**
+     * The Function is after
+     *
+     * @param attempt of ClientStream
+     *
+     * @return Type of Unit
+     */
+    public func after(attempt: ClientStream): Unit {}
+}
+
+
+/**
+ * The Function is waitForReady
+ *
+ * @param waitForReady of Bool
+ *
+ * @return Type of CallOption
+ */
+public func waitForReady(waitForReady: Bool): CallOption {
+    return FailFastCallOption(waitForReady)
+}
+
+/**
+ * The Function is perRPCCredentials
+ *
+ * @param creds of PerRPCCredentials
+ *
+ * @return Type of CallOption
+ */
+public func perRPCCredentials(creds: PerRPCCredentials): CallOption {
+    return PerRPCCredsCallOption(creds)
+}
+
+class PerRPCCredsCallOption <: CallOption  {
+    private var creds: PerRPCCredentials
+
+    /*
+     * The Function is init constructor
+     *
+     * @param creds of PerRPCCredentials
+     */
+    init (creds: PerRPCCredentials) {
+        this.creds = creds
+    }
+
+    /**
+     * The Function is before
+     *
+     * @param c of CallInfo
+     *
+     * @return Type of Unit
+     */
+    public func before(c: CallInfo): Unit {
+        c.creds = this.creds
+    }
+
+    /**
+     * The Function is after
+     *
+     * @param attempt of ClientStream
+     *
+     * @return Type of Unit
+     */
+    public func after(attempt: ClientStream): Unit {}
 }

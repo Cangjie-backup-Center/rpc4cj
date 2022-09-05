@@ -44,11 +44,11 @@ public class MataData  {
      * @return Type of MataData
      */
     public func pairs(kv: ArrayList<String>): MataData {
-        if ((kv.size())%2 == 1) {
-            throw Exception("metadata: Pairs got the odd number of input pairs for metadata: ${kv.size()}")
+        if ((kv.size)%2 == 1) {
+            throw Exception("metadata: Pairs got the odd number of input pairs for metadata: ${kv.size}")
         }
         var i: Int64 = 0
-        while (i < kv.size()) {
+        while (i < kv.size) {
             var key = kv[i].toAsciiLower()
             var val = ArrayList<String>()
             val.append(kv[i+1])
@@ -64,7 +64,7 @@ public class MataData  {
      * @return Type of Int64
      */
     public func len(): Int64 {
-        return md.size()
+        return md.size
     }
 
 

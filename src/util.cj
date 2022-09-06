@@ -81,7 +81,7 @@ public interface CallOption {
  */
 func encode(bc: BaseCodec, msg: Any): ArrayList<Byte> {
     var data = bc.marshal(msg)
-    if (data.size() > Int64(UInt32.Max)) {
+    if (data.size > Int64(UInt32.Max)) {
         throw Exception("message too large")
     }
     return data
@@ -97,7 +97,7 @@ func encode(bc: BaseCodec, msg: Any): ArrayList<Byte> {
 func msgHeader(data: ArrayList<Byte>): (ArrayList<Byte>, ArrayList<Byte>) {
     var hdr = ArrayList<Byte>(Int64(HEADER_LEN))
     hdr.append(COMPRESSION_NONE)
-    var s = data.size()
+    var s = data.size
     hdr.append(UInt8(s >> 24))
     hdr.append(UInt8(s >> 16))
     hdr.append(UInt8(s >> 8))

@@ -81,9 +81,9 @@ public func newFuncDialOption(f: (DialOptions) -> Unit ): FuncDialOption {
  * @return Type of DialOption
  */
 public func failOnNonTempDialError(bol: Bool): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.copts.failOnNonTempDialError = bol
-    }})
+    })
 }
 
 /**
@@ -94,9 +94,9 @@ public func failOnNonTempDialError(bol: Bool): DialOption {
  * @return Type of DialOption
  */
 public func withAuthority(str: String): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.authority = str
-    }})
+    })
 }
 
 /**
@@ -120,9 +120,9 @@ public func withBackoffConfig(b: BackoffConfig): DialOption {
  * @return Type of DialOption
  */
 public func withBackoff(bs: Strategy): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.bs = bs
-    }})
+    })
 }
 
 /**
@@ -133,9 +133,9 @@ public func withBackoff(bs: Strategy): DialOption {
  * @return Type of DialOption
  */
 public func withReadBufferSize(s: Int64): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.copts.readBufferSize = s
-    }})
+    })
 }
 
 /**
@@ -146,9 +146,9 @@ public func withReadBufferSize(s: Int64): DialOption {
  * @return Type of DialOption
  */
 public func withInitialWindowSize(s: Int32): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.copts.initialWindowSize = s
-    }})
+    })
 }
 
 /**
@@ -159,9 +159,9 @@ public func withInitialWindowSize(s: Int32): DialOption {
  * @return Type of DialOption
  */
 public func withInitialConnWindowSize(s: Int32): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.copts.initialConnWindowSize = s
-    }})
+    })
 }
 
 /**
@@ -185,9 +185,9 @@ public func withMaxMsgSize(s: Int64): DialOption {
  * @return Type of DialOption
  */
 func withDefaultCallOptions(cos: ArrayList<CallOption>): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions => 
         dos.callOptions.appendAll(cos)
-    }})
+    })
 }
 
 /**
@@ -209,9 +209,9 @@ public func withCodec(c: BaseCodec): DialOption {
  * @return Type of DialOption
  */
 public func withBlock(): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.block = true
-    }})
+    })
 }
 
 /**
@@ -222,9 +222,9 @@ public func withBlock(): DialOption {
  * @return Type of DialOption
  */
 public func withWriteBufferSize(s: Int64): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.copts.writeBufferSize = s
-    }})
+    })
 }
 
 /**
@@ -235,9 +235,9 @@ public func withWriteBufferSize(s: Int64): DialOption {
  * @return Type of DialOption
  */
 public func withUserAgent(s: String): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.copts.userAgent = s
-    }})
+    })
 }
 
 /**
@@ -248,9 +248,9 @@ public func withUserAgent(s: String): DialOption {
  * @return Type of DialOption
  */
 public func withTimeout(d: Duration): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.timeout = d
-    }})
+    })
 }
 
 /**
@@ -259,10 +259,10 @@ public func withTimeout(d: Duration): DialOption {
  * @return Type of DialOption
  */
 public func withReturnConnectionError(): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.block = true
         dos.returnLastError = true
-    }})
+    })
 }
 
 /**
@@ -271,9 +271,9 @@ public func withReturnConnectionError(): DialOption {
  * @return Type of DialOption
  */
 public func withNoProxy(): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.copts.useProxy = false
-    }})
+    })
 }
 
 /**
@@ -284,9 +284,9 @@ public func withNoProxy(): DialOption {
  * @return Type of DialOption
  */
 public func withMaxHeaderListSize(s: UInt32): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.copts.maxHeaderListSize = s
-    }})
+    })
 }
 
 /**
@@ -295,9 +295,9 @@ public func withMaxHeaderListSize(s: UInt32): DialOption {
  * @return Type of DialOption
  */
 public func withInsecure(): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.copts.transportCredentials = InsecureTC()
-    }})
+    })
 }
 
 /**
@@ -306,9 +306,9 @@ public func withInsecure(): DialOption {
  * @return Type of DialOption
  */
 public func withDisableServiceConfig(): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.disableServiceConfig = true
-    }})
+    })
 }
 
 /**
@@ -317,9 +317,9 @@ public func withDisableServiceConfig(): DialOption {
  * @return Type of DialOption
  */
 public func withDisableRetry(): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.disableRetry = true
-    }})
+    })
 }
 
 /**
@@ -328,9 +328,9 @@ public func withDisableRetry(): DialOption {
  * @return Type of DialOption
  */
 public func withDisableHealthCheck(): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.disableHealthCheck = true
-    }})
+    })
 }
 
 /**
@@ -341,9 +341,9 @@ public func withDisableHealthCheck(): DialOption {
  * @return Type of DialOption
  */
 public func withDefaultServiceConfig(s: String): DialOption {
-    return newFuncDialOption({dos: DialOptions => {
+    return newFuncDialOption({dos: DialOptions =>
         dos.defaultServiceConfigRawJSON = s
-    }})
+    })
 }
 
 /**

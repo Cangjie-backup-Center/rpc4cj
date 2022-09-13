@@ -4,17 +4,17 @@
 
 /**
  * @file
- * The file declars the MataData class.
+ * The file declars the MetaData class.
  */
 package grpc
 from std import io.*
 
 /**
- * The class is MataData
+ * The class is MetaData
  * @author chenshushen
  * @since 0.31.4
  */
-public class MataData  {
+public class MetaData  {
     /* var member md type is HashMap<String,ArrayList<String>> */
     var md: HashMap<String,ArrayList<String>> = HashMap<String,ArrayList<String>>()
 
@@ -41,9 +41,9 @@ public class MataData  {
      *
      * @param kv of ArrayList<String>
      *
-     * @return Type of MataData
+     * @return Type of MetaData
      */
-    public func pairs(kv: ArrayList<String>): MataData {
+    public func pairs(kv: ArrayList<String>): MetaData {
         if ((kv.size)%2 == 1) {
             throw Exception("metadata: Pairs got the odd number of input pairs for metadata: ${kv.size}")
         }
@@ -71,10 +71,10 @@ public class MataData  {
     /**
      * The Function is copy
      *
-     * @return Type of MataData
+     * @return Type of MetaData
      */
-    public func copy(): MataData {
-        var arr = ArrayList<MataData>()
+    public func copy(): MetaData {
+        var arr = ArrayList<MetaData>()
         arr.append(this)
         return join(arr)
     }
@@ -167,12 +167,12 @@ public func DecodeKeyValue(k: String, v: String): (String, String) {
 /**
  * The Function is join
  *
- * @param mds of ArrayList<MataData>
+ * @param mds of ArrayList<MetaData>
  *
- * @return Type of MataData
+ * @return Type of MetaData
  */
-public func join(mds: ArrayList<MataData>): MataData {
-    var out: MataData = MataData()
+public func join(mds: ArrayList<MetaData>): MetaData {
+    var out: MetaData = MetaData()
     for (data in mds) {
         for ((k, v) in data.md) {
             out.append(k, v)

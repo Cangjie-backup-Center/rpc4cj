@@ -37,7 +37,7 @@ public var settingName: HashMap<UInt16, String> = HashMap<UInt16, String>([
     (SettingMaxHeaderListSize,    "MAX_HEADER_LIST_SIZE")
 ])
 
-
+//Nanoseconds elapsed since UTC on January 1, 1970(1970.01.01)
 public func unixNano(): Int64 {
     let oldTime: Time = Time(1970, Month.January, 1, loc: Location.UTC)
     return Time.since(oldTime).nanoseconds()
@@ -80,8 +80,11 @@ public func handleContentSubtype(contentType: String): (String, Bool) {
     // guaranteed since != baseContentType and has baseContentType prefix
     let char: Char = contentType[baseContentType.size]
     if (char == '+' || char == ';') {
-        //For "application/grpc+" or "application/grpc;", This will return true
-        //The previous validContentType function was tested as valid, so we only said that no content subtype was specified in this case
+        /*
+         * For "application/grpc+" or "application/grpc;", This will return true
+         * The previous validContentType function was tested as valid,
+         * so we only said that no content subtype was specified in this case.
+         */
         return (contentType[(baseContentType.size + 1) .. contentType.size], true)
     } else {
         return ("", false)

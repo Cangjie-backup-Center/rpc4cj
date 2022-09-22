@@ -28,8 +28,10 @@ public func encodeGrpcMessage(msg: String): String {
     return msg
 }
 
-//Direct use within the scope of Asco code meter: "1a"=>"1a"
-//Conversion to% 16 base except ASK code table: "China"=>% E4% B8% AD% E5% 9B% BD
+/*
+ * Direct use within the scope of Asco code meter: "1a"=>"1a"
+ * Conversion to% 16 base except ASK code table: "China"=>% E4% B8% AD% E5% 9B% BD
+ */
 public func encodeGrpcMessageUnchecked(str: String): String {
     var msg: String = str
     var buf: StringBuilder = StringBuilder()
@@ -54,8 +56,10 @@ public func encodeGrpcMessageUnchecked(str: String): String {
     return buf.toString()
 }
 
-//Join combines any number of MDs into one MD.
-//The value order of each key is determined by the rendering order of the mds containing these values.
+/*
+ * Join combines any number of MDs into one MD.
+ * The value order of each key is determined by the rendering order of the mds containing these values.
+ */
 public func join(mds: HashMap<String, Array<String>>, md: HashMap<String, Array<String>>): Unit {
     for ((k, v) in md) {
         if (mds.contains(k)) {

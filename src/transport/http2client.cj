@@ -6,24 +6,15 @@
  * @file
  * The file declars the Http2Client class.
  */
-package grpc
+package transport
 
-from std import collection.*
-from std import convert.*
-from std import socket.*
-from std import io.*
-from net import http.*
-from encoding import url.*
-from http2 import common.*
-from http2 import http.*
-from http2 import proto.*
 
 /*
  * The class is Http2Client
  * @author chenshushen
  * @since 0.30.4
  */
-class Http2Client {
+public class Http2Client {
     /*
      * The Function is Write
      *
@@ -33,7 +24,7 @@ class Http2Client {
      *
      * @return Type of ArrayList<UInt8>
      */
-    func Write(target: String, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
+    public func Write(target: String, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
         let (ip, port) = handleTarget(target)
         let socket: Socket = Socket(TCP, ip, port)
         socket.connect()
@@ -54,7 +45,7 @@ class Http2Client {
      *
      * @return Type of ArrayList<UInt8>
      */
-    func handleResponse(resp: H2Response): ArrayList<UInt8> {
+    public func handleResponse(resp: H2Response): ArrayList<UInt8> {
         if (resp.status != "200 Ok") {
             throw Exception("receive errer")
         }

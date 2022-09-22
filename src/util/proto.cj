@@ -31,8 +31,6 @@ class Proto {
     }
 
     public static func unmarshal(b: ArrayList<Byte>, m: MessageLite): Unit {
-        // decode
         m.unpack(b)
-        //m.fromBytes(b)
     }
 }

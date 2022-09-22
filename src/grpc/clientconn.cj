@@ -8,8 +8,27 @@
  */
 package grpc
 
+
+from std import time.*
+from std import socket.*
+from std import math.*
+from net import tls.*
+from net import http.*
 from std import sync.*
 from std import collection.*
+from compress import zlib.*
+
+from http2 import frame.*
+from http2 import buffer.*
+from http2 import hpack.*
+from http2 import http.*
+from http2 import proto.*
+
+import exceptions.*
+import util.*
+import transport.*
+import buffer.*
+
 
 let DEFAULT_CLIENT_MAX_RECEIVE_MESSAGE_SIZE = 1024 * 1024 * 4
 let DEFAULT_CLIENT_MAX_SEND_MESSAGE_SIZE   = Int32.Max

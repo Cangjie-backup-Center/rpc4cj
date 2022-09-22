@@ -6,7 +6,7 @@
  * @file
  * The file declars the BaseCodec class.
  */
-package grpc
+package util
 
 from std import collection.*
 from protobuf import protobuf.*
@@ -31,5 +31,14 @@ public class BaseCodec {
             throw Exception("failed to marshal, message is not proto Message")
         }
         return ArrayList<Byte>()
+    }
+
+    public func unmarshal(data: ArrayList<Byte>, m: Any): Unit {
+        if (m is MessageLite){
+            Proto.unmarshal(data, (m as MessageLite).getOrThrow())
+        } else {
+            throw Exception("failed to unmarshal, message is not proto Message")
+        }
+        return ()
     }
 }

@@ -53,20 +53,6 @@ interface TransportCredentials {
     func overrideServerName(s: String): Unit
 }
 
-/*
- * The interface is AuthInfo
- * @author chenshushen
- * @since 0.31.4
- */
-interface AuthInfo {
-    /*
-     * The Function is authType
-     *
-     * @return Type of String
-     */
-    func authType(): String
-}
-
 /**
  * The interface is PerRPCCredentials
  * @author chenshushen
@@ -86,69 +72,6 @@ struct ProtocolInfo {
     var securityVersion: String = ""
     /* var member serverName type is String */
     var serverName: String = ""
-}
-
-struct CommonAuthInfo {
-    /* var member securityLevel type is SecurityLevel */
-    var securityLevel: SecurityLevel = InvalidSecurityLevel
-
-    /*
-     * The Function is getCommonAuthInfo
-     *
-     * @return Type of CommonAuthInfo
-     */
-    func getCommonAuthInfo(): CommonAuthInfo {
-        return this
-    }
-}
-
-enum SecurityLevel{
-    | InvalidSecurityLevel
-    | NoSecurity
-    | IntegrityOnly
-    | PrivacyAndIntegrity
-
-    /**
-     * The Function is toString
-     *
-     * @return Type of String
-     */
-    public func toString(): String {
-        return match(this) {
-            case InvalidSecurityLevel  => "InvalidSecurityLevel"
-            case NoSecurity            => "NoSecurity"
-            case IntegrityOnly         => "IntegrityOnly"
-            case PrivacyAndIntegrity   => "PrivacyAndIntegrity"
-        }
-    }
-}
-
-/*
- * The class is Info inherited from AuthInfo
- * @author chenshushen
- * @since 0.31.4
- */
-class Info <: AuthInfo {
-    /* var member commonAuthInfo type is CommonAuthInfo */
-    var commonAuthInfo: CommonAuthInfo
-
-    /*
-     * The Function is init constructor
-     *
-     * @param commonAuthInfo of CommonAuthInfo
-     */
-    init(commonAuthInfo: CommonAuthInfo) {
-        this.commonAuthInfo = commonAuthInfo
-    }
-
-    /**
-     * The Function is authType
-     *
-     * @return Type of String
-     */
-    public func authType(): String {
-        return "insecure"
-    }
 }
 
 struct InsecureTC <: TransportCredentials{

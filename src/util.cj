@@ -11,6 +11,8 @@ package grpc
 from std import collection.*
 from std import math.*
 
+import util.*
+
 /* let member COMPRESSION_NONE type is UInt8 */
 let COMPRESSION_NONE: UInt8 = 0 // no compression
 /* let member COMPRESSION_MADE type is UInt8 */
@@ -103,36 +105,6 @@ func msgHeader(data: ArrayList<Byte>): (ArrayList<Byte>, ArrayList<Byte>) {
     hdr.append(UInt8(s >> 8))
     hdr.append(UInt8(s))
     return (hdr, data)
-}
-
-/*
- * The Function is handleTarget
- *
- * @param target of String
- *
- * @return Type of (String, UInt16)
- */
-func handleTarget(target: String): (String, UInt16) {
-    var ipaddress = target.split('/')[0]
-    var address = ipaddress.split(':')
-    return (address[0].toString(), parseUInt16(address[1].toString()).getOrThrow())
-}
-
-/*
- * The Function is handleData
- *
- * @param hdr of ArrayList<Byte>
- * @param data of ArrayList<Byte>
- *
- * @return Type of StringStream
- */
-func handleData(hdr: ArrayList<Byte>, data: ArrayList<Byte>): ByteArrayStream {
-    var grpcHdr: Array<UInt8> = Array<UInt8>(hdr)
-    var grpcData: Array<UInt8> = Array<UInt8>(data)
-    var ss: ByteArrayStream = ByteArrayStream()
-    ss.write(grpcHdr)
-    ss.write(grpcData)
-    return ss
 }
 
 /*

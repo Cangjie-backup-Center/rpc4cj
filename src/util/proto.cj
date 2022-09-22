@@ -6,7 +6,7 @@
  * @file
  * The file declars the Proto class.
  */
-package grpc
+package util
 
 from protobuf import protobuf.*
 from std import collection.*
@@ -28,5 +28,11 @@ class Proto {
         var q = ArrayList<Byte>()
         m.pack(q)
         return q
+    }
+
+    public static func unmarshal(b: ArrayList<Byte>, m: MessageLite): Unit {
+        // decode
+        m.unpack(b)
+        //m.fromBytes(b)
     }
 }

@@ -73,8 +73,8 @@ interface AuthInfo {
  * @since 0.31.4
  */
 public interface PerRPCCredentials {
-	func getRequestMetadata(uri: ArrayList<String>): (HashMap<String, String>)
-	func requireTransportSecurity(): Bool
+    func getRequestMetadata(uri: ArrayList<String>): (HashMap<String, String>)
+    func requireTransportSecurity(): Bool
 }
 
 struct ProtocolInfo {

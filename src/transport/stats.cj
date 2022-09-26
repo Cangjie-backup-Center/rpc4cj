@@ -1,0 +1,273 @@
+
+package transport
+
+public interface RPCStats {
+    func isRPCStats(): Unit
+    //Indicates whether the statistics are from the client.
+    func isClient(): Bool
+}
+
+/*
+ * Begin contains statistics at the start of an RPC attempt.
+ * FailFast is only valid when starting from the client.
+ */
+public class Begin <: RPCStats {
+
+    //If this Begin comes from the client, the client is true.
+    public var client: Bool = false
+
+    //Is the time the RPC attempt started.
+    public var beginTime: Time = Time.now()
+
+    public var failFast: Bool = false
+
+    //Indicates whether RPC is client streaming RPC.
+    public var isClientStream: Bool = false
+
+    //Indicates whether RPC is server streaming RPC.
+    public var isServerStream: Bool = false
+
+    //Indicates whether this attempt was initiated by transparently retrying previous attempts.
+    public var isTransparentRetryAttempt: Bool = false
+
+    public init(client!: Bool = false,
+                beginTime!: Time = Time.now(),
+                failFast!: Bool = false,
+                isClientStream!: Bool = false,
+                isServerStream!: Bool = false,
+                isTransparentRetryAttempt!: Bool = false){
+        this.client = client
+        this.beginTime = beginTime
+        this.failFast = failFast
+        this.isClientStream = isClientStream
+        this.isServerStream = isServerStream
+        this.isTransparentRetryAttempt = isTransparentRetryAttempt
+    }
+
+    public func isClient(): Bool { return this.client }
+
+    public func isRPCStats() {}
+}
+
+//Contains information about the incoming payload.
+public class InPayload <: RPCStats {
+    public var client: Bool = false
+
+    //The payload is the original type of payload.
+    public var payload: Any
+    //The data is a serialized message payload.
+    public var data: Array<UInt8> = EMPTY_ARRAY_UINT8
+
+    //Length is the length of uncompressed data.
+    public var length: Int64 = 0
+    //The length of the data on the wire (compression, signature, encryption).
+    public var wireLength: Int64 = 0
+
+    //The time the payload was received.
+    public var recvTime: Time = Time.now()
+
+    public init(client!: Bool = false,
+                payload!: Any,
+                data!: Array<UInt8> = EMPTY_ARRAY_UINT8,
+                length!: Int64 = 0,
+                wireLength!: Int64 = 0,
+                recvTime!: Time = Time.now()){
+        this.client = client
+        this.payload = payload
+        this.data = data
+        this.length = length
+        this.wireLength = wireLength
+        this.recvTime = recvTime
+    }
+
+    public func isClient(): Bool { return this.client }
+
+    public func isRPCStats() {}
+}
+
+//Contains statistics when headers are received.
+public class InHeader <: RPCStats {
+
+    //If the InHeader is from the client, the Client is true.
+    public var client: Bool = false
+
+    // WireLength is the wire length of header.
+    public var wireLength: Int64 = 0
+
+    //Is a compression algorithm for RPC.
+    public var compression: String = ""
+
+    //Contains sent header metadata.
+    public var header: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
+
+    /*
+     * The following fields are valid only when the client is true.
+     * FullMethod is the complete RPC method string, that is,/package.service/method.
+     */
+    public var fullMethod: String = ""
+
+    public var remoteAddr: SocketAddress = EMPTY_ADDR
+
+    public var localAddr: SocketAddress = EMPTY_ADDR
+
+    init(client!: Bool = false, wireLength!: Int64 = 0, compression!: String = "",
+            header!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
+            fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
+            localAddr!: SocketAddress = EMPTY_ADDR) {
+        this.client = client
+        this.wireLength = wireLength
+        this.compression = compression
+        this.header = header
+        this.fullMethod = fullMethod
+        this.remoteAddr = remoteAddr
+        this.localAddr = localAddr
+    }
+
+    public func isClient(): Bool {
+        return this.client
+    }
+
+    public func isRPCStats():Unit {}
+}
+
+//Contains statistics when headers are received.
+public class OutHeader <: RPCStats {
+
+    public var client: Bool = false
+    public var compression: String = ""
+    public var header: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
+    public var fullMethod: String = ""
+    public var remoteAddr: SocketAddress = EMPTY_ADDR
+    public var localAddr: SocketAddress = EMPTY_ADDR
+
+    init(client!: Bool = false, compression!: String = "",
+            header!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
+            fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
+            localAddr!: SocketAddress = EMPTY_ADDR) {
+        this.client = client
+        this.compression = compression
+        this.header = header
+        this.fullMethod = fullMethod
+        this.remoteAddr = remoteAddr
+        this.localAddr = localAddr
+    }
+
+    public func isClient(): Bool {
+        return this.client
+    }
+
+    public func isRPCStats():Unit {}
+}
+
+//Contains information about outgoing payloads.
+public class OutPayload <: RPCStats {
+
+    public var client: Bool
+
+    //The payload is the original type of payload.
+    public var payload: Any
+
+    //The data is a serialized message payload.
+    public var data: Array<UInt8>
+    public var length: Int64 = 0
+    public var wireLength: Int64 = 0
+    public var sentTime: Time = Time.now()
+
+    public init(client!: Bool = false,
+            payload!: Any,
+            data!: Array<UInt8> = EMPTY_ARRAY_UINT8,
+            length!: Int64 = 0,
+            wireLength!: Int64 = 0,
+            sentTime!: Time = Time.now()
+    ) {
+        this.client = client
+        this.payload = payload
+        this.data = data
+        this.length = length
+        this.wireLength = wireLength
+        this.sentTime = sentTime
+    }
+
+    public func isClient(): Bool {
+        return this.client
+    }
+
+    public func isRPCStats():Unit {}
+}
+
+//Contains statistics when sending trailers.
+public class OutTrailer <: RPCStats {
+    public var client: Bool
+    public var wireLength: Int64
+    public var trailer: HashMap<String, Array<String>>
+
+    init(client!: Bool = false, wireLength!: Int64 = 0,
+            trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>()) {
+        this.client = client
+        this.wireLength = wireLength
+        this.trailer = trailer
+    }
+
+    public func isClient(): Bool {
+        return this.client
+    }
+
+    public func isRPCStats():Unit {}
+}
+
+//contains statistics at the end of the RPC.
+public class End <: RPCStats {
+
+    public var client: Bool = false
+    public var beginTime: Time = Time.now()
+    public var endTime: Time = Time.now()
+    public var trailer: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
+
+    public var error: GrpcError = NULL_ERR
+
+    public init(client!: Bool = false,
+                beginTime!: Time = Time.now(),
+                endTime!: Time = Time.now(),
+                trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
+                error!: GrpcError = NULL_ERR){
+        this.client = client
+        this.beginTime = beginTime
+        this.endTime = endTime
+        this.trailer = trailer
+        this.error = error
+    }
+
+    public func isClient(): Bool {
+        return this.client
+    }
+
+    public func isRPCStats() {}
+}
+
+//Contains statistics about connections.
+public interface ConnStats {
+    func isConnStats(): Unit
+    func isClient(): Bool
+}
+
+//Contains the status when the connection was established.
+public class ConnBegin <: ConnStats {
+
+    public var client: Bool = false
+    public func isClient(): Bool {
+        return this.client
+    }
+
+    public func isConnStats(): Unit {}
+}
+
+//Contains the state at the end of the connection.
+public class ConnEnd <: ConnStats {
+    public var client: Bool = false
+
+    public func isClient(): Bool {
+        return this.client
+    }
+
+    public func isConnStats(): Unit {}
+}

@@ -59,8 +59,10 @@ public func putByteArray(buf: Array<Byte>, src: Array<Byte>, index: Int64): Unit
     return
 }
 
-//Check whether hdr belongs to HTTP2 header reserved by gRPC protocol.
-//Any other headers are classified as user specified metadata.
+/*
+ * Check whether hdr belongs to HTTP2 header reserved by gRPC protocol.
+ * Any other headers are classified as user specified metadata.
+ */
 public func isReservedHeader(hdr: String): Bool {
     if (!hdr.isEmpty() && hdr[0] == ':') {
         return true
@@ -73,8 +75,10 @@ public func isReservedHeader(hdr: String): Bool {
             hdr.equals("grpc-status") ||
             hdr.equals("grpc-timeout") ||
             hdr.equals("grpc-status-details-bin") ||
-            //The previous rpc attempts of grpc and retries of grpc to push back the ms are deliberately excluded.
-            //They are "reserved", but their APIs work through metadata on purpose.
+            /*
+             * The previous rpc attempts of grpc and retries of grpc to push back the ms are deliberately excluded.
+             * They are "reserved", but their APIs work through metadata on purpose.
+             */
             hdr.equals("te")) {
         return true
     } else {

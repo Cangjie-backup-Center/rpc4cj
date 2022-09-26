@@ -90,7 +90,8 @@ var acceptRanges: Array<AcceptRange> = [
  * It is similar to DecodeRun, but its input is a string. If s is null, it returns (RuneError, 0).
  * Otherwise, if the encoding is invalid, it returns (RuneError, 1).
  * For the correct non empty UTF-8, both results are impossible.
- * If the encoded UTF-8 is incorrect, the encoded character is out of range, or it is not the shortest UTF-8 encoding of the value, then the encoding is invalid.
+ * If the encoded UTF-8 is incorrect, the encoded character is out of range,
+ * or it is not the shortest UTF-8 encoding of the value, then the encoding is invalid.
  * No additional validation is performed.
  */
 public func decodeRuneInString(str: String): (Int32, Int64) {

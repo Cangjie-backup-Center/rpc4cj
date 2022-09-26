@@ -41,8 +41,11 @@ public class ServerParameters {
      */
     public var maxConnectionAge: Duration = EMPTY_TIME
 
-    //It is an addition period after MaxConnectionAge. After this period, the connection will be forced to close.
-    //The current default is infinity.
+    /*
+     * It is an addition period after MaxConnectionAge.
+     * After this period, the connection will be forced to close.
+     * The current default is infinity.
+     */
     public var maxConnectionAgeGrace: Duration = EMPTY_TIME
 
     /*

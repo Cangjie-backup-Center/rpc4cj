@@ -63,28 +63,6 @@ class ClientTransport {
     }
 }
 
-/*
- * The class is WriteQuota
- * @author chenshushen
- * @since 0.30.4
- */
-class WriteQuota {
-    /* var member quota type is Int32 */
-    var quota: Int32
-    /* var member ch type is Int32 */
-    var ch: Int32 = 0
-    /* var member done type is Int32 */
-    var done: Int32 = 0
-
-    /**
-     * The Function is init constructor
-     *
-     * @param quota of Int32
-     */
-    public init(quota: Int32) {
-        this.quota = quota
-    }
-}
 
 /*
  * The class is ConnectOptions

@@ -111,8 +111,10 @@ public var hTTPStatusConvTab: HashMap<Int64, UInt32> = HashMap<Int64, UInt32>([
     (HttpStatusCode.STATUS_GATEWAY_TIMEOUT, Unavailable)
 ])
 
-
-//Generates a full content type using the given subtype. ContentSubtype is assumed to be lowercase
+/*
+ * Generates a full content type using the given subtype.
+ * ContentSubtype is assumed to be lowercase.
+ */
 public func contentType(contentSubtype: String): String {
     if (contentSubtype.isEmpty()) {
         return baseContentType

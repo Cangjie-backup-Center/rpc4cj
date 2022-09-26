@@ -8,8 +8,22 @@
  */
 package grpc
 
-from std import collection.*
 from protobuf import protobuf.*
+
+from std import time.*
+from std import socket.*
+from std import math.*
+from net import tls.*
+from net import http.*
+from std import sync.*
+from std import collection.*
+from compress import zlib.*
+
+from http2 import frame.*
+from http2 import buffer.*
+from http2 import hpack.*
+from http2 import http.*
+from http2 import proto.*
 
 /**
  * The interface is Stream

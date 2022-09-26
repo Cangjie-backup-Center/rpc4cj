@@ -1,0 +1,53 @@
+
+package transport
+
+//add arbitrary data to ping so that its ack can be recognized.
+var bdpPing: Ping = Ping(data: [2, 4, 16, 16, 9, 14, 7, 7])
+
+class BdpEstimator {
+
+    //Time of sending ping.
+    protected var sentAt: Time = Time.now()
+    protected let mu: ReentrantMutex = ReentrantMutex()
+    protected var bdp: UInt32 = 0
+
+    //The number of bytes received in a measurement cycle.
+    protected var sample: UInt32 = 0
+
+    //The maximum bandwidth recorded so far (bytes/second).
+    protected var bwMax: Float64 = 0.0
+    //To track the start of a new measurement cycle.
+    protected var isSent: Bool = false
+
+    //Callback to update the window size.
+    protected var updateFlowControl: (UInt32) -> Unit = defaultUInt32ToUnit
+    //Number of samples collected so far.
+    protected var sampleCount: UInt64 = 0
+
+    //Round trip time (seconds)
+    protected var rtt: Float64 = 0.0
+    protected var isNone: Bool = false
+
+    public init() {
+        this.isNone = true
+    }
+
+    public init(updateFlowControl: (UInt32) -> Unit) {
+        this.updateFlowControl = updateFlowControl
+    }
+
+    public func isNull(): Bool {
+        return this.isNone
+    }
+
+    /*
+     * Register the time of sending the bdp ping, so as to calculate the network rtt when receiving its ack.
+     * When BDP is written on the line, it is called (by the controller).
+     */
+    func timesnap(d: Array<UInt8>): Unit {
+        if (bdpPing.data != d) {
+            return
+        }
+        this.sentAt = Time.now()
+    }
+}

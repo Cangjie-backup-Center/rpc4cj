@@ -8,81 +8,13 @@
  */
 package grpc
 
-from protobuf import protobuf.*
-
-from std import time.*
-from std import socket.*
-from std import math.*
-from net import tls.*
-from net import http.*
-from std import sync.*
-from std import collection.*
-from compress import zlib.*
-
-from http2 import frame.*
-from http2 import buffer.*
-from http2 import hpack.*
-from http2 import http.*
-from http2 import proto.*
-
-/**
- * The interface is Stream
- * @author chenshushen
- * @since 0.30.4
- */
-public interface Stream  {
-    /*
-     * The Function is sendMsg
-     *
-     * @param m of Any
-     *
-     * @return Type of ArrayList<UInt8>
-     */
-    func sendMsg(m: Any): ArrayList<UInt8>
-
-    /*
-     * The Function is recvMsg
-     *
-     * @param output of Any
-     * @param data of ArrayList<UInt8>
-     *
-     * @return Type of Unit
-     */
-    func recvMsg(output: Any, data: ArrayList<UInt8>): Unit
-}
-
-/*
- * The class is StreamDesc
- * @author chenshushen
- * @since 0.30.4
- */
-class StreamDesc {
-    /* var member streamName type is String */
-    var streamName: String = ""
-
-    /* var member serverStreams type is Bool */
-    var serverStreams: Bool
-    /* var member clientStreams type is Bool */
-    var clientStreams: Bool
-
-    /*
-     * The Function is init constructor
-     *
-     * @param serverStreams of Bool
-     * @param clientStreams of Bool
-     */
-    init (serverStreams: Bool, clientStreams: Bool) {
-        this.serverStreams = serverStreams
-        this.clientStreams = clientStreams
-    }
-}
 
 /**
  * The class is ClientStream inherited from Stream
  * @author chenshushen
  * @since 0.30.4
  */
-public class ClientStream <: Stream{
+public class ClientStream <: GrpcStream {
     /* var member cc type is ClientConn */
     private var cc: ClientConn
     /* var member method type is String */
@@ -182,6 +114,6 @@ class ClientStreamAttempt {
      * @return Type of ArrayList<UInt8>
      */
     func sendMsg(target: String, method: String, hdr: ArrayList<Byte>, payload: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8>{
-        return t.Write(target + method, hdr, data)
+        return t.write(target + method, hdr, data)
     }
 }

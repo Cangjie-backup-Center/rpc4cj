@@ -8,10 +8,29 @@
  */
 package grpc
 
-from std import collection.*
+from std import time.*
+from std import io.*
+from std import socket.*
 from std import math.*
+from net import tls.*
+from net import http.*
+from std import sync.*
+from std import collection.*
+from std import random.*
+from compress import zlib.*
 
+from protobuf import protobuf.*
+
+from http2 import frame.*
+from http2 import buffer.*
+from http2 import hpack.*
+from http2 import http.*
+from http2 import proto.*
+
+import exceptions.*
 import util.*
+import transport.*
+import buffer.*
 
 /* let member COMPRESSION_NONE type is UInt8 */
 let COMPRESSION_NONE: UInt8 = 0 // no compression
@@ -21,7 +40,6 @@ let COMPRESSION_MADE: UInt8 = 1 // compressed
 let PAYLOAD_LEN: UInt32 = 1
 /* let member SIZE_LEN type is UInt32 */
 let SIZE_LEN: UInt32    = 4
-
 
 /*
  * The class is CallInfo

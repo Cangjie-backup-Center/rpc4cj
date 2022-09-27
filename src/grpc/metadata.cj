@@ -7,7 +7,7 @@
  * The file declars the MetaData class.
  */
 package grpc
-from std import io.*
+
 
 /**
  * The class is MetaData

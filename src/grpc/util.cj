@@ -21,8 +21,7 @@ let COMPRESSION_MADE: UInt8 = 1 // compressed
 let PAYLOAD_LEN: UInt32 = 1
 /* let member SIZE_LEN type is UInt32 */
 let SIZE_LEN: UInt32    = 4
-/* let member HEADER_LEN type is UInt32 */
-let HEADER_LEN: UInt32  = PAYLOAD_LEN + SIZE_LEN
+
 
 /*
  * The class is CallInfo

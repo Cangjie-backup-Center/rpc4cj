@@ -174,11 +174,11 @@ public class OutPayload <: RPCStats {
     public var sentTime: Time = Time.now()
 
     public init(client!: Bool = false,
-            payload!: Any,
-            data!: Array<UInt8> = EMPTY_ARRAY_UINT8,
-            length!: Int64 = 0,
-            wireLength!: Int64 = 0,
-            sentTime!: Time = Time.now()
+                payload!: Any,
+                data!: Array<UInt8> = EMPTY_ARRAY_UINT8,
+                length!: Int64 = 0,
+                wireLength!: Int64 = 0,
+                sentTime!: Time = Time.now()
     ) {
         this.client = client
         this.payload = payload
@@ -186,6 +186,17 @@ public class OutPayload <: RPCStats {
         this.length = length
         this.wireLength = wireLength
         this.sentTime = sentTime
+    }
+
+    public static func getOutPayload(client: Bool, msg: Any, data: Array<UInt8>, payload: Array<UInt8>, t: Time): OutPayload {
+        return OutPayload(
+            client:     client,
+            payload:    msg,
+            data:       data,
+            length:     data.size,
+            wireLength: payload.size + Int64(HEADER_LEN),
+            sentTime:   t
+        )
     }
 
     public func isClient(): Bool {

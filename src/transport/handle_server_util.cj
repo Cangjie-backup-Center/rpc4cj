@@ -9,20 +9,20 @@ package transport
  *    - an error from the status package
  */
 func mapRecvMsgError(err: GrpcError): GrpcError {
-	let flagEOF: Bool = err is EOFError
-	let flagUEOF: Bool = err is ErrUnexpectedEOF
-	if (flagEOF || flagUEOF) {
-		return err
-	}
-	let flagSError: Bool = err is StreamError
-	if (flagSError) {
-		if (http2ErrConvTab.contains(err.code)) {
-			let code: UInt32 = http2ErrConvTab[err.code]
-			return GrpcError(code, err.msg)
-		}
-	}
-	if (err.msg.contains("body closed by handler")) {
-		return GrpcError(Canceled, err.getError())
-	}
-	return ConnectionError(err.msg, true, err)
+    let flagEOF: Bool = err is EOFError
+    let flagUEOF: Bool = err is ErrUnexpectedEOF
+    if (flagEOF || flagUEOF) {
+        return err
+    }
+    let flagSError: Bool = err is StreamError
+    if (flagSError) {
+        if (http2ErrConvTab.contains(err.code)) {
+            let code: UInt32 = http2ErrConvTab[err.code]
+            return GrpcError(code, err.msg)
+        }
+    }
+    if (err.msg.contains("body closed by handler")) {
+        return GrpcError(Canceled, err.getError())
+    }
+    return ConnectionError(err.msg, true, err)
 }

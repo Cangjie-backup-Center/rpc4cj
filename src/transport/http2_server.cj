@@ -127,7 +127,7 @@ public class Http2Server <: ServerTransport {
      * For a special case, the underlying conn is closed before reading the client foreword, and it returns a nil transfer and a NIR error.
      */
     public static func newServerTransport(conn: GRPCConnSocket, config: ServerConfig): (Option<ServerTransport>, GrpcError) {
-        let (framers, loopy, t, errS): (Framer, LoopyWriter, Http2Server, GrpcError) = newServerTransportStart(conn, config)
+        let (framer, loopy, t, errS): (Framer, LoopyWriter, Http2Server, GrpcError) = newServerTransportStart(conn, config)
         if (!errS.isNull()) {
             return (None, errS)
         }

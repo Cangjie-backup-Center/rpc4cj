@@ -8,9 +8,6 @@
  */
 package grpc
 
-from std import random.*
-from std import time.*
-
 
 /* var member randMu type is ReentrantMutex */
 var randMu: ReentrantMutex = ReentrantMutex()

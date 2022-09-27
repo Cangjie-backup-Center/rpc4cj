@@ -1,0 +1,189 @@
+
+package grpc
+
+//Implement server-side flow.
+public class ServerStream <: Stream {
+
+    protected var stss: ServerTransport
+    protected var stream: Stream = Stream(isNone: true)//transport.cj中
+    protected var parser: Parser = Parser()
+
+    protected var codec: BaseCodec = BaseCodec()
+
+    //We only have one compression of zlib library, so cp/dc is not applicable, and comp/dcomp is always used
+    //TODO: Do you want to change it to an incoming compression and decompression tool?
+
+    protected var maxReceiveMessageSize: Int64 = 0
+    protected var maxSendMessageSize: Int64 = 0
+
+    protected var statsHandler: Array<GrpcHandler> = Array<GrpcHandler>()
+
+    protected let muLock: ReentrantMutex = ReentrantMutex()
+
+    init(stss!: ServerTransport,
+            stream!: Stream = Stream(isNone: true),
+            parser!: Parser = Parser(),
+            codec!: BaseCodec = BaseCodec(),
+            maxReceiveMessageSize!: Int64 = 0,
+            maxSendMessageSize!: Int64 = 0,
+            statsHandler!: Array<GrpcHandler> = Array<GrpcHandler>()
+            ) {
+        super()
+        this.stss = stss
+        this.stream = stream
+        this.parser = parser
+        this.codec = codec
+        this.maxReceiveMessageSize = maxReceiveMessageSize
+        this.maxSendMessageSize = maxSendMessageSize
+        this.statsHandler = statsHandler
+    }
+
+    /*
+     * Set header metadata. It can be called multiple times.
+     * When called multiple times, all provided metadata will be merged.
+     *
+     *  All the metadata will be sent out when one of the following happens:
+     *   - ServerStream.SendHeader() is called;
+     *   - The first response is sent out;
+     *   - An RPC status is sent out (error or success).
+     */
+    public override func setHeader(md: HashMap<String, Array<String>>): GrpcError {
+        if (md.size == 0) {
+            return NULL_ERR
+        }
+        let err: String = validate(md)
+        if (!err.isEmpty()) {
+            return GrpcError(insideInternal, err)
+        }
+        return this.stream.setHeader(md)
+    }
+
+    /*
+     * Send header metadata.
+     * The supplied md and headers set by SetHeader() will be sent.
+     * If called multiple times, it will fail.
+     */
+    public override func sendHeader(md: HashMap<String, Array<String>>): GrpcError {
+        var str: String = validate(md)
+        if (!str.isEmpty()) {
+            return GrpcError(insideInternal, str)
+        }
+        return this.stss.writeHeader(this.stream, md)
+    }
+
+    /*
+     * Sets the tail metadata that will be sent with RPC status.
+     * When called multiple times, all provided metadata will be merged.
+     */
+    public override func setTrailer(md: HashMap<String, Array<String>>): GrpcError {
+        if (md.size == 0) {
+            return NULL_ERR
+        }
+        this.stream.setTrailer(md)
+        return NULL_ERR
+    }
+    
+    /*
+     * Send a message. When an error occurs, SendMsg aborts the flow and returns an error directly.
+     *  SendMsg blocks until:
+     *    - There is sufficient flow control to schedule m with the transport, or
+     *    - The stream is done, or
+     *    - The stream breaks.
+     * SendMsg will not wait until the client receives the message.
+     * Closing the flow prematurely can result in message loss.
+     *
+     * It is safe for a goroutine to call SendMsg and another goroutine to call RecVMS on the same stream at the same time,
+     * However, it is not safe to call SendMsg on the same class in different goroutines.
+     */
+    public func sendMsg(m: Any): GrpcError {
+        var err: GrpcError = NULL_ERR
+        func sendMsgInside() {
+            if (!err.isNull() && !(err is EOFError)) {
+                this.stss.writeStatus(this.stream, err)
+            }
+            if (isOn() && err.isNull()) {
+                this.stss.incrMsgSent()
+            }
+        }
+
+        //We only have one compression of zlib library, which is not applicable to cp/dc or comp/dcomp
+        let (hdr, payload, data, errPM): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>, GrpcError)= prepareMsg(m, this.codec)
+        if (!errPM.isNull()) {
+            sendMsgInside()
+            return errPM
+        }
+
+        if (payload.size > this.maxSendMessageSize) {
+            sendMsgInside()
+            return GrpcError(ResourceExhausted, "trying to send message larger than max (${payload.size} vs. ${this.maxSendMessageSize})")
+        }
+        err = this.stss.write(this.stream, Array<UInt8>(hdr), Array<UInt8>(payload), false)
+        if (!err.isNull()) {
+            sendMsgInside()
+            return toRPCErr(err)
+        }
+        if (this.statsHandler.size != 0) {
+            for (sh in this.statsHandler) {
+                sh.handleRPC(getOutPayload(false, m, Array<UInt8>(data), Array<UInt8>(payload), Time.now()))
+            }
+        }
+        sendMsgInside()
+        return NULL_ERR
+    }
+
+    /*
+     * Block until it receives the message in m or the flow is completed.
+     * When the client executes CloseSend, it returns io EOF.
+     * For any non EOF error, the stream will be aborted and the error contains RPC state.
+     * It is safe for one goroutine to call SendMsg and another goroutine to call RecVMs on the same stream at the same time,
+     * but it is not safe for different goroutines to call RECVMs on the same stream.
+     */
+    public func recvMsg(m: Any): GrpcError {
+        var err: GrpcError = NULL_ERR
+        func recvMsgInside() {
+            if (!err.isNull() && !(err is EOFError)) {
+                this.stss.writeStatus(this.stream, err)
+                /*
+                 * A non user specified status was sent. This should be an error condition (possibly cancelled on the server side).
+                 * There is no specific handling right now.
+                 * The user will return the final status from the service handler, and we will log the error.
+                 * This behavior is similar to an interceptor.
+                 */
+            }
+            if (isOn() && err.isNull()) {
+                this.stss.incrMsgSent()
+            }
+        }
+        var payInfo: PayloadInfo = PayloadInfo()
+        if (this.statsHandler.size != 0) {
+            payInfo = PayloadInfo(0)
+        }
+
+        err = recv(this.parser, this.codec, this.stream, m, this.maxReceiveMessageSize, payInfo)
+        if (!err.isNull()) {
+            if (err is EOFError) {
+                recvMsgInside()
+                return err
+            }
+            if (err is ErrUnexpectedEOF) {
+                err = GrpcError(insideInternal, err.msg)
+            }
+            recvMsgInside()
+            return toRPCErr(err)
+        }
+        if (this.statsHandler.size != 0) {
+            for (sh in this.statsHandler) {
+                sh.handleRPC(InPayload(
+                    payload:    m,
+                    data:       payInfo.uncompressedBytes,
+                    length:     payInfo.uncompressedBytes.size,
+                    wireLength: payInfo.wireLength + headerLen,
+                    recvTime:   Time.now()
+                ))
+            }
+        }
+        recvMsgInside()
+        return NULL_ERR
+    }
+
+}

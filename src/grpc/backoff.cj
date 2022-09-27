@@ -8,8 +8,6 @@
  */
 package grpc
 
-from std import time.Duration
-from std import random.*
 
 /**
  * The class is BackoffConfig

@@ -127,7 +127,7 @@ public class Http2Server <: ServerTransport {
      * For a special case, the underlying conn is closed before reading the client foreword, and it returns a nil transfer and a NIR error.
      */
     public static func newServerTransport(conn: GRPCConnSocket, config: ServerConfig): (Option<ServerTransport>, GrpcError) {
-        let (framer, loopy, t, errS): (Framer, LoopyWriter, Http2Server, GrpcError) = newServerTransportStart(conn, config)
+        let (framers, loopy, t, errS): (Framer, LoopyWriter, Http2Server, GrpcError) = newServerTransportStart(conn, config)
         if (!errS.isNull()) {
             return (None, errS)
         }
@@ -169,6 +169,7 @@ public class Http2Server <: ServerTransport {
             errClose()
             return (None, ConnectionError("transport: http2Server.HandleStreams saw invalid preface type ${frame.getType()} from client", false, NULL_ERR))
         }
+
         newServerTransportEnd(t, frame)
         errClose()
         return (Option<ServerTransport>.Some(t), NULL_ERR)
@@ -205,6 +206,7 @@ public class Http2Server <: ServerTransport {
         }
 
         let (dynamicWindow, iwz, icwz): (Bool, Int32, Int32) = newServerTransportSettings(settings, config)
+
         let (arr, errWS): (Array<UInt8>, GrpcError) = framer.writeSettings(settings)
 
         if (!errWS.isNull()) {
@@ -320,6 +322,7 @@ public class Http2Server <: ServerTransport {
         if (!err.isNull()) {
             return (false, err)
         }
+
         let (arrp, errp): (Array<UInt8>, GrpcError) = this.framer.writePing(false, goAwayPing.data)
         if (!errp.isNull()) {
             return (false, errp)
@@ -515,6 +518,7 @@ public class Http2Server <: ServerTransport {
                 this.pingStrikes++
             }
         }
+
         if (Int64(this.pingStrikes) > maxPingStrikes) {
             let ga: GoAway = GoAway(
                 code: ErrCodeEnhanceYourCalm,
@@ -561,11 +565,13 @@ public class Http2Server <: ServerTransport {
 
             var mdata: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
             let (isGRPC, httpMethod, headerError, timeoutSet, timeout): (Bool, String, Bool, Bool, Duration) = this.operateHeadersFor(s, mdata, frame)
+
             let notReturn: Bool = this.operateHeadersCentre(httpMethod, headerError, timeoutSet, timeout, isGRPC, streamID, s, mdata, frame)
             if (!notReturn) {
                 return notReturn
             }
             this.operateHeadersEnd(s, mdata, frame)
+
             handle(s)
             return false
         }
@@ -576,6 +582,7 @@ public class Http2Server <: ServerTransport {
         var isGRPC: Bool = false
         var httpMethod: String = ""
         var headerError: Bool = false
+
         var timeoutSet: Bool = false
         var timeout: Duration = Duration.nanosecond()
         for (hf in frame.fields) {
@@ -736,6 +743,7 @@ public class Http2Server <: ServerTransport {
             sh.handleRPC(inHeader)
         }
         s.wq = WriteQuota(Int32(defaultWriteQuota))
+
         let rs: RegisterStream = RegisterStream(streamID: s.id, wq: s.wq)
         this.controlBuf.put(rs)
     }
@@ -831,6 +839,7 @@ public class Http2Server <: ServerTransport {
                 onWrite:   this.setResetPingStrikes
             )
         }
+
         let (success, err): (Bool, GrpcError) = this.controlBuf.execute(this.checkForHeaderListSize, trailingHeader)
         if (!success) {
             if (!err.isNull()) {
@@ -839,6 +848,7 @@ public class Http2Server <: ServerTransport {
             this.closeStream(s, true, ErrCodeInternal, false)
             return ErrHeaderListSizeLimitViolation
         }
+
         let rst: Bool = s.getState() == streamActive
         this.finishStream(s, rst, ErrCodeNo, trailingHeader, true)
         for (sh in this.stats) {
@@ -850,8 +860,10 @@ public class Http2Server <: ServerTransport {
     protected func writeHeaderLocked(s: Stream): GrpcError {
         let headerFields: ArrayList<HeaderField> = ArrayList<HeaderField>()
         headerFields.append(HeaderField(":status", "200"))
+
         let ctValue: String = contentType(s.contentSubtype)
         headerFields.append(HeaderField("content-type", ctValue))
+
         if (!s.sendCompress.isEmpty()) {
             headerFields.append(HeaderField("grpc-encoding", s.sendCompress))
         }

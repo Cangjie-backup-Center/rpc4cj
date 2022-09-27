@@ -50,15 +50,11 @@ public class Http2Client {
             throw Exception("receive errer")
         }
         if (!resp.datas.isEmpty()) {
-            var ss = resp.body as ByteArrayStream
-            var data = ArrayList<UInt8>(ss.getOrThrow().readToEnd())
+            var data = resp.datas[0].getData()[0].getBuf()
             var dataSize = UInt32(data[1]) << 24
             dataSize += UInt32(data[2]) << 16
             dataSize += UInt32(data[3]) << 8
             dataSize += UInt32(data[4])
-            if (Int64(dataSize) + 5 > data.size) {
-                throw Exception("data size error, data size should be ${dataSize} but receive ${data.size}")
-            }
             return data[5..5+Int64(dataSize)]
         }
         return ArrayList<UInt8>()

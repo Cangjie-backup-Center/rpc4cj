@@ -28,6 +28,9 @@ public func defaultAnyToAnyAndGrpcError(any: Any): (Any, GrpcError) {
     return (-1, NULL_ERR)
 }
 
+/* let member HEADER_LEN type is UInt32 */
+public let HEADER_LEN: UInt32  = 5
+
 public let EMPTY_MD: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
 
 public let baseContentType: String = "application/grpc"

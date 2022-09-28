@@ -1,0 +1,142 @@
+package grpc
+
+
+let ErrCodeInternal: UInt32 = 0x2
+
+let defaultServerMaxReceiveMessageSize: Int64 = 1024 * 1024 * 4
+let defaultServerMaxSendMessageSize: Int64 = Int64(Int32.Max)
+let defaultWriteBufSize: Int64 = 32 * 1024
+let defaultReadBufSize: Int64 = 32 * 1024
+
+let DEFAULT_ANY: Any = 0
+
+let listenerAddressForServeHTTP: String = "listenerAddressForServeHTTP"
+
+
+//Represents the method specification of the RPC service.
+public class MethodDesc {
+    public var methodName: String
+    public var handler: (Any, (Any) -> GrpcError, ?UnaryServerInterceptor) -> (Any, GrpcError)
+
+    public init(methodName!: String = "", handler!: (Any, (Any) -> GrpcError, ?UnaryServerInterceptor) -> (Any, GrpcError)) {
+        this.methodName = methodName
+        this.handler = handler
+    }
+}
+
+//Represents the specification of an RPC service.
+public class ServiceDesc {
+    public var serviceName: String = ""
+
+    /*
+     * Pointer to the service interface.
+     * It is used to check whether the implementation provided by the user meets the interface requirements.
+     */
+    public var handlerType: Any
+    public var methods: Array<MethodDesc>
+    public var streams: Array<StreamDesc>
+    public var metadata: Any
+
+    public init(serviceName!: String = "",
+                handlerType!: Any,
+                methods!: Array<MethodDesc> = Array<MethodDesc>(),
+                streams!: Array<StreamDesc> = Array<StreamDesc>(),
+                metadata!: Any){
+        this.serviceName = serviceName
+        this.handlerType = handlerType
+        this.methods = methods
+        this.streams = streams
+        this.metadata = metadata
+    }
+}
+
+//Contains information about RPC, including its method name and type.
+public class MethodInfo {
+    //The name is only the method name and does not contain the service name or package name.
+    public var name: String
+
+    //Indicates whether RPC is client streaming RPC.
+    public var isClientStream: Bool
+
+    //Indicates whether RPC is server streaming RPC.
+    public var isServerStream: Bool
+
+    init(name!: String = "", isClientStream!: Bool = false, isServerStream!: Bool = false) {
+        this.name = name
+        this.isClientStream = isClientStream
+        this.isServerStream = isServerStream
+    }
+}
+
+//Contains the service's unary RPC method information, streaming RPC method information, and metadata.
+public class ServiceInfo {
+    public var methods: Array<MethodInfo>
+
+    //Metadata is the metadata specified in ServiceDesc when registering a service.
+    public var metadata: Any
+
+    public init(methods!: Array<MethodInfo> = Array<MethodInfo>(), metadata!: Any) {
+        this.methods = methods
+        this.metadata = metadata
+    }
+}
+
+/*
+ * Package information about the service.
+ * It is very similar to ServiceDesc and is built for internal purposes.
+ */
+public class ServiceInfoInside {
+
+    //Contains implementations of methods in this service.
+    protected var serviceImpl: Any
+    protected var methods: HashMap<String, MethodDesc>
+    protected var streams: HashMap<String, StreamDesc>
+    protected var mdata: Any
+    protected var isNone: Bool = false
+
+    public init(serviceImpl!: Any = DEFAULT_ANY,
+            methods!: HashMap<String, MethodDesc> = HashMap<String, MethodDesc>(),
+            streams!: HashMap<String, StreamDesc> = HashMap<String, StreamDesc>(),
+            mdata!: Any = DEFAULT_ANY,
+            isNone!: Bool = false){
+        this.serviceImpl = serviceImpl
+        this.methods = methods
+        this.streams = streams
+        this.mdata = mdata
+        this.isNone = isNone
+    }
+
+    public func isNull(): Bool {
+        return this.isNone
+    }
+}
+
+
+class State {
+    protected var index: Int64 = 0
+    protected var nextUnary: (Any) -> (Any, GrpcError) = defaultAnyToAnyAndGrpcError
+    protected var nextStream: (Any, ServerStream) -> (GrpcError) = defaultAnyAndServerStreamToGrpcError
+
+    init(){}
+
+    init(index: Int64, nextUnary: (Any) -> (Any, GrpcError), nextStream: (Any, ServerStream) -> (GrpcError)){
+        this.index = index
+        this.nextUnary = nextUnary
+        this.nextStream = nextStream
+    }
+}
+
+class ServerWorkerData {
+    protected var st: ServerTransport
+    protected var stream: Stream
+
+    init(st: ServerTransport, stream: Stream){
+        this.st = st
+        this.stream = stream
+    }
+
+    func close(): Unit {
+        this.st.close()
+    }
+}
+

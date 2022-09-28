@@ -24,7 +24,7 @@ public class Http2Client {
      *
      * @return Type of ArrayList<UInt8>
      */
-    public func Write(target: String, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
+    public func write(target: String, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
         let (ip, port) = handleTarget(target)
         let socket: Socket = Socket(TCP, ip, port)
         socket.connect()
@@ -52,8 +52,6 @@ public class Http2Client {
         if (!resp.datas.isEmpty()) {
             var ss = resp.body as ByteArrayStream
             var data = ArrayList<UInt8>(ss.getOrThrow().readToEnd())
-            println("data.size = ${data.size}")
-            println("data = ${data}")
             var dataSize = UInt32(data[1]) << 24
             dataSize += UInt32(data[2]) << 16
             dataSize += UInt32(data[3]) << 8

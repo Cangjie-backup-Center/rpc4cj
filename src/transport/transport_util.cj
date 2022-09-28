@@ -212,10 +212,6 @@ public open class Stream <: InputStream {
 
     public var hasUnsavedDataFrame: Bool = false
 
-    public init(isNone: Bool) {
-        this.isNone = true
-    }
-
     public init(id!: UInt32 = 0,
                 method! : String = "",
                 recvCompress! : String = "",
@@ -248,14 +244,6 @@ public open class Stream <: InputStream {
         }
         let num: Int64 = this.trReader.read(data)
         return num
-    }
-
-    public func getReadLength(): Int64 {
-        var sum: Int64 = 0
-        for (rm in this.buf.backlog) {
-            sum += rm.buffer.length
-        }
-        return sum
     }
 
     public prop let length: Int64 {

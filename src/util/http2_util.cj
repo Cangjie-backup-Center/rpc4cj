@@ -91,7 +91,10 @@ public func handleContentSubtype(contentType: String): (String, Bool) {
     }
 }
 
-func clearHeadAndTailControlCharacters(contentType: String): String {
+public func clearHeadAndTailControlCharacters(contentType: String): String {
+    if (!hasNotPrintable(contentType)) {
+        return contentType
+    }
     var arr: Array<UInt8> = contentType.toUtf8Array()
     var res: ArrayList<UInt8> = ArrayList<UInt8>()
     for(i in arr) {
@@ -103,6 +106,16 @@ func clearHeadAndTailControlCharacters(contentType: String): String {
         return contentType
     }
     return String.fromUtf8(Array<UInt8>(res))
+}
+
+//If msg contains any characters not in 0x20-0x7E(32-126)/(' ' - '`'), return true
+public func hasNotPrintable(msg: String): Bool {
+    for (c in msg) {
+        if (c < ' ' || c > '`') {
+            return true
+        }
+    }
+    return false
 }
 
 public func appendHashMapValue(map: HashMap<String, Array<String>>, name: String, value: String): Unit {

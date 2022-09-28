@@ -110,7 +110,7 @@ public class InHeader <: RPCStats {
 
     public var localAddr: SocketAddress = EMPTY_ADDR
 
-    init(client!: Bool = false, wireLength!: Int64 = 0, compression!: String = "",
+    public init(client!: Bool = false, wireLength!: Int64 = 0, compression!: String = "",
             header!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
             fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
             localAddr!: SocketAddress = EMPTY_ADDR) {
@@ -140,7 +140,7 @@ public class OutHeader <: RPCStats {
     public var remoteAddr: SocketAddress = EMPTY_ADDR
     public var localAddr: SocketAddress = EMPTY_ADDR
 
-    init(client!: Bool = false, compression!: String = "",
+    public init(client!: Bool = false, compression!: String = "",
             header!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
             fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
             localAddr!: SocketAddress = EMPTY_ADDR) {
@@ -212,7 +212,7 @@ public class OutTrailer <: RPCStats {
     public var wireLength: Int64
     public var trailer: HashMap<String, Array<String>>
 
-    init(client!: Bool = false, wireLength!: Int64 = 0,
+    public init(client!: Bool = false, wireLength!: Int64 = 0,
             trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>()) {
         this.client = client
         this.wireLength = wireLength

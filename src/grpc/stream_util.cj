@@ -29,12 +29,78 @@ public func validate(md: HashMap<String, Array<String>>): String {
     return ""
 }
 
-//If msg contains any characters not in 0x20-0x7E(32-126)/(' ' - '`'), return true
-func hasNotPrintable(msg: String): Bool {
-    for (c in msg) {
-        if (c < ' ' || c > '`') {
-            return true
-        }
+//Link all the unary server interceptors into one.
+func chainUnaryServerInterceptors(s: Server): Unit {
+    //If there is a link blocker, Prepend selects unanint, because unanint will be executed before any other link blocker.
+    var interceptors: ArrayList<UnaryServerInterceptor> = s.opts.chainUnaryInts
+    match(s.opts.unaryInt) {
+        case Some(v) => interceptors.append(v)
+        case None => ()
     }
-    return false
+
+    var chainedInt: Option<UnaryServerInterceptor> = None
+    if (interceptors.size == 0) {
+        chainedInt = None
+    } else if (interceptors.size == 1) {
+        chainedInt = Some(interceptors[0])
+    } else {
+        chainedInt = Some(chainUnaryInterceptors(Array<UnaryServerInterceptor>(interceptors)))
+    }
+    s.opts.unaryInt = chainedInt
+}
+
+func chainUnaryInterceptors(interceptors: Array<UnaryServerInterceptor>): UnaryServerInterceptor {
+    func usi(req: Any, info: UnaryServerInfo, handler: UnaryHandler): (Any, GrpcError) {
+        let state: State = State()
+        func stateNext(req: Any): (Any, GrpcError) {
+            if (state.index == interceptors.size - 1) {
+                return interceptors[state.index].f(req, info, handler)
+            }
+            state.index++
+            return interceptors[state.index - 1].f(req, info, UnaryHandler(state.nextUnary))
+        }
+        state.nextUnary = stateNext
+        return state.nextUnary(req)
+    }
+    return UnaryServerInterceptor(usi)
+}
+
+//Link all stream server interceptors into one.
+func chainStreamServerInterceptors(s: Server): Unit {
+    /*
+     * If there is a link interceptor, Prepend selects streamInt,
+     * because streamInt will execute before any other link interceptor.
+     */
+    var interceptors: ArrayList<StreamServerInterceptor> = s.opts.chainStreamInts
+    match(s.opts.streamInt) {
+        case Some(v) => interceptors.append(v)
+        case None => ()
+    }
+
+    var chainedInt: Option<StreamServerInterceptor> = None
+    if (interceptors.size == 0) {
+        chainedInt = None
+    } else if (interceptors.size == 1) {
+        chainedInt = Some(interceptors[0])
+    } else {
+        chainedInt = Some(chainStreamInterceptors(Array<StreamServerInterceptor>(interceptors)))
+    }
+
+    s.opts.streamInt = chainedInt
+}
+
+func chainStreamInterceptors(interceptors: Array<StreamServerInterceptor>): StreamServerInterceptor {
+    func usi(srv: Any, ss: ServerStream, info: StreamServerInfo, handler: StreamHandler): GrpcError {
+        let state: State = State()
+        func stateNext(srv: Any, ss: ServerStream): GrpcError {
+            if (state.index == interceptors.size - 1) {
+                return interceptors[state.index].f(srv, ss, info, handler)
+            }
+            state.index++
+            return interceptors[state.index - 1].f(srv, ss, info, StreamHandler(state.nextStream))
+        }
+        state.nextStream = stateNext
+        return state.nextStream(srv, ss)
+    }
+    return StreamServerInterceptor(usi)
 }

@@ -18,6 +18,7 @@ from std import sync.*
 from std import collection.*
 from std import random.*
 from compress import zlib.*
+from encoding import base64.*
 
 from protobuf import protobuf.*
 

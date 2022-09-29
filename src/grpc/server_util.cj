@@ -1,3 +1,11 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
+
+/**
+ * @file
+ * The file declars the MethodDesc class and ServiceDesc class and MethodInfo class and ServiceInfo class.
+ */
 package grpc
 
 
@@ -13,18 +21,33 @@ let DEFAULT_ANY: Any = 0
 let listenerAddressForServeHTTP: String = "listenerAddressForServeHTTP"
 
 
-//Represents the method specification of the RPC service.
+/**
+ * Represents the method specification of the RPC service.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class MethodDesc {
     public var methodName: String
     public var handler: (Any, (Any) -> GrpcError, ?UnaryServerInterceptor) -> (Any, GrpcError)
 
+    /**
+     * The Function is init constructor
+     *
+     * @param methodName of String, and the Default value is ""
+     * @param handler of (Any,(Any)->GrpcError,?UnaryServerInterceptor)->(Any,GrpcError)
+     * @since 0.32.5
+     */
     public init(methodName!: String = "", handler!: (Any, (Any) -> GrpcError, ?UnaryServerInterceptor) -> (Any, GrpcError)) {
         this.methodName = methodName
         this.handler = handler
     }
 }
 
-//Represents the specification of an RPC service.
+/**
+ * Represents the specification of an RPC service.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class ServiceDesc {
     public var serviceName: String = ""
 
@@ -37,6 +60,16 @@ public class ServiceDesc {
     public var streams: Array<StreamDesc>
     public var metadata: Any
 
+    /**
+     * The Function is init constructor
+     *
+     * @param serviceName of String, and the Default value is ""
+     * @param handlerType of Any
+     * @param methods of Array<MethodDesc>, and the Default value is Array<MethodDesc>()
+     * @param streams of Array<StreamDesc>, and the Default value is Array<StreamDesc>()
+     * @param metadata of Any
+     * @since 0.32.5
+     */
     public init(serviceName!: String = "",
                 handlerType!: Any,
                 methods!: Array<MethodDesc> = Array<MethodDesc>(),
@@ -50,7 +83,11 @@ public class ServiceDesc {
     }
 }
 
-//Contains information about RPC, including its method name and type.
+/**
+ * Contains information about RPC, including its method name and type.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class MethodInfo {
     //The name is only the method name and does not contain the service name or package name.
     public var name: String
@@ -61,20 +98,39 @@ public class MethodInfo {
     //Indicates whether RPC is server streaming RPC.
     public var isServerStream: Bool
 
-    init(name!: String = "", isClientStream!: Bool = false, isServerStream!: Bool = false) {
+    /**
+     * The Function is init constructor
+     *
+     * @param name of String, and the Default value is ""
+     * @param isClientStream of Bool, and the Default value is false
+     * @param isServerStream of Bool, and the Default value is false
+     * @since 0.32.5
+     */
+    public init(name!: String = "", isClientStream!: Bool = false, isServerStream!: Bool = false) {
         this.name = name
         this.isClientStream = isClientStream
         this.isServerStream = isServerStream
     }
 }
 
-//Contains the service's unary RPC method information, streaming RPC method information, and metadata.
+/**
+ * Contains the service's unary RPC method information, streaming RPC method information, and metadata.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class ServiceInfo {
     public var methods: Array<MethodInfo>
 
     //Metadata is the metadata specified in ServiceDesc when registering a service.
     public var metadata: Any
 
+    /**
+     * The Function is init constructor
+     *
+     * @param methods of Array<MethodInfo>, and the Default value is Array<MethodInfo>()
+     * @param metadata of Any
+     * @since 0.32.5
+     */
     public init(methods!: Array<MethodInfo> = Array<MethodInfo>(), metadata!: Any) {
         this.methods = methods
         this.metadata = metadata

@@ -145,7 +145,7 @@ public enum GRPCServer {
     }
 }
 
-class BufWriter {
+public class BufWriter {
     protected var buf       : Array<UInt8>
     protected var offset    : Int64 = 0
     protected var batchSize : Int64
@@ -155,7 +155,7 @@ class BufWriter {
 
     protected var directReadWrite: Bool = true
 
-    init(batchSize: Int64, conn: GRPCConnSocket) {
+    public init(batchSize: Int64, conn: GRPCConnSocket) {
         this.buf = Array<UInt8>(batchSize * 2, item: 0)
         this.batchSize = batchSize
         this.conn = conn
@@ -257,7 +257,7 @@ public class MetaHeadersFrame <: Frame {
         this.headersFrame.getType() == FREAM_ERRORS && this.headersFrame.getFlags() == 0 && this.headersFrame.getStreamID() == 0
     }
 
-    protected func checkPseudos(): GrpcError {
+    public func checkPseudos(): GrpcError {
         var isRequest: Bool = false
         var isResponse: Bool = false
         let pf: Array<HeaderField> = pseudoFields()
@@ -307,7 +307,7 @@ public func isPseudo(hf: HeaderField): Bool {
     return hf.name.size != 0 && hf.name[0] == ':'
 }
 
-func timeoutUnitToDuration(char: Char): (Duration, Bool) {
+public func timeoutUnitToDuration(char: Char): (Duration, Bool) {
     if (char == 'H') {
         return (Duration.hour(), true)
     } else if (char == 'M') {
@@ -324,7 +324,7 @@ func timeoutUnitToDuration(char: Char): (Duration, Bool) {
     return (EMPTY_TIME, false)
 }
 
-func decodeTimeout(s: String): (Duration, GrpcError) {
+public func decodeTimeout(s: String): (Duration, GrpcError) {
     let size: Int64 = s.size
     if (size < 2) {
         return (EMPTY_TIME, GrpcError(GrpcUnknown, "transport: timeout string is too short: ${s}."))
@@ -348,11 +348,11 @@ func decodeTimeout(s: String): (Duration, GrpcError) {
 }
 
 //Check whether the hdr should be propagated to the user visible metadata, even if it is classified as "reserved", as described above.
-func isWhitelistedHeader(hdr: String): Bool {
+public func isWhitelistedHeader(hdr: String): Bool {
     return hdr.equals(":authority") || hdr.equals("user-agent")
 }
 
-func decodeMetadataHeader(k: String, v: String): (String, GrpcError) {
+public func decodeMetadataHeader(k: String, v: String): (String, GrpcError) {
     if (k.endsWith(binHdrSuffix)) {
         let (buf, err): (Array<UInt8>, GrpcError) = decodeBinHeader(v)
         return (String.fromUtf8(buf), err)
@@ -361,7 +361,7 @@ func decodeMetadataHeader(k: String, v: String): (String, GrpcError) {
 }
 
 //Returns the bytes represented by the base64 string s.
-func decodeBinHeader(str: String): (Array<UInt8>, GrpcError) {
+public func decodeBinHeader(str: String): (Array<UInt8>, GrpcError) {
     let res: Option<Array<UInt8>> = fromBase64String(str)
     match (res) {
         case Some(buf) => return (buf, NULL_ERR)

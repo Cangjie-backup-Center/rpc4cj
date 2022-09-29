@@ -4,11 +4,10 @@
 
 /**
  * @file
- * The file declars the ClientParameters class.
+ * The file declars the ClientParameters class, class ServerParameters, class EnforcementPolicy.
  */
 package util
 
-from std import time.Duration
 
 /*
  * The class is ClientParameters
@@ -24,7 +23,11 @@ public class ClientParameters {
     public var PermitWithoutStream: Bool = false
 }
 
-//ServerParameters is used to set the keepalive and max age parameters on the server side.
+/**
+ * ServerParameters is used to set the keepalive and max age parameters on the server side.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class ServerParameters {
 
     /*
@@ -61,11 +64,36 @@ public class ServerParameters {
      * The current default is 20 seconds.
      */
     public var timeout: Duration = Duration.second(20)
+
+    /**
+     * The Function is init constructor
+     *
+     * @param maxConnectionIdle of Duration, and the Default value is EMPTY_TIME
+     * @param maxConnectionAge of Duration, and the Default value is EMPTY_TIME
+     * @param maxConnectionAgeGrace of Duration, and the Default value is EMPTY_TIME
+     * @param time of Duration, and the Default value is Duration.hour(2)
+     * @param timeout of Duration, and the Default value is Duration.second(20)
+     * @since 0.32.5
+     */
+    public init(maxConnectionIdle!: Duration = EMPTY_TIME,
+                maxConnectionAge!: Duration = EMPTY_TIME,
+                maxConnectionAgeGrace!: Duration = EMPTY_TIME,
+                time!: Duration = Duration.hour(2),
+                timeout!: Duration = Duration.second(20)) {
+        this.maxConnectionIdle = maxConnectionIdle
+        this.maxConnectionAge = maxConnectionAge
+        this.maxConnectionAgeGrace = maxConnectionAgeGrace
+        this.time = time
+        this.timeout = timeout
+    }
 }
 
-
-//It is used to set the keepalive enforcement policy on the server side.
-//The server will close connections to clients that violate this policy.
+/**
+ * It is used to set the keepalive enforcement policy on the server side.
+ * The server will close connections to clients that violate this policy.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class EnforcementPolicy {
 
     //It is the shortest time that the client should wait before sending a live ping. The current default is 5 minutes.
@@ -77,4 +105,16 @@ public class EnforcementPolicy {
      * The default is false.
      */
     public var permitWithoutStream: Bool = false
+
+    /**
+     * The Function is init constructor
+     *
+     * @param minTime of Duration, and the Default value is Duration.minute(5)
+     * @param permitWithoutStream of Bool, and the Default value is false
+     * @since 0.32.5
+     */
+    public init(minTime!: Duration = Duration.minute(5), permitWithoutStream!: Bool = false) {
+        this.minTime = minTime
+        this.permitWithoutStream = permitWithoutStream
+    }
 }

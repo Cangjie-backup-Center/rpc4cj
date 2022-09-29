@@ -1,15 +1,36 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
 
+/**
+ * @file
+ * The file declars the interface RPCStats and its implementation class, interface ConnStats and its implementation class.
+ */
 package transport
 
+/**
+ * The interface is RPCStats
+ * @author lipei
+ * @since 0.32.5
+ */
 public interface RPCStats {
+
     func isRPCStats(): Unit
-    //Indicates whether the statistics are from the client.
+
+    /*
+     * Indicates whether the statistics are from the client.
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     func isClient(): Bool
 }
 
-/*
+/**
  * Begin contains statistics at the start of an RPC attempt.
  * FailFast is only valid when starting from the client.
+ * @author lipei
+ * @since 0.32.5
  */
 public class Begin <: RPCStats {
 
@@ -30,6 +51,17 @@ public class Begin <: RPCStats {
     //Indicates whether this attempt was initiated by transparently retrying previous attempts.
     public var isTransparentRetryAttempt: Bool = false
 
+    /**
+     * The Function is init constructor
+     *
+     * @param client of Bool, and the Default value is false
+     * @param beginTime of Time, and the Default value is Time.now()
+     * @param failFast of Bool, and the Default value is false
+     * @param isClientStream of Bool, and the Default value is false
+     * @param isServerStream of Bool, and the Default value is false
+     * @param isTransparentRetryAttempt of Bool, and the Default value is false
+     * @since 0.32.5
+     */
     public init(client!: Bool = false,
                 beginTime!: Time = Time.now(),
                 failFast!: Bool = false,
@@ -44,12 +76,22 @@ public class Begin <: RPCStats {
         this.isTransparentRetryAttempt = isTransparentRetryAttempt
     }
 
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     public func isClient(): Bool { return this.client }
 
-    public func isRPCStats() {}
+    public func isRPCStats(): Unit {}
 }
 
-//Contains information about the incoming payload.
+/**
+ * Contains information about the incoming payload.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class InPayload <: RPCStats {
     public var client: Bool = false
 
@@ -66,6 +108,17 @@ public class InPayload <: RPCStats {
     //The time the payload was received.
     public var recvTime: Time = Time.now()
 
+    /**
+     * The Function is init constructor
+     *
+     * @param client of Bool, and the Default value is false
+     * @param payload of Any
+     * @param data of Array<UInt8>, and the Default value is EMPTY_ARRAY_UINT8
+     * @param length of Int64, and the Default value is 0
+     * @param wireLength of Int64, and the Default value is 0
+     * @param recvTime of Time, and the Default value is Time.now()
+     * @since 0.32.5
+     */
     public init(client!: Bool = false,
                 payload!: Any,
                 data!: Array<UInt8> = EMPTY_ARRAY_UINT8,
@@ -80,12 +133,22 @@ public class InPayload <: RPCStats {
         this.recvTime = recvTime
     }
 
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     public func isClient(): Bool { return this.client }
 
     public func isRPCStats() {}
 }
 
-//Contains statistics when headers are received.
+/**
+ * Contains statistics when headers are received.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class InHeader <: RPCStats {
 
     //If the InHeader is from the client, the Client is true.
@@ -110,6 +173,18 @@ public class InHeader <: RPCStats {
 
     public var localAddr: SocketAddress = EMPTY_ADDR
 
+    /**
+     * The Function is init constructor
+     *
+     * @param client of Bool, and the Default value is false
+     * @param wireLength of Int64, and the Default value is 0
+     * @param compression of String, and the Default value is ""
+     * @param header of HashMap<String,Array<String>>, and the Default value is HashMap<String,Array<String>>()
+     * @param fullMethod of String, and the Default value is ""
+     * @param remoteAddr of SocketAddress, and the Default value is EMPTY_ADDR
+     * @param localAddr of SocketAddress, and the Default value is EMPTY_ADDR
+     * @since 0.32.5
+     */
     public init(client!: Bool = false, wireLength!: Int64 = 0, compression!: String = "",
             header!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
             fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
@@ -123,6 +198,12 @@ public class InHeader <: RPCStats {
         this.localAddr = localAddr
     }
 
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     public func isClient(): Bool {
         return this.client
     }
@@ -130,28 +211,37 @@ public class InHeader <: RPCStats {
     public func isRPCStats():Unit {}
 }
 
-//Contains statistics when headers are received.
-public class OutHeader <: RPCStats {
+/**
+ * Contains stats when a trailer is received.
+ * @author lipei
+ * @since 0.32.5
+ */
+public class InTrailer <: RPCStats {
+    public var client: Bool
+    public var wireLength: Int64
+    public var trailer: HashMap<String, Array<String>>
 
-    public var client: Bool = false
-    public var compression: String = ""
-    public var header: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
-    public var fullMethod: String = ""
-    public var remoteAddr: SocketAddress = EMPTY_ADDR
-    public var localAddr: SocketAddress = EMPTY_ADDR
-
-    public init(client!: Bool = false, compression!: String = "",
-            header!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
-            fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
-            localAddr!: SocketAddress = EMPTY_ADDR) {
+    /**
+     * The Function is init constructor
+     *
+     * @param client of Bool, and the Default value is false
+     * @param wireLength of Int64, and the Default value is 0
+     * @param trailer of HashMap<String,Array<String>>, and the Default value is HashMap<String,Array<String>>()
+     * @since 0.32.5
+     */
+    public init(client!: Bool = false, wireLength!: Int64 = 0,
+            trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>()) {
         this.client = client
-        this.compression = compression
-        this.header = header
-        this.fullMethod = fullMethod
-        this.remoteAddr = remoteAddr
-        this.localAddr = localAddr
+        this.wireLength = wireLength
+        this.trailer = trailer
     }
 
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     public func isClient(): Bool {
         return this.client
     }
@@ -159,7 +249,11 @@ public class OutHeader <: RPCStats {
     public func isRPCStats():Unit {}
 }
 
-//Contains information about outgoing payloads.
+/**
+ * Contains information about outgoing payloads.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class OutPayload <: RPCStats {
 
     public var client: Bool
@@ -188,6 +282,18 @@ public class OutPayload <: RPCStats {
         this.sentTime = sentTime
     }
 
+    /**
+     * The Function is getOutPayload
+     *
+     * @param client of Bool
+     * @param msg of Any
+     * @param data of Array<UInt8>
+     * @param payload of Array<UInt8>
+     * @param t of Time
+     *
+     * @return Type of OutPayload
+     * @since 0.32.5
+     */
     public static func getOutPayload(client: Bool, msg: Any, data: Array<UInt8>, payload: Array<UInt8>, t: Time): OutPayload {
         return OutPayload(
             client:     client,
@@ -199,6 +305,12 @@ public class OutPayload <: RPCStats {
         )
     }
 
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     public func isClient(): Bool {
         return this.client
     }
@@ -206,19 +318,86 @@ public class OutPayload <: RPCStats {
     public func isRPCStats():Unit {}
 }
 
-//Contains statistics when sending trailers.
+/**
+ * Contains statistics when headers are received.
+ * @author lipei
+ * @since 0.32.5
+ */
+public class OutHeader <: RPCStats {
+
+    public var client: Bool = false
+    public var compression: String = ""
+    public var header: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
+    public var fullMethod: String = ""
+    public var remoteAddr: SocketAddress = EMPTY_ADDR
+    public var localAddr: SocketAddress = EMPTY_ADDR
+
+    /**
+     * The Function is init constructor
+     *
+     * @param client of Bool, and the Default value is false
+     * @param compression of String, and the Default value is ""
+     * @param header of HashMap<String,Array<String>>, and the Default value is HashMap<String,Array<String>>()
+     * @param fullMethod of String, and the Default value is ""
+     * @param remoteAddr of SocketAddress, and the Default value is EMPTY_ADDR
+     * @param localAddr of SocketAddress, and the Default value is EMPTY_ADDR
+     * @since 0.32.5
+     */
+    public init(client!: Bool = false, compression!: String = "",
+            header!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
+            fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
+            localAddr!: SocketAddress = EMPTY_ADDR) {
+        this.client = client
+        this.compression = compression
+        this.header = header
+        this.fullMethod = fullMethod
+        this.remoteAddr = remoteAddr
+        this.localAddr = localAddr
+    }
+
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
+    public func isClient(): Bool {
+        return this.client
+    }
+
+    public func isRPCStats():Unit {}
+}
+
+/**
+ * Contains statistics when sending trailers.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class OutTrailer <: RPCStats {
     public var client: Bool
     public var wireLength: Int64
     public var trailer: HashMap<String, Array<String>>
 
-    public init(client!: Bool = false, wireLength!: Int64 = 0,
-            trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>()) {
+    /**
+     * The Function is init constructor
+     *
+     * @param client of Bool, and the Default value is false
+     * @param wireLength of Int64, and the Default value is 0
+     * @param trailer of HashMap<String,Array<String>>, and the Default value is HashMap<String,Array<String>>()
+     * @since 0.32.5
+     */
+    public init(client!: Bool = false, wireLength!: Int64 = 0, trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>()) {
         this.client = client
         this.wireLength = wireLength
         this.trailer = trailer
     }
 
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     public func isClient(): Bool {
         return this.client
     }
@@ -226,7 +405,11 @@ public class OutTrailer <: RPCStats {
     public func isRPCStats():Unit {}
 }
 
-//contains statistics at the end of the RPC.
+/**
+ * contains statistics at the end of the RPC.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class End <: RPCStats {
 
     public var client: Bool = false
@@ -236,6 +419,16 @@ public class End <: RPCStats {
 
     public var error: GrpcError = NULL_ERR
 
+    /**
+     * The Function is init constructor
+     *
+     * @param client of Bool, and the Default value is false
+     * @param beginTime of Time, and the Default value is Time.now()
+     * @param endTime of Time, and the Default value is Time.now()
+     * @param trailer of HashMap<String,Array<String>>, and the Default value is HashMap<String,Array<String>>()
+     * @param error of GrpcError, and the Default value is NULL_ERR
+     * @since 0.32.5
+     */
     public init(client!: Bool = false,
                 beginTime!: Time = Time.now(),
                 endTime!: Time = Time.now(),
@@ -248,6 +441,12 @@ public class End <: RPCStats {
         this.error = error
     }
 
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     public func isClient(): Bool {
         return this.client
     }
@@ -255,16 +454,47 @@ public class End <: RPCStats {
     public func isRPCStats() {}
 }
 
-//Contains statistics about connections.
+/**
+ * Contains statistics about connections.
+ * @author lipei
+ * @since 0.32.5
+ */
 public interface ConnStats {
     func isConnStats(): Unit
+    /*
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     func isClient(): Bool
 }
 
-//Contains the status when the connection was established.
+/**
+ * Contains the status when the connection was established.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class ConnBegin <: ConnStats {
 
     public var client: Bool = false
+
+    /**
+     * The Function is init constructor
+     *
+     * @param client of Bool
+     * @since 0.32.5
+     */
+    public init(client!: Bool = false) {
+        this.client = client
+    }
+
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     public func isClient(): Bool {
         return this.client
     }
@@ -272,10 +502,30 @@ public class ConnBegin <: ConnStats {
     public func isConnStats(): Unit {}
 }
 
-//Contains the state at the end of the connection.
+/**
+ * Contains the state at the end of the connection.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class ConnEnd <: ConnStats {
     public var client: Bool = false
 
+    /**
+     * The Function is init constructor
+     *
+     * @param client of Bool
+     * @since 0.32.5
+     */
+    public init(client!: Bool = false) {
+        this.client = client
+    }
+
+    /**
+     * The Function is isClient
+     *
+     * @return Type of Bool
+     * @since 0.32.5
+     */
     public func isClient(): Bool {
         return this.client
     }

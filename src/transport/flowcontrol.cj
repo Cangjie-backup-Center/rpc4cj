@@ -45,14 +45,14 @@ public class WriteQuota {
         return this.isNone
     }
 
-    func get(sz: Int32): GrpcError {
+    public func get(sz: Int32): GrpcError {
         if (this.quota > 0) {
             this.quotaNum.fetchAdd(-sz)
         }
         return NULL_ERR
     }
 
-    func realReplenish(n: Int64): Unit {
+    public func realReplenish(n: Int64): Unit {
         let sz: Int32 = Int32(n)
         this.quotaNum.fetchAdd(sz)
     }
@@ -79,18 +79,18 @@ public class InFlow {
 
     public init(){}
 
-    init(limit: UInt32) {
+    public init(limit: UInt32) {
         this.limit = limit
     }
 
-    func newLimit(n: UInt32):Unit {
+    public func newLimit(n: UInt32):Unit {
         synchronized(this.mu){
             this.limit = n
         }
     }
 
 
-    protected func maybeAdjust(num: UInt32): UInt32 {
+    public func maybeAdjust(num: UInt32): UInt32 {
         var n: UInt32 = num
         if (n > UInt32(Int32.Max)) {
             n = UInt32(Int32.Max)
@@ -114,7 +114,7 @@ public class InFlow {
      * When some data frames are received, onData will be called.
      * It updates pendingData.
      */
-    func onData(n: UInt32): GrpcError {
+    public func onData(n: UInt32): GrpcError {
         synchronized(this.mu) {
             this.pendingData += n
             if ((this.pendingData + this.pendingUpdate) > (this.limit + this.delta)) {
@@ -129,7 +129,7 @@ public class InFlow {
      * OnRead is called when the application reads data.
      * It returns the size of the window to send to the peer.
      */
-    func onRead(num: UInt32): UInt32 {
+    public func onRead(num: UInt32): UInt32 {
         var n: UInt32 = num
         synchronized(this.mu) {
             if (this.pendingData == 0) {
@@ -169,16 +169,18 @@ class TrInFlow {
         this.limit = n
     }
 
-    func newLimit(n: UInt32): UInt32 {
+    public func newLimit(n: UInt32): UInt32 {
         let d: UInt32 = n - this.limit
         this.limit = n
         this.updateEffectiveWindowSize()
         return d
     }
 
-    protected func isNull(): Bool {
+    /*
+    public func isNull(): Bool {
         return this.isNone
     }
+    */
 
     protected func onData(n: UInt32): UInt32 {
         this.unacked += n
@@ -192,18 +194,22 @@ class TrInFlow {
         return 0
     }
 
-    protected func reset(): UInt32 {
+    /*
+    public func reset(): UInt32 {
         let num: UInt32 = this.unacked
         this.unacked = 0
         this.updateEffectiveWindowSize()
         return num
     }
+    */
 
-    protected func updateEffectiveWindowSize(): Unit {
+    public func updateEffectiveWindowSize(): Unit {
         this.effectiveWindowSize.store(this.limit - this.unacked)
     }
 
-    protected func getSize(): UInt32 {
+    /*
+    public func getSize(): UInt32 {
         return this.effectiveWindowSize.load()
     }
+    */
 }

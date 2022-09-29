@@ -1,0 +1,36 @@
+from grpc import grpc.*
+from grpc import transport.*
+
+main () {
+    var bg = Begin()
+    bg.isRPCStats()
+    if (bg.isClient()) {
+        return 1
+    }
+    var ed = End()
+    ed.isRPCStats()
+    if (ed.isClient()) {
+        return 1
+    }
+    var ih = InHeader()
+    ih.isRPCStats()
+    if (ih.isClient()) {
+        return 1
+    }
+    var oh = OutHeader()
+    oh.isRPCStats()
+    if (oh.isClient()) {
+        return 1
+    }
+    var cb = ConnBegin()
+    cb.isConnStats()
+    if (cb.isClient()) {
+        return 1
+    }
+    var ce = ConnEnd()
+    ce.isConnStats()
+    if (ce.isClient()) {
+        return 1
+    }
+    return 0
+}

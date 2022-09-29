@@ -1,0 +1,22 @@
+from grpc import grpc.*
+from grpc import util.*
+
+main(): Int64 {
+    var level1: SecurityLevel = SecurityLevel.InvalidSecurityLevel
+    var level2: SecurityLevel = SecurityLevel.NoSecurity
+    var level3: SecurityLevel = SecurityLevel.IntegrityOnly
+    var level4: SecurityLevel = SecurityLevel.PrivacyAndIntegrity
+    if (level1.toString() != "InvalidSecurityLevel") {
+        return 1
+    }
+    if (level2.toString() != "NoSecurity") {
+        return 1
+    }
+    if (level3.toString() != "IntegrityOnly") {
+        return 1
+    }
+    if (level4.toString() != "PrivacyAndIntegrity") {
+        return 1
+    }
+    return 0
+}

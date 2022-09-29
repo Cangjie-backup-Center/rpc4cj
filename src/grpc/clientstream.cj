@@ -73,7 +73,7 @@ public class ClientStream <: GrpcStream {
      */
     public func recvMsg(output: Any, data: ArrayList<UInt8>): Unit {
         if (output is MessageLite){
-            (output as MessageLite).getOrThrow().unpack(data)
+            BaseCodec().unmarshal(data, output)
         }else {
             throw Exception("reply value is not protobuf value")
         }

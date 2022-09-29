@@ -1,0 +1,16 @@
+from grpc import util.*
+from std import collection.*
+
+main (){
+    var str: String = ""
+    var (num1,num2) = decodeRuneInString(str)
+    if (num1 != 65533 || num2 != 0) {
+        return 1
+    }
+    var str2: String = "1218"
+    var (num3,num4) = decodeRuneInString(str2)
+    if (num3 != 49 || num4 != 1) {
+        return 1
+    }
+    return 0
+}

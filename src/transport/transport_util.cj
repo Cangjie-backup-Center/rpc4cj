@@ -1,4 +1,11 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
 
+/**
+ * @file
+ * The file declars the ServerConfig class and Stream class.
+ */
 package transport
 
 let streamActive: UInt32 = 0
@@ -10,7 +17,12 @@ let reachable: Int64 = 0
 let closing: Int64 = 1
 let draining: Int64 = 2
 
-//Contains all configurations for establishing server transfers.
+
+/**
+ * Contains all configurations for establishing server transfers.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class ServerConfig {
     public var maxStreams            : UInt32 = 0
     public var connectionTimeout     : Duration = Duration.second()
@@ -26,6 +38,23 @@ public class ServerConfig {
     public var maxHeaderListSize     : UInt32 = 0
     public var headerTableSize       : UInt32 = 0
 
+    /**
+     * The Function is init constructor
+     *
+     * @param maxStreams of UInt32, and the Default value is 0
+     * @param connectionTimeout of Duration, and the Default value is Duration.second()
+     * @param inTapHandle of ServerInHandle, and the Default value is ServerInHandle()
+     * @param statsHandlers of ArrayList<GrpcHandler>, and the Default value is ArrayList<GrpcHandler>()
+     * @param keepaliveParams of ServerParameters, and the Default value is ServerParameters()
+     * @param keepalivePolicy of EnforcementPolicy, and the Default value is EnforcementPolicy()
+     * @param initialWindowSize of Int32, and the Default value is 0
+     * @param initialConnWindowSize of Int32, and the Default value is 0
+     * @param writeBufferSize of Int64, and the Default value is 0
+     * @param readBufferSize of Int64, and the Default value is 0
+     * @param maxHeaderListSize of UInt32, and the Default value is 0
+     * @param headerTableSize of UInt32, and the Default value is 0
+     * @since 0.32.5
+     */
     public init(
                 maxStreams            !: UInt32 = 0,
                 connectionTimeout     !: Duration = Duration.second(),
@@ -69,6 +98,11 @@ public class RecvMsg {
     }
 }
 
+/**
+ * The class is RecvBuffer
+ * @author lipei
+ * @since 0.32.5
+ */
 public class RecvBuffer {
     protected let mu: ReentrantMutex = ReentrantMutex()//sync.Mutex
     //TODO: 改为阻塞式队列
@@ -147,7 +181,12 @@ class TransportReader <: InputStream {
 }
 
 
-//Streams represent RPCs in the transport layer.
+/**
+ * The class is Stream inherited from InputStream.
+ * Streams represent RPCs in the transport layer.
+ * @author lipei
+ * @since 0.32.5
+ */
 public open class Stream <: InputStream {
     protected var id: UInt32 = 0
 
@@ -212,6 +251,18 @@ public open class Stream <: InputStream {
 
     public var hasUnsavedDataFrame: Bool = false
 
+    /**
+     * The Function is init constructor
+     *
+     * @param id of UInt32, and the Default value is 0
+     * @param method of String, and the Default value is ""
+     * @param recvCompress of String, and the Default value is ""
+     * @param st of ?ServerTransport, and the Default value is None
+     * @param fc of InFlow, and the Default value is NULL_INFLOW
+     * @param contentSubtype of String, and the Default value is ""
+     * @param isNone of Bool, and the Default value is false
+     * @since 0.32.5
+     */
     public init(id!: UInt32 = 0,
                 method! : String = "",
                 recvCompress! : String = "",
@@ -232,6 +283,14 @@ public open class Stream <: InputStream {
         return this.isNone
     }
 
+    /**
+     * The Function is read
+     *
+     * @param data of Array<Byte>
+     *
+     * @return Type of Int64
+     * @since 0.32.5
+     */
     public func read(data: Array<Byte>): Int64 {
         if (this.trReader.length == 0) {
             while(true){
@@ -254,38 +313,69 @@ public open class Stream <: InputStream {
         return this.state.compareAndSwap(oldState, newState)
     }
 
+    /**
+     * The Function is write
+     *
+     * @param rMsg of RecvMsg
+     *
+     * @return Type of Unit
+     * @since 0.32.5
+     */
     public func write(rMsg: RecvMsg): Unit {
         this.buf.put(rMsg)
     }
 
-    /*
+    /**
      * Trailer returns cached trailer metadata.
      * Note that if it is not called after the completion of the entire flow, it may only return an empty MD. client.
      * It can only read safely if io.EOF is returned from reading or writing after the stream ends.
+     *
+     * @return Type of HashMap<String, Array<String>>
+     * @since 0.32.5
      */
     public func getTrailer(): HashMap<String, Array<String>> {
         return this.trailer.clone()
     }
 
+    /**
+     * The Function is getContentSubtype
+     *
+     * @return Type of String
+     * @since 0.32.5
+     */
     public func getContentSubtype(): String {
         return this.contentSubtype
     }
 
+    /**
+     * The Function is getMethod
+     *
+     * @return Type of String
+     * @since 0.32.5
+     */
     public func getMethod(): String {
         return this.method
     }
 
-    /*
+    /**
      * Status Returns the status received from the server.
      * The state can be safely read only after the end of the stream, that is, after the completion of shutdown().
+     *
+     * @return Type of GrpcError
+     * @since 0.32.5
      */
     public func getStatus(): GrpcError {
         return this.status
     }
 
-    /*
+    /**
      * Set header metadata. This can be called multiple. Server side only.
      * This should not be called in parallel with other data writes.
+     *
+     * @param md of HashMap<String,Array<String>>
+     *
+     * @return Type of GrpcError
+     * @since 0.32.5
      */
     public open func setHeader(md: HashMap<String, Array<String>>): GrpcError {
         if (md.size == 0) {
@@ -300,19 +390,29 @@ public open class Stream <: InputStream {
         return NULL_ERR
     }
 
-    /*
+    /**
      * Send the given header metadata.
      * The given metadata is combined with any metadata set by calling setheader before,
      * and then written to the transport stream.
+     *
+     * @param md of HashMap<String,Array<String>>
+     *
+     * @return Type of GrpcError
+     * @since 0.32.5
      */
     public open func sendHeader(md: HashMap<String, Array<String>>): GrpcError {
         return this.st.getOrThrow().writeHeader(this, md)
     }
 
-    /*
+    /**
      * Sets the tail metadata that the server will send with RPC status.
      * This can be called multiple times. Server side only.
      * This should not be called in parallel with other data writes.
+     *
+     * @param md of HashMap<String,Array<String>>
+     *
+     * @return Type of GrpcError
+     * @since 0.32.5
      */
     public open func setTrailer(md: HashMap<String, Array<String>>): GrpcError {
         if (md.size == 0) {
@@ -336,9 +436,12 @@ public open class Stream <: InputStream {
         return this.state.load()
     }
 
-    /*
+    /**
      * Returns the compression algorithm applied to inbound messages.
      * An empty string if compression is not applied.
+     *
+     * @return Type of String
+     * @since 0.32.5
      */
     public func getRecvCompress(): String {
         return this.recvCompress
@@ -349,6 +452,14 @@ public open class Stream <: InputStream {
         return this.headerSent.swap(1) == 1
     }
 
+    /**
+     * The Function is swapState
+     *
+     * @param st of UInt32
+     *
+     * @return Type of UInt32
+     * @since 0.32.5
+     */
     public func swapState(st: UInt32): UInt32 {
         return this.state.swap(st)
     }

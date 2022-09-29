@@ -8,7 +8,7 @@ package transport
  *    - of type transport.ConnectionError
  *    - an error from the status package
  */
-func mapRecvMsgError(err: GrpcError): GrpcError {
+public func mapRecvMsgError(err: GrpcError): GrpcError {
     let flagEOF: Bool = err is EOFError
     let flagUEOF: Bool = err is ErrUnexpectedEOF
     if (flagEOF || flagUEOF) {

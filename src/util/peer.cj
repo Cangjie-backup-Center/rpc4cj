@@ -1,6 +1,18 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
+
+/**
+ * @file
+ * The file declars the class Peer.
+ */
 package util
 
-//Peer contains RPC peer information, such as address and authentication information.
+/**
+ * Peer contains RPC peer information, such as address and authentication information.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class Peer {
 
     //Is the peer address.
@@ -9,7 +21,15 @@ public class Peer {
     //Is the authentication information transmitted. Zero if transport security is not used.
     public var authInfo: Option<AuthInfo> = None
 
-    public init(addr!: SocketAddress = EMPTY_ADDR) {
+    /**
+     * The Function is init constructor
+     *
+     * @param addr of SocketAddress, and the Default value is EMPTY_ADDR
+     * @param authInfo of Option<AuthInfo>, and the Default value is None
+     * @since 0.32.5
+     */
+    public init(addr!: SocketAddress = EMPTY_ADDR, authInfo!: Option<AuthInfo> = None) {
         this.addr = addr
+        this.authInfo = authInfo
     }
 }

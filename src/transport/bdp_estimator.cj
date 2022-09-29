@@ -4,7 +4,7 @@ package transport
 //add arbitrary data to ping so that its ack can be recognized.
 var bdpPing: Ping = Ping(data: [2, 4, 16, 16, 9, 14, 7, 7])
 
-class BdpEstimator {
+public class BdpEstimator {
 
     //Time of sending ping.
     protected var sentAt: Time = Time.now()
@@ -44,7 +44,7 @@ class BdpEstimator {
      * Register the time of sending the bdp ping, so as to calculate the network rtt when receiving its ack.
      * When BDP is written on the line, it is called (by the controller).
      */
-    func timesnap(d: Array<UInt8>): Unit {
+    public func timesnap(d: Array<UInt8>): Unit {
         if (bdpPing.data != d) {
             return
         }

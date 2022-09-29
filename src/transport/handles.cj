@@ -1,7 +1,18 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
 
+/**
+ * @file
+ * The file declars the interface GrpcHandler, class RPCTagInfo, class ConnTagInfo.
+ */
 package transport
 
-//Define interfaces for related statistical processing (for example, RPC, connection).
+/**
+ * Define interfaces for related statistical processing (for example, RPC, connection).
+ * @author lipei
+ * @since 0.32.5
+ */
 public interface GrpcHandler {
 
     /*
@@ -10,7 +21,14 @@ public interface GrpcHandler {
      */
     func tagRPC(info: RPCTagInfo): Unit
 
-    //Process RPC statistics.
+    /*
+     * Process RPC statistics.
+     *
+     * @param stats of RPCStats
+     *
+     * @return Type of Unit
+     * @since 0.32.5
+     */
     func handleRPC(stats: RPCStats): Unit
 
     /*
@@ -20,17 +38,33 @@ public interface GrpcHandler {
      * For RPC state processing,
      * -On the server side, the context used for all RPCs on this connection in HandleRPC will be derived from the returned context.
      * -On the client side, the context is not derived from the returned context.
+     *
+     * @param ctInfo of ConnTagInfo
+     *
+     * @return Type of Unit
+     * @since 0.32.5
      */
     func tagConn(ctInfo: ConnTagInfo): Unit
 
-    //Process Conn statistics.
+    /*
+     * Process Conn statistics.
+     *
+     * @param cs of ConnStats
+     *
+     * @return Type of Unit
+     * @since 0.32.5
+     */
     func handleConn(cs: ConnStats): Unit
 }
 
-//Defines the relevant information required by the RPC context marker.
+/**
+ * Defines the relevant information required by the RPC context marker.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class RPCTagInfo {
 
-    //FullMethodName is an RPC method in the format/package.service/method.
+    //an RPC method in the format of /package.service/method.
     public var fullMethodName: String = ""
 
     /*
@@ -39,7 +73,14 @@ public class RPCTagInfo {
      */
     public var failFast: Bool = false
 
-    init (fullMethodName!: String = "", failFast!: Bool = false) {
+    /**
+     * The Function is init constructor
+     *
+     * @param fullMethodName of String, and the Default value is ""
+     * @param failFast of Bool, and the Default value is false
+     * @since 0.32.5
+     */
+    public init (fullMethodName!: String = "", failFast!: Bool = false) {
         this.fullMethodName = fullMethodName
         this.failFast = failFast
     }
@@ -48,7 +89,11 @@ public class RPCTagInfo {
 
 let DEFAULT_SADDRESS: SocketAddress = SocketAddress("0.0.0.0", 0)
 
-//Define the relevant information required to connect the context marker.
+/**
+ * Define the relevant information required to connect the context marker.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class ConnTagInfo {
 
     //Is the remote address of the corresponding connection.
@@ -57,7 +102,14 @@ public class ConnTagInfo {
     //Is the remote address of the corresponding connection.
     public var localAddr: SocketAddress
 
-    init(remoteAddr!: SocketAddress = DEFAULT_SADDRESS, localAddr!: SocketAddress = DEFAULT_SADDRESS){
+    /**
+     * The Function is init constructor
+     *
+     * @param remoteAddr of SocketAddress, and the Default value is DEFAULT_SADDRESS
+     * @param localAddr of SocketAddress, and the Default value is DEFAULT_SADDRESS
+     * @since 0.32.5
+     */
+    public init(remoteAddr!: SocketAddress = DEFAULT_SADDRESS, localAddr!: SocketAddress = DEFAULT_SADDRESS){
         this.remoteAddr = remoteAddr
         this.localAddr = localAddr
     }

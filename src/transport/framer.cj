@@ -1,7 +1,7 @@
 
 package transport
 
-class Framer {
+public class Framer {
     protected var writer: BufWriter
     protected var reader: InputStream
 
@@ -375,42 +375,6 @@ class Framer {
             headerPayloads.appendAll(buf.getBuf())
         }
         return
-    }
-
-    func setEmitFuncs(remainSizeNum: Int64, mh: MetaHeadersFrame, arrHeaderFields: Array<HeaderField>, err: GrpcError): Unit {
-        var sawRegular: Bool = false
-        var invalid: GrpcError = err
-        var remainSize: Int64 = remainSizeNum
-        for (hf in arrHeaderFields) {
-            if (!validHeaderFieldValue(hf.value)) {
-                invalid = GrpcError(GrpcUnknown, "invalid header field value for ${hf.name}.")
-            }
-            let isPseudo: Bool = hf.name.startsWith(":")
-            if (isPseudo) {
-                if (sawRegular) {
-                    invalid = GrpcError(GrpcUnknown, "pseudo header field after regular.")
-                }
-            } else {
-                sawRegular = true
-                if (!validWireHeaderFieldName(hf.name)) {
-                    invalid = GrpcError(GrpcUnknown, "invalid header field name ${hf.name}")
-                }
-            }
-    
-            if (!invalid.isNull()) {
-                return
-            }
-    
-            let size: Int64 = hf.size()
-            if (size > remainSize) {
-                mh.truncated = true
-                return
-            }
-            remainSize -= size
-    
-            mh.fields.append(hf)
-            return
-        }
     }
 
 }

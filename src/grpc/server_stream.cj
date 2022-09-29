@@ -1,7 +1,19 @@
+/*
+ * Copyright (c) Cangjie Library Team 2022-2022. All rights resvered.
+ */
 
+/**
+ * @file
+ * The file declars the ServerStream class.
+ */
 package grpc
 
-//Implement server-side flow.
+
+/**
+ * The class is ServerStream inherited from Stream. Implement server-side flow.
+ * @author lipei
+ * @since 0.32.5
+ */
 public class ServerStream <: Stream {
 
     protected var stss: ServerTransport
@@ -20,7 +32,20 @@ public class ServerStream <: Stream {
 
     protected let muLock: ReentrantMutex = ReentrantMutex()
 
-    init(stss!: ServerTransport,
+    /**
+     * The Function is init constructor
+     *
+     * @param stss of ServerTransport
+     * @param stream of Stream, and the Default value is Stream(isNone
+     * @param Stream=Stream(isNone of true)
+     * @param parser of Parser, and the Default value is Parser()
+     * @param codec of BaseCodec, and the Default value is BaseCodec()
+     * @param maxReceiveMessageSize of Int64, and the Default value is 0
+     * @param maxSendMessageSize of Int64, and the Default value is 0
+     * @param statsHandler of Array<GrpcHandler>, and the Default value is Array<GrpcHandler>()
+     * @since 0.32.5
+     */
+    public init(stss!: ServerTransport,
             stream!: Stream = Stream(isNone: true),
             parser!: Parser = Parser(),
             codec!: BaseCodec = BaseCodec(),
@@ -38,7 +63,7 @@ public class ServerStream <: Stream {
         this.statsHandler = statsHandler
     }
 
-    /*
+    /**
      * Set header metadata. It can be called multiple times.
      * When called multiple times, all provided metadata will be merged.
      *
@@ -46,6 +71,11 @@ public class ServerStream <: Stream {
      *   - ServerStream.SendHeader() is called;
      *   - The first response is sent out;
      *   - An RPC status is sent out (error or success).
+     *
+     * @param md of HashMap<String,Array<String>>
+     *
+     * @return Type of GrpcError
+     * @since 0.32.5
      */
     public override func setHeader(md: HashMap<String, Array<String>>): GrpcError {
         if (md.size == 0) {
@@ -58,10 +88,15 @@ public class ServerStream <: Stream {
         return this.stream.setHeader(md)
     }
 
-    /*
+    /**
      * Send header metadata.
      * The supplied md and headers set by SetHeader() will be sent.
      * If called multiple times, it will fail.
+     *
+     * @param md of HashMap<String,Array<String>>
+     *
+     * @return Type of GrpcError
+     * @since 0.32.5
      */
     public override func sendHeader(md: HashMap<String, Array<String>>): GrpcError {
         var str: String = validate(md)
@@ -71,9 +106,14 @@ public class ServerStream <: Stream {
         return this.stss.writeHeader(this.stream, md)
     }
 
-    /*
+    /**
      * Sets the tail metadata that will be sent with RPC status.
      * When called multiple times, all provided metadata will be merged.
+     *
+     * @param md of HashMap<String,Array<String>>
+     *
+     * @return Type of GrpcError
+     * @since 0.32.5
      */
     public override func setTrailer(md: HashMap<String, Array<String>>): GrpcError {
         if (md.size == 0) {
@@ -82,8 +122,8 @@ public class ServerStream <: Stream {
         this.stream.setTrailer(md)
         return NULL_ERR
     }
-    
-    /*
+
+    /**
      * Send a message. When an error occurs, SendMsg aborts the flow and returns an error directly.
      *  SendMsg blocks until:
      *    - There is sufficient flow control to schedule m with the transport, or
@@ -94,6 +134,11 @@ public class ServerStream <: Stream {
      *
      * It is safe for a goroutine to call SendMsg and another goroutine to call RecVMS on the same stream at the same time,
      * However, it is not safe to call SendMsg on the same class in different goroutines.
+     *
+     * @param m of Any
+     *
+     * @return Type of GrpcError
+     * @since 0.32.5
      */
     public func sendMsg(m: Any): GrpcError {
         var err: GrpcError = NULL_ERR
@@ -124,19 +169,24 @@ public class ServerStream <: Stream {
         }
         if (this.statsHandler.size != 0) {
             for (sh in this.statsHandler) {
-                sh.handleRPC(getOutPayload(false, m, Array<UInt8>(data), Array<UInt8>(payload), Time.now()))
+                sh.handleRPC(OutPayload.getOutPayload(false, m, Array<UInt8>(data), Array<UInt8>(payload), Time.now()))
             }
         }
         sendMsgInside()
         return NULL_ERR
     }
 
-    /*
+    /**
      * Block until it receives the message in m or the flow is completed.
      * When the client executes CloseSend, it returns io EOF.
      * For any non EOF error, the stream will be aborted and the error contains RPC state.
      * It is safe for one goroutine to call SendMsg and another goroutine to call RecVMs on the same stream at the same time,
      * but it is not safe for different goroutines to call RECVMs on the same stream.
+     *
+     * @param m of Any
+     *
+     * @return Type of GrpcError
+     * @since 0.32.5
      */
     public func recvMsg(m: Any): GrpcError {
         var err: GrpcError = NULL_ERR
@@ -185,5 +235,4 @@ public class ServerStream <: Stream {
         recvMsgInside()
         return NULL_ERR
     }
-
 }

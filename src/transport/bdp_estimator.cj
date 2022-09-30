@@ -3,6 +3,7 @@ package transport
 
 //add arbitrary data to ping so that its ack can be recognized.
 var bdpPing: Ping = Ping(data: [2, 4, 16, 16, 9, 14, 7, 7])
+let bdpLimit: UInt32 = (1 << 20) * 16
 
 public class BdpEstimator {
 
@@ -49,5 +50,20 @@ public class BdpEstimator {
             return
         }
         this.sentAt = Time.now()
+    }
+
+    public func add(n: UInt32): Bool {
+    	if (this.bdp == bdpLimit) {
+    		return false
+    	}
+    	if (!this.isSent) {
+    		this.isSent = true
+    		this.sample = n
+    		this.sentAt = Time.now()
+    		this.sampleCount++
+    		return true
+    	}
+    	this.sample += n
+    	return false
     }
 }

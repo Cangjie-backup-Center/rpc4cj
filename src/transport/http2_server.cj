@@ -412,11 +412,28 @@ public class Http2Server <: ServerTransport {
 
     protected func handleData(frame: Frame): Unit {
         let size: Int64 = frame.getLength()
+        var sendBDPPing: Bool = false
+        if (!this.bdpEst.isNull()) {
+        	sendBDPPing = this.bdpEst.add(UInt32(size))
+        }
+
         let wnum: UInt32 = this.fc.onData(UInt32(size))
         if (wnum > 0) {
             let owp: OutgoingWindowUpdate = OutgoingWindowUpdate(streamID: 0, increment: wnum)
             this.controlBuf.put(owp)
         }
+
+        if (sendBDPPing) {
+        	let w: UInt32 = this.fc.reset()
+        	if (w > 0) {
+        		this.controlBuf.put(OutgoingWindowUpdate(
+                	streamID:  0,
+                	increment: w,
+                ))
+        	}
+        	this.controlBuf.put(bdpPing)
+        }
+
         let (s, ok): (Stream, Bool)= this.getStream(frame)
         if (!ok) { return }
         if (s.getState() == streamReadDone) {

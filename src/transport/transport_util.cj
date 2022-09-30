@@ -105,7 +105,7 @@ public class RecvMsg {
  */
 public class RecvBuffer {
     protected let mu: ReentrantMutex = ReentrantMutex()//sync.Mutex
-    //TODO: 改为阻塞式队列
+    //TODO: Change to Blocking Queue. SyncQueue<RecvMsg> is wrong.
     public var backlog: ArrayList<RecvMsg> = ArrayList<RecvMsg>()
     protected var err: GrpcError = NULL_ERR
 
@@ -293,6 +293,7 @@ public open class Stream <: InputStream {
      */
     public func read(data: Array<Byte>): Int64 {
         if (this.trReader.length == 0) {
+            //TODO: Replace this loop with the characteristics of the blocking queue.
             while(true){
                 if(!this.hasUnsavedDataFrame) { break }
             }

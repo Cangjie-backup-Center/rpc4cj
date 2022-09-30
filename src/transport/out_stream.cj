@@ -12,15 +12,15 @@ class OutStream {
 
     static let OUTSTREAM_EMPTY: OutStream = OutStream(isNone: true)
 
-    protected var next: OutStream
-    protected var prev: OutStream
+    protected var next: ?OutStream
+    protected var prev: ?OutStream
 
     protected var isNone: Bool = false
 
     init(id!: UInt32 = 0, state!: Int64 = 0, itl!: ItemList<Any> = ItemList<Any>(),
             bytesOutStanding!: Int64 = 0, wq!: WriteQuota = NULL_WRITEQUOTA,
-            next!: OutStream = unsafe { zeroValue<OutStream>() },
-            prev!: OutStream = unsafe { zeroValue<OutStream>() },
+            next!: ?OutStream = None,
+            prev!: ?OutStream = None,
             isNone!: Bool = false){
         this.id = id
         this.state = state
@@ -41,14 +41,17 @@ class OutStream {
     }
 
     func deleteSelf(): Unit {
-        if(!this.prev.isNull()) {
-            this.prev.next = this.next
+    	match(this.prev){
+    	    case Some(v) => this.prev.getOrThrow().next = this.next
+    	    case None => ()
+    	}
+        match(this.next){
+            case Some(v) => this.next.getOrThrow().prev = this.prev
+            case None => ()
         }
-        if(!this.next.isNull()) {
-            this.next.prev = this.prev
-        }
-        this.next = OUTSTREAM_EMPTY
-        this.prev = OUTSTREAM_EMPTY
+
+    	this.next = OUTSTREAM_EMPTY
+    	this.prev = OUTSTREAM_EMPTY
     }
 }
 
@@ -82,21 +85,31 @@ class OutStreamList {
     }
 
     func enqueue(s: OutStream): Unit {
-        var e: OutStream = this.tail.prev
-        e.next = s
-        s.prev = e
-        s.next = this.tail
-        this.tail.prev = s
+    	var e: ?OutStream = this.tail.prev
+
+    	match(e){
+            case Some(e2) => e2.next = s
+            case None => ()
+        }
+
+    	s.prev = e
+
+    	s.next = this.tail
+    	this.tail.prev = s
     }
 
     //Remove from the beginning of the list.
     func dequeue(): OutStream {
-        let os: OutStream = this.head.next
-        if(refEq(os, this.tail)) {
-            return EMPTY_OUTSTREAM
+    	let os: ?OutStream = this.head.next
+    	match(os){
+            case Some(os2) =>
+                    if(refEq(os2, this.tail)) {
+                    	return EMPTY_OUTSTREAM
+                    }
+                    os2.deleteSelf()
+                    return os2
+            case None => return OutStream(isNone: true)
         }
-        os.deleteSelf()
-        return os
     }
 }
 

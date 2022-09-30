@@ -257,6 +257,11 @@ class ControlBuffer {
 
     public var isClosed: Bool = false
 
+    private var notFull: ConditionID
+    private var notEmpty: ConditionID
+    private let m: MultiConditionMonitor = MultiConditionMonitor()
+
+
     init(consumerWaiting!: Bool = false,
             list!: ItemList<CbItem> = ItemList<CbItem>(),
             err!: GrpcError = NULL_ERR,
@@ -265,6 +270,10 @@ class ControlBuffer {
         this.list = list
         this.err = err
         this.transportResponseFrames = transportResponseFrames
+        synchronized(this.m) {
+            this.notFull = this.m.newCondition()
+            this.notEmpty = this.m.newCondition()
+        }
     }
 
     protected func put(it: CbItem): GrpcError {
@@ -288,7 +297,10 @@ class ControlBuffer {
                 wakeUp = true
                 this.consumerWaiting = false
             }
-            this.list.enqueue(it)
+            synchronized(m) {
+                this.list.enqueue(it)
+                m.notify(notEmpty)
+            }
             if (it.isTransportResponseFrame()) {
                 this.transportResponseFrames++
             }
@@ -326,8 +338,13 @@ class ControlBuffer {
                 }
                 this.consumerWaiting = true
             }
-            if(this.isClosed) {
-                return return (Option<Int64>.None, ErrConnClosing)
+            if(block) {
+                synchronized(m) {
+                    while(this.list.isEmpty()){
+                        m.wait(notEmpty)
+                    }
+                    m.notify(notFull)
+                }
             }
         }
         return return (Option<Int64>.None, ErrConnClosing)

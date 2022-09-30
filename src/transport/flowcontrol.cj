@@ -194,14 +194,12 @@ class TrInFlow {
         return 0
     }
 
-    /*
     public func reset(): UInt32 {
         let num: UInt32 = this.unacked
         this.unacked = 0
         this.updateEffectiveWindowSize()
         return num
     }
-    */
 
     public func updateEffectiveWindowSize(): Unit {
         this.effectiveWindowSize.store(this.limit - this.unacked)

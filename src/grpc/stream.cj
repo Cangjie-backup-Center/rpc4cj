@@ -18,7 +18,7 @@ public interface GrpcStream  {
      *
      * @return Type of ArrayList<UInt8>
      */
-    func sendMsg(m: Any): ArrayList<UInt8>
+    func sendMsg(m: MessageLite): ArrayList<UInt8>
 
     /*
      * The Function is recvMsg
@@ -28,7 +28,7 @@ public interface GrpcStream  {
      *
      * @return Type of Unit
      */
-    func recvMsg(output: Any, data: ArrayList<UInt8>): Unit
+    func recvMsg(output: MessageLite, data: ArrayList<UInt8>): Unit
 }
 
 /*

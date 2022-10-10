@@ -43,7 +43,7 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of ArrayList<UInt8>
      */
-    public func sendMsg(m: Any): ArrayList<UInt8> {
+    public func sendMsg(m: MessageLite): ArrayList<UInt8> {
         var (hdr, payload, data) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt(this)
         return csAttemp.sendMsg(cc.getTarget(), method, hdr, payload, data)
@@ -57,7 +57,7 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>)
      */
-    func prepareMsg(m: Any, codec: BaseCodec): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>) {
+    func prepareMsg(m: MessageLite, codec: BaseCodec): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>) {
         var data: ArrayList<Byte> = encode(codec, m)
         var (hdr, payload) = msgHeader(data)
         return (hdr, payload, data)
@@ -71,12 +71,8 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of Unit
      */
-    public func recvMsg(output: Any, data: ArrayList<UInt8>): Unit {
-        if (output is MessageLite){
-            BaseCodec().unmarshal(data, output)
-        }else {
-            throw Exception("reply value is not protobuf value")
-        }
+    public func recvMsg(output: MessageLite, data: ArrayList<UInt8>): Unit {
+        BaseCodec().unmarshal(data, output)
     }
 }
 

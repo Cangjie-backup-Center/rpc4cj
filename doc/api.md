@@ -11,7 +11,7 @@
  * 参数 input - 该方法参数
  * 参数 input - 用于接收该方法返回值
  */
-public func invoke(method: String, input: Any, output: Any): Unit
+public func invoke(method: String, input: MessageLite, output: MessageLite): Unit
 
 /*
  * 获取当前 clientconn 目标地址

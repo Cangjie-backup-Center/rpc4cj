@@ -107,7 +107,7 @@ public func encodeGrpc(c: BaseCodec, msg: Any): (ArrayList<Byte>, GrpcError) {
     var data: ArrayList<Byte> = ArrayList<Byte>()
     var err: GrpcError = NULL_ERR
     try {
-        data = c.marshal(msg)
+        data = c.marshal((msg as MessageLite).getOrThrow())
     } catch (e: Exception) {
         err = GrpcError(GrpcUnknown, e.message)
     }

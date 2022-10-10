@@ -2,6 +2,7 @@
 package transport
 
 from net import http.*
+from protobuf import protobuf.*
 
 class EmptyResponseWriteStream <: ResponseWriteStream {
     public func header(): Header{ return Header() }
@@ -244,7 +245,7 @@ public class ServerHandlerTransport <: ServerTransport {
         var data: ArrayList<Byte> = ArrayList<Byte>()
         var error: GrpcError = NULL_ERR
         try {
-            data = BaseCodec().marshal(err)
+            data = BaseCodec().marshal((err as MessageLite).getOrThrow())
         } catch (e: Exception) {
             error = GrpcError(GrpcUnknown, e.message)
         }

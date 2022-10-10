@@ -1,4 +1,5 @@
 from grpc import grpc.*
+from grpc import util.*
 
 main (){
     var dia = DialOptions()

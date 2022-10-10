@@ -24,7 +24,7 @@ public class BaseCodec {
      *
      * @return Type of ArrayList<Byte>
      */
-    public func marshal(m: Any): ArrayList<Byte> {
+    public func marshal(m: MessageLite): ArrayList<Byte> {
         if (m is MessageLite){
             return Proto.marshal((m as MessageLite).getOrThrow())
         } else {

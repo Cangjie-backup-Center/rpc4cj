@@ -100,7 +100,7 @@ public interface CallOption {
  * @return Type of ArrayList<Byte>
  */
 func encode(bc: BaseCodec, msg: Any): ArrayList<Byte> {
-    var data = bc.marshal(msg)
+    var data = bc.marshal((msg as MessageLite).getOrThrow())
     if (data.size > Int64(UInt32.Max)) {
         throw Exception("message too large")
     }

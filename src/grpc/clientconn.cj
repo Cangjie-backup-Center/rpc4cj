@@ -57,7 +57,7 @@ public class ClientConn {
      *
      * @return Type of Any
      */
-    public func invoke(method: String, input: Any, output: Any): Any {
+    public func invoke(method: String, input: MessageLite, output: MessageLite): Any {
         if (method.isEmpty()) { 
             throw Exception("call method is method")
         }

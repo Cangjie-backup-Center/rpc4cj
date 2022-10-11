@@ -95,16 +95,16 @@ var acceptRanges: Array<AcceptRange> = [
  * No additional validation is performed.
  */
 public func decodeRuneInString(str: String): (Int32, Int64) {
-    let arrStr: Array<UInt8> = str.toUtf8Array()
-    let n: Int64 = arrStr.size
+    let n: Int64 = str.size
+
     if (n < 1) {
         return (RuneError, 0)
     }
-    let s0: UInt8 = arrStr[0]
+    let s0: Int32 = Int32(UInt32(str[0]))
     let x: UInt8 = first[Int64(s0)]
     if (x >= as1) {
         let mask: Int32 = (Int32(x) << 31) >> 31 // Create 0x0000 or 0xFFFF.
-        let s0Int32: Int32 = Int32(s0)
+        let s0Int32: Int32 = s0
         return (s0Int32 ^ (s0Int32 & mask) | RuneError & mask, 1)
     }
     let sz: Int64 = Int64(x & 7)
@@ -112,24 +112,24 @@ public func decodeRuneInString(str: String): (Int32, Int64) {
     if (n < sz) {
         return (RuneError, 1)
     }
-    let s1: UInt8 = arrStr[1]
-    if (s1 < accept.lo || accept.hi < s1) {
+    let s1: Int32 = Int32(UInt32(str[1]))
+    if (s1 < Int32(accept.lo) || Int32(accept.hi) < s1) {
         return (RuneError, 1)
     }
     if (sz <= 2) {
-        return (Int32(s0 & mask2) << 6 | Int32(s1 & maskx), 2)
+        return ((s0 & Int32(mask2)) << 6 | s1 & Int32(maskx), 2)
     }
-    let s2: UInt8 = arrStr[2]
-    if (s2 < locb || hicb < s2) {
+    let s2: Int32 = Int32(UInt32(str[2]))
+    if (s2 < Int32(locb) || Int32(hicb) < s2) {
         return (RuneError, 1)
     }
     if (sz <= 3) {
-        return (Int32(s0 & mask3) << 12 | Int32(s1 & maskx) << 6 | Int32(s2 & maskx), 3)
+        return ((s0 & Int32(mask3)) << 12 | (s1 & Int32(maskx)) << 6 | s2 & Int32(maskx), 3)
     }
-    let s3: UInt8 = arrStr[3]
-    if (s3 < locb || hicb < s3) {
+    let s3: Int32 = Int32(UInt32(str[3]))
+    if (s3 < Int32(locb) || Int32(hicb) < s3) {
         return (RuneError, 1)
     }
-    return (Int32(s0 & mask4)<<18 | Int32(s1 & maskx)<<12 | Int32(s2 & maskx)<<6 | Int32(s3 & maskx), 4)
+    return ((s0 & Int32(mask4)) << 18 | (s1 & Int32(maskx)) << 12 | (s2 & Int32(maskx)) << 6 | s3 & Int32(maskx), 4)
 }
 

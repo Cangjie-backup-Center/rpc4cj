@@ -3,7 +3,7 @@ package transport
 
 let EMPTY_OUTSTREAM: OutStream = OutStream(isNone: true)
 
-class OutStream {
+public class OutStream {
     protected var id: UInt32 = 0
     protected var state: Int64 = 0
     protected var itl: ItemList<Any> = ItemList<Any>()
@@ -17,7 +17,7 @@ class OutStream {
 
     protected var isNone: Bool = false
 
-    init(id!: UInt32 = 0, state!: Int64 = 0, itl!: ItemList<Any> = ItemList<Any>(),
+    public init(id!: UInt32 = 0, state!: Int64 = 0, itl!: ItemList<Any> = ItemList<Any>(),
             bytesOutStanding!: Int64 = 0, wq!: WriteQuota = NULL_WRITEQUOTA,
             next!: ?OutStream = None,
             prev!: ?OutStream = None,
@@ -32,15 +32,11 @@ class OutStream {
         this.isNone = isNone
     }
 
-    public func toString(): String {
-        return "id = ${id}, state = ${state}, itl.size = ${itl.size}, bytesOutStanding = ${bytesOutStanding}"
-    }
-
     public func isNull(): Bool {
         return this.isNone
     }
 
-    func deleteSelf(): Unit {
+    public func deleteSelf(): Unit {
     	match(this.prev){
     	    case Some(v) => this.prev.getOrThrow().next = this.next
     	    case None => ()
@@ -55,7 +51,7 @@ class OutStream {
     }
 }
 
-class OutStreamList {
+public class OutStreamList {
 
     /*
      * The following are sentinel objects that mark the beginning and end of the list.
@@ -68,12 +64,12 @@ class OutStreamList {
     protected var headNextIsTail: Bool = false
     protected var tailPrevIsHead: Bool = false
 
-    init(head!: OutStream = EMPTY_OUTSTREAM, tail!: OutStream = EMPTY_OUTSTREAM){
+    public init(head!: OutStream = EMPTY_OUTSTREAM, tail!: OutStream = EMPTY_OUTSTREAM){
         this.head = head
         this.tail = tail
     }
 
-    static func newOutStreamList(): OutStreamList {
+    public static func newOutStreamList(): OutStreamList {
         var head: OutStream = EMPTY_OUTSTREAM
         var tail: OutStream = EMPTY_OUTSTREAM
         head.next = tail
@@ -84,7 +80,7 @@ class OutStreamList {
         )
     }
 
-    func enqueue(s: OutStream): Unit {
+    public func enqueue(s: OutStream): Unit {
     	var e: ?OutStream = this.tail.prev
 
     	match(e){
@@ -99,7 +95,7 @@ class OutStreamList {
     }
 
     //Remove from the beginning of the list.
-    func dequeue(): OutStream {
+    public func dequeue(): OutStream {
     	let os: ?OutStream = this.head.next
     	match(os){
             case Some(os2) =>

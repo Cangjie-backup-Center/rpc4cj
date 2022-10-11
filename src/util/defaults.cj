@@ -24,8 +24,14 @@ public func defaultServerInHandle(info: String): GrpcError {
     return NULL_ERR
 }
 
-public func defaultAnyToAnyAndGrpcError(any: Any): (Any, GrpcError) {
-    return (-1, NULL_ERR)
+public class DEFAULT_MESSAGELITE <: MessageLite {
+    public func clone() { this }
+}
+
+public let C_DEFAULT_MESSAGELITE: DEFAULT_MESSAGELITE = DEFAULT_MESSAGELITE()
+
+public func defaultAnyToAnyAndGrpcError(any: Any): (MessageLite, GrpcError) {
+    return (C_DEFAULT_MESSAGELITE, NULL_ERR)
 }
 
 /* let member HEADER_LEN type is UInt32 */

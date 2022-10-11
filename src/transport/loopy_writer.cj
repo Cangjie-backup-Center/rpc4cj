@@ -97,14 +97,14 @@ public class LoopyWriter {
     public func run(): GrpcError {
         var err: GrpcError = NULL_ERR
         while(true) {
-            let (it, errGet): (Any, GrpcError) = this.cbuf.get(true)//Only true will loop
+            let (it, errGet): (CbItem, GrpcError) = this.cbuf.get(true)//Only true will loop
             err = this.runFirst(it, errGet)
             if (!err.isNull()) {
                 return err
             }
             var gosched: Bool = true
             while(true) {
-                let (itGet, errGetFalse): (Any, GrpcError) = this.cbuf.get(false)
+                let (itGet, errGetFalse): (CbItem, GrpcError) = this.cbuf.get(false)
                 if (!errGetFalse.isNull()) {
                     this.cbuf.isClosed = true
                     return errGetFalse
@@ -138,7 +138,7 @@ public class LoopyWriter {
         return NULL_ERR
     }
 
-    private func runFirst(it: Any, errGet: GrpcError): GrpcError {
+    private func runFirst(it: CbItem, errGet: GrpcError): GrpcError {
         if (!errGet.isNull()) {
             this.cbuf.isClosed = true
             return errGet
@@ -156,18 +156,15 @@ public class LoopyWriter {
         return NULL_ERR
     }
 
-    private func runItGet(itGet: Any): Bool {
+    private func runItGet(itGet: CbItem): Bool {
         var flagItNone: Bool = false
-        if(itGet is Option<Int64>) {
-            match((itGet as Option<Int64>).getOrThrow()){
-                case Some(v) => ()
-                case None => flagItNone = true
-            }
+        if(itGet is DefaultCbItem) {
+            flagItNone = true
         }
         return flagItNone
     }
 
-    private func runFlagItNone(itGet: Any): GrpcError {
+    private func runFlagItNone(itGet: CbItem): GrpcError {
         let err: GrpcError = this.handle(itGet)
         if (!err.isNull()) {
             this.cbuf.isClosed = true
@@ -181,7 +178,7 @@ public class LoopyWriter {
         return NULL_ERR
     }
     
-    public func handle(any: Any): GrpcError {
+    public func handle(any: CbItem): GrpcError {
         if (any is IncomingWindowUpdate) {
             return this.incomingWindowUpdateHandler((any as IncomingWindowUpdate).getOrThrow())
         } else if (any is OutgoingWindowUpdate) {

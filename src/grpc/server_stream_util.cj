@@ -67,7 +67,7 @@ public class UnaryHandler {
  */
 public class UnaryServerInterceptor {
 
-    public var f: (Any, UnaryServerInfo, UnaryHandler) -> (Any, GrpcError)
+    public var f: (Any, UnaryServerInfo, UnaryHandler) -> (MessageLite, GrpcError)
 
     /**
      * The Function is init constructor
@@ -75,7 +75,7 @@ public class UnaryServerInterceptor {
      * @param f of (Any,UnaryServerInfo,UnaryHandler)->(Any,GrpcError)
      * @since 0.32.5
      */
-    public init(f: (Any, UnaryServerInfo, UnaryHandler) -> (Any, GrpcError)) {
+    public init(f: (Any, UnaryServerInfo, UnaryHandler) -> (MessageLite, GrpcError)) {
         this.f = f
     }
 }

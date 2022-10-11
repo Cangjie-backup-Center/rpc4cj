@@ -140,7 +140,7 @@ public class ServerStream <: Stream {
      * @return Type of GrpcError
      * @since 0.32.5
      */
-    public func sendMsg(m: Any): GrpcError {
+    public func sendMsg(m: MessageLite): GrpcError {
         var err: GrpcError = NULL_ERR
         func sendMsgInside() {
             if (!err.isNull() && !(err is EOFError)) {
@@ -188,7 +188,7 @@ public class ServerStream <: Stream {
      * @return Type of GrpcError
      * @since 0.32.5
      */
-    public func recvMsg(m: Any): GrpcError {
+    public func recvMsg(m: MessageLite): GrpcError {
         var err: GrpcError = NULL_ERR
         func recvMsgInside() {
             if (!err.isNull() && !(err is EOFError)) {

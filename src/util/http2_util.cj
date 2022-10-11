@@ -108,10 +108,10 @@ public func clearHeadAndTailControlCharacters(contentType: String): String {
     return String.fromUtf8(Array<UInt8>(res))
 }
 
-//If msg contains any characters not in 0x20-0x7E(32-126)/(' ' - '`'), return true
+//If msg contains any characters not in 0x20-0x7E(32-126)/(' ' - '~'), return true
 public func hasNotPrintable(msg: String): Bool {
     for (c in msg) {
-        if (c < ' ' || c > '`') {
+        if (c < ' ' || c > '~') {
             return true
         }
     }

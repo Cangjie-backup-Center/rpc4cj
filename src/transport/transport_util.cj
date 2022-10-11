@@ -219,7 +219,7 @@ public open class Stream <: InputStream {
      */
     protected var headerValid: Bool = false
 
-    protected let hdrMu: ReentrantMutex = ReentrantMutex()
+    private let hdrMu: ReentrantMutex = ReentrantMutex()
 
     /*
      * On the client side, the header saves the received header metadata.
@@ -463,6 +463,18 @@ public open class Stream <: InputStream {
      */
     public func swapState(st: UInt32): UInt32 {
         return this.state.swap(st)
+    }
+    
+    public func headerAddMD(md: HashMap<String, Array<String>>): Unit {
+        synchronized(this.hdrMu) {
+            if (md.size > 0) {
+                if (this.header.size > 0) {
+                    join(this.header, md)
+                } else {
+                    this.header = md
+                }
+            }
+        }
     }
 }
 

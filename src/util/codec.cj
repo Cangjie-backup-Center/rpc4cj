@@ -25,20 +25,10 @@ public class BaseCodec {
      * @return Type of ArrayList<Byte>
      */
     public func marshal(m: MessageLite): ArrayList<Byte> {
-        if (m is MessageLite){
-            return Proto.marshal((m as MessageLite).getOrThrow())
-        } else {
-            throw Exception("failed to marshal, message is not proto Message")
-        }
-        return ArrayList<Byte>()
+        return Proto.marshal(m)
     }
 
-    public func unmarshal(data: ArrayList<Byte>, m: Any): Unit {
-        if (m is MessageLite){
-            Proto.unmarshal(data, (m as MessageLite).getOrThrow())
-        } else {
-            throw Exception("failed to unmarshal, message is not proto Message")
-        }
-        return ()
+    public func unmarshal(data: ArrayList<Byte>, m: MessageLite): Unit {
+        Proto.unmarshal(data, m)
     }
 }

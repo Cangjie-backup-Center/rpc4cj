@@ -153,7 +153,7 @@ public class BufWriter {
     protected var conn      : GRPCConnSocket
     protected var err       : GrpcError = NULL_ERR
 
-    protected var directReadWrite: Bool = true
+    public var directReadWrite: Bool = true
 
     public init(batchSize: Int64, conn: GRPCConnSocket) {
         this.buf = Array<UInt8>(batchSize * 2, item: 0)
@@ -188,7 +188,12 @@ public class BufWriter {
                 this.buf[this.offset + i] = buf[i]
             }
 
-            buf = buf[nn..bufferNum]
+            if (nn >= bufferNum) {
+                buf = EMPTY_ARRAY_UINT8
+            } else {
+                buf = buf[nn..bufferNum]
+            }
+
             bufferNum -= nn
             this.offset += nn
 
@@ -254,7 +259,7 @@ public class MetaHeadersFrame <: Frame {
     }
 
     public func isNull(): Bool {
-        this.headersFrame.getType() == FREAM_ERRORS && this.headersFrame.getFlags() == 0 && this.headersFrame.getStreamID() == 0
+        return this.fields.size == 0 && !this.truncated && this.headersFrame.getType() == UInt8.Max && this.headersFrame.getFlags() == 0 && this.headersFrame.getStreamID() == 0
     }
 
     public func checkPseudos(): GrpcError {

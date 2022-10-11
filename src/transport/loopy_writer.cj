@@ -1,10 +1,6 @@
 
 package transport
 
-func defaultGoAwayToBoolAndGrpcError(ga: GoAway): (Bool, GrpcError) {
-    return (false, NULL_ERR)
-}
-
 /*
  * Receive frames from the control buffer.
  * Each frame is processed separately; Most of the work done by loop is used to process data frames.
@@ -15,7 +11,7 @@ func defaultGoAwayToBoolAndGrpcError(ga: GoAway): (Bool, GrpcError) {
  * When processing a stream, loop will write data bytes from the stream, with the minimum value of http2MaxFrameLen,
  * connection level flow control, and flow level flow control as the upper limit.
  */
-class LoopyWriter {
+public class LoopyWriter {
 
     protected var side: Int64 = 0
     protected var cbuf: ControlBuffer = ControlBuffer()
@@ -69,7 +65,7 @@ class LoopyWriter {
         this.draining = draining
     }
 
-    static func newLoopyWriter(side: Int64, fr: Framer, cbuf: ControlBuffer, bdpEst: BdpEstimator): LoopyWriter {
+    public static func newLoopyWriter(side: Int64, fr: Framer, cbuf: ControlBuffer, bdpEst: BdpEstimator): LoopyWriter {
         return LoopyWriter(
             side:          side,
             cbuf:          cbuf,
@@ -98,7 +94,7 @@ class LoopyWriter {
      * As an optimization, to increase the batch size of each refresh,
      * if the batch size is too low and the stream goroutine has a chance to fill, the loop will generate a processor.
      */
-    func run(): GrpcError {
+    public func run(): GrpcError {
         var err: GrpcError = NULL_ERR
         while(true) {
             let (it, errGet): (Any, GrpcError) = this.cbuf.get(true)//Only true will loop
@@ -185,7 +181,7 @@ class LoopyWriter {
         return NULL_ERR
     }
     
-    func handle(any: Any): GrpcError {
+    public func handle(any: Any): GrpcError {
         if (any is IncomingWindowUpdate) {
             return this.incomingWindowUpdateHandler((any as IncomingWindowUpdate).getOrThrow())
         } else if (any is OutgoingWindowUpdate) {
@@ -221,7 +217,7 @@ class LoopyWriter {
             return NULL_ERR
         }
         if (this.estdStreams.contains(w.streamID)) {
-            var str: OutStream= this.estdStreams[w.streamID]
+            var str: OutStream = this.estdStreams[w.streamID]
             str.bytesOutStanding -= Int64(w.increment)
             let strQuota: Int64 = Int64(this.oiws) - str.bytesOutStanding
             if (strQuota > 0 && str.state == waitingOnStreamQuota) {

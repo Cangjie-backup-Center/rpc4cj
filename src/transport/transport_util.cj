@@ -122,7 +122,7 @@ public class RecvBuffer {
     }
 }
 
-class RecvBufferReader <: InputStream {
+public class RecvBufferReader <: InputStream {
     protected var closeStream: (GrpcError) -> Unit = defaultErrorToUnit
     protected var recv: RecvBuffer = RecvBuffer()
 
@@ -130,7 +130,7 @@ class RecvBufferReader <: InputStream {
     protected var err: GrpcError = NULL_ERR
     protected var freeBuffer: (ByteArrayStream) -> Unit
 
-    init(closeStream!: (GrpcError) -> Unit = defaultErrorToUnit,
+    public init(closeStream!: (GrpcError) -> Unit = defaultErrorToUnit,
             recv!: RecvBuffer = RecvBuffer(),
             last!: ByteArrayStream = ByteArrayStream(1024),
             err!: GrpcError = NULL_ERR,
@@ -157,13 +157,13 @@ class RecvBufferReader <: InputStream {
  * When the stream ends, the error is io EOF;
  * If the flow is interrupted, it is another non-zero error.
  */
-class TransportReader <: InputStream {
+public class TransportReader <: InputStream {
     protected var reader: InputStream
 
     protected var windowHandler: (Int64) -> Unit = defaultInt64ToUnit
     protected var err: GrpcError = NULL_ERR
 
-    init(reader!: InputStream,
+    public init(reader!: InputStream,
             windowHandler!: (Int64) -> Unit = defaultInt64ToUnit,
             err!: GrpcError = NULL_ERR){
         this.reader = reader

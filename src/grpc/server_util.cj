@@ -168,30 +168,30 @@ public class ServiceInfoInside {
 }
 
 
-class State {
+public class State {
     protected var index: Int64 = 0
     protected var nextUnary: (Any) -> (Any, GrpcError) = defaultAnyToAnyAndGrpcError
     protected var nextStream: (Any, ServerStream) -> (GrpcError) = defaultAnyAndServerStreamToGrpcError
 
-    init(){}
+    public init(){}
 
-    init(index: Int64, nextUnary: (Any) -> (Any, GrpcError), nextStream: (Any, ServerStream) -> (GrpcError)){
+    public init(index: Int64, nextUnary: (Any) -> (Any, GrpcError), nextStream: (Any, ServerStream) -> (GrpcError)){
         this.index = index
         this.nextUnary = nextUnary
         this.nextStream = nextStream
     }
 }
 
-class ServerWorkerData {
+public class ServerWorkerData {
     protected var st: ServerTransport
     protected var stream: Stream
 
-    init(st: ServerTransport, stream: Stream){
+    public init(st: ServerTransport, stream: Stream){
         this.st = st
         this.stream = stream
     }
 
-    func close(): Unit {
+    public func close(): Unit {
         this.st.close()
     }
 }

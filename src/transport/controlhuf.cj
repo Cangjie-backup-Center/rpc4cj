@@ -10,16 +10,16 @@ let serverSide: Int64 = 1
 
 let maxQueuedTransportResponseFrames: Int32 = 50
 
-interface CbItem {
+public interface CbItem {
     func isTransportResponseFrame(): Bool
 }
 
 //Used to register the incoming stream with the loop writer.
-class RegisterStream <: CbItem {
+public class RegisterStream <: CbItem {
     protected var streamID: UInt32
     protected var wq: WriteQuota = NULL_WRITEQUOTA
 
-    init (streamID!: UInt32 = 0, wq!: WriteQuota = NULL_WRITEQUOTA) {
+    public init (streamID!: UInt32 = 0, wq!: WriteQuota = NULL_WRITEQUOTA) {
         this.streamID = streamID
         this.wq = wq
     }
@@ -30,7 +30,7 @@ class RegisterStream <: CbItem {
 }
 
 //Used to register streams on the client side.
-class HeaderFrame <: CbItem {
+public class HeaderFrame <: CbItem {
     protected var streamID: UInt32
     protected var hf: Array<HeaderField>
 
@@ -52,7 +52,7 @@ class HeaderFrame <: CbItem {
     //Write quotas for created streams.
     protected var wq: WriteQuota
 
-    init (streamID!: UInt32 = 0, hf!: Array<HeaderField> = Array<HeaderField>(),
+    public init (streamID!: UInt32 = 0, hf!: Array<HeaderField> = Array<HeaderField>(),
             endStream!: Bool = false, cleanup!: CleanupStream = CleanupStream(),
             isClient!: Bool = false, isServer!: Bool = false,
             initStream!: (UInt32) -> GrpcError = defaultUInt32ToGrpcError,
@@ -75,7 +75,7 @@ class HeaderFrame <: CbItem {
     }
 }
 
-class DataFrame <: CbItem {
+public class DataFrame <: CbItem {
     protected var streamID: UInt32
     protected var endStream: Bool
     protected var h: Array<UInt8>
@@ -83,7 +83,7 @@ class DataFrame <: CbItem {
     //Whenever part of d is written out, onEachWrite is called.
     protected var onEachWrite: () -> Unit
 
-    init (streamID!: UInt32 = 0,
+    public init (streamID!: UInt32 = 0,
             endStream!: Bool = false,
             h!: Array<UInt8> = EMPTY_ARRAY_UINT8,
             d!: Array<UInt8> = EMPTY_ARRAY_UINT8,
@@ -100,11 +100,11 @@ class DataFrame <: CbItem {
     }
 }
 
-class IncomingWindowUpdate <: CbItem {
+public class IncomingWindowUpdate <: CbItem {
     protected var streamID: UInt32
     protected var increment: UInt32
 
-    init (streamID!: UInt32 = 0, increment!: UInt32 = 0) {
+    public init (streamID!: UInt32 = 0, increment!: UInt32 = 0) {
         this.streamID = streamID
         this.increment = increment
     }
@@ -114,11 +114,11 @@ class IncomingWindowUpdate <: CbItem {
     }
 }
 
-class OutgoingWindowUpdate <: CbItem {
+public class OutgoingWindowUpdate <: CbItem {
     protected var streamID: UInt32
     protected var increment: UInt32
 
-    init (streamID!: UInt32 = 0, increment!: UInt32 = 0) {
+    public init (streamID!: UInt32 = 0, increment!: UInt32 = 0) {
         this.streamID = streamID
         this.increment = increment
     }
@@ -128,10 +128,10 @@ class OutgoingWindowUpdate <: CbItem {
     }
 }
 
-class IncomingSettings <: CbItem {
+public class IncomingSettings <: CbItem {
     protected var ss: HashMap<Int64, Int32>
 
-    init(ss!: HashMap<Int64, Int32> = HashMap<Int64, Int32>()) {
+    public init(ss!: HashMap<Int64, Int32> = HashMap<Int64, Int32>()) {
         this.ss = ss
     }
 
@@ -140,10 +140,10 @@ class IncomingSettings <: CbItem {
     }
 }
 
-class OutgoingSettings <: CbItem {
+public class OutgoingSettings <: CbItem {
     protected var ss: HashMap<UInt16, UInt32>
 
-    init(ss!: HashMap<UInt16, UInt32> = HashMap<UInt16, UInt32>()) {
+    public init(ss!: HashMap<UInt16, UInt32> = HashMap<UInt16, UInt32>()) {
         this.ss = ss
     }
 
@@ -152,19 +152,19 @@ class OutgoingSettings <: CbItem {
     }
 }
 
-class IncomingGoAway <: CbItem {
+public class IncomingGoAway <: CbItem {
     public func isTransportResponseFrame(): Bool {
         return false
     }
 }
 
-class GoAway <: CbItem {
+public class GoAway <: CbItem {
     protected var code: UInt32
     protected var debugData: Array<UInt8>
     protected var headsUp: Bool
     protected var closeConn: Bool
 
-    init(code!: UInt32 = 0, debugData!: Array<UInt8> = EMPTY_ARRAY_UINT8, headsUp!: Bool = false, closeConn!: Bool = false) {
+    public init(code!: UInt32 = 0, debugData!: Array<UInt8> = EMPTY_ARRAY_UINT8, headsUp!: Bool = false, closeConn!: Bool = false) {
         this.code = code
         this.debugData = debugData
         this.headsUp = headsUp
@@ -176,11 +176,11 @@ class GoAway <: CbItem {
     }
 }
 
-class Ping <: CbItem {
+public class Ping <: CbItem {
     protected var ack: Bool
     protected var data: Array<UInt8>
 
-    init(ack!: Bool = false, data!: Array<UInt8> = Array<UInt8>(8, item: 0)) {
+    public init(ack!: Bool = false, data!: Array<UInt8> = Array<UInt8>(8, item: 0)) {
         this.ack = ack
         this.data = data
     }
@@ -190,13 +190,13 @@ class Ping <: CbItem {
     }
 }
 
-class CleanupStream <: CbItem {
+public class CleanupStream <: CbItem {
     protected var streamID: UInt32
     protected var rst: Bool
     protected var rstCode: UInt32
     protected var onWrite: () -> Unit
 
-    init (streamID!: UInt32 = 0, rst!: Bool = false, rstCode!: UInt32 = 0, onWrite!: () -> Unit = defaultUnitToUnit) {
+    public init (streamID!: UInt32 = 0, rst!: Bool = false, rstCode!: UInt32 = 0, onWrite!: () -> Unit = defaultUnitToUnit) {
         this.streamID = streamID
         this.rst = rst
         this.rstCode = rstCode
@@ -213,14 +213,14 @@ class CleanupStream <: CbItem {
 }
 
 
-class EarlyAbortStream <: CbItem {
+public class EarlyAbortStream <: CbItem {
     protected var httpStatus: UInt32
     protected var streamID: UInt32
     protected var contentSubtype: String
     protected var status: GrpcError
     protected var rst: Bool
 
-    init (httpStatus!: UInt32 = 0,
+    public init (httpStatus!: UInt32 = 0,
             streamID!: UInt32 = 0,
             contentSubtype!: String = "",
             status!: GrpcError = NULL_ERR,
@@ -244,7 +244,7 @@ class EarlyAbortStream <: CbItem {
  * The control frame not only represents the data, message or title to be sent, but also can be used to instruct the loop to update its internal state.
  * It should not be confused with HTTP2 frames, although some control frames (such as dataFrame and headerFrame) are indeed published online as HTTP2 frames.
  */
-class ControlBuffer {
+public class ControlBuffer {
     protected let mu: ReentrantMutex = ReentrantMutex()
 
     protected var consumerWaiting: Bool = false
@@ -262,7 +262,7 @@ class ControlBuffer {
     private let m: MultiConditionMonitor = MultiConditionMonitor()
 
 
-    init(consumerWaiting!: Bool = false,
+    public init(consumerWaiting!: Bool = false,
             list!: ItemList<CbItem> = ItemList<CbItem>(),
             err!: GrpcError = NULL_ERR,
             transportResponseFrames!: Int32 = 0){
@@ -350,7 +350,7 @@ class ControlBuffer {
         return return (Option<Int64>.None, ErrConnClosing)
     }
 
-    protected func finish(): Unit {
+    public func finish(): Unit {
         synchronized(this.mu) {
             if (!this.err.isNull()) {
                 return

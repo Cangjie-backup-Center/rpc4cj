@@ -131,7 +131,7 @@ message HelloReply {
 使用测试框架运行，将 “xxxx" 处替换为本地代码仓库地址，并将源代码文件放入test/LLT中。
 
 ```cangjie
-// EXEC: cjc %import-path %L %l %f  --import-path /xxxx/grpc  -l protobuf-cj  /xxxx/grpc/test/LLT/helloworld_pb.cj
+// EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj  --import-path /xxxx/grpc  -l protobuf-cj  /xxxx/grpc/test/LLT/helloworld_pb.cj
 // EXEC: ./main
 from grpc import grpc.*
 main (){

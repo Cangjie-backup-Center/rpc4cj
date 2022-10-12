@@ -28,7 +28,7 @@ let listenerAddressForServeHTTP: String = "listenerAddressForServeHTTP"
  */
 public class MethodDesc {
     public var methodName: String
-    public var handler: (Any, (Any) -> GrpcError, ?UnaryServerInterceptor) -> (Any, GrpcError)
+    public var handler: (MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError)
 
     /**
      * The Function is init constructor
@@ -37,7 +37,8 @@ public class MethodDesc {
      * @param handler of (Any,(Any)->GrpcError,?UnaryServerInterceptor)->(Any,GrpcError)
      * @since 0.32.5
      */
-    public init(methodName!: String = "", handler!: (Any, (Any) -> GrpcError, ?UnaryServerInterceptor) -> (Any, GrpcError)) {
+    public init(methodName!: String = "",
+                handler!: (MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError)) {
         this.methodName = methodName
         this.handler = handler
     }
@@ -144,13 +145,13 @@ public class ServiceInfo {
 public class ServiceInfoInside {
 
     //Contains implementations of methods in this service.
-    protected var serviceImpl: Any
+    protected var serviceImpl: MessageLite
     protected var methods: HashMap<String, MethodDesc>
     protected var streams: HashMap<String, StreamDesc>
     protected var mdata: Any
     protected var isNone: Bool = false
 
-    public init(serviceImpl!: Any = DEFAULT_ANY,
+    public init(serviceImpl!: MessageLite = C_DEFAULT_MESSAGELITE,
             methods!: HashMap<String, MethodDesc> = HashMap<String, MethodDesc>(),
             streams!: HashMap<String, StreamDesc> = HashMap<String, StreamDesc>(),
             mdata!: Any = DEFAULT_ANY,
@@ -170,12 +171,12 @@ public class ServiceInfoInside {
 
 public class State {
     protected var index: Int64 = 0
-    protected var nextUnary: (Any) -> (Any, GrpcError) = defaultAnyToAnyAndGrpcError
+    protected var nextUnary: (Any) -> (MessageLite, GrpcError) = defaultAnyToAnyAndGrpcError
     protected var nextStream: (Any, ServerStream) -> (GrpcError) = defaultAnyAndServerStreamToGrpcError
 
     public init(){}
 
-    public init(index: Int64, nextUnary: (Any) -> (Any, GrpcError), nextStream: (Any, ServerStream) -> (GrpcError)){
+    public init(index: Int64, nextUnary: (Any) -> (MessageLite, GrpcError), nextStream: (Any, ServerStream) -> (GrpcError)){
         this.index = index
         this.nextUnary = nextUnary
         this.nextStream = nextStream

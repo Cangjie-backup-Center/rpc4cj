@@ -150,7 +150,7 @@ public class FuncServerOption <: ServerOption {
      *
      * @param f of (DialOptions)->Unit
      */
-    init (f: (ServerOptions) -> Unit) {
+    public init (f: (ServerOptions) -> Unit) {
         this.f = f
     }
 

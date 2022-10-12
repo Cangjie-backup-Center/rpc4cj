@@ -10,6 +10,14 @@ let serverSide: Int64 = 1
 
 let maxQueuedTransportResponseFrames: Int32 = 50
 
+public class DefaultCbItem <: CbItem {
+    public func isTransportResponseFrame(): Bool {
+    	return false
+    }
+}
+
+public let default_CbItem: DefaultCbItem = DefaultCbItem()
+
 public interface CbItem {
     func isTransportResponseFrame(): Bool
 }
@@ -320,11 +328,11 @@ public class ControlBuffer {
         return (true, NULL_ERR)
     }
 
-    protected func get(block: Bool): (Any, GrpcError) {
+    protected func get(block: Bool): (CbItem, GrpcError) {
         while(true) {
             synchronized(this.mu) {
                 if (!this.err.isNull()) {
-                    return (Option<Int64>.None, this.err)
+                    return (default_CbItem, this.err)
                 }
                 if (!this.list.isEmpty()) {
                     let h: CbItem = this.list.dequeue()
@@ -334,7 +342,7 @@ public class ControlBuffer {
                     return (h, NULL_ERR)
                 }
                 if (!block) {
-                    return (Option<Int64>.None, NULL_ERR)
+                    return (default_CbItem, NULL_ERR)
                 }
                 this.consumerWaiting = true
             }
@@ -347,7 +355,7 @@ public class ControlBuffer {
                 }
             }
         }
-        return return (Option<Int64>.None, ErrConnClosing)
+        return return (default_CbItem, ErrConnClosing)
     }
 
     public func finish(): Unit {

@@ -276,16 +276,16 @@ public class ServerHandlerTransport <: ServerTransport {
     //Set the public header on the first write call (write, WriteHeader, or WriteStatus).
     protected func writeCustomHeaders(stream: Stream): Unit {
         let header: Header = this.rw.header()
-        synchronized(stream.hdrMu) {
-            for ((k, vv) in stream.header) {
-                if (isReservedHeader(k)) {
-                    continue
-                }
-                for (v in vv) {
-                    header.add(k, encodeMetadataHeader(k, v))
-                }
+        let streamHeader: HashMap<String, Array<String>> = stream.header.clone()
+        for ((k, vv) in streamHeader) {
+            if (isReservedHeader(k)) {
+                continue
+            }
+            for (v in vv) {
+                header.add(k, encodeMetadataHeader(k, v))
             }
         }
+        streamHeader.clear()
     }
 
     public func close(): Unit {}

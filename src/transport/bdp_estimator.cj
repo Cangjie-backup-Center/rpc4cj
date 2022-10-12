@@ -33,6 +33,25 @@ public class BdpEstimator {
         this.isNone = true
     }
 
+    public init(sentAt!: Time = Time.now(),
+                bdp!: UInt32 = 0,
+                sample!: UInt32 = 0,
+                bwMax!: Float64 = 0.0,
+                isSent!: Bool,
+                updateFlowControl!: (UInt32) -> Unit = defaultUInt32ToUnit,
+                sampleCount!: UInt64 = 0,
+                rtt!: Float64 = 0.0) {
+        this.sentAt = sentAt
+        this.bdp = bdp
+        this.sample = sample
+        this.bwMax = bwMax
+        this.isSent = isSent
+        this.updateFlowControl = updateFlowControl
+        this.sampleCount = sampleCount
+        this.rtt = rtt
+        this.isNone = false
+    }
+
     public init(updateFlowControl: (UInt32) -> Unit) {
         this.updateFlowControl = updateFlowControl
     }

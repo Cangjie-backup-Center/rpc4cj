@@ -784,18 +784,11 @@ public class Http2Server <: ServerTransport {
         if (s.getState() == streamDone) {
             return NULL_ERR
         }
-        synchronized(s.hdrMu) {
-            if (md.size > 0) {
-                if (s.header.size > 0) {
-                    join(s.header, md)
-                } else {
-                    s.header = md
-                }
-            }
-            let err: GrpcError = this.writeHeaderLocked(s)
-            if (!err.isNull()) {
-                return err
-            }
+
+        s.headerAddMD(md)
+        let err: GrpcError = this.writeHeaderLocked(s)
+        if (!err.isNull()) {
+            return err
         }
         return NULL_ERR
     }
@@ -831,31 +824,29 @@ public class Http2Server <: ServerTransport {
             return NULL_ERR
         }
         var trailingHeader: HeaderFrame = HeaderFrame()
-        synchronized(s.hdrMu) {
-            let headerFields: ArrayList<HeaderField> = ArrayList<HeaderField>()
-            if (!s.updateHeaderSent()) {
-                if (s.header.size > 0) {
-                    let err: GrpcError = this.writeHeaderLocked(s)
-                    if (!err.isNull()) {
-                        return err
-                    }
-                } else {
-                    headerFields.append(HeaderField(":status", "200"))
-                    let ctValue: String = contentType(s.contentSubtype)
-                    headerFields.append(HeaderField("content-type", ctValue))
+        let headerFields: ArrayList<HeaderField> = ArrayList<HeaderField>()
+        if (!s.updateHeaderSent()) {
+            if (s.header.size > 0) {
+                let err: GrpcError = this.writeHeaderLocked(s)
+                if (!err.isNull()) {
+                    return err
                 }
+            } else {
+                headerFields.append(HeaderField(":status", "200"))
+                let ctValue: String = contentType(s.contentSubtype)
+                headerFields.append(HeaderField("content-type", ctValue))
             }
-            headerFields.append(HeaderField("grpc-status", itoa(Int64(st.code))))
-            headerFields.append(HeaderField("grpc-message", encodeGrpcMessage(st.message())))
-
-            appendHeaderFieldsFromMD(headerFields, s.trailer)
-            trailingHeader = HeaderFrame(
-                streamID:  s.id,
-                hf:        Array<HeaderField>(headerFields),
-                endStream: true,
-                onWrite:   this.setResetPingStrikes
-            )
         }
+        headerFields.append(HeaderField("grpc-status", itoa(Int64(st.code))))
+        headerFields.append(HeaderField("grpc-message", encodeGrpcMessage(st.message())))
+
+        appendHeaderFieldsFromMD(headerFields, s.trailer)
+        trailingHeader = HeaderFrame(
+            streamID:  s.id,
+            hf:        Array<HeaderField>(headerFields),
+            endStream: true,
+            onWrite:   this.setResetPingStrikes
+        )
 
         let (success, err): (Bool, GrpcError) = this.controlBuf.execute(this.checkForHeaderListSize, trailingHeader)
         if (!success) {

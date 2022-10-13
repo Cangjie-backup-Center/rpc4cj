@@ -1,3 +1,6 @@
+// EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: ./main
+
 from grpc import grpc.*
 from grpc import transport.*
 from std import collection.*

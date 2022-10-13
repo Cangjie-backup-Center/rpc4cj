@@ -1,4 +1,7 @@
+
 from grpc import grpc.*
+
+var port: UInt16 = 0
 main (){
     var req = HelloRequest.default()
     req.clone()
@@ -7,7 +10,7 @@ main (){
     req.name = "World"
     resp.message = "NULL"
     var name = req.name
-    var con = dial("192.168.245.129:50051")
+    var con = dial("127.0.0.1:${port}")
     con.invoke("/helloworld.Greeter/SayHello", req, resp)
     println("result: ${resp.message}")
     println("result: Hello World")

@@ -1,0 +1,77 @@
+// DEPENDENCE: ./helloworld.pb.cj
+// EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: ./main
+
+from std import socket.*
+from grpc import grpc.*
+from grpc import transport.*
+from grpc import exceptions.*
+from grpc import util.*
+from std import collection.*
+from std import io.*
+from protobuf import protobuf.*
+from net import http.ResponseWriteStream
+from net import http.Header
+from net import http.Request
+from net import http.RequestMethod
+
+let strServer: String = "测试server端-20221013......哈哈哈哈，测试通了！"
+class ServerTest <: GreeterServer {
+	// SayHello implements helloworld.GreeterServer
+	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+		let hy: HelloReply = HelloReply()
+		hy.message = strServer
+		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0")
+		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~1")
+		println("测试server端-20220919")
+		println("received: hr.name = ${hr.name}")
+		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~2")
+		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~3")
+		return (hy, GrpcError())
+	}
+	public func mustEmbedUnimplementedGreeterServer() {}
+}
+
+class aa <: ResponseWriteStream {
+    public func header(): Header {
+        return Header()
+    }
+    public func write(buf: Array<UInt8>): Unit {}
+    public func writeStatusCode(statusCode: Int64): Unit {}
+}
+
+var port: UInt16 = 0
+main() {
+
+	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	port = ss.port
+
+	spawn{ =>
+        println("ss=${ss.address}")//127.0.0.1:50051/hello
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+
+        let server: Server = Server()
+        let r: Request = Request(RequestMethod.POST, "127.0.0.1", ByteArrayStream())
+        let rsp: ResponseWriteStream = aa()
+        server.serveHTTP(rsp, r)
+        registerGreeterServer(server, ServerTest())
+        server.serve(lis)
+	}
+
+	sleep(3 * 1000 * 1000 * 1000)
+
+	var req = HelloRequest()
+    var resp = HelloReply()
+    req.name = "World"
+    var con = dial("127.0.0.1:${port}")//linux
+    con.invoke("/helloworld.Greeter/SayHello", req, resp)
+    println("result: ${resp}")
+    println("result: {\"message\": \"Hello World\"}")
+
+    if (!resp.message.contains(strServer)) {
+        println(-1)
+        return -1
+    }
+	return 0
+}
+

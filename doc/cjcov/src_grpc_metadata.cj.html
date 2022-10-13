@@ -275,7 +275,7 @@ pre
         <table cellpadding="1" border="0" width="100%">
           <tr>
             <td class="headerName">File:</td>
-            <td class="headerValue">src/metadata.cj</td>
+            <td class="headerValue">src/grpc/metadata.cj</td>
             <td width="5%"></td>
             <td width="15%"></td>
             <td width="10%" class="headerValue" style="text-align:right;">Hit</td>
@@ -284,12 +284,12 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-08-27 00:46:05</td>
+            <td class="headerValue">2022-10-13 00:16:54</td>
             <td></td>
             <td class="headerName">Lines:</td>
-            <td class="headerTableEntry">53</td>
+            <td class="headerTableEntry">54</td>
             <td class="headerTableEntry">56</td>
-            <td class="headerTableEntry" style="background-color:LightGreen">94.6 %</td>
+            <td class="headerTableEntry" style="background-color:LightGreen">96.4 %</td>
           </tr>
           <tr>
             <td class="headerName">Legend:</td>
@@ -360,7 +360,7 @@ pre
 <td align="right" class="lineno"><pre>7</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre> * The file declars the MataData class.</pre></td>
+<td align="left" class="src "><pre> * The file declars the MetaData class.</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>8</pre></td>
@@ -378,7 +378,7 @@ pre
 <td align="right" class="lineno"><pre>10</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>from std import io.*</pre></td>
+<td align="left" class="src "><pre></pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>11</pre></td>
@@ -396,7 +396,7 @@ pre
 <td align="right" class="lineno"><pre>13</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre> * The class is MataData</pre></td>
+<td align="left" class="src "><pre> * The class is MetaData</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>14</pre></td>
@@ -420,7 +420,7 @@ pre
 <td align="right" class="lineno"><pre>17</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>public class MataData  {</pre></td>
+<td align="left" class="src "><pre>public class MetaData  {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>18</pre></td>
@@ -582,7 +582,7 @@ pre
 <td align="right" class="lineno"><pre>44</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>     * @return Type of MataData</pre></td>
+<td align="left" class="src "><pre>     * @return Type of MetaData</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>45</pre></td>
@@ -594,19 +594,19 @@ pre
 <td align="right" class="lineno"><pre>46</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    public func pairs(kv: ArrayList&lt;String&gt;): MataData {</pre></td>
+<td align="left" class="src coveredLine"><pre>    public func pairs(kv: ArrayList&lt;String&gt;): MetaData {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>47</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        if ((kv.size())%2 == 1) {</pre></td>
+<td align="left" class="src coveredLine"><pre>        if ((kv.size)%2 == 1) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>48</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>            throw Exception("metadata: Pairs got the odd number of input pairs for metadata: ${kv.size()}")</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            throw Exception("metadata: Pairs got the odd number of input pairs for metadata: ${kv.size}")</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>49</pre></td>
@@ -624,7 +624,7 @@ pre
 <td align="right" class="lineno"><pre>51</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        while (i &lt; kv.size()) {</pre></td>
+<td align="left" class="src coveredLine"><pre>        while (i &lt; kv.size) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>52</pre></td>
@@ -720,7 +720,7 @@ pre
 <td align="right" class="lineno"><pre>67</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        return md.size()</pre></td>
+<td align="left" class="src coveredLine"><pre>        return md.size</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>68</pre></td>
@@ -762,7 +762,7 @@ pre
 <td align="right" class="lineno"><pre>74</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>     * @return Type of MataData</pre></td>
+<td align="left" class="src "><pre>     * @return Type of MetaData</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>75</pre></td>
@@ -774,13 +774,13 @@ pre
 <td align="right" class="lineno"><pre>76</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    public func copy(): MataData {</pre></td>
+<td align="left" class="src coveredLine"><pre>    public func copy(): MetaData {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>77</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        var arr = ArrayList&lt;MataData&gt;()</pre></td>
+<td align="left" class="src coveredLine"><pre>        var arr = ArrayList&lt;MetaData&gt;()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>78</pre></td>
@@ -1338,7 +1338,7 @@ pre
 <td align="right" class="lineno"><pre>170</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre> * @param mds of ArrayList&lt;MataData&gt;</pre></td>
+<td align="left" class="src "><pre> * @param mds of ArrayList&lt;MetaData&gt;</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>171</pre></td>
@@ -1350,7 +1350,7 @@ pre
 <td align="right" class="lineno"><pre>172</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre> * @return Type of MataData</pre></td>
+<td align="left" class="src "><pre> * @return Type of MetaData</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>173</pre></td>
@@ -1362,13 +1362,13 @@ pre
 <td align="right" class="lineno"><pre>174</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>public func join(mds: ArrayList&lt;MataData&gt;): MataData {</pre></td>
+<td align="left" class="src coveredLine"><pre>public func join(mds: ArrayList&lt;MetaData&gt;): MetaData {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>175</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    var out: MataData = MataData()</pre></td>
+<td align="left" class="src coveredLine"><pre>    var out: MetaData = MetaData()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>176</pre></td>

@@ -41,9 +41,10 @@ public class Server {
     /**
      * 向gRPC服务器注册服务及其实现。这必须在调用服务之前调用。
      * 参数 desc - RPC 服务的规范
-     * 参数 ss - Any 数据结构，可以是实际应用中自行实现的protobuf实现类
+     * 参数 ss - MessageLite 数据结构，可以是实际应用中自行实现的protobuf实现类
+     * 注意：参数 ss 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
-    public func registerService(desc: ServiceDesc, ss: Any): Unit
+    public func registerService(desc: ServiceDesc, ss: MessageLite): Unit
     
     /**
      * 返回从服务名称到服务信息的映射。服务名称包括包名称，形式为<package>、<Service>。
@@ -75,7 +76,7 @@ public class Server {
      * 两条路径之间的性能和特性可能有所不同。ServeHTTP不支持通过GRPCGo的HTTP/2服务器提供的一些gRPC功能。
      *
      * 参数 w - ResponseWriteStream 接口，用于处理响应信息。
-     * 参数 r - Request 数据结构
+     * 参数 r - Request 数据结构，暂未实现
      */
     public func serveHTTP(w: ResponseWriteStream, r: Request): Unit
    
@@ -391,20 +392,22 @@ public class ServerStream <: Stream {
      * 不会等到客户端收到消息。过早关闭流可能会导致消息丢失。
      * 让一个goroutine同时调用SendMsg和另一个goroutine同时在同一个流上调用RecVMS是安全的，
      * 但在不同的goroutines中在同一流上调用SendMsg是不安全的。
-     * 参数 m - Any 数据结构
+     * 参数 m - MessageLite 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     * 注意：参数 m 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
-    public func sendMsg(m: Any): GrpcError
+    public func sendMsg(m: MessageLite): GrpcError
     
     /**
      * 阻塞，直到它接收到m中的消息或流完成。
      * 当客户端执行CloseSend时，它返回io EOF。对于任何非EOF错误，流将被中止，错误包含RPC状态。
      * 让一个goroutine同时调用SendMsg和另一个goroutine同时在同一个流上调用RecVMs是安全的，
      * 但在不同的goroutines中在同一流上调用RECVMs是不安全的。
-     * 参数 m - Any 数据结构
+     * 参数 m - MessageLite 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     * 注意：参数 m 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
-    public func recvMsg(m: Any): GrpcError
+    public func recvMsg(m: MessageLite): GrpcError
 }
 ```
 
@@ -415,14 +418,15 @@ public class ServerStream <: Stream {
 public class MethodDesc {
     public var methodName: String
 
-	public var handler: (Any, (Any) -> GrpcError, ?UnaryServerInterceptor) -> (Any, GrpcError)
+	public var handler: (MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError)
 
 	/**
      * 根据可选择参数，创建 MethodDesc 实例。
      * 参数 methodName - String 数据结构
      * 参数 handler - 函数 数据结构
      */
-	public init(methodName!: String = "", handler!: (Any, (Any) -> GrpcError, ?UnaryServerInterceptor) -> (Any, GrpcError))
+	public init(methodName!: String = "",
+                handler!: (MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError))
 }
 ```
 
@@ -563,13 +567,13 @@ handler是服务方法实现的包装器。拦截器负责调用处理程序来�
 public class UnaryServerInterceptor {
     
     //函数类型
-    public var f: (Any, UnaryServerInfo, UnaryHandler) -> (Any, GrpcError)
+    public var f: (Any, UnaryServerInfo, UnaryHandler) -> (MessageLite, GrpcError)
     
     /**
      * 根据参数函数f，创建 StreamServerInterceptor 实例。
      * 参数 f - 函数类型
      */
-    public init(f: (Any, UnaryServerInfo, UnaryHandler) -> (Any, GrpcError))
+    public init(f: (Any, UnaryServerInfo, UnaryHandler) -> (MessageLite, GrpcError))
 }
 ```
 
@@ -1418,11 +1422,12 @@ from grpc import grpc.*
 from grpc import transport.*
 from grpc import exceptions.*
 
+
 public class HelloRequest <: MessageLite {
-    static let m_once = Once()
-    static var s_unpackers = s_initHashMapTagUnpacker
-    static var s_names = s_initHashMapTagString
-    static var s_nameTags = s_initHashMapStringTag
+    private static let s_once = s_newOnce()
+    private static var s_unpackers = s_initHashMapTagUnpacker
+    private static var s_names = s_initHashMapTagString
+    private static var s_nameTags = s_initHashMapStringTag
 
     static func s_init() {
         s_unpackers = HashMap<Tag, Unpacker>([
@@ -1439,7 +1444,7 @@ public class HelloRequest <: MessageLite {
     }
 
     public init() {
-        m_once.once(s_init)
+        s_once.once(s_init)
         m_unpacker = s_unpackers
         m_names = s_names
         m_nameTags = s_nameTags
@@ -1449,7 +1454,7 @@ public class HelloRequest <: MessageLite {
     public func clone() { HelloRequest().m_fieldsClone(this) }
 
     public prop var name: String {
-        get() { get(1) }
+        get( ) { get(1) }
         set(v) { set(1, v) }
     }
 }
@@ -1457,13 +1462,16 @@ public class HelloRequest <: MessageLite {
 extend HelloRequest <: MessageParser<HelloRequest> {
     public static func fromJson(src: JsonObject) { let m = HelloRequest(); m.unpack(src); m }
     public static func fromBytes(src: BytesReader) { let m = HelloRequest(); m.unpack(src); m }
+    public static func fromJson(src: JsonReader) { fromJson(src.readObject()) }
+    public static func fromJson(src: String) { fromJson(JsonStringReader(src).readObject()) }
+    public static func fromBytes(src: Collection<Byte>) { fromBytes(SimpleReader(src)) }
 }
 
 public class HelloReply <: MessageLite {
-    static let m_once = Once()
-    static var s_unpackers = s_initHashMapTagUnpacker
-    static var s_names = s_initHashMapTagString
-    static var s_nameTags = s_initHashMapStringTag
+    private static let s_once = s_newOnce()
+    private static var s_unpackers = s_initHashMapTagUnpacker
+    private static var s_names = s_initHashMapTagString
+    private static var s_nameTags = s_initHashMapStringTag
 
     static func s_init() {
         s_unpackers = HashMap<Tag, Unpacker>([
@@ -1480,7 +1488,7 @@ public class HelloReply <: MessageLite {
     }
 
     public init() {
-        m_once.once(s_init)
+        s_once.once(s_init)
         m_unpacker = s_unpackers
         m_names = s_names
         m_nameTags = s_nameTags
@@ -1490,7 +1498,7 @@ public class HelloReply <: MessageLite {
     public func clone() { HelloReply().m_fieldsClone(this) }
 
     public prop var message: String {
-        get() { get(1) }
+        get( ) { get(1) }
         set(v) { set(1, v) }
     }
 }
@@ -1498,18 +1506,25 @@ public class HelloReply <: MessageLite {
 extend HelloReply <: MessageParser<HelloReply> {
     public static func fromJson(src: JsonObject) { let m = HelloReply(); m.unpack(src); m }
     public static func fromBytes(src: BytesReader) { let m = HelloReply(); m.unpack(src); m }
+    public static func fromJson(src: JsonReader) { fromJson(src.readObject()) }
+    public static func fromJson(src: String) { fromJson(JsonStringReader(src).readObject()) }
+    public static func fromBytes(src: Collection<Byte>) { fromBytes(SimpleReader(src)) }
 }
 
 
-interface GreeterServer {
+
+//server端
+public abstract class GreeterServer <: MessageLite {
 	func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
 	func mustEmbedUnimplementedGreeterServer(): Unit
+	public func clone() { this }
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
 	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
 	}
+	//public func clone() { this }
 	public func mustEmbedUnimplementedGreeterServer() {}
 }
 
@@ -1517,13 +1532,18 @@ interface UnsafeGreeterServer {
 	func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
+/*
+public class DEFAULT_MESSAGELITE2 <: MessageLite {
+    public func clone() { this }
+}
+*/
 
-func Greeter_SayHello_Handler(srv: Any, dec: (Any) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Any, GrpcError) {
+func Greeter_SayHello_Handler(srv: MessageLite, dec: (MessageLite) -> GrpcError, interceptor: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
 	let inhr: HelloRequest = HelloRequest()
 
 	var err: GrpcError = dec(inhr)
 	if (!err.isNull()) {
-		return (1, err)
+		return (inhr, err)
 	}
 	match(interceptor){
 		case Some(v) =>
@@ -1537,6 +1557,7 @@ func Greeter_SayHello_Handler(srv: Any, dec: (Any) -> GrpcError, interceptor: ?U
 				inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
 				func handlercs(req: Any): (Any, GrpcError) {
 					return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
+					//return srv.SayHello((req as HelloRequest).getOrThrow())
 				}
 				return v.f(inhr, info, UnaryHandler(handlercs))
 		case None =>
@@ -1545,18 +1566,39 @@ func Greeter_SayHello_Handler(srv: Any, dec: (Any) -> GrpcError, interceptor: ?U
 				println("--------------------------111")
 				//inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----111"
 				return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
+				//return srv.SayHello(inhr)
 	}
+}
+
+public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
+    println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
+	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
+    if (any is HelloRequest) {
+        let hy: HelloRequest = (any as HelloRequest).getOrThrow()
+        println("hy.name = ${hy.name}")
+    } else if (any is HelloReply) {
+		let hy: HelloReply = (any as HelloReply).getOrThrow()
+		println("hy.message = hy.message")
+	}
+
+	let hr: HelloRequest = HelloRequest()
+	hr.name = "测试processStreamingRPC--20221008！仓颉666"
+	ss.sendMsg(hr)
+
+	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
+	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
+	return NULL_ERR
 }
 
 var Greeter_ServiceDesc = ServiceDesc(
 	serviceName: "helloworld.Greeter",
 	handlerType: -1,
 	methods: [MethodDesc(methodName: "SayHello", handler:  Greeter_SayHello_Handler)],
-	//streams:  []grpc.StreamDesc{},
+	//streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Any) {
+func registerGreeterServer(s: Server, srv: MessageLite) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
@@ -1627,11 +1669,12 @@ from grpc import util.*
 from std import collection.*
 from protobuf import protobuf.*
 
+let strServer: String = "测试server端-20220928......哈哈哈哈，测试通了！"
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
 	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
-		hy.message = "测试server端-20220929......哈哈哈哈，测试通了！"
+		hy.message = strServer
 		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0")
 		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~1")
 		println("测试server端-20220919")
@@ -1643,11 +1686,13 @@ class ServerTest <: GreeterServer {
 	public func mustEmbedUnimplementedGreeterServer() {}
 }
 
+var port: UInt16 = 0
 main() {
 
+	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	port = ss.port
+
 	spawn{ =>
-        var ss: SocketServer = SocketServer(TCP,"192.168.122.128" ,50051)
-        println("ss=${ss.address}")//192.168.122.128:50051/hello
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
         let server: Server = Server()
@@ -1660,18 +1705,21 @@ main() {
 	var req = HelloRequest()
     var resp = HelloReply()
     req.name = "World"
-    //var con = dial("192.168.122.1:50051")//windows
-    var con = dial("192.168.122.128:50051")//linux
+    //var con = dial("192.168.122.1:${port}")//windows
+    var con = dial("127.0.0.1:${port}")//linux
     con.invoke("/helloworld.Greeter/SayHello", req, resp)
     println("result: ${resp}")
     println("result: {\"message\": \"Hello World\"}")
+    if (!resp.message.contains(strServer)) {
+        println(-1)
+        return -1
+    }
 	return 0
 }
 ```
 
 运行结果如下：
 ```
-ss=192.168.122.128:50051
 --------------------------111
 inhr.name = World
 --------------------------111
@@ -1681,6 +1729,6 @@ inhr.name = World
 received: hr.name = World
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~2
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~3
-result: {message: "测试server端-20220929......哈哈哈哈，测试通了！"}
+result: {message: "测试server端-20220928......哈哈哈哈，测试通了！"}
 result: {"message": "Hello World"}
 ```

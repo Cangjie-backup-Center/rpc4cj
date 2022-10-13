@@ -1,0 +1,21 @@
+// EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: ./main
+from std import socket.*
+from net import tls.*
+from std import time.*
+from grpc import grpc.*
+from grpc import transport.*
+
+main () {
+    var serverenum = GRPCServer.GrpcSocketS(SocketServer(TCP,10000))
+    serverenum.close()
+    if (!serverenum.isClosed()) {
+        return 1
+    }
+    try {
+        serverenum.accept(Duration.second())
+    } catch (e: Exception) {
+        return 0
+    }
+    return 1
+}

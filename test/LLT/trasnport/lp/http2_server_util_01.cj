@@ -16,7 +16,7 @@ main (){
         let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
         port = ss.port
 
-        println("ss=${ss.address}")//192.168.122.128:50051/hello
+        println("ss=${ss.address}")//127.0.0.1:50051/hello
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
         let lis2: GRPCServerSocket = lis

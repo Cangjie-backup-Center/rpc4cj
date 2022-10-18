@@ -10,7 +10,7 @@ main (){
 
     let data: Array<ByteBuffer> = Array<ByteBuffer>([ByteBuffer([1, 2, 3]), ByteBuffer([4, 5, 6])])
 
-    let frame: Frame = Http2Frame(myflags: 0, data: data)
+    let frame: Http2Frame = Http2Frame(myflags: 0, data: data)
     let arr: Array<UInt8> = getDataBuffer(frame)
     if (arr.size == 0) {
         println(-1)

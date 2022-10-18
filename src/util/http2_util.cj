@@ -133,33 +133,29 @@ public func appendHashMapValue(map: HashMap<String, Array<String>>, name: String
     }
 }
 
-public func headersEnded(frame: Frame): Bool {
+public func headersEnded(frame: Http2Frame): Bool {
     return (frame.getFlags() & FLAG_END_HEADERS) == FLAG_END_HEADERS
 }
 
-public func streamEnded(frame: Frame): Bool {
+public func streamEnded(frame: Http2Frame): Bool {
     return (frame.getFlags() & FLAG_END_STREAM) == FLAG_END_STREAM
 }
 
-public func hasPadded(frame: Frame): Bool {
+public func hasPadded(frame: Http2Frame): Bool {
     return (frame.getFlags() & FLAG_PADDED) == FLAG_PADDED
 }
 
-public func hasPriority(frame: Frame): Bool {
+public func hasPriority(frame: Http2Frame): Bool {
     return (frame.getFlags() & FLAG_PRIORITY) == FLAG_PRIORITY
 }
 
-public func isAck(frame: Frame): Bool {
+public func isAck(frame: Http2Frame): Bool {
     return (frame.getFlags() & FLAG_ACK) == FLAG_ACK
 }
 
 //Encapsulate the data stored in the payload in the data frame into Array<UInt8>and return it
-public func getDataBuffer(frame: Frame): Array<UInt8> {
-    var buffers: Array<ByteBuffer> = Array<ByteBuffer>()
-    match(frame as Http2Frame) {
-        case Some(v) => buffers = v.getData()
-        case None => EMPTY_ARRAY_UINT8
-    }
+public func getDataBuffer(frame: Http2Frame): Array<UInt8> {
+    var buffers: Array<ByteBuffer> = frame.getData()
     if (buffers.size == 0) {
         return EMPTY_ARRAY_UINT8
     } else if (buffers.size == 1) {

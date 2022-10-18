@@ -240,8 +240,8 @@ let EMPTY_MHFRAME: MetaHeadersFrame = MetaHeadersFrame()
  * It is the representation of a header frame and zero or more consecutive frames, as well as the decoding of its HPACK encoded content.
  * This type of frame will not appear on the line. It will only be returned by Framer when Framer ReadMetaHeaders is set.
  */
-public class MetaHeadersFrame <: Frame {
-    public var headersFrame: Frame
+public class MetaHeadersFrame <: Http2Frame {
+    public var headersFrame: Http2Frame
     public var fields: ArrayList<HeaderField>
 
     /*
@@ -250,10 +250,13 @@ public class MetaHeadersFrame <: Frame {
      */
     public var truncated: Bool
 
-    public init(headersFrame!: Frame = ERROR_FRAME,
+    public init(headersFrame!: Http2Frame = ERROR_FRAME,
                 fields!: ArrayList<HeaderField> = ArrayList<HeaderField>(),
                 truncated!: Bool = false){
-        super(headersFrame)
+        super(mytypes: headersFrame.getType(),
+                myflags: headersFrame.getFlags(),
+                mystreamID: headersFrame.getStreamID(),
+                data: headersFrame.getData())
         this.headersFrame = headersFrame
         this.fields = fields
         this.truncated = truncated

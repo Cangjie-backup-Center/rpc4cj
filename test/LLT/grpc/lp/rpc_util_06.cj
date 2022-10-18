@@ -11,10 +11,10 @@ from std import io.*
 
 main (){
     let count: Int64 = 1024 * 1024
-	let arr: Array<Byte> = Array<Byte>(count, {i => UInt8(i % 256)})
-	println("arr.size = ${arr.size}")
+    let arr: Array<Byte> = Array<Byte>(count, {i => UInt8(i % 256)})
+    println("arr.size = ${arr.size}")
 
-	let (data, err): (ArrayList<Byte>, GrpcError) = compress(ArrayList<Byte>(arr))
+    let (data, err): (ArrayList<Byte>, GrpcError) = compress(ArrayList<Byte>(arr))
     if (data.size <= 0) {
         println(-1)
         return -1
@@ -28,10 +28,10 @@ main (){
     }
     println("res.size = ${res.size}")
 
-	let flag: Bool = (res == arr)
-	println("flag = ${flag}")
+    let flag: Bool = (res == arr)
+    println("flag = ${flag}")
 
-	if (flag) {
+    if (flag) {
         println(-3)
         return -3
     }

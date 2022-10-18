@@ -37,7 +37,7 @@ main (){
     map.put("xiaoli", Array<String>(["0"]))
     appendHashMapValue(map, "xiaoli", "1")
 
-    let frame: Frame = Http2Frame(myflags: FLAG_PRIORITY)
+    let frame: Http2Frame = Http2Frame(myflags: FLAG_PRIORITY)
     var bo: Bool = headersEnded(frame)
     if (bo) {
         println(-5)

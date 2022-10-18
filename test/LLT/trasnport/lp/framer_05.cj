@@ -17,7 +17,7 @@ main (){
 
     fr.allowIllegalReads = true
 
-    let ERROR_FRAME: Frame = Http2Frame(mytypes: 1)
+    let ERROR_FRAME: Http2Frame = Http2Frame(mytypes: 1)
     var err: GrpcError = fr.checkFrameOrder(ERROR_FRAME)
 
     if (!err.isNull()) {

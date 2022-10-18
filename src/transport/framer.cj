@@ -365,12 +365,7 @@ public class Framer {
     }
 
     protected func getHeaderPayload(frame: Http2Frame, headerPayloads: ArrayList<UInt8>): Unit {
-        var bb: Array<ByteBuffer> = Array<ByteBuffer>()
-        match(frame as Http2Frame) {
-            case Some(v) => bb = v.getData()
-            case None => EMPTY_ARRAY_UINT8
-        }
-
+        let bb: Array<ByteBuffer> = frame.getData()
         for (buf in bb) {
             headerPayloads.appendAll(buf.getBuf())
         }

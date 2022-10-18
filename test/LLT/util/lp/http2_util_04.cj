@@ -8,13 +8,13 @@ from std import collection.*
 
 main (){
 
-    let frame: Frame = Frame(0, 0, 3, Array<UInt8>())
+    let frame: Http2Frame = Http2Frame(myflags: 0, mystreamID: 3)
     var arr: Array<UInt8> = getDataBuffer(frame)
     if (arr.size != 0) {
         println(-1)
         return -1
     }
-    let frame2: Frame = Http2Frame(myflags: 0)
+    let frame2: Http2Frame = Http2Frame(myflags: 0)
     arr = getDataBuffer(frame2)
     if (arr.size != 0) {
         println(-2)
@@ -23,7 +23,7 @@ main (){
 
     let data: Array<ByteBuffer> = Array<ByteBuffer>([ByteBuffer([1, 2, 3]), ByteBuffer([4, 5, 6])])
 
-    let frame3: Frame = Http2Frame(myflags: 0, data: data)
+    let frame3: Http2Frame = Http2Frame(myflags: 0, data: data)
     arr = getDataBuffer(frame3)
     if (arr.size == 0) {
         println(-3)

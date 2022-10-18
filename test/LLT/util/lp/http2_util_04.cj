@@ -8,7 +8,7 @@ from std import collection.*
 
 main (){
 
-    let frame: Frame = Frame(0, 0, 3)
+    let frame: Frame = Frame(0, 0, 3, Array<UInt8>())
     var arr: Array<UInt8> = getDataBuffer(frame)
     if (arr.size != 0) {
         println(-1)

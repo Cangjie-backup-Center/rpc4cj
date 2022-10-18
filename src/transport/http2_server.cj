@@ -154,7 +154,7 @@ public class Http2Server <: ServerTransport {
             errClose()
             return (None, ConnectionError("transport: http2Server.HandleStreams received bogus greeting from client: ${preface}", false, NULL_ERR))
         }
-        let (frame, isMHFrame, errRF): (Frame, Bool, GrpcError) = t.framer.readFrame()
+        let (frame, isMHFrame, errRF): (Http2Frame, Bool, GrpcError) = t.framer.readFrame()
         if (errRF is EOFError || errRF is ErrUnexpectedEOF) {
             errClose()
             return (None, err)
@@ -175,7 +175,7 @@ public class Http2Server <: ServerTransport {
         return (Option<ServerTransport>.Some(t), NULL_ERR)
     }
 
-    private static func newServerTransportEnd(h2Server: Http2Server, frame: Frame): Unit {
+    private static func newServerTransportEnd(h2Server: Http2Server, frame: Http2Frame): Unit {
         h2Server.handleSettings(frame)
         spawn { =>
             h2Server.loopy = LoopyWriter.newLoopyWriter(serverSide, h2Server.framer, h2Server.controlBuf, h2Server.bdpEst)
@@ -351,7 +351,7 @@ public class Http2Server <: ServerTransport {
     //Receives the incoming stream using the given handler.
     public func handleStreams(handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit {
         while(true) {
-            let (frame, isMHFrame, err): (Frame, Bool, GrpcError) = this.framer.readFrame()
+            let (frame, isMHFrame, err): (Http2Frame, Bool, GrpcError) = this.framer.readFrame()
             this.lastRead.store(unixNano())
             if (!err.isNull()) {
                 if (err is StreamError) {
@@ -397,7 +397,7 @@ public class Http2Server <: ServerTransport {
         }
     }
 
-    protected func getStream(f: Frame): (Stream, Bool) {
+    protected func getStream(f: Http2Frame): (Stream, Bool) {
         synchronized(this.mu) {
             if (this.activeStreams.isEmpty()) {
                 return (Stream(), false)
@@ -410,7 +410,7 @@ public class Http2Server <: ServerTransport {
         }
     }
 
-    protected func handleData(frame: Frame): Unit {
+    protected func handleData(frame: Http2Frame): Unit {
         let size: Int64 = frame.getLength()
         var sendBDPPing: Bool = false
         if (!this.bdpEst.isNull()) {
@@ -471,7 +471,7 @@ public class Http2Server <: ServerTransport {
         }
     }
 
-    protected func handleRSTStream(frame: Frame): Unit {
+    protected func handleRSTStream(frame: Http2Frame): Unit {
         let (s, ok): (Stream, Bool)= this.getStream(frame)
         if (ok) {
             this.closeStream(s, false, 0, false)
@@ -486,14 +486,14 @@ public class Http2Server <: ServerTransport {
         this.controlBuf.put(cs)
     }
 
-    protected func handleSettings(frame: Frame): Unit {
+    protected func handleSettings(frame: Http2Frame): Unit {
         if (isAck(frame)) {
             return
         }
         var ss: HashMap<Int64, Int32> = HashMap<Int64, Int32>()
         //like: [-1, 4194, -1, 0, -1 1048]
         var index: Int64 = 0
-        let parameters: Array<Int32> = (frame as Http2Frame).getOrThrow().parameters
+        let parameters: Array<Int32> = frame.parameters
         for (val in parameters) {
             if (val != -1) {
                 ss.put(index, val)
@@ -504,9 +504,8 @@ public class Http2Server <: ServerTransport {
         this.controlBuf.executeAndPut(defaultAnyToBool, incomingSettings, fIsNull: true)
     }
 
-    func handlePing(h2frame: Frame): Unit {
-        let frame: Http2Frame = (h2frame as Http2Frame).getOrThrow()
-        if (isAck(h2frame)) {
+    func handlePing(frame: Http2Frame): Unit {
+        if (isAck(frame)) {
             if (frame.getDataUInt8() == goAwayPing.data) {
                 return
             }
@@ -547,8 +546,7 @@ public class Http2Server <: ServerTransport {
         this.lastPingAt = now
     }
 
-    func handleWindowUpdate(h2frame: Frame): Unit {
-        let frame: Http2Frame = (h2frame as Http2Frame).getOrThrow()
+    func handleWindowUpdate(frame: Http2Frame): Unit {
         let inwp: IncomingWindowUpdate = IncomingWindowUpdate(
             streamID:  frame.getStreamID(),
             increment: UInt32(frame.windowUpdate)

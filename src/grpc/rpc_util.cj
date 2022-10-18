@@ -144,19 +144,10 @@ public func compress(inbuf: ArrayList<Byte>): (ArrayList<Byte>, GrpcError) {
 
         comp.write(Array<Byte>(inbuf))
         comp.flush()
-
-        let num: Int64 = buf.length
-        if (num == 0) {
-            return (EMPTY_ALBYTE, GrpcError(GrpcUnknown, "compression failed"))
-        }
+        comp.close()
 
         let data: Array<Byte> = buf.readToEnd()
-
-        comp.close()
         buf.clear()
-        if (num != data.size) {
-            return (EMPTY_ALBYTE, GrpcError(GrpcUnknown, "compression failed"))
-        }
         dest.appendAll(data)
     } catch (e: Exception) {
         err = GrpcError(GrpcUnknown, e.message)
@@ -262,19 +253,11 @@ public func decompress(dcbuf: Array<UInt8>, maxReceiveMessageSize: Int64): (Arra
 
         dc.write(dcbuf)
         dc.flush()
-
-        let num: Int64 = buf.length
-        if (num == 0) {
-            return (EMPTY_ARRAY_UINT8, 0, GrpcError(GrpcUnknown, "decompression failed!"))
-        }
-
-        data = Array<Byte>(num, item: 0)
-        sum = buf.read(data)
         dc.close()
+
+        data = buf.readToEnd()
+        sum = data.size
         buf.clear()
-        if (num != sum) {
-            return (EMPTY_ARRAY_UINT8, num, GrpcError(GrpcUnknown, "compression failed"))
-        }
     } catch (e: Exception) {
         err = GrpcError(GrpcUnknown, e.message)
     }

@@ -6,20 +6,21 @@ from grpc import exceptions.*
 main (){
     var err: ConnectionError = ConnectionError()
     var connectionerror: ConnectionError = ConnectionError("testerr", true, GrpcError(2,"testerr"))
-    if (!connectionerror.error().equals("connection error: desc = testerr")) {
+    println(connectionerror.error())
+    if (!connectionerror.error().equals("connection error: desc = ConnectionError testerr")) {
         return 1
     }
     if (!connectionerror.temporary()) {
-        return 1
+        return 2
     }
     if (connectionerror.unwrap().getCode() != 2) {
-        return 1
+        return 3
     }
     if (err.origin().isNull()) {
-        return 1
+        return 4
     }
     if (connectionerror.origin().isNull()) {
-        return 1
+        return 5
     }
     return 0
 }

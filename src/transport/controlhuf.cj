@@ -12,7 +12,7 @@ let maxQueuedTransportResponseFrames: Int32 = 50
 
 public class DefaultCbItem <: CbItem {
     public func isTransportResponseFrame(): Bool {
-    	return false
+        return false
     }
 }
 
@@ -355,7 +355,7 @@ public class ControlBuffer {
                 }
             }
         }
-        return return (default_CbItem, ErrConnClosing)
+        return (default_CbItem, ErrConnClosing)
     }
 
     public func finish(): Unit {

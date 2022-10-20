@@ -51,7 +51,8 @@ public class LoopyWriter {
             hBuf!: ByteArrayStream = ByteArrayStream(),
             hEnc!: Encoder = Encoder.newEncoder(),
             bdpEst!: BdpEstimator = BdpEstimator(),
-            draining!: Bool = false){
+            draining!: Bool = false,
+            ssGoAwayHandler!: Option<(GoAway) -> (Bool, GrpcError)> = None){
         this.side = side
         this.cbuf = cbuf
         this.sendQuota = sendQuota
@@ -63,6 +64,7 @@ public class LoopyWriter {
         this.hEnc = hEnc
         this.bdpEst = bdpEst
         this.draining = draining
+        this.ssGoAwayHandler = ssGoAwayHandler
     }
 
     public static func newLoopyWriter(side: Int64, fr: Framer, cbuf: ControlBuffer, bdpEst: BdpEstimator): LoopyWriter {
@@ -232,10 +234,7 @@ public class LoopyWriter {
     }
 
     func incomingSettingsHandler(s: IncomingSettings): GrpcError {
-        let err: GrpcError = this.applySettings(s.ss)
-        if (!err.isNull()) {
-            return err
-        }
+        this.applySettings(s.ss)
         let (arr, errWsa): (Array<UInt8>, GrpcError) = this.framer.writeSettingsAck()
         return errWsa
     }
@@ -257,10 +256,10 @@ public class LoopyWriter {
 
     func headerHandler(h: HeaderFrame): GrpcError {
         if (this.side == serverSide) {
-            let str: OutStream = this.estdStreams[h.streamID]
             if (!this.estdStreams.contains(h.streamID)) {
                 return NULL_ERR
             }
+            let str: OutStream = this.estdStreams[h.streamID]
             if (!h.endStream) {
                 return this.writeHeader(h.streamID, h.endStream, h.hf, h.onWrite)
             }
@@ -285,16 +284,12 @@ public class LoopyWriter {
     }
 
     func originateStream(str: OutStream): GrpcError {
-        var hdr: HeaderFrame = HeaderFrame()
-        match(str.itl.dequeue() as HeaderFrame){
-            case Some(v) => hdr = v
-            case None => return GrpcError(GrpcUnknown, "str.itl.dequeue() is not HeaderFrame.")
-        }
+        var hdr: HeaderFrame = (str.itl.dequeue() as HeaderFrame).getOrThrow()
         var err: GrpcError = hdr.initStream(str.id)
         if (!err.isNull()) {
             match(err as ConnectionError) {
                 case Some(v) =>
-                    if(v.desc.equals("ConnectionError") && v.temp) {
+                    if(v.desc.contains("ConnectionError") && v.temp) {
                         return err
                     }
                     return NULL_ERR
@@ -516,21 +511,22 @@ public class LoopyWriter {
         }
         str.itl.dequeue()
 
-        let trailer = str.itl.peek()
+        var trailer: Any = 0
+        if (!str.itl.isEmpty()) {
+            trailer = str.itl.peek()
+        }
+
         if (str.itl.isEmpty()) {
             str.state = empty
         } else if (trailer is HeaderFrame) {
-            match(trailer as HeaderFrame) {
-                case Some(v) =>
-                    err = this.writeHeader(v.streamID, v.endStream, v.hf, v.onWrite)
-                    if (!err.isNull()) {
-                        return (false, err)
-                    }
-                    err = this.cleanupStreamHandler(v.cleanup)
-                    if (!err.isNull()) {
-                        return (false, NULL_ERR)
-                    }
-                case None => ()
+            let headerFrame: HeaderFrame = (trailer as HeaderFrame).getOrThrow()
+            err = this.writeHeader(headerFrame.streamID, headerFrame.endStream, headerFrame.hf, headerFrame.onWrite)
+            if (!err.isNull()) {
+                return (false, err)
+            }
+            err = this.cleanupStreamHandler(headerFrame.cleanup)
+            if (!err.isNull()) {
+                return (false, NULL_ERR)
             }
         } else {
             this.activeStreams.enqueue(str)

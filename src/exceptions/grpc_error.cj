@@ -122,8 +122,8 @@ public class ConnectionError <: GrpcError {
         super(GrpcUnknown, "ConnectionError")
     }
     public init(desc: String, temp: Bool, err: GrpcError) {
-        super(GrpcUnknown, "ConnectionError" + desc)
-        this.desc = desc
+        super(GrpcUnknown, "ConnectionError " + desc)
+        this.desc = "ConnectionError " + desc
         this.temp = temp
         this.err = err
     }

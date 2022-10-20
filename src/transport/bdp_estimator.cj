@@ -72,17 +72,17 @@ public class BdpEstimator {
     }
 
     public func add(n: UInt32): Bool {
-    	if (this.bdp == bdpLimit) {
-    		return false
-    	}
-    	if (!this.isSent) {
-    		this.isSent = true
-    		this.sample = n
-    		this.sentAt = Time.now()
-    		this.sampleCount++
-    		return true
-    	}
-    	this.sample += n
-    	return false
+        if (this.bdp == bdpLimit) {
+            return false
+        }
+        if (!this.isSent) {
+            this.isSent = true
+            this.sample = n
+            this.sentAt = Time.now()
+            this.sampleCount++
+            return true
+        }
+        this.sample += n
+        return false
     }
 }

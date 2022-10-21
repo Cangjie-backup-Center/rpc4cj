@@ -284,7 +284,7 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-10-13 00:16:54</td>
+            <td class="headerValue">2022-10-20 07:04:17</td>
             <td></td>
             <td class="headerName">Lines:</td>
             <td class="headerTableEntry">92</td>
@@ -300,9 +300,9 @@ pre
             </td>
             <td></td>
             <td class="headerName">Branches:</td>
-            <td class="headerTableEntry">-</td>
-            <td class="headerTableEntry">-</td>
-            <td class="headerTableEntry" style="background-color:LightGreen">-</td>
+            <td class="headerTableEntry">55</td>
+            <td class="headerTableEntry">226</td>
+            <td class="headerTableEntry" style="background-color:LightPink">24.3 %</td>
           </tr>
         </table>
       </td>
@@ -610,13 +610,25 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>49</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 4 times.</div><div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        if (this.quota &gt; 0) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>50</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 4 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            this.quotaNum.fetchAdd(-sz)</pre></td>
 </tr>
@@ -652,7 +664,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>56</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/4</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 4 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="takenBranch">&check; Branch 3 taken 4 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        let sz: Int32 = Int32(n)</pre></td>
 </tr>
@@ -844,7 +862,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>88</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">0/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            this.limit = n</pre></td>
 </tr>
@@ -886,13 +910,25 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>95</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">4/6</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="takenBranch">&check; Branch 3 taken 3 times.</div><div class="takenBranch">&check; Branch 4 taken 1 times.</div><div class="takenBranch">&check; Branch 5 taken 2 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        if (n &gt; UInt32(Int32.Max)) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>96</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/4</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 1 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="takenBranch">&check; Branch 3 taken 1 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            n = UInt32(Int32.Max)</pre></td>
 </tr>
@@ -910,31 +946,61 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>99</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">4/32</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div><div class="notTakenBranch">&cross; Branch 8 not taken.</div><div class="takenBranch">&check; Branch 9 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 10 not taken.</div><div class="notTakenBranch">&cross; Branch 11 not taken.</div><div class="notTakenBranch">&cross; Branch 12 not taken.</div><div class="notTakenBranch">&cross; Branch 13 not taken.</div><div class="notTakenBranch">&cross; Branch 14 not taken.</div><div class="notTakenBranch">&cross; Branch 15 not taken.</div><div class="notTakenBranch">&cross; Branch 16 not taken.</div><div class="takenBranch">&check; Branch 17 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 18 not taken.</div><div class="notTakenBranch">&cross; Branch 19 not taken.</div><div class="notTakenBranch">&cross; Branch 20 not taken.</div><div class="notTakenBranch">&cross; Branch 21 not taken.</div><div class="notTakenBranch">&cross; Branch 22 not taken.</div><div class="notTakenBranch">&cross; Branch 23 not taken.</div><div class="notTakenBranch">&cross; Branch 24 not taken.</div><div class="takenBranch">&check; Branch 25 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 26 not taken.</div><div class="notTakenBranch">&cross; Branch 27 not taken.</div><div class="notTakenBranch">&cross; Branch 28 not taken.</div><div class="notTakenBranch">&cross; Branch 29 not taken.</div><div class="notTakenBranch">&cross; Branch 30 not taken.</div><div class="notTakenBranch">&cross; Branch 31 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            let estSenderQuota: Int32 = Int32(this.limit - (this.pendingData + this.pendingUpdate))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>100</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">3/24</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div><div class="notTakenBranch">&cross; Branch 8 not taken.</div><div class="takenBranch">&check; Branch 9 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 10 not taken.</div><div class="notTakenBranch">&cross; Branch 11 not taken.</div><div class="notTakenBranch">&cross; Branch 12 not taken.</div><div class="notTakenBranch">&cross; Branch 13 not taken.</div><div class="notTakenBranch">&cross; Branch 14 not taken.</div><div class="notTakenBranch">&cross; Branch 15 not taken.</div><div class="notTakenBranch">&cross; Branch 16 not taken.</div><div class="takenBranch">&check; Branch 17 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 18 not taken.</div><div class="notTakenBranch">&cross; Branch 19 not taken.</div><div class="notTakenBranch">&cross; Branch 20 not taken.</div><div class="notTakenBranch">&cross; Branch 21 not taken.</div><div class="notTakenBranch">&cross; Branch 22 not taken.</div><div class="notTakenBranch">&cross; Branch 23 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            let estUntransmittedData: Int32 = Int32(n - this.pendingData)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>101</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 2 times.</div><div class="takenBranch">&check; Branch 1 taken 1 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            if (estUntransmittedData &gt; estSenderQuota) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>102</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">5/26</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 2 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div><div class="notTakenBranch">&cross; Branch 8 not taken.</div><div class="takenBranch">&check; Branch 9 taken 2 times.</div><div class="notTakenBranch">&cross; Branch 10 not taken.</div><div class="notTakenBranch">&cross; Branch 11 not taken.</div><div class="notTakenBranch">&cross; Branch 12 not taken.</div><div class="notTakenBranch">&cross; Branch 13 not taken.</div><div class="notTakenBranch">&cross; Branch 14 not taken.</div><div class="notTakenBranch">&cross; Branch 15 not taken.</div><div class="notTakenBranch">&cross; Branch 16 not taken.</div><div class="takenBranch">&check; Branch 17 taken 2 times.</div><div class="notTakenBranch">&cross; Branch 18 not taken.</div><div class="notTakenBranch">&cross; Branch 19 not taken.</div><div class="notTakenBranch">&cross; Branch 20 not taken.</div><div class="notTakenBranch">&cross; Branch 21 not taken.</div><div class="notTakenBranch">&cross; Branch 22 not taken.</div><div class="notTakenBranch">&cross; Branch 23 not taken.</div><div class="takenBranch">&check; Branch 24 taken 1 times.</div><div class="takenBranch">&check; Branch 25 taken 1 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>                if ((this.limit + n) &gt; UInt32(maxWindowSize)) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>103</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">3/24</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 1 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div><div class="notTakenBranch">&cross; Branch 8 not taken.</div><div class="takenBranch">&check; Branch 9 taken 1 times.</div><div class="notTakenBranch">&cross; Branch 10 not taken.</div><div class="notTakenBranch">&cross; Branch 11 not taken.</div><div class="notTakenBranch">&cross; Branch 12 not taken.</div><div class="notTakenBranch">&cross; Branch 13 not taken.</div><div class="notTakenBranch">&cross; Branch 14 not taken.</div><div class="notTakenBranch">&cross; Branch 15 not taken.</div><div class="takenBranch">&check; Branch 16 taken 1 times.</div><div class="notTakenBranch">&cross; Branch 17 not taken.</div><div class="notTakenBranch">&cross; Branch 18 not taken.</div><div class="notTakenBranch">&cross; Branch 19 not taken.</div><div class="notTakenBranch">&cross; Branch 20 not taken.</div><div class="notTakenBranch">&cross; Branch 21 not taken.</div><div class="notTakenBranch">&cross; Branch 22 not taken.</div><div class="notTakenBranch">&cross; Branch 23 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>                    this.delta = UInt32(maxWindowSize) - this.limit</pre></td>
 </tr>
@@ -1030,25 +1096,49 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>119</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/8</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 13 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            this.pendingData += n</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>120</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">4/18</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 13 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div><div class="notTakenBranch">&cross; Branch 8 not taken.</div><div class="takenBranch">&check; Branch 9 taken 13 times.</div><div class="notTakenBranch">&cross; Branch 10 not taken.</div><div class="notTakenBranch">&cross; Branch 11 not taken.</div><div class="notTakenBranch">&cross; Branch 12 not taken.</div><div class="notTakenBranch">&cross; Branch 13 not taken.</div><div class="notTakenBranch">&cross; Branch 14 not taken.</div><div class="notTakenBranch">&cross; Branch 15 not taken.</div><div class="takenBranch">&check; Branch 16 taken 3 times.</div><div class="takenBranch">&check; Branch 17 taken 10 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            if ((this.pendingData + this.pendingUpdate) &gt; (this.limit + this.delta)) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>121</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/8</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>                let rcvd: UInt32 = this.pendingData + this.pendingUpdate</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>122</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">8/16</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 1 not taken.</div><div class="takenBranch">&check; Branch 2 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="takenBranch">&check; Branch 4 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="takenBranch">&check; Branch 6 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div><div class="takenBranch">&check; Branch 8 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 9 not taken.</div><div class="takenBranch">&check; Branch 10 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 11 not taken.</div><div class="takenBranch">&check; Branch 12 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 13 not taken.</div><div class="takenBranch">&check; Branch 14 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 15 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>                return GrpcError(GrpcUnknown, "received ${rcvd}-bytes data exceeding the limit ${this.limit} bytes")</pre></td>
 </tr>
@@ -1126,7 +1216,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>135</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 3 times.</div><div class="takenBranch">&check; Branch 1 taken 1 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            if (this.pendingData == 0) {</pre></td>
 </tr>
@@ -1144,19 +1240,37 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>138</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/8</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            this.pendingData -= n</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>139</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 1 times.</div><div class="takenBranch">&check; Branch 1 taken 2 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            if (n &gt; this.delta) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>140</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/8</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 1 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>                n -= this.delta</pre></td>
 </tr>
@@ -1174,7 +1288,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>143</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/8</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 2 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>                this.delta -= n</pre></td>
 </tr>
@@ -1192,13 +1312,25 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>146</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/8</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="notTakenBranch">&cross; Branch 3 not taken.</div><div class="notTakenBranch">&cross; Branch 4 not taken.</div><div class="notTakenBranch">&cross; Branch 5 not taken.</div><div class="notTakenBranch">&cross; Branch 6 not taken.</div><div class="notTakenBranch">&cross; Branch 7 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            this.pendingUpdate += n</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>147</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">3/4</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 3 times.</div><div class="notTakenBranch">&cross; Branch 1 not taken.</div><div class="takenBranch">&check; Branch 2 taken 2 times.</div><div class="takenBranch">&check; Branch 3 taken 1 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            if (this.pendingUpdate &gt;= (this.limit / 4)) {</pre></td>
 </tr>
@@ -1354,7 +1486,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>173</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">0/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
 <td align="left" class="src uncoveredLine"><pre>        let d: UInt32 = n - this.limit</pre></td>
 </tr>
@@ -1432,13 +1570,25 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>186</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 8 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        this.unacked += n</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>187</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 8 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        if (this.unacked &gt;= (this.limit/4)) {</pre></td>
 </tr>
@@ -1546,7 +1696,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>205</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 16 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        this.effectiveWindowSize.store(this.limit - this.unacked)</pre></td>
 </tr>

@@ -284,7 +284,7 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-10-13 00:16:54</td>
+            <td class="headerValue">2022-10-20 07:04:17</td>
             <td></td>
             <td class="headerName">Lines:</td>
             <td class="headerTableEntry">61</td>
@@ -300,9 +300,9 @@ pre
             </td>
             <td></td>
             <td class="headerName">Branches:</td>
-            <td class="headerTableEntry">-</td>
-            <td class="headerTableEntry">-</td>
-            <td class="headerTableEntry" style="background-color:LightGreen">-</td>
+            <td class="headerTableEntry">10</td>
+            <td class="headerTableEntry">10</td>
+            <td class="headerTableEntry" style="background-color:LightGreen">100.0 %</td>
           </tr>
         </table>
       </td>
@@ -558,25 +558,31 @@ pre
 <td align="right" class="lineno"><pre>40</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	match(this.prev){</pre></td>
+<td align="left" class="src coveredLine"><pre>        match(this.prev){</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>41</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 11 times.</div><div class="takenBranch">&check; Branch 1 taken 13 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	    case Some(v) =&gt; this.prev.getOrThrow().next = this.next</pre></td>
+<td align="left" class="src coveredLine"><pre>            case Some(v) =&gt; this.prev.getOrThrow().next = this.next</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>42</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	    case None =&gt; ()</pre></td>
+<td align="left" class="src coveredLine"><pre>            case None =&gt; ()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>43</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>    	}</pre></td>
+<td align="left" class="src "><pre>        }</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>44</pre></td>
@@ -586,7 +592,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>45</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 11 times.</div><div class="takenBranch">&check; Branch 1 taken 13 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            case Some(v) =&gt; this.next.getOrThrow().prev = this.prev</pre></td>
 </tr>
@@ -612,13 +624,13 @@ pre
 <td align="right" class="lineno"><pre>49</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	this.next = OUTSTREAM_EMPTY</pre></td>
+<td align="left" class="src coveredLine"><pre>        this.next = OUTSTREAM_EMPTY</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>50</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	this.prev = OUTSTREAM_EMPTY</pre></td>
+<td align="left" class="src coveredLine"><pre>        this.prev = OUTSTREAM_EMPTY</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>51</pre></td>
@@ -822,7 +834,7 @@ pre
 <td align="right" class="lineno"><pre>84</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	var e: ?OutStream = this.tail.prev</pre></td>
+<td align="left" class="src coveredLine"><pre>        var e: ?OutStream = this.tail.prev</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>85</pre></td>
@@ -834,11 +846,17 @@ pre
 <td align="right" class="lineno"><pre>86</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	match(e){</pre></td>
+<td align="left" class="src coveredLine"><pre>        match(e){</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>87</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 13 times.</div><div class="takenBranch">&check; Branch 1 taken 1 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            case Some(e2) =&gt; e2.next = s</pre></td>
 </tr>
@@ -864,7 +882,7 @@ pre
 <td align="right" class="lineno"><pre>91</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	s.prev = e</pre></td>
+<td align="left" class="src coveredLine"><pre>        s.prev = e</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>92</pre></td>
@@ -876,13 +894,13 @@ pre
 <td align="right" class="lineno"><pre>93</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	s.next = this.tail</pre></td>
+<td align="left" class="src coveredLine"><pre>        s.next = this.tail</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>94</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	this.tail.prev = s</pre></td>
+<td align="left" class="src coveredLine"><pre>        this.tail.prev = s</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>95</pre></td>
@@ -912,31 +930,43 @@ pre
 <td align="right" class="lineno"><pre>99</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    	let os: ?OutStream = this.head.next</pre></td>
+<td align="left" class="src coveredLine"><pre>        let os: ?OutStream = this.head.next</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>100</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>    	match(os){</pre></td>
+<td align="left" class="src "><pre>        match(os){</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>101</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 1 times.</div><div class="takenBranch">&check; Branch 1 taken 104 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>            case Some(os2) =&gt;</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>102</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 88 times.</div><div class="takenBranch">&check; Branch 1 taken 16 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                    if(refEq(os2, this.tail)) {</pre></td>
+<td align="left" class="src coveredLine"><pre>                    if (refEq(os2, this.tail)) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>103</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                    	return EMPTY_OUTSTREAM</pre></td>
+<td align="left" class="src coveredLine"><pre>                        return EMPTY_OUTSTREAM</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>104</pre></td>
@@ -960,7 +990,7 @@ pre
 <td align="right" class="lineno"><pre>107</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            case None =&gt; return OutStream(isNone: true)</pre></td>
+<td align="left" class="src coveredLine"><pre>            case None =&gt; return EMPTY_OUTSTREAM</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>108</pre></td>

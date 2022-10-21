@@ -37,13 +37,20 @@ public class Framer {
 
     protected let framesArray: ArrayList<Http2Frame> = ArrayList<Http2Frame>()
 
-    public init(conn: GRPCConnSocket, writeSize: Int64, reader!: InputStream = ByteArrayStream()) {
+    public init(conn: GRPCConnSocket, writeSize: Int64, reader!: InputStream = ByteArrayStream(), lastHeaderStream!: UInt32 = 0) {
         var writeBufferSize: Int64 = writeSize
         if (writeBufferSize < 0) {
             writeBufferSize = 0
         }
         this.writer = BufWriter(writeBufferSize, conn)
         this.reader = reader
+        this.lastHeaderStream = lastHeaderStream
+    }
+
+    public init(reader: InputStream, writer: BufWriter, lastHeaderStream!: UInt32 = 0) {
+        this.reader = reader
+        this.writer = writer
+        this.lastHeaderStream = lastHeaderStream
     }
 
     /*
@@ -104,7 +111,11 @@ public class Framer {
         if (!validStreamID(streamID)) {
             return (EMPTY_ARRAY_UINT8, GrpcError(GrpcUnknown, "Illegal streamid."))
         }
-        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + chunk.size + padLength, item: 0)
+        var length: Int64 = frameHeaderLen + chunk.size + padLength
+        if (padLength > 0) {
+            length++
+        }
+        var buf: Array<UInt8> = Array<UInt8>(length, item: 0)
         var flags: UInt8 = 0
         if (padLength != 0) {
             flags |= FLAG_PADDED
@@ -194,7 +205,7 @@ public class Framer {
         return this.writeDataPadded(streamID, endStream, data, EMPTY_ARRAY_UINT8)
     }
 
-    func writeDataPadded(streamID: UInt32, endStream: Bool, data: Array<UInt8>, pad: Array<UInt8>): (Array<UInt8>, GrpcError) {
+    public func writeDataPadded(streamID: UInt32, endStream: Bool, data: Array<UInt8>, pad: Array<UInt8>): (Array<UInt8>, GrpcError) {
         if (!validStreamID(streamID) && !this.allowIllegalWrites) {
             return (EMPTY_ARRAY_UINT8, errStreamID)
         }
@@ -217,7 +228,11 @@ public class Framer {
         if (pad.size > 0) {
             flags |= FLAG_PADDED
         }
-        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + data.size + pad.size, item: 0)
+        var length: Int64 = frameHeaderLen + data.size + pad.size
+        if (pad.size > 0) {
+            length++
+        }
+        var buf: Array<UInt8> = Array<UInt8>(length, item: 0)
         this.startWrite(buf, FREAM_DATA, flags, streamID)
         var index: Int64 = frameHeaderLen
         if (pad.size > 0) {
@@ -323,7 +338,7 @@ public class Framer {
      * Return 0 or more consecutive frames from fr, merge them into the provided hf,
      * and return MetaHeaderFrame with decoded hpack value.
      */
-    protected func readMetaFrame(hf: Http2Frame): (MetaHeadersFrame, Bool, GrpcError) {
+    public func readMetaFrame(hf: Http2Frame): (MetaHeadersFrame, Bool, GrpcError) {
         let isMHFrame: Bool = true
         if (this.allowIllegalReads) {
             return (EMPTY_MHFRAME, isMHFrame, GrpcError(GrpcUnknown, "illegal use of allowIllegalReads with ReadMetaHeaders."))

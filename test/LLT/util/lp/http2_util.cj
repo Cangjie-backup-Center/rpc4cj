@@ -33,6 +33,13 @@ main (){
         return -4
     }
 
+    let ss7: String = String.fromUtf8([30, 96, 97, 98])
+    si = clearHeadAndTailControlCharacters(ss7)
+    if (!ss7.contains(si)) {
+        println(-7)
+        return -7
+    }
+
     var map: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
     map.put("xiaoli", Array<String>(["0"]))
     appendHashMapValue(map, "xiaoli", "1")

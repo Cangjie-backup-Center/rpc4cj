@@ -42,12 +42,16 @@ public class Parser {
 
         var pf: UInt8 = 0
         var err: GrpcError = NULL_ERR
+        var num: Int64 = 0
         try {
-            this.r.read(this.header)
+            if (this.header.size != 5) {
+                throw Exception("this.header.size != 5, is wrong!")
+            }
+            num = this.r.read(this.header)
         } catch (e: Exception) {
             err = GrpcError(GrpcUnknown, e.message)
         }
-        if (!err.isNull()) {
+        if (!err.isNull() || num == 0) {
             return (0, EMPTY_ARRAY_UINT8, err)
         }
         pf = this.header[0]
@@ -56,19 +60,19 @@ public class Parser {
         if (length == 0) {
             return (pf, EMPTY_ARRAY_UINT8, NULL_ERR)
         }
-        if (Int64(length) > Int64.Max) {
-            return (0, EMPTY_ARRAY_UINT8, GrpcError(ResourceExhausted, "grpc: received message larger than max length allowed on current machine (${length} vs. ${Int64.Max})"))
-        }
+
         if (Int64(length) > maxReceiveMessageSize) {
             return (0, EMPTY_ARRAY_UINT8, GrpcError(ResourceExhausted, "grpc: received message larger than max (${length} vs. ${maxReceiveMessageSize})"))
         }
 
         var msg: Array<UInt8> = Array<UInt8>(Int64(length), item: 0)
         try {
-            this.r.read(msg)
-            pf = msg[0]
+            num = this.r.read(msg)
         } catch (e: Exception) {
             err = GrpcError(GrpcUnknown, e.message)
+        }
+        if (num != Int64(length)) {
+            err = GrpcError(GrpcUnknown, "The information read is error, length = ${length}, num = ${num}.")
         }
         if (!err.isNull()) {
             if (err is EOFError) {
@@ -89,12 +93,12 @@ public func prepareMsg(m: MessageLite, codec: BaseCodec): (ArrayList<Byte>, Arra
         return (EMPTY_ALBYTE, EMPTY_ALBYTE, EMPTY_ALBYTE, err)
     }
 
-    /*
+
     //TODO: Compression failure, no compression temporarily
-    let (compData, errC): (ArrayList<Byte>, GrpcError) = compress(data)
-    */
-    let compData: ArrayList<Byte> = EMPTY_ALBYTE
-    let errCom: GrpcError = NULL_ERR
+    let (compData, errCom): (ArrayList<Byte>, GrpcError) = compress(data)
+
+    //let compData: ArrayList<Byte> = EMPTY_ALBYTE
+    //let errCom: GrpcError = NULL_ERR
 
     if (!errCom.isNull()) {
         return (EMPTY_ALBYTE, EMPTY_ALBYTE, EMPTY_ALBYTE, errCom)
@@ -175,9 +179,9 @@ public func msgHeader(buf: ArrayList<Byte>, compData: ArrayList<Byte>): (ArrayLi
 }
 
 func checkRecvPayload(pf: UInt8, recvCompress: String): GrpcError {
-    match (pf) {
-        case compressionNone => ()
-        case COMPRESSION_MADE =>
+    match {
+        case pf == COMPRESSION_NONE => ()
+        case pf == COMPRESSION_MADE =>
             if (recvCompress.isEmpty() || recvCompress.equals(Identity)) {
                 return GrpcError(insideInternal, "grpc: compressed flag set with identity or empty encoding")
             }
@@ -303,11 +307,7 @@ public func toRPCErr(err: GrpcError): GrpcError {
     }
 
     if (err is ConnectionError) {
-        let cerr: ?ConnectionError = err as ConnectionError
-        match(cerr) {
-            case Some(v) => return GrpcError(DeadlineExceeded, err.msg)
-            case None => ()
-        }
+        return GrpcError(DeadlineExceeded, err.msg)
     } else if (err is NewStreamError) {
         let nerr: NewStreamError = (err as NewStreamError).getOrThrow()
         toRPCErr(nerr.err)

@@ -37,17 +37,17 @@ public class OutStream {
     }
 
     public func deleteSelf(): Unit {
-    	match(this.prev){
-    	    case Some(v) => this.prev.getOrThrow().next = this.next
-    	    case None => ()
-    	}
+        match(this.prev){
+            case Some(v) => this.prev.getOrThrow().next = this.next
+            case None => ()
+        }
         match(this.next){
             case Some(v) => this.next.getOrThrow().prev = this.prev
             case None => ()
         }
 
-    	this.next = OUTSTREAM_EMPTY
-    	this.prev = OUTSTREAM_EMPTY
+        this.next = OUTSTREAM_EMPTY
+        this.prev = OUTSTREAM_EMPTY
     }
 }
 
@@ -81,30 +81,30 @@ public class OutStreamList {
     }
 
     public func enqueue(s: OutStream): Unit {
-    	var e: ?OutStream = this.tail.prev
+        var e: ?OutStream = this.tail.prev
 
-    	match(e){
+        match(e){
             case Some(e2) => e2.next = s
             case None => ()
         }
 
-    	s.prev = e
+        s.prev = e
 
-    	s.next = this.tail
-    	this.tail.prev = s
+        s.next = this.tail
+        this.tail.prev = s
     }
 
     //Remove from the beginning of the list.
     public func dequeue(): OutStream {
-    	let os: ?OutStream = this.head.next
-    	match(os){
+        let os: ?OutStream = this.head.next
+        match(os){
             case Some(os2) =>
-                    if(refEq(os2, this.tail)) {
-                    	return EMPTY_OUTSTREAM
+                    if (refEq(os2, this.tail)) {
+                        return EMPTY_OUTSTREAM
                     }
                     os2.deleteSelf()
                     return os2
-            case None => return OutStream(isNone: true)
+            case None => return EMPTY_OUTSTREAM
         }
     }
 }

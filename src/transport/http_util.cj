@@ -156,17 +156,19 @@ public class BufWriter {
 
     public var directReadWrite: Bool = true
 
-    public init(batchSize: Int64, conn: GRPCConnSocket) {
+    public init(batchSize: Int64, conn: GRPCConnSocket, err!: GrpcError = NULL_ERR, directReadWrite!: Bool = true) {
         this.buf = Array<UInt8>(batchSize * 2, item: 0)
         this.batchSize = batchSize
         this.conn = conn
+        this.err = err
+        this.directReadWrite = directReadWrite
     }
 
     public func write(src: Array<UInt8>): (Int64, GrpcError) {
         if (!this.err.isNull()) {
             return (0, this.err)
         }
-        if (directReadWrite || this.batchSize == 0) {
+        if (this.directReadWrite || this.batchSize == 0) {
             try {
                 this.conn.write(src)
             } catch (e: SocketException) {
@@ -174,11 +176,11 @@ public class BufWriter {
             }
             return (src.size, this.err)
         }
-        var buf: Array<UInt8> = src
+        var data: Array<UInt8> = src
         var num: Int64 = 0
         var err: GrpcError = NULL_ERR
 
-        var bufferNum: Int64 = buf.size
+        var bufferNum: Int64 = data.size
         while (bufferNum > 0) {
             let sum: Int64 = this.buf.size - this.offset
             var nn: Int64 = sum
@@ -186,13 +188,13 @@ public class BufWriter {
                 nn = bufferNum
             }
             for (i in 0..nn) {
-                this.buf[this.offset + i] = buf[i]
+                this.buf[this.offset + i] = data[i]
             }
 
             if (nn >= bufferNum) {
-                buf = EMPTY_ARRAY_UINT8
+                data = EMPTY_ARRAY_UINT8
             } else {
-                buf = buf[nn..bufferNum]
+                data = data[nn..bufferNum]
             }
 
             bufferNum -= nn

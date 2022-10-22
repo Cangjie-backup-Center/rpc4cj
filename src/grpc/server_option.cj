@@ -220,16 +220,6 @@ public func connectionTimeout(d: Duration): ServerOption {
     })
 }
 
-//Returns the server option to set server connection credentials.
-/*
-//TODO: TransportCredentials--tls
-public func creds(tc: TransportCredentials): ServerOption {
-    return newFuncServerOption({so: ServerOptions =>
-        so.creds = tc
-    })
-}
-*/
-
 /**
  * Returns a ServerOption that sets the codec used for message marshaling and unmarshalling.
  * This overrides any content subtype lookups for codecs registered through RegisterCodec.
@@ -244,15 +234,6 @@ public func customCodec(codec: BaseCodec): ServerOption {
         so.codec = codec
     })
 }
-
-/*
-//TODO: add Codec?
-public func forceServerCodec(codec: Codec): ServerOption {
-    return newFuncServerOption({so: ServerOptions =>
-        so.codec = codec
-    })
-}
-*/
 
 /**
  * Returns a ServerOption used to set the size of the dynamic header table of the stream.

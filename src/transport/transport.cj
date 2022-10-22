@@ -47,12 +47,11 @@ public abstract class ServerTransport <: Hashable & Equatable<ServerTransport> {
      * @param s of Stream
      * @param hdr of Array<UInt8>
      * @param data of Array<UInt8>
-     * @param opts of Bool
      *
      * @return Type of GrpcError
      * @since 0.32.5
      */
-    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>, opts: Bool): GrpcError
+    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError
 
     /**
      * Send the status of the stream to the client.

@@ -288,15 +288,6 @@ public class Framer {
             return (frame, false, GrpcError(GrpcUnknown, "can not read from socket!"))
         }
 
-        /*
-        //TODO: If f is the next invalid frame returned from ReadFrame, checkFrameOrder reports an error.
-        //It mainly checks whether the header frame and continuous frame are continuous.
-        let err: GrpcError = this.checkFrameOrder(frame)
-        if (!err.isNull()) {
-            return (ERROR_FRAME, isMHFrame, err)
-        }
-        */
-
         if (frame.getType() == FREAM_HEADERS) {
             return this.readMetaFrame(frame)
         }

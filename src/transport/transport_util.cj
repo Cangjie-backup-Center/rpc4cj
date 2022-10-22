@@ -105,7 +105,6 @@ public class RecvMsg {
  */
 public class RecvBuffer {
     protected let mu: ReentrantMutex = ReentrantMutex()//sync.Mutex
-    //TODO: Change to Blocking Queue. SyncQueue<RecvMsg> is wrong.
     public var backlog: ArrayList<RecvMsg> = ArrayList<RecvMsg>()
     protected var err: GrpcError = NULL_ERR
 
@@ -123,14 +122,15 @@ public class RecvBuffer {
 }
 
 public class RecvBufferReader <: InputStream {
-    protected var closeStream: (GrpcError) -> Unit = defaultErrorToUnit
+    protected var closeStream: Option<(GrpcError) -> Unit> = None
+
     protected var recv: RecvBuffer = RecvBuffer()
 
     protected var last: ByteArrayStream = ByteArrayStream(1024)
     protected var err: GrpcError = NULL_ERR
     protected var freeBuffer: (ByteArrayStream) -> Unit
 
-    public init(closeStream!: (GrpcError) -> Unit = defaultErrorToUnit,
+    public init(closeStream!: Option<(GrpcError) -> Unit> = None,
             recv!: RecvBuffer = RecvBuffer(),
             last!: ByteArrayStream = ByteArrayStream(1024),
             err!: GrpcError = NULL_ERR,
@@ -149,6 +149,7 @@ public class RecvBufferReader <: InputStream {
     public prop let length: Int64 {
         get(){ return -1 }
     }
+
 }
 
 /*
@@ -172,7 +173,9 @@ public class TransportReader <: InputStream {
     }
 
     public func read(buffer: Array<Byte>): Int64 {
-        return -1
+        let num: Int64 = this.reader.read(buffer)
+        this.windowHandler(num)
+        return num
     }
 
     public prop let length: Int64 {
@@ -293,7 +296,6 @@ public open class Stream <: InputStream {
      */
     public func read(data: Array<Byte>): Int64 {
         if (this.trReader.length == 0) {
-            //TODO: Replace this loop with the characteristics of the blocking queue.
             while(true){
                 if(!this.hasUnsavedDataFrame) { break }
             }

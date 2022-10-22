@@ -303,6 +303,7 @@ public class Server {
         let method: String = sm[(pos + 1) .. sm.size]
 
         let knownService: Bool = this.services.contains(service)
+
         if (knownService) {
             let srv: ServiceInfoInside = this.services[service]
             if (srv.methods.contains(method)) {
@@ -317,15 +318,17 @@ public class Server {
             }
         }
         let unknownDesc: StreamDesc = this.opts.unknownStreamDesc
+
         if  (!unknownDesc.isNull()) {
             this.processStreamingRPC(t, stream, ServiceInfoInside(isNone: true), unknownDesc)
             return
         }
         var errDesc: String = ""
+
         if (!knownService) {
             errDesc = "unknown service " + service
         } else {
-            errDesc = "unknown method ${method} for service${service}"
+            errDesc = "unknown method ${method} for service ${service}"
         }
         err = t.writeStatus(stream, GrpcError(Unimplemented, errDesc))
     }
@@ -408,8 +411,7 @@ public class Server {
             return t.writeStatus(stream, appErr)
         }
 
-        let opts: Bool = true
-        err = this.sendResponse(t, stream, reply, opts)
+        err = this.sendResponse(t, stream, reply)
         if (!err.isNull()) {
             if (err is EOFError) {
                 return err
@@ -506,27 +508,19 @@ public class Server {
     }
 
 
-    func sendResponse(t: ServerTransport, stream: Stream, msg: MessageLite, opts: Bool): GrpcError {
+    func sendResponse(t: ServerTransport, stream: Stream, msg: MessageLite): GrpcError {
         var (data, err): (ArrayList<Byte>, GrpcError) = encodeGrpc(this.getCodec(stream.getContentSubtype()), msg)
         if (!err.isNull()) {
             return err
         }
 
-        /*
-        //TODO: Compression failure, no compression temporarily
-        let (compData, errC): (ArrayList<Byte>, GrpcError) = compress(data)
-        */
         let compData: ArrayList<Byte> = EMPTY_ALBYTE
-        let errC: GrpcError = NULL_ERR
 
-        if (!errC.isNull()) {
-            return errC
-        }
         let (hdr, payload): (ArrayList<Byte>, ArrayList<Byte>) = msgHeader(data, compData)
         if (payload.size > this.opts.maxSendMessageSize) {
             return GrpcError(ResourceExhausted, "grpc: trying to send message larger than max (${payload.size} vs. ${this.opts.maxSendMessageSize})")
         }
-        err = t.write(stream, Array<UInt8>(hdr), Array<UInt8>(payload), opts)
+        err = t.write(stream, Array<UInt8>(hdr), Array<UInt8>(payload))
         if (!err.isNull()) {
             for (sh in this.opts.statsHandlers) {
                 sh.handleRPC(OutPayload.getOutPayload(false, msg, Array<UInt8>(data), Array<UInt8>(payload), Time.now()))

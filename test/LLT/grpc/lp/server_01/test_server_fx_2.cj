@@ -47,11 +47,16 @@ main() {
     req.name = "World"
     //var con = dial("192.168.122.1:${port}")//windows
     var con = dial("127.0.0.1:${port}")//linux
-    con.invoke("/helloworld.Greeter-20220930/SayHello-666", req, resp)
+    try {
+        con.invoke("/helloworld.Greeter-20220930/SayHello-666", req, resp)
+	} catch (e: Exception) {
+		println(e.message)
+		return 0
+	}
     println("result: ${resp}")
     println("result: {\"message\": \"Hello World\"}")
 
-	return 0
+	return 1
 }
 
 

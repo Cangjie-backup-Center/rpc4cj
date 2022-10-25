@@ -1,14 +1,30 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
+from std import socket.*
 from grpc import grpc.*
+from grpc import transport.*
 
 main (){
-    var con = dial("192.168.245.129:50051")
-    con.newAddrConn("192.168.245.129:50055")
+    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", 50055)
+    let ss2: SocketServer = SocketServer(TCP, "127.0.0.1", 50056)
+    spawn{ =>
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+        let server: Server = Server()
+        server.serve(lis)
+        let lis2: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss2))
+        let server2: Server = Server()
+        server2.serve(lis2)
+	}
+
+    sleep(3 * 1000 * 1000 * 1000)
+
+    var con = dial("127.0.0.1:50055")
+    con.newAddrConn("127.0.0.1:50056")
     con.WaitForStateChange(ConState.IDLE)
     if (con.getState() != ConState.SHUTDOWN) {
         println(true)
+        return 0
     }
-    println(false)
+    return 1
 }

@@ -9,7 +9,7 @@
  * 发起一个 grpc 请求, 该 api 为 ClientConn 的核心 api
  * 参数 method - 调用的 grpc 方法名
  * 参数 input - 该方法参数
- * 参数 input - 用于接收该方法返回值
+ * 参数 output - 用于接收该方法返回值
  */
 public func invoke(method: String, input: MessageLite, output: MessageLite): Unit
 
@@ -25,19 +25,14 @@ public func getTarget(): String
 public func close()
 
 /*
- * 发起和服务器的连接
- */
-public func connect()
-
-/*
  * 获取当前 grpc 请求状态
  * 返回值 ConState - 当前 grpc 请求状态
  */
 public func getState(): ConState
 
 /*
- * 获取当前 clientconn 目标地址
- * 参数 addr - 要添加目标地址
+ * 添加新的地址目标容器 clientconn 的 conn 属性
+ * 参数 String - 要添加目标地址
  */
 public func newAddrConn(addr: String): Unit
 
@@ -49,7 +44,7 @@ public func newAddrConn(addr: String): Unit
 public func WaitForStateChange(sourceState: ConState): Bool
 
 /*
- * 获取当前 clientconn 目标地址
+ * 获取方法的 MethodConfig 信息
  * 参数 method - 请求方法名
  * 返回值 MethodConfig - 方法配置实例对象
  */

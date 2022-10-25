@@ -26,7 +26,7 @@ main() {
         server.serve(lis)
 	}
 
-	sleep(3 * 1000 * 1000 * 1000)
+	sleep(1 * 1000 * 1000 * 1000)
 
     try {
         var req = HelloRequest()

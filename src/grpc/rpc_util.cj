@@ -93,12 +93,7 @@ public func prepareMsg(m: MessageLite, codec: BaseCodec): (ArrayList<Byte>, Arra
         return (EMPTY_ALBYTE, EMPTY_ALBYTE, EMPTY_ALBYTE, err)
     }
 
-
-    //TODO: Compression failure, no compression temporarily
     let (compData, errCom): (ArrayList<Byte>, GrpcError) = compress(data)
-
-    //let compData: ArrayList<Byte> = EMPTY_ALBYTE
-    //let errCom: GrpcError = NULL_ERR
 
     if (!errCom.isNull()) {
         return (EMPTY_ALBYTE, EMPTY_ALBYTE, EMPTY_ALBYTE, errCom)

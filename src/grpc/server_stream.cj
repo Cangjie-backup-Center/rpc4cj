@@ -22,9 +22,6 @@ public class ServerStream <: Stream {
 
     protected var codec: BaseCodec = BaseCodec()
 
-    //We only have one compression of zlib library, so cp/dc is not applicable, and comp/dcomp is always used
-    //TODO: Do you want to change it to an incoming compression and decompression tool?
-
     protected var maxReceiveMessageSize: Int64 = 0
     protected var maxSendMessageSize: Int64 = 0
 
@@ -162,7 +159,7 @@ public class ServerStream <: Stream {
             sendMsgInside()
             return GrpcError(ResourceExhausted, "trying to send message larger than max (${payload.size} vs. ${this.maxSendMessageSize})")
         }
-        err = this.stss.write(this.stream, Array<UInt8>(hdr), Array<UInt8>(payload), false)
+        err = this.stss.write(this.stream, Array<UInt8>(hdr), Array<UInt8>(payload))
         if (!err.isNull()) {
             sendMsgInside()
             return toRPCErr(err)

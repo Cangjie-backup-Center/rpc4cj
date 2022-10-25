@@ -76,7 +76,7 @@ public class Server {
      * 两条路径之间的性能和特性可能有所不同。ServeHTTP不支持通过GRPCGo的HTTP/2服务器提供的一些gRPC功能。
      *
      * 参数 w - ResponseWriteStream 接口，用于处理响应信息。
-     * 参数 r - Request 数据结构，暂未实现
+     * 参数 r - Request 数据结构
      */
     public func serveHTTP(w: ResponseWriteStream, r: Request): Unit
    
@@ -141,13 +141,6 @@ public func chainUnaryInterceptor(interceptors: Array<UnaryServerInterceptor>): 
 public func connectionTimeout(d: Duration): ServerOption
 
 /**
- * 返回为服务器连接设置凭据的ServerOption。
- * 参数 tc - Duration 数据类型
- * 返回值 ServerOption - 接口类型， 暂未实现
- */
-//public func creds(tc: TransportCredentials): ServerOption
-
-/**
  * 返回一个 ServerOption，该选项设置用于消息封送和解封送的编解码器。
  * 这将覆盖通过RegisterCodec注册的编解码器的任何内容子类型查找。
  * 不推荐使用：使用encoding.RegisterCodec注册编解码器。服务器将根据传入请求的头自动使用注册的编解码器。
@@ -155,14 +148,6 @@ public func connectionTimeout(d: Duration): ServerOption
  * 返回值 ServerOption - 接口类型，返回为服务器连接设置凭据的ServerOption。
  */
 public func customCodec(codec: BaseCodec): ServerOption
-
-/**
- * 返回一个 ServerOption，该选项设置用于消息封送和解封送的编解码器。
- * 这将覆盖通过RegisterCodec注册的编解码器的任何内容子类型查找。
- * 参数 codec - Codec 数据类型
- * 返回值 ServerOption - 接口类型， 暂未实现
- */
-//public func forceServerCodec(codec: Codec): ServerOption
 
 /**
  * 返回一个 ServerOption，用于设置流的动态头表的大小。
@@ -255,27 +240,6 @@ public func maxSendMsgSize(num: Int64): ServerOption
  * 返回值 ServerOption - 接口类型，返回为服务器连接设置凭据的ServerOption。
  */
 public func numStreamWorkers(num: UInt32): ServerOption
-
-/**
- * 返回一个 ServerOption，该选项设置出站消息的压缩器。
- * 为了向后兼容，所有出站消息都将使用此压缩器发送，而不考虑传入消息压缩。
- * 默认情况下，服务器消息将使用与发送请求消息相同的压缩器发送。
- * 不推荐使用：改用编码寄存器压缩程序。将在整个1.x。
- * ？ - 改用gzip的压缩器
- * 参数 cp -CompressInputStream 数据类型
- * 返回值 ServerOption - 接口类型，暂未实现。
- */
-//public func rPCCompressor(cp: CompressInputStream): ServerOption
-
-/**
- * 返回一个 ServerOption，该选项设置入站消息的解压缩器。
- * 它的优先级高于通过encoding.RegisterCompressor注册的解压缩程序。
- * 不推荐使用：改用编码寄存器压缩程序。将在整个1.x。
- * ？- 改用gzip的解压缩器
- * 参数 num - Int64 数据类型
- * 返回值 ServerOption - 接口类型，暂未实现。
- */
-//public func rPCDecompressor(dc: Decompressor): ServerOption
 
 /**
  * 允许您设置读取缓冲区的大小，这决定了一次读取系统调用最多可以读取多少数据。
@@ -416,10 +380,6 @@ public class ServerStream <: Stream {
 
 ```cangjie
 public class MethodDesc {
-    public var methodName: String
-
-	public var handler: (MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError)
-
 	/**
      * 根据可选择参数，创建 MethodDesc 实例。
      * 参数 methodName - String 数据结构
@@ -435,21 +395,10 @@ public class MethodDesc {
 
 ```cangjie
 public class ServiceDesc {
-    public var serviceName: String = ""
-
-	/*
-	 * 指向服务接口的指针。
-	 * 用于检查用户提供的实现是否满足接口要求。
-	 */
-	public var handlerType: Any
-	public var methods: Array<MethodDesc> = Array<MethodDesc>()
-	public var streams: Array<StreamDesc> = Array<StreamDesc>()
-	public var metadata: Any
-
 	/**
      * 根据可选择参数，创建 ServiceDesc 实例。
      * 参数 serviceName - String 数据结构
-     * 参数 handlerType - Any 数据结构
+     * 参数 handlerType - Any 数据结构, 指向服务接口的指针。
      * 参数 methods - Array<MethodDesc> 数据结构
      * 参数 streams - Array<StreamDesc> 数据结构
      * 参数 metadata - Any 数据结构
@@ -467,20 +416,11 @@ public class ServiceDesc {
 
 ```cangjie
 public class MethodInfo {
-    //该名称只是方法名，不包含服务名或包名。
-    public var name: String
-
-    //指示RPC是否是客户端流式RPC。
-    public var isClientStream: Bool
-
-    //指示RPC是否是服务器流式RPC。
-    public var isServerStream: Bool
-	
 	/**
      * 根据可选择参数，创建 MethodInfo 实例。
-     * 参数 name - String 数据结构
-     * 参数 isClientStream - Bool 数据结构
-     * 参数 isServerStream - Bool 数据结构
+     * 参数 name - String 数据结构，该名称只是方法名，不包含服务名或包名。
+     * 参数 isClientStream - Bool 数据结构，指示RPC是否是客户端流式RPC。
+     * 参数 isServerStream - Bool 数据结构，指示RPC是否是服务器流式RPC。
      */
 	public init(name!: String = "", isClientStream!: Bool = false, isServerStream!: Bool = false)
 }
@@ -491,15 +431,10 @@ public class MethodInfo {
 
 ```cangjie
 public class ServiceInfo {
-    public var methods: Array<MethodInfo> = Array<MethodInfo>()
-
-	//元数据是注册服务时在ServiceDesc中指定的元数据。
-	public var metadata: Any
-	
 	/**
      * 根据可选择参数，创建 ServiceInfo 实例。
      * 参数 methods - Array<MethodInfo> 数据结构
-     * 参数 metadata - Any 数据结构
+     * 参数 metadata - Any 数据结构，元数据是注册服务时在ServiceDesc中指定的元数据。
      */
 	public init(methods!: Array<MethodInfo> = Array<MethodInfo>(), metadata!: Any)
 }
@@ -509,11 +444,7 @@ public class ServiceInfo {
 定义gRPC服务器调用的处理程序，以完成流式RPC的执行。
 
 ```cangjie
-public class StreamHandler {
-    
-    //函数类型
-    public var f: (Any, ServerStream) -> GrpcError
-    
+public class StreamHandler {    
     /**
      * 根据参数函数f，创建 StreamHandler 实例。
      * 参数 f - 函数类型
@@ -528,11 +459,7 @@ public class StreamHandler {
 否则，gRPC将使用Unknown作为状态代码，使用Error()作为RPC的状态消息。
 
 ```cangjie
-public class UnaryHandler {
-    
-    //函数类型
-    public var f: (Any) -> (Any, GrpcError)
-    
+public class UnaryHandler { 
     /**
      * 根据参数函数f，创建 StreamServerInterceptor 实例。
      * 参数 f - 函数类型
@@ -546,11 +473,7 @@ public class UnaryHandler {
 info包含拦截器可以操作的RPC的所有信息。处理程序是服务方法实现。拦截器负责调用处理程序来完成RPC。
 
 ```cangjie
-public class StreamServerInterceptor {
-    
-    //函数类型
-    public var f: (Any, ServerStream, StreamServerInfo, StreamHandler) -> GrpcError
-    
+public class StreamServerInterceptor { 
     /**
      * 根据参数函数f，创建 StreamServerInterceptor 实例。
      * 参数 f - 函数类型
@@ -564,11 +487,7 @@ public class StreamServerInterceptor {
 handler是服务方法实现的包装器。拦截器负责调用处理程序来完成RPC。
 
 ```cangjie
-public class UnaryServerInterceptor {
-    
-    //函数类型
-    public var f: (Any, UnaryServerInfo, UnaryHandler) -> (MessageLite, GrpcError)
-    
+public class UnaryServerInterceptor {   
     /**
      * 根据参数函数f，创建 StreamServerInterceptor 实例。
      * 参数 f - 函数类型
@@ -582,20 +501,11 @@ public class UnaryServerInterceptor {
 
 ```cangjie
 public class StreamServerInfo {
-    //完整的RPC方法字符串，即/package.service/method。
-    public var fullMethod: String = ""
-
-	//指示RPC是否是客户端流RPC。
-	public var isClientStream: Bool = false
-
-	//指示RPC是否是服务器流RPC。
-	public var isServerStream: Bool = false
-
 	/**
      * 根据可选择参数，创建 StreamServerInfo 实例。
-     * 参数 fullMethod - String 数据结构
-     * 参数 isClientStream - Bool 数据结构
-     * 参数 isServerStream - Bool 数据结构
+     * 参数 fullMethod - String 数据结构，完整的RPC方法字符串，即/package.service/method。
+     * 参数 isClientStream - Bool 数据结构，指示RPC是否是客户端流RPC。
+     * 参数 isServerStream - Bool 数据结构，指示RPC是否是服务器流RPC。
      */
 	public init(fullMethod!: String = "",
          isClientStream!: Bool = false,
@@ -608,17 +518,10 @@ public class StreamServerInfo {
 
 ```cangjie
 public class UnaryServerInfo {
-    
-    //服务器是用户提供的服务实现。这是只读的。
-	public var server: Any
-
-	//是完整的RPC方法字符串，即/package.service/method。
-	public var fullMethod: String = ""
-
 	/**
      * 根据可选择参数，创建 UnaryServerInfo 实例。
-     * 参数 server - Any 数据结构
-     * 参数 fullMethod - String 数据结构
+     * 参数 server - Any 数据结构，服务器是用户提供的服务实现。这是只读的。
+     * 参数 fullMethod - String 数据结构，是完整的RPC方法字符串，即/package.service/method。
      */
 	public init(server!: Any, fullMethod!: String = "")
 }
@@ -633,21 +536,6 @@ public class UnaryServerInfo {
 
 ```cangjie
 public class ServerConfig {
-	public var maxStreams            : UInt32 = 0
-	public var connectionTimeout     : Duration = Duration.second()
-	
-	public var inTapHandle           : ServerInHandle = ServerInHandle()
-	public var statsHandlers         : ArrayList<GrpcHandler> = ArrayList<GrpcHandler>()
-	public var keepaliveParams       : ServerParameters = ServerParameters()
-	public var keepalivePolicy       : EnforcementPolicy = EnforcementPolicy()
-	public var initialWindowSize     : Int32 = 0
-	public var initialConnWindowSize : Int32 = 0
-	public var writeBufferSize       : Int64 = 0
-	public var readBufferSize        : Int64 = 0
-	
-	public var maxHeaderListSize     : UInt32 = 0
-	public var headerTableSize       : UInt32 = 0
-
 	/**
      * 根据可选择参数，创建 ServerConfig 实例。
      * 参数 maxStreams - UInt32 数据结构
@@ -796,7 +684,7 @@ public abstract class ServerTransport <: Hashable & Equatable<ServerTransport> {
      * 参数 data - Array<UInt8> 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      */
-	public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>, opts: Bool): GrpcError
+	public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError
 
 	/**
      * 将流的状态发送给客户端。WriteStatus是对流进行的最后一个调用，并且总是发生。
@@ -874,13 +762,6 @@ public interface GrpcHandler {
 
 ```cangjie
 public class ConnTagInfo {
-
-    //是相应连接的远程地址。
-    public var remoteAddr: SocketAddress
-
-    //是相应连接的本地地址。
-    public var localAddr: SocketAddress
-
     /**
      * 根据可选择参数，创建 ConnTagInfo 实例。
      * 参数 remoteAddr - SocketAddress 数据类型，是相应连接的远程地址
@@ -896,17 +777,10 @@ public class ConnTagInfo {
 
 ```cangjie
 public class RPCTagInfo {
-
-    //package.service/method格式的RPC方法。
-    public var fullMethodName: String = ""
-
-    //此RPC是否为FailFat。此字段仅在客户端有效，在服务器端始终为false。
-    public var failFast: Bool = false
-
     /**
      * 根据可选择参数，创建 RPCTagInfo 实例。
-     * 参数 fullMethodName - String 数据类型
-     * 参数 failFast - Bool 数据类型，此RPC是否为FailFat
+     * 参数 fullMethodName - String 数据类型，package.service/method格式的RPC方法。
+     * 参数 failFast - Bool 数据类型，此RPC是否为FailFat。此字段仅在客户端有效，在服务器端始终为false。
      */
     public init (fullMethodName!: String = "", failFast!: Bool = false) {
         this.fullMethodName = fullMethodName
@@ -934,24 +808,6 @@ public interface RPCStats {
 
 ```cangjie
 public class Begin <: RPCStats {
-    //如果来自客户端，则客户端为真。
-    public var client: Bool = false
-
-    //是RPC尝试开始的时间。
-    public var beginTime: Time = Time.now()
-
-    //指示此RPC是否为FailFast。
-    public var failFast: Bool = false
-
-    //指示RPC是否是客户端流式RPC。
-    public var isClientStream: Bool = false
-
-    //指示RPC是否为服务器流式RPC。
-    public var isServerStream: Bool = false
-
-    //指示此尝试是否是由于透明地重试以前的尝试而启动的。
-    public var isTransparentRetryAttempt: Bool = false
-
     /**
      * 根据可选择参数，创建 Begin 实例。
      * 参数 client - 如果来自客户端，则为 true。
@@ -981,21 +837,6 @@ public class Begin <: RPCStats {
 
 ```cangjie
 public class InPayload <: RPCStats {
-    //如果来自客户端，则客户端为真。
-    public var client: Bool = false
-    //原始类型的有效载荷。
-    public var payload: Any
-    //序列化消息负载。
-    public var data: Array<UInt8> = EMPTY_ARRAY_UINT8
-
-    //未压缩数据的长度。
-    public var length: Int64 = 0
-    //有线数据的长度（压缩、签名、加密）。
-    public var wireLength: Int64 = 0
-
-    //收到有效载荷的时间。
-    public var recvTime: Time = Time.now()
-
     /**
      * 根据可选择参数，创建 InPayload 实例。
      * 参数 client - 如果来自客户端，则客户端为真
@@ -1025,27 +866,6 @@ public class InPayload <: RPCStats {
 
 ```cangjie
 public class InHeader <: RPCStats {
-    //如果来自客户端，则客户端为真。
-    public var client: Bool = false
-    //头部的有线长度
-    public var wireLength: Int64 = 0
-
-    //用于RPC的压缩算法。
-    public var compression: String = ""
-
-    //包含接收到的标头元数据。
-    public var header: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
-
-    /*
-     * 以下字段仅在Client为false时有效。
-     * 是完整的RPC方法字符串，即/package.service/method。
-     */
-    public var fullMethod: String = ""
-    //相应连接的远程地址。
-    public var remoteAddr: SocketAddress = EMPTY_ADDR
-    //相应连接的本地地址。
-    public var localAddr: SocketAddress = EMPTY_ADDR
-    
     /**
      * 根据可选择参数，创建 InHeader 实例。
      * 参数 client - 如果来自客户端，则客户端为真
@@ -1074,18 +894,11 @@ public class InHeader <: RPCStats {
 
 ```cangjie
 public class InTrailer <: RPCStats {
-    //如果来自客户端，则客户端为真。
-    public var client: Bool = false
-    // trailer 的长度。
-    public var wireLength: Int64
-    //拖车包含从服务器接收的拖车元数据。仅当此InTrailer来自客户端时，此字段才有效。
-    public var trailer: HashMap<String, Array<String>>
-
     /**
      * 根据可选择参数，创建 InTrailer 实例。
      * 参数 client - 如果来自客户端，则客户端为真
-     * 参数 wireLength - Int64 数据类型
-     * 参数 trailer - HashMap<String, Array<String>> 数据结构
+     * 参数 wireLength - Int64 数据类型，trailer 的长度。
+     * 参数 trailer - HashMap<String, Array<String>> 数据结构，拖车包含从服务器接收的拖车元数据。仅当此InTrailer来自客户端时，此字段才有效。
      */
     public init(client!: Bool = false, wireLength!: Int64 = 0,
             trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>())
@@ -1103,21 +916,6 @@ public class InTrailer <: RPCStats {
 
 ```cangjie
 public class OutPayload <: RPCStats {
-    //如果来自客户端，则客户端为真。
-    public var client: Bool = false
-    //原始类型的有效载荷。
-    public var payload: Any
-    //序列化消息负载。
-    public var data: Array<UInt8> = EMPTY_ARRAY_UINT8
-
-    //未压缩数据的长度。
-    public var length: Int64 = 0
-    //有线数据的长度（压缩、签名、加密）。
-    public var wireLength: Int64 = 0
-
-    //发送有效载荷的时间。
-    public var sentTime: Time = Time.now()
-
     /**
      * 根据可选择参数，创建 OutPayload 实例。
      * 参数 client - 如果来自客户端，则客户端为真
@@ -1157,24 +955,7 @@ public class OutPayload <: RPCStats {
 接口RPCStats的实现类，发送标头时包含统计信息。
 
 ```cangjie
-public class OutHeader <: RPCStats {
-    //如果来自客户端，则客户端为真。
-    public var client: Bool = false
-    //用于RPC的压缩算法。
-    public var compression: String = ""
-    //包含发送的标头元数据。
-    public var header: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
-
-    /*
-     * 以下字段仅在Client为false时有效。
-     * 是完整的RPC方法字符串，即/package.service/method。
-     */
-    public var fullMethod: String = ""
-    //相应连接的远程地址。
-    public var remoteAddr: SocketAddress = EMPTY_ADDR
-    //相应连接的本地地址。
-    public var localAddr: SocketAddress = EMPTY_ADDR
-    
+public class OutHeader <: RPCStats { 
     /**
      * 根据可选择参数，创建 OutHeader 实例。
      * 参数 client - 如果来自客户端，则客户端为真
@@ -1202,18 +983,11 @@ public class OutHeader <: RPCStats {
 
 ```cangjie
 public class OutTrailer <: RPCStats {
-    //如果来自客户端，则客户端为真。
-    public var client: Bool = false
-    // trailer 的长度。
-    public var wireLength: Int64
-    //拖车包含发送给客户端的拖车元数据。此字段仅在该输出尾文件来自服务器端时有效。
-    public var trailer: HashMap<String, Array<String>>
-
     /**
      * 根据可选择参数，创建 OutTrailer 实例。
      * 参数 client - 如果来自客户端，则客户端为真
-     * 参数 wireLength - Int64 数据类型
-     * 参数 trailer - HashMap<String, Array<String>> 数据结构
+     * 参数 wireLength - Int64 数据类型，trailer 的长度。
+     * 参数 trailer - HashMap<String, Array<String>> 数据结构，拖车包含发送给客户端的拖车元数据。此字段仅在该输出尾文件来自服务器端时有效。
      */
     public init(client!: Bool = false, wireLength!: Int64 = 0,
             trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>())
@@ -1231,19 +1005,6 @@ public class OutTrailer <: RPCStats {
 
 ```cangjie
 public class End <: RPCStats {
-    //如果来自客户端，则客户端为真。
-    public var client: Bool = false
-
-    //是RPC尝试开始的时间。
-    public var beginTime: Time = Time.now()
-    //RPC结束的时间。
-    public var endTime: Time = Time.now()
-    
-    //拖车包含从服务器接收的拖车元数据。此字段仅在该端来自客户端时有效。不推荐：改为在InTrailer中使用拖车。
-    public var trailer: HashMap<String, Array<String>>
-    //RPC结束时的错误。
-    public var error: GrpcError = NULL_ERR
-
     /**
      * 根据可选择参数，创建 End 实例。
      * 参数 client - 如果来自客户端，则为 true。
@@ -1284,9 +1045,6 @@ public interface ConnStats {
 
 ```cangjie
 public class ConnBegin <: ConnStats {
-    //如果来自客户端，则为真。
-    public var client: Bool = false
-
     /**
      * 根据可选择参数，创建 ConnBegin 实例。
      * 参数 client - 如果来自客户端，则客户端为真
@@ -1306,9 +1064,6 @@ public class ConnBegin <: ConnStats {
 
 ```cangjie
 public class ConnEnd <: ConnStats {
-    //如果来自客户端，则为真。
-    public var client: Bool = false
-
     /**
      * 根据可选择参数，创建 ConnEnd 实例。
      * 参数 client - 如果来自客户端，则客户端为真
@@ -1332,29 +1087,13 @@ public class ConnEnd <: ConnStats {
 
 ```cangjie
 public class ServerParameters {
-
-    //空闲持续时间是从最近一次未完成的RPC数变为零或连接建立起定义的。当前默认值为无穷大。
-    public var maxConnectionIdle: Duration = EMPTY_TIME
-
-    //连接在通过发送GoAway关闭之前可能存在的最长时间。
-    public var maxConnectionAge: Duration = EMPTY_TIME
-
-    //是MaxConnectionAge之后的一个加法时段，在此时段之后，连接将被强制关闭。
-    public var maxConnectionAgeGrace: Duration = EMPTY_TIME
-
-    //经过一段时间后，如果服务器没有看到任何活动，它将ping客户端以查看传输是否仍然有效。如果设置为低于1s，则将使用最小值1s。当前默认值为2小时。
-    public var time: Duration = Duration.hour(2)
-
-    //在ping以进行keepalive检查之后，服务器将等待一段时间的超时，如果在此之后没有看到任何活动，则连接将关闭。当前默认值为20秒。
-    public var timeout: Duration = Duration.second(20)
-
     /**
      * 根据可选择参数，创建 ServerParameters 实例。
-     * 参数 maxConnectionIdle - Duration 数据结构
-     * 参数 maxConnectionAge - Duration 数据结构
-     * 参数 maxConnectionAgeGrace - Duration 数据结构
-     * 参数 time - Duration 数据结构
-     * 参数 timeout - Duration 数据结构
+     * 参数 maxConnectionIdle - Duration 数据结构，空闲持续时间是从最近一次未完成的RPC数变为零或连接建立起定义的。当前默认值为无穷大。
+     * 参数 maxConnectionAge - Duration 数据结构，连接在通过发送GoAway关闭之前可能存在的最长时间。
+     * 参数 maxConnectionAgeGrace - Duration 数据结构，是MaxConnectionAge之后的一个加法时段，在此时段之后，连接将被强制关闭。
+     * 参数 time - Duration 数据结构，经过一段时间后，如果服务器没有看到任何活动，它将ping客户端以查看传输是否仍然有效。如果设置为低于1s，则将使用最小值1s。当前默认值为2小时。
+     * 参数 timeout - Duration 数据结构，在ping以进行keepalive检查之后，服务器将等待一段时间的超时，如果在此之后没有看到任何活动，则连接将关闭。当前默认值为20秒。
      */
     public init(maxConnectionIdle!: Duration = EMPTY_TIME,
                 maxConnectionAge!: Duration = EMPTY_TIME,
@@ -1369,20 +1108,12 @@ public class ServerParameters {
 
 ```cangjie
 public class EnforcementPolicy {
-    //是客户端在发送保活ping之前应等待的最短时间。当前默认值为5分钟。
-    public var minTime: Duration = Duration.minute(5)
-
-    /*
-     * 如果为true，则即使在没有活动流（RPC）的情况下，服务器也允许保持活动ping。
-     * 如果为false，并且客户端在没有活动流时发送ping，服务器将发送GOAWAY并关闭连接。
-     * 默认为false。
-     */
-    public var permitWithoutStream: Bool = false
-
     /**
      * 根据可选择参数，创建 EnforcementPolicy 实例。
      * 参数 minTime - Duration 数据结构，是客户端在发送保活 ping 之前应等待的最短时间。当前默认值为5分钟
-     * 参数 permitWithoutStream - Bool 数据类型
+     * 参数 permitWithoutStream - Bool 数据类型，如果为true，则即使在没有活动流（RPC）的情况下，服务器也允许保持活动ping。
+     *                           如果为false，并且客户端在没有活动流时发送ping，服务器将发送GOAWAY并关闭连接。
+     *                           默认为false。
      */
     public init(minTime!: Duration = Duration.minute(5), permitWithoutStream!: Bool = false)
 }
@@ -1393,17 +1124,10 @@ public class EnforcementPolicy {
 
 ```cangjie
 public class Peer {
-
-    //对等地址。
-    public var addr: SocketAddress
-
-    //传输的身份验证信息。如果没有使用传输安全，则为None。
-    public var authInfo: Option<AuthInfo> = None
-
     /**
      * 根据可选择参数，创建 Peer 实例。
      * 参数 addr - SocketAddress 数据结构，对等地址
-     * 参数 authInfo - Option<AuthInfo> 数据类型
+     * 参数 authInfo - Option<AuthInfo> 数据类型，传输的身份验证信息。如果没有使用传输安全，则为None。
      */
     public init(addr!: SocketAddress = EMPTY_ADDR, authInfo!: Option<AuthInfo> = None)
 }

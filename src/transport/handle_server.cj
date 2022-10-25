@@ -4,12 +4,6 @@ package transport
 from net import http.*
 from protobuf import protobuf.*
 
-class EmptyResponseWriteStream <: ResponseWriteStream {
-    public func header(): Header{ return Header() }
-    public func write(buf: Array<UInt8>): Unit {}
-    public func writeStatusCode(statusCode: Int64): Unit {}
-    public func flush(): Unit {}
-}
 
 /*
  * It is an implementation of ServerTransport.
@@ -54,7 +48,7 @@ public class ServerHandlerTransport <: ServerTransport {
         this.isNone = isNone
     }
 
-    protected func isNull(): Bool {
+    public func isNull(): Bool {
         return this.isNone
     }
 
@@ -122,7 +116,7 @@ public class ServerHandlerTransport <: ServerTransport {
             recvCompress:   req.header.get("grpc-encoding") ?? "",
             contentSubtype: this.contentSubtype
         )
-        let pr: Peer = Peer(addr: this.getRemoteAddr())
+
         for (sh in this.stats) {
             sh.tagRPC(RPCTagInfo(fullMethodName: s.method))
             let inHeader: InHeader = InHeader(
@@ -164,7 +158,6 @@ public class ServerHandlerTransport <: ServerTransport {
         startStream(s)
     }
 
-    
     public func writeHeader(s: Stream, md: HashMap<String, Array<String>>): GrpcError {
         let err: GrpcError = s.setHeader(md)
         if (!err.isNull()) {
@@ -186,7 +179,7 @@ public class ServerHandlerTransport <: ServerTransport {
         return err
     }
     
-    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>, opts: Bool): GrpcError {
+    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError {
         let headersWritten: Bool = s.updateHeaderSent()
         if (!headersWritten) {
             this.writePendingHeaders(s)
@@ -211,13 +204,6 @@ public class ServerHandlerTransport <: ServerTransport {
             if (!msg.isEmpty()) {
                 header.set("Grpc-Message", encodeGrpcMessage(msg))
             }
-            if (!st.isNull()) {
-                let (stBytes, errh): (Array<UInt8>, GrpcError) = handleMarshal(st)
-                if (!errh.isNull()) {
-                    throw Exception(errh.msg)
-                }
-                header.set("Grpc-Status-Details-Bin", encodeBinHeader(stBytes))
-            }
 
             let md: HashMap<String, Array<String>> = s.getTrailer()
             if (md.size > 0) {
@@ -241,7 +227,7 @@ public class ServerHandlerTransport <: ServerTransport {
         }
     }
 
-    protected func handleMarshal(err: GrpcError): (Array<UInt8>, GrpcError) {
+    public func handleMarshal(err: GrpcError): (Array<UInt8>, GrpcError) {
         var data: ArrayList<Byte> = ArrayList<Byte>()
         var error: GrpcError = NULL_ERR
         try {
@@ -253,13 +239,13 @@ public class ServerHandlerTransport <: ServerTransport {
     }
 
     //Set public and custom headers on the first write call (write, WriteHeader, or WriteStatus)
-    protected func writePendingHeaders(stream: Stream): Unit {
+    public func writePendingHeaders(stream: Stream): Unit {
         this.writeCommonHeaders(stream)
         this.writeCustomHeaders(stream)
     }
 
     //Set the public header on the first write call (write, WriteHeader, or WriteStatus).
-    protected func writeCommonHeaders(stream: Stream): Unit {
+    public func writeCommonHeaders(stream: Stream): Unit {
         let header: Header = this.rw.header()
         header.set("Date", "")
         header.set("Content-Type", this.contentType)
@@ -274,7 +260,7 @@ public class ServerHandlerTransport <: ServerTransport {
     }
 
     //Set the public header on the first write call (write, WriteHeader, or WriteStatus).
-    protected func writeCustomHeaders(stream: Stream): Unit {
+    public func writeCustomHeaders(stream: Stream): Unit {
         let header: Header = this.rw.header()
         let streamHeader: HashMap<String, Array<String>> = stream.header.clone()
         for ((k, vv) in streamHeader) {
@@ -292,9 +278,13 @@ public class ServerHandlerTransport <: ServerTransport {
 
     //like: “IP:port”
     public func getRemoteAddr(): SocketAddress {
-        let (host, port, err): (String, String, String) = splitHostPort(this.req.remoteAddr)
+        let remoteAddr: String = this.req.remoteAddr
+        if (remoteAddr.isEmpty()) {
+            return SocketAddress("0.0.0.0", 0)
+        }
+        let (host, port, err): (String, String, String) = splitHostPort(remoteAddr)
         if(!err.isEmpty()){
-            return SocketAddress("", 0)
+            return SocketAddress("0.0.0.0", 0)
         }
         return SocketAddress(host, UInt16.parse(port))
     }

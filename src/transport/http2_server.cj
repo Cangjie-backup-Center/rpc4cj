@@ -680,13 +680,7 @@ public class Http2Server <: ServerTransport {
         if (timeoutSet) {
             this.idleTimeout = timeout
         }
-        /* //TODO:
-        let pr: Peer = Peer(addr: this.remoteAddr)
-        match(this.authInfo) {
-            case Some(v) => pr.authInfo = this.authInfo
-            case None => ()
-        }
-        */
+
         return this.operateHeadersMu(httpMethod, s, streamID, frame)
     }
 
@@ -791,7 +785,7 @@ public class Http2Server <: ServerTransport {
         return NULL_ERR
     }
 
-    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>, opts: Bool): GrpcError {
+    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError {
         if (!s.isHeaderSent()) {
             let err: GrpcError = this.writeHeader(s, EMPTY_MD)
             if (!err.isNull()) {

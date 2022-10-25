@@ -56,8 +56,13 @@ public class Http2Client {
             dataSize += UInt32(data[2]) << 16
             dataSize += UInt32(data[3]) << 8
             dataSize += UInt32(data[4])
+
             if (Int64(dataSize) + 5 > data.size) {
                 throw Exception("data size error, data size should be ${dataSize} but receive ${data.size}")
+            }
+
+            if (Int64(dataSize) == 0) {
+                return ArrayList<UInt8>()
             }
             return data[5..5+Int64(dataSize)]
         }

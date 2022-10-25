@@ -205,6 +205,14 @@ public class ServerHandlerTransport <: ServerTransport {
                 header.set("Grpc-Message", encodeGrpcMessage(msg))
             }
 
+            if (!st.isNull()) {
+                let (stBytes, errh): (Array<UInt8>, GrpcError) = handleMarshal(st)
+                if (!errh.isNull()) {
+                    throw Exception(errh.msg)
+                }
+                header.set("Grpc-Status-Details-Bin", encodeBinHeader(stBytes))
+            }
+
             let md: HashMap<String, Array<String>> = s.getTrailer()
             if (md.size > 0) {
                 for ((k, vv) in md) {

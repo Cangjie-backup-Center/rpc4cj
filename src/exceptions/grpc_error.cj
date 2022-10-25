@@ -1,5 +1,6 @@
 package exceptions
 
+from protobuf import protobuf.*
 
 //Indicates that the setting header is illegal due to the state of the stream.
 public let ErrIllegalHeaderWrite: GrpcError = GrpcError(insideInternal, "transport: SendHeader called multiple times")
@@ -38,7 +39,7 @@ public let ErrCodeEnhanceYourCalm: UInt32 = 0xb
 public let ErrCodeInadequateSecurity: UInt32 = 0xc
 public let ErrCodeHTTP11Required: UInt32 = 0xd
 
-public open class GrpcError {
+public open class GrpcError <: MessageLite {
 
     public var code: UInt32 = 0
     public var msg: String = ""
@@ -65,6 +66,8 @@ public open class GrpcError {
     public func getCode(): UInt32 {
         return this.code
     }
+
+    public func clone() { this }
 
 }
 

@@ -46,7 +46,7 @@ public class ClientStream <: GrpcStream {
     public func sendMsg(m: MessageLite): ArrayList<UInt8> {
         var (hdr, payload, data) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt(this)
-        return csAttemp.sendMsg(cc.getTarget(), method, hdr, payload, data)
+        return csAttemp.sendMsg(cc.getTarget(), cc.h2client, method, hdr, payload, data)
     }
 
     /*
@@ -109,7 +109,7 @@ class ClientStreamAttempt {
      *
      * @return Type of ArrayList<UInt8>
      */
-    func sendMsg(target: String, method: String, hdr: ArrayList<Byte>, payload: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8>{
-        return t.write(target + method, hdr, data)
+    func sendMsg(target: String, conn: H2ClientConn, method: String, hdr: ArrayList<Byte>, payload: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8>{
+        return t.write(target + method, conn, hdr, data)
     }
 }

@@ -35,6 +35,7 @@ public class ClientConn {
     /* var member mkp type is ClientParameters */
     var mkp: ClientParameters = ClientParameters()
     var dopts=             defaultDialOptions()
+    protected var h2client: H2ClientConn
 
     /*
      * The Function is init constructor
@@ -42,9 +43,10 @@ public class ClientConn {
      * @param target of String
      * @param socket of Socket
      */
-    init(target: String, socket: Socket) {
+    init(target: String, socket: Socket, h2client!: H2ClientConn = H2ClientConn.createClientConn(H2Transport(), socket)) {
         this.target = target
         this.socket = socket
+        this.h2client = h2client
         this.csMgr = connectivityStateManager()
     }
 
@@ -58,6 +60,9 @@ public class ClientConn {
      * @return Type of Any
      */
     public func invoke(method: String, input: MessageLite, output: MessageLite): Any {
+        if (this.csMgr.getState() == ConState.SHUTDOWN) {
+            throw Exception("connect is isClosed")
+        }
         if (method.isEmpty()) { 
             throw Exception("call method is method")
         }
@@ -87,14 +92,6 @@ public class ClientConn {
     }
 
     /**
-     * The Function is connect
-     *
-     */
-    public func connect() {
-        this.socket.connect()
-    }
-
-    /**
      * The Function is getState
      *
      * @return Type of ConState
@@ -113,6 +110,7 @@ public class ClientConn {
     public func newAddrConn(addr: String): Unit {
         let (ip, port) = handleTarget(addr)
         let socket: Socket = Socket(TCP, ip, port)
+        socket.connect()
         var addr = AddrConn(ClientConn(addr,socket))
         addr.updateConnectivityState(ConState.CONNECTING)
         this.conns.append(addr)
@@ -162,11 +160,7 @@ public class ClientConn {
         if (sc.Methods.contains(method)) {
             return sc.Methods.get(method).getOrThrow()
         }
-        var i = method.lastIndexOf("/").getOrThrow()
-        if (sc.Methods.contains(method.substring(0, i+1))) {
-            return sc.Methods.get(method).getOrThrow()
-        }
-        return sc.Methods[""]
+        throw Exception("method: ${method} not found")
     }
 }
 
@@ -201,12 +195,15 @@ public func dial(target: String, opts: ArrayList<DialOption>): ClientConn {
 func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
     let (ip, port) = handleTarget(target)
     let socket: Socket = Socket(TCP, ip, port)
+    let h2conn: H2ClientConn
     try {
         socket.connect()
+        h2conn = H2ClientConn.createClientConn(H2Transport(), socket)
+        
     } catch(e: Exception) {
-        println("connect failed")
+        throw Exception("connect failed")
     }
-    var con = ClientConn(target, socket)
+    var con = ClientConn(target, socket, h2client: h2conn)
     for (opt in opts) {
         opt.apply(con.dopts)
     }

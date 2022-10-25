@@ -146,6 +146,9 @@ public func withReadBufferSize(s: Int64): DialOption {
  * @return Type of DialOption
  */
 public func withInitialWindowSize(s: Int32): DialOption {
+    if (s < 0) {
+        throw Exception("WindowSize Illegal Value")
+    }
     return newFuncDialOption({dos: DialOptions =>
         dos.copts.initialWindowSize = s
     })

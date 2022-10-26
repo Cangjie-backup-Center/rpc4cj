@@ -3,7 +3,7 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v0.0.2-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v0.33.3-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-85%25-brightgreen" style="display: inline-block;" />
@@ -154,7 +154,5 @@ result: message: Hello World
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/>参与贡献
 
-主要写参与贡献的人以及个人主页链接
-
-[@chinesebear](https://gitee.com/chinesebear)[@chenshushen](https://gitee.com/chenshushen)[@Thanksyjj](https://gitee.com/Thanksyjj)
+欢迎给我们提交PR，欢迎给我们提交Issue，欢迎参与任何形式的贡献。
 

@@ -56,8 +56,12 @@ class ClientTransport {
      *
      * @return Type of ArrayList<UInt8>
      */
-    func write(target: String, conn: H2ClientConn, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
-        return Http2Client().write(target, conn, hdr, data)
+    func write(target: String, socket: Socket, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
+        let (ip, port) = handleTarget(target)
+        var socket: Socket = Socket(TCP, ip, port)
+        socket.connect()
+        let h2conn = H2ClientConn.createClientConn(H2Transport(), socket)
+        return Http2Client().write(target, h2conn, hdr, data)
     }
 }
 

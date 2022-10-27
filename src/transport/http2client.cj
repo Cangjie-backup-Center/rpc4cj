@@ -8,6 +8,7 @@
  */
 package transport
 
+var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour
 
 /*
  * The class is Http2Client
@@ -24,14 +25,21 @@ public class Http2Client {
      *
      * @return Type of ArrayList<UInt8>
      */
-    public func write(target: String, conn: H2ClientConn, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
+    public func write(target: String, h2conn: H2ClientConn, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
         var ss: ByteArrayStream = handleData(hdr, data)
-        var req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
+        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
         req.header.set("content-type","application/grpc")
         req.header.set("te","trailers")
         req.body = ss
-        var reSp: H2Response = conn.doRequest(req)
-        return handleResponse(reSp)
+        let fut: Future<H2Response> = spawn { =>
+            return h2conn.doRequest(req)
+        }
+        //process Timeout
+        let res: Option<H2Response> = fut.getResult(DEFAULT_TIME_OUT)
+        match (res) {
+            case Some(v) => return handleResponse(v)
+            case None => throw Exception("gprc request timeout")
+        }
     }
 
     /*
@@ -46,9 +54,7 @@ public class Http2Client {
             throw Exception("receive errer")
         }
         for ((k,v) in resp.header){
-            println(k)
             if (k.trim() == "grpc-status" || k.trim() =="Grpc-Status") {
-                println(v[0].trim())
                 handleError(v[0].trim())
             }
         }
@@ -108,4 +114,17 @@ public class Http2Client {
             case _ => throw Exception("ILLEGAL VALUE")
         }
     }
+}
+
+/*
+ * The function is set timeout value
+ *
+ * @param ns of Int64
+ *
+ */
+public func setGrpcTimeout(ns: Int64): Unit {
+    if (ns < 0) {
+        throw Exception("Illegal Value ")
+    }
+    DEFAULT_TIME_OUT = ns
 }

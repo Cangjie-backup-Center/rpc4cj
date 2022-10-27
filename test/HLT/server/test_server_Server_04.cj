@@ -1,0 +1,53 @@
+//3rd_party_lib:grpc/build/grpc
+//3rd_party_lib:grpc/ci_lib/http2
+//3rd_party_lib:grpc/ci_lib/json
+//3rd_party_lib:grpc/protobuf
+//dependence:../utils_test/server_test_base.cj     ../utils_test/build_data_common.cj
+
+from std import io.*
+from std import socket.*
+from grpc import buffer.*
+from grpc import grpc.*
+from grpc import transport.*
+from grpc import exceptions.*
+from grpc import util.*
+from http2 import frame.*
+from http2 import hpack.*
+from http2 import buffer.*
+from std import sync.*
+from std import time.*
+from protobuf import protobuf.*
+from std import collection.*
+
+var respStr="测试server端-..哈哈哈哈，测试通了！"
+class SubGreeterServer <: GreeterServer {
+	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+		let hy: HelloReply = HelloReply()
+		hy.message = respStr
+		return (hy, GrpcError())
+	}
+	public func mustEmbedUnimplementedGreeterServer() {}
+}
+
+@Test
+public class ServerTest {
+    //包含已有/不存在服务
+    @TestCase
+    func testGetServiceInfo01():Unit{
+        var port: UInt16 = 0
+        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+        var servicesInfo=HashMap<String, ServiceInfo>()
+        port=ss.port
+		let opts=Array<ServerOption>()
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+        let serverIns: Server = Server()
+        registerGreeterServer(serverIns, SubGreeterServer())
+		spawn{ =>
+			serverIns.serve(lis)
+		}
+		servicesInfo=serverIns.getServiceInfo()
+        @Assert(servicesInfo.size,1)
+        @Assert(servicesInfo.contains("helloworld.Greeter"),true)
+        @Assert(servicesInfo.contains("helloworld.Greeter02"),false)
+    }
+}

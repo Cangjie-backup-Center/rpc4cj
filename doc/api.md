@@ -15,7 +15,7 @@ public func invoke(method: String, input: MessageLite, output: MessageLite): Uni
 
 /*
  * 获取当前 clientconn 目标地址
- * 返回值 input - 当前 grpc 的请求目标地址
+ * 返回值 String - 当前 grpc 的请求目标地址
  */
 public func getTarget(): String
 
@@ -1394,7 +1394,7 @@ public class ConnBegin <: ConnStats {
      */
     public init(client!: Bool = false)
 
-	/**
+    /**
      * 是否来自客户端.
      * 返回值 Bool - Bool 数据结构，如果来自客户端，则返回true
      */
@@ -1413,9 +1413,9 @@ public class ConnEnd <: ConnStats {
      */
     public init(client!: Bool = false)
 
-	/**
+    /**
      * 是否来自客户端.
-     * 返回值 Bool - Bool 数据结构，如果来自客户端，则返回true
+     * 返回值 Bool - Bool 数据结构，如果来自客户端，则返回 true
      */
 	public func isClient(): Bool
 }

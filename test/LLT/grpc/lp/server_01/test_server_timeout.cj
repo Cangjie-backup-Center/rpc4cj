@@ -1,0 +1,55 @@
+// DEPENDENCE: ./helloworld.pb.cj
+// EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: ./main
+
+from std import socket.*
+from grpc import grpc.*
+from grpc import transport.*
+from grpc import exceptions.*
+from grpc import util.*
+from std import collection.*
+from protobuf import protobuf.*
+
+let strServer: String = "timeout test,this server will sleep 3s"
+class ServerTest <: GreeterServer {
+	// SayHello implements helloworld.GreeterServer
+	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+		let hy: HelloReply = HelloReply()
+		hy.message = strServer
+		sleep(1000 * 1000 * 3000)
+		return (hy, GrpcError())
+	}
+	public func mustEmbedUnimplementedGreeterServer() {}
+}
+
+var port: UInt16 = 0
+main() {
+
+	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	port = ss.port
+
+	spawn{ =>
+        println("ss=${ss.address}")//127.0.0.1:50051/hello
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+
+        let server: Server = Server()
+        registerGreeterServer(server, ServerTest())
+        server.serve(lis)
+	}
+
+	sleep(1 * 1000 * 1000 * 1000)
+
+    setGrpcTimeout(1000 * 1000 * 1000)
+	var req = HelloRequest()
+    var resp = HelloReply()
+    req.name = "World"
+    var con = dial("127.0.0.1:${port}")//linux
+    try {
+        con.invoke("/helloworld.Greeter/SayHello", req, resp)
+    } catch(e: Exception) {
+        if (e.message == "gprc request timeout") {
+            return 0
+        }
+    }
+    return 1
+}

@@ -23,7 +23,7 @@ public class ClientConn {
     /* var member target type is String */
     private var target: String = ""
     /* var member socket type is Socket */
-    private var socket: Socket
+    protected var socket: Socket
     /* var member csMgr type is connectivityStateManager */
     private var csMgr: connectivityStateManager
     /* var member conns type is ArrayList<AddrConn> */
@@ -35,7 +35,6 @@ public class ClientConn {
     /* var member mkp type is ClientParameters */
     var mkp: ClientParameters = ClientParameters()
     var dopts=             defaultDialOptions()
-    protected var h2client: H2ClientConn
 
     /*
      * The Function is init constructor
@@ -43,10 +42,9 @@ public class ClientConn {
      * @param target of String
      * @param socket of Socket
      */
-    init(target: String, socket: Socket, h2client!: H2ClientConn = H2ClientConn.createClientConn(H2Transport(), socket)) {
+    init(target: String, socket: Socket) {
         this.target = target
         this.socket = socket
-        this.h2client = h2client
         this.csMgr = connectivityStateManager()
     }
 
@@ -195,15 +193,12 @@ public func dial(target: String, opts: ArrayList<DialOption>): ClientConn {
 func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
     let (ip, port) = handleTarget(target)
     let socket: Socket = Socket(TCP, ip, port)
-    let h2conn: H2ClientConn
     try {
-        socket.connect()
-        h2conn = H2ClientConn.createClientConn(H2Transport(), socket)
-        
+        socket.connect()        
     } catch(e: Exception) {
         throw Exception("connect failed")
     }
-    var con = ClientConn(target, socket, h2client: h2conn)
+    var con = ClientConn(target, socket)
     for (opt in opts) {
         opt.apply(con.dopts)
     }

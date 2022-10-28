@@ -1472,5 +1472,13 @@ public class Peer {
 }
 ```
 
+```cangjie
+/**
+ * 设置发起 grpc 请求后等待服务器响应的时长，未设置时默认等待2小时。
+ * 参数 ns - 设置等待的时间,单位纳秒
+ */
+public func setGrpcTimeout(ns: Int64): Unit  {
+}
+```
 
 

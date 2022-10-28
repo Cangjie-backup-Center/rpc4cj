@@ -137,7 +137,7 @@ public class MetaData  {
  */
     public func delete(k: String) {
         var key = k.toAsciiLower()
-        match(md.remove(k)) {
+        match(md.remove(key)) {
             case Some(V) => ()
             case None => throw Exception("${key} not exist in the metadata")
         }

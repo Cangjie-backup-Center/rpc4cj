@@ -179,8 +179,7 @@ public class Server {
         let tempDelay: Duration = EMPTY_TIME
         while(true) {
             try {
-                let tamp = ss.accept()
-                let rawConn: GRPCConnSocket = GRPCConnSocket(tamp)
+                let rawConn: GRPCConnSocket = GRPCConnSocket(ss.accept())
                 spawn { =>
                     this.handleRawConn(ss.getAddr().toString(), rawConn)
                 }

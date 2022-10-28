@@ -426,6 +426,29 @@ public class Server {
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      */
     public func serve(ss: GRPCServerSocket): GrpcError
+    
+    /**
+     * ServeHTTP通过响应gRPC请求r，通过在gRPC服务器s中查找请求的gRPC方法，实现了Go标准库的http处理程序接口。
+     * 提供的HTTP请求必须通过HTTP/2连接到达。当使用Go标准库的服务器时，实际上这意味着请求也必须通过TLS到达。
+     * 要在gRPC和现有http处理程序之间共享一个端口（如https的443），请使用根http处理程序，如：
+     *    if r.ProtoMajor == 2 && strings.HasPrefix(
+     *        r.Header.Get("Content-Type"), "application/grpc") {
+     *        grpcServer.ServeHTTP(w, r)
+     *    } else {
+     *        yourMux.ServeHTTP(w, r)
+     *    }
+     * 请注意，ServeHTTP使用Go的HTTP/2服务器实现，它与grpc Go的HTTP/2服务器完全分离。
+     * 两条路径之间的性能和特性可能有所不同。ServeHTTP不支持通过GRPCGo的HTTP/2服务器提供的一些gRPC功能。
+     *
+     * 参数 w - ResponseWriteStream 接口，用于处理响应信息。
+     * 参数 r - Request 数据结构
+     * 备注：参数 r 必须同时符合以下3个条件：
+     *    1. Request.protoMajor = 2；
+     *    2. 必须为 POST 请求；
+     *    3. Request.header 必须包含 key = "Content-Type", 且 value 值的第一个为 "application/grpc" 的键值对。
+     * 备注：若参数 r 未同时符合以上3个条件，代码逻辑跳过本函数，对外不感知：
+     */
+    public func serveHTTP(w: ResponseWriteStream, r: Request): Unit
    
     /**
      * 停止停止gRPC服务器。它会立即关闭所有打开的连接和侦听器。

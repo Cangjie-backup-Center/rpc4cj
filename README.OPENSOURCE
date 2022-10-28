@@ -1,0 +1,11 @@
+[
+    {
+        "Name": "grpc",
+        "License": "Apache-2.0 license",
+        "License File": "LICENSE",
+        "Version Number": "",
+        "Owner" : ""
+        "Upstream URL": "https://github.com/grpc/grpc-go",
+        "Description": "Cangjie version of grpc library"
+    }
+]

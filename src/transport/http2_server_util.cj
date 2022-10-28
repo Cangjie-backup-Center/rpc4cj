@@ -75,6 +75,8 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
     protected var idleWriteTimeout: Duration = Duration.second()
     protected var hasTimeOut: Bool = false
 
+    protected var acceptSockets: ArrayList<GRPCConn> = ArrayList<GRPCConn>()
+
     public var ss: GRPCServer
 
     public init(ss: GRPCServer) {
@@ -105,10 +107,13 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
     }
 
     public func accept(): GRPCConn {
-        if (this.hasTimeOut) {
-            return this.ss.accept(idleConnTimeout)
+        let conn: GRPCConn = if (this.hasTimeOut) {
+            this.ss.accept(idleConnTimeout)
+        } else {
+            this.ss.accept()
         }
-        return this.ss.accept()
+        this.acceptSockets.append(conn)
+        return conn
     }
 
     public func getAddr(): SocketAddress {
@@ -120,6 +125,10 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
     }
 
     public func close(): Unit {
+        for (socket in this.acceptSockets) {
+            socket.close()
+        }
+        this.acceptSockets.clear()
         this.ss.close()
     }
 }

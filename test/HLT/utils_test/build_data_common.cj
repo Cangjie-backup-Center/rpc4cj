@@ -111,7 +111,6 @@ public class Cla_Instance{
         return cal_Ins_ServerOptions
     }
 
-
     //FFFFFFFF
     public func getInstanceCla_GRPCServerSocket():(GRPCServerSocket,GRPCServer){
         var gserver=getInstanceCla_GRPCServer()
@@ -278,4 +277,29 @@ public class Cla_Instance{
     public func getInstanceCla_ConnTagInfo():ConnTagInfo{
         return ConnTagInfo(remoteAddr:SocketAddress("192.168.0.1",UInt16(5001)),localAddr:SocketAddress("192.168.0.1",UInt16(5001)))
     }
+
+    public func getInstanceCla_MetaData():MetaData{
+        return MetaData(HashMap<String,ArrayList<String>>([("cla_MetaData",ArrayList<String>(["str_data","come on"]))]))
+    }
+
+
 }
+
+
+public class SubPerRPCCredentials <: PerRPCCredentials {
+    public func getRequestMetadata(uri: ArrayList<String>): (HashMap<String, String>) {
+        return HashMap<String, String>()
+    }
+
+    public func requireTransportSecurity(): Bool {
+        false
+    }
+
+}
+
+public class SubDialOption <: DialOption {
+    var f={a:DialOptions => return ()}
+    public func apply(dos: DialOptions) {
+        f(dos)
+    }
+}   

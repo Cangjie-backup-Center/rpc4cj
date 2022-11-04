@@ -116,10 +116,9 @@ public class HelloRequest <: MessageLite {
         m_unpacker = s_unpackers
         m_names = s_names
         m_nameTags = s_nameTags
-        m_proto2 = false
     }
 
-    public func clone() { HelloRequest().m_fieldsClone(this) }
+    public func clone() { this }
 
     public prop var name: String {
         get( ) { get(1) }
@@ -160,10 +159,9 @@ public class HelloReply <: MessageLite {
         m_unpacker = s_unpackers
         m_names = s_names
         m_nameTags = s_nameTags
-        m_proto2 = false
     }
 
-    public func clone() { HelloReply().m_fieldsClone(this) }
+    public func clone() { this }
 
     public prop var message: String {
         get( ) { get(1) }

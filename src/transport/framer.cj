@@ -263,7 +263,7 @@ public class Framer {
 
     //Generate at least one frame or read all the time
     func readAllToFrame(): Unit {
-        var arrH2Frame: ArrayList<Http2Frame> = fDecoder.arrayFrame
+        var arrH2Frame: LinkedList<Http2Frame> = fDecoder.arrayFrame
         var buf: Array<UInt8> = Array<UInt8>(1024, item: 0)
         while(true) {
             if (arrH2Frame.size > 0) { break }

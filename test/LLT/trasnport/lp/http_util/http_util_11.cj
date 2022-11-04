@@ -16,9 +16,10 @@ main (){
         var cfg = TlsClientConfig("")
         TlsConn(TlsSocket(TCP, "127.0.0.1", 0, cfg)).close()
     } catch (e: Exception) {
-        return 0
+        //0.34.3 version empty TlsSocket close don't throw Exception
+        return -1
         println("err")
     }
 
-    return -1
+    return 0
 }

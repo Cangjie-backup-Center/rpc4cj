@@ -60,6 +60,14 @@ public func GetMethodConfig(method: String): MethodConfig
  * 返回值 ClientConn - 返回一个 ClientConn 实例对象
  */
 public func dial(target: String): ClientConn
+
+/*
+ * 带额外连接参数的 dial
+ * 参数 target - 服务器地址
+ * 参数 opts - 连接参数 DialOption 列表，目前仅支持 withResolvers
+ * 返回值 ClientConn - 返回一个 ClientConn 实例对象
+ */
+public func dial(target: String, opts: ArrayList<DialOption>): ClientConn
 ```
 
 ### func DialOption
@@ -204,6 +212,13 @@ public func withDisableHealthCheck(): DialOption
  * 返回值 DialOption - 返回的 DialOption
  */
 public func withDefaultServiceConfig(s: String): DialOption
+
+/*
+ * 配置解析器
+ * 参数 rs - 配置的解析器
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withResolvers(rs: resolver.Builder): DialOption
 ```
 
 ### calloption
@@ -1504,4 +1519,182 @@ public func setGrpcTimeout(ns: Int64): Unit  {
 }
 ```
 
+### struct Address
+保存地址信息
+
+```cangjie
+public struct Address {
+    public var addr: String
+    public var serverName: String
+    public var addrType: UInt8
+    public var attributes: attributes.Attributes<Int64,String>
+
+    /**
+     * 判断是否和另一个 Address 的所有值是否相等
+     * 参数 o - 要对比的另一个 Address 的所有值
+     * 返回值 Bool - 值是否相等
+     */
+    public func equal(o: Address): Bool {
+}
+```
+
+```cangjie
+/**
+ * 创建一个 Attributes<K,V>
+ * 参数 key - 一个 key 值，该类型必须 实现了Hashable和Equatable<K>
+ * 参数 value - 一个 value 值，该类型必须 实现了Equatable<V>
+ * 返回值 Bool - 值是否相等
+ */
+public func New<K,V>(key: K, value: V): Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<V>
+```
+
+
+### class AddressMap
+包含地址信息映射。必须通过创建 不能直接构造
+
+```cangjie
+/**
+ * 创建一个空 AddressMap 对象
+ * 返回值 AddressMap - 返回一个空 AddressMap 对象
+ */
+public func newAddressMap(): AddressMap
+```
+
+```cangjie
+public class AddressMap {
+    /**
+     * 设置一个 Address
+     * 参数 addr - 设置的 Address
+     * 参数 value - 设置对应的字符串值
+     */
+     public func set(addr: Address, value: String): Unit
+
+    /**
+     * 获取 Address 对应的值
+     * 参数 addr - 要获取的 Address
+     * 返回值 (String, Bool) - 值和是否成功获取
+     */
+     public func get(addr: Address): (String, Bool)
+
+    /**
+     * 移除一个 Address
+     * 参数 addr - 要删除 Address
+     */
+     public func delete(addr: Address): Unit
+
+    /**
+     * 当前存入的 Address 数量
+     * 返回值 Int64 - 返回大小
+     */
+     public func len(): Int64
+
+    /**
+     * 获取所有的 Address
+     * 返回值 ArrayList<Address> - 返回 Address 列表
+     */
+     public func keys(): ArrayList<Address>
+}
+```
+
+```cangjie
+/**
+ * 设置默认解析头
+ * 参数 scheme - 设置默认解析头字符串
+ */
+public func setDefaultScheme(scheme: String)
+```
+
+```cangjie
+/**
+ * 获取默认解析头
+ * 返回值 String - 返回当前解析头
+ */
+public func getDefaultScheme(): String
+```
+
+```cangjie
+/**
+ * 将一个构造器 Builder 注册进系统
+ * 参数 b - 要注册的构造器
+ */
+public func register(b: Builder): Unit
+```
+
+```cangjie
+/**
+ * 根据解析获取一个构造器
+ * 参数 scheme - 解析头字符串
+ * 返回值 b - 返回对应的构造器，没有获取到则抛异常
+ */
+public func get(scheme: String): Builder
+```
+
+```cangjie
+/**
+ * 根据解析头取消构造器的注册
+ * 参数 scheme - 解析头字符串
+ */
+public func unregisterForTesting(scheme: String): Unit
+```
+
+### class Resolver
+手动创建的解析器，可以通过 newBuilderWithScheme 创建
+
+```cangjie
+/**
+ * 通过 scheme 名创建一个空 Resolver 对象。
+ * 返回值 Resolver - 返回一个空 Resolver 对象
+ */
+public func newBuilderWithScheme(scheme: String): Resolver
+```
+
+```cangjie
+public open class Resolver <: resolver.Builder & resolver.Resolver {
+    /**
+     * 初始化状态
+     * 参数 scheme - 解析头字符串
+     */
+     public func initialState(s: resolver.State)
+
+    /**
+     * 传入解析的目标和参数，构造解析器
+     * 参数 target - 解析目标
+     * 参数 cc - 用户自定义 ClientConn
+     * 参数 opts - 用户自定义解析参数
+     * 参数 resolver.Resolver - 返回对应的解析器
+     * 参数 GrpcError - 返回错误信息
+     */
+     public func build(target: resolver.Target, cc: resolver.ClientConn, opts: resolver.BuildOptions): (resolver.Resolver, GrpcError)
+
+    /**
+     * 返回当前解析器的头
+     * 参数 String - 返回解析头字符串
+     */
+     public func scheme(): String
+
+    /**
+     * 根据解析头取消构造器的注册
+     * 参数 scheme - 解析头字符串
+     */
+     public func resolveNow(o: resolver.ResolveNowOptions): Unit
+
+    /**
+     * 调用用户自定义的 ClientConn 的 close
+     * 参数 scheme - 解析头字符串
+     */
+     public func close(): Unit
+
+    /**
+     * 调用用户自定义的 ClientConn 的 updateState
+     * 参数 resolver.State - 要处理的 State
+     * 返回值 GrpcError - 返回一个 GrpcError
+     */
+     public func updateState(s: resolver.State): GrpcError
+
+    /**
+     * 处理 grpc 错误，调用用户自定义的 ClientConn 的 reportError
+     * 参数 err - 要处理的 GrpcError
+     */
+     public func reportError(err: GrpcError): Unit
+```
 

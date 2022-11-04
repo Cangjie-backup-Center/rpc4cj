@@ -46,7 +46,7 @@ public class ClientStream <: GrpcStream {
     public func sendMsg(m: MessageLite): ArrayList<UInt8> {
         var (hdr, payload, data) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt(this)
-        return csAttemp.sendMsg(cc.getTarget(), cc.socket, method, hdr, payload, data)
+        return csAttemp.sendMsg(cc.getTarget(), cc.socket.getOrThrow(), method, hdr, payload, data)
     }
 
     /*

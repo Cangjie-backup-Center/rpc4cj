@@ -16,7 +16,12 @@
     "http2/http2_hpack": "./ci_lib/http2/hpack.cjo",
     "json/json_json": "./ci_lib/json/json.cjo"
   },
-  "foreign_requires": {},
+  "foreign_requires": {
+    "dns": {
+      "path": "./lib/",
+      "export": []
+    }
+  },
   "output_type": "dynamic",
   "command_option": ""
 }

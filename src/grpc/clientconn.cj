@@ -8,6 +8,9 @@
  */
 package grpc
 
+import net.url.*
+import resolver.passthrough.*
+
 
 let DEFAULT_CLIENT_MAX_RECEIVE_MESSAGE_SIZE = 1024 * 1024 * 4
 let DEFAULT_CLIENT_MAX_SEND_MESSAGE_SIZE   = Int32.Max
@@ -21,9 +24,9 @@ let DEFAULT_READ_BUF_SIZE  = 32 * 1024
  */
 public class ClientConn {
     /* var member target type is String */
-    private var target: String = ""
+    protected var target: String = ""
     /* var member socket type is Socket */
-    protected var socket: Socket
+    protected var socket: Option<Socket> = Option<Socket>.None
     /* var member csMgr type is connectivityStateManager */
     private var csMgr: connectivityStateManager
     /* var member conns type is ArrayList<AddrConn> */
@@ -35,7 +38,12 @@ public class ClientConn {
     /* var member mkp type is ClientParameters */
     var mkp: ClientParameters = ClientParameters()
     var dopts=             defaultDialOptions()
+    var parsedTarget: resolver.Target = resolver.Target()
 
+
+    init() {
+        this.csMgr = connectivityStateManager()
+    }
     /*
      * The Function is init constructor
      *
@@ -83,8 +91,8 @@ public class ClientConn {
      *
      */
     public func close() {
-        if (!this.socket.isClosed()) {
-            this.socket.close()
+        if (!this.socket.getOrThrow().isClosed()) {
+            this.socket.getOrThrow().close()
             this.csMgr.updateState(ConState.SHUTDOWN)
         }
     }
@@ -160,6 +168,31 @@ public class ClientConn {
         }
         throw Exception("method: ${method} not found")
     }
+
+    func parseTargetAndFindResolver(): (resolver.Builder) {
+        var rb: resolver.Builder
+        if(!this.target.contains("/")) {
+            this.parsedTarget.endpoint = this.target
+            return get(getDefaultScheme())
+        }
+        var (parsedTarget, err) = parseTarget(this.target)
+        if (!err.isNull()) {
+            throw Exception("dial target ${this.target} parse failed: %v")
+        } else {
+            rb = this.getResolver(parsedTarget.scheme)
+            this.parsedTarget = parsedTarget
+            return rb
+        }
+    }
+
+    func getResolver(scheme: String): resolver.Builder {
+        for (rb in this.dopts.resolvers) {
+            if (scheme == rb.scheme()) {
+                return rb
+            }
+        }
+        return resolver.get(scheme)
+    }
 }
 
 /**
@@ -191,14 +224,27 @@ public func dial(target: String, opts: ArrayList<DialOption>): ClientConn {
  * @return Type of ClientConn
  */
 func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
-    let (ip, port) = handleTarget(target)
+    initPassThrough()
+    var con = ClientConn()
+    con.target = target
+    for (opt in opts) {
+        //apply DialOption seetings
+        opt.apply(con.dopts)
+    }
+    // Determine the resolver to use.
+    var resolverBuilder = con.parseTargetAndFindResolver()
+    var (res,err) = resolverBuilder.build(con.parsedTarget)
+    res.resolveNow(resolver.ResolveNowOptions())
+    var resolved = res.getTarget()
+    let (ip, port) = handleTarget(resolved)
     let socket: Socket = Socket(TCP, ip, port)
     try {
-        socket.connect()        
+        socket.connect()
     } catch(e: Exception) {
         throw Exception("connect failed")
     }
-    var con = ClientConn(target, socket)
+    con.target = target
+    con.socket = socket
     for (opt in opts) {
         opt.apply(con.dopts)
     }
@@ -289,4 +335,45 @@ class AddrConn {
         }
         this.state = s
     }
+}
+
+public func parseTarget(target: String): (resolver.Target, GrpcError) {
+    var u = net.url.Parse(target)
+    // For targets of the form "[scheme]://[authority]/endpoint, the endpoint
+    // value returned from url.Parse() contains a leading "/". Although this is
+    // in accordance with RFC 3986, we do not want to break existing resolver
+    // implementations which expect the endpoint without the leading "/". So, we
+    // end up stripping the leading "/" here. But this will result in an
+    // incorrect parsing for something like "unix:///path/to/socket". Since we
+    // own the "unix" resolver, we can workaround in the unix resolver by using
+    // the `URL` field instead of the `Endpoint` field.
+    var endpoint = u.Path
+    if (endpoint == "") {
+        endpoint = u.Opaque
+    }
+    endpoint = trimPrefix(endpoint, "/")
+    var target = resolver.Target()
+    target.scheme = u.Scheme
+    target.authority = u.Host
+    target.endpoint = endpoint
+    target.url = u
+    return (target, NULL_ERR)
+}
+
+/**
+ * TrimPrefix returns s without the provided leading prefix string.
+ * If s doesn't start with prefix, s is returned unchanged.
+ */
+func trimPrefix(s: String, prefix: String): String {
+    if (hasPrefix(s, prefix)) {
+        return s[prefix.size..]
+    }
+    return s
+}
+
+/**
+ * HasPrefix tests whether the string s begins with prefix.
+ */
+func hasPrefix(s: String, prefix: String): Bool {
+    return s.size >= prefix.size && s[0..prefix.size] == prefix
 }

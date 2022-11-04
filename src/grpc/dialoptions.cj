@@ -8,6 +8,8 @@
  */
 package grpc
 
+import resolver.*
+
 let HealthChecker = { newStream: (String) -> Any, setConnectivityState: (ConState) -> Unit, serviceName: String => }
 
 /**
@@ -48,6 +50,8 @@ public class DialOptions{
     var disableHealthCheck: Bool = false
     var defaultServiceConfigRawJSON: String = ""
     var healthCheckFunc = HealthChecker
+    var resolvers = ArrayList<resolver.Builder>()
+
 }
 
 
@@ -346,6 +350,19 @@ public func withDisableHealthCheck(): DialOption {
 public func withDefaultServiceConfig(s: String): DialOption {
     return newFuncDialOption({dos: DialOptions =>
         dos.defaultServiceConfigRawJSON = s
+    })
+}
+
+/**
+ * The Function is withResolvers
+ *
+ * @param rs of Builder
+ *
+ * @return Type of DialOption
+ */
+public func withResolvers(rs: resolver.Builder): DialOption {
+    return newFuncDialOption({dos: DialOptions =>
+        dos.resolvers.append(rs)
     })
 }
 

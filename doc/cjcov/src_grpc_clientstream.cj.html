@@ -284,7 +284,7 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-10-25 05:12:46</td>
+            <td class="headerValue">2022-11-17 15:05:31</td>
             <td></td>
             <td class="headerName">Lines:</td>
             <td class="headerTableEntry">21</td>
@@ -300,8 +300,8 @@ pre
             </td>
             <td></td>
             <td class="headerName">Branches:</td>
-            <td class="headerTableEntry">0</td>
-            <td class="headerTableEntry">0</td>
+            <td class="headerTableEntry">-</td>
+            <td class="headerTableEntry">-</td>
             <td class="headerTableEntry" style="background-color:LightGreen">-</td>
           </tr>
         </table>
@@ -612,7 +612,7 @@ pre
 <td align="right" class="lineno"><pre>49</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        return csAttemp.sendMsg(cc.getTarget(), method, hdr, payload, data)</pre></td>
+<td align="left" class="src coveredLine"><pre>        return csAttemp.sendMsg(cc.getTarget(), cc.socket.getOrThrow(), method, hdr, payload, data)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>50</pre></td>
@@ -990,13 +990,13 @@ pre
 <td align="right" class="lineno"><pre>112</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    func sendMsg(target: String, method: String, hdr: ArrayList&lt;Byte&gt;, payload: ArrayList&lt;Byte&gt;, data: ArrayList&lt;Byte&gt;): ArrayList&lt;UInt8&gt;{</pre></td>
+<td align="left" class="src coveredLine"><pre>    func sendMsg(target: String, socket: Socket, method: String, hdr: ArrayList&lt;Byte&gt;, payload: ArrayList&lt;Byte&gt;, data: ArrayList&lt;Byte&gt;): ArrayList&lt;UInt8&gt;{</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>113</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        return t.write(target + method, hdr, data)</pre></td>
+<td align="left" class="src coveredLine"><pre>        return t.write(target + method, socket, hdr, data)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>114</pre></td>

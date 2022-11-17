@@ -1,0 +1,42 @@
+// EXEC: cjc %import-path %L %l %f   %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: ./main
+
+from std import socket.*
+from grpc import transport.*
+from grpc import exceptions.*
+from grpc import util.*
+from grpc import grpc.*
+from grpc import resolver.*
+from grpc import resolver.manual.*
+
+from std import collection.*
+
+var port: UInt16 = 0
+main() {
+    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+    port = ss.port
+    spawn{ =>
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+        let server: Server = Server()
+        server.serve(lis)
+    }
+    sleep(3 * 1000 * 1000 * 1000)
+
+    var r = newBuilderWithScheme("test")
+    var list = ArrayList<Address>()
+    var addr1 = Address()
+    addr1.addr = "127.0.0.1:${port}"
+    list.append(addr1)
+    var s = resolver.State(address: list)
+    r.initialState(s)
+    var dialOption =  ArrayList<DialOption>()
+    dialOption.append(withResolvers(r))
+    try {
+        var con = dial("test:///dasdgha", dialOption)
+        r.close()
+    } catch (e: Exception) {
+        println(e)
+        return 1
+    }
+    return 0
+}

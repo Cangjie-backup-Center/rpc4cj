@@ -17,10 +17,6 @@ public func parseTarget(target: String, defaultPort!: String = DEFAULT_PORT): (S
     if (!ipv4false) {
         return (host, UInt16.parse(port))
     }
-    var (ipv6,ipv6false) = parseIPv6(host)
-    if (!ipv6false) {
-        return (host, UInt16.parse(port))
-    }
     //reslove
     var ipArr = match (resolveDomain(TCP, host, 0)) {
         case Some(route) => route[1]

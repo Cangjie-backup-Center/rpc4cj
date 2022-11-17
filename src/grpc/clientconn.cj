@@ -236,6 +236,7 @@ func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
     var (res,err) = resolverBuilder.build(con.parsedTarget)
     res.resolveNow(resolver.ResolveNowOptions())
     var resolved = res.getTarget()
+    res.close()
     let (ip, port) = handleTarget(resolved)
     let socket: Socket = Socket(TCP, ip, port)
     try {

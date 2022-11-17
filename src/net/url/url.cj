@@ -84,7 +84,7 @@ public func parse(rawURL: String, viaRequest: Bool): URL {
     }
     // Split off possible leading "http:", "mailto:", etc.
     // Cannot contain escaped characters.
-	var (scheme, rest) = getScheme(rawURL)
+    var (scheme, rest) = getScheme(rawURL)
     url.Scheme = scheme.toAsciiLower()
     if (! (rest[0] == '/')) {
         throw Exception("first path segment in URL is not '/'") 
@@ -129,16 +129,16 @@ func stringContainsCTLByte(s: String): Bool {
  */
 public func getScheme(rawURL: String): (String, String) {
     var i = 0
-	while (i < rawURL.size) {
-		var c = rawURL[i]
-		if ('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z') {
+    while (i < rawURL.size) {
+        var c = rawURL[i]
+        if ('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z') {
             i++
             continue 
         }
         else if ('0' <= c && c <= '9' || c == '+' || c == '-' || c == '.') {
-			if (i == 0) {
+            if (i == 0) {
                 throw Exception("scheme firest character cannot be ${c}")
-			}
+            }
             i++
             continue
         }
@@ -150,6 +150,6 @@ public func getScheme(rawURL: String): (String, String) {
         } else {
             throw Exception("scheme encountered an invalid character ${c}")
         }
-	}
+    }
     throw Exception("scheme encountered an invalid character 2")
 }

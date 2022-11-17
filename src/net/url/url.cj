@@ -24,8 +24,6 @@ public struct URL {
  */
 public struct Userinfo {
     var username: String = ""
-    var password: String = ""
-    var passwordSet: Bool = false
 }
 
 /**

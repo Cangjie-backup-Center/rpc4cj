@@ -93,11 +93,7 @@ public func prepareMsg(m: MessageLite, codec: BaseCodec): (ArrayList<Byte>, Arra
         return (EMPTY_ALBYTE, EMPTY_ALBYTE, EMPTY_ALBYTE, err)
     }
 
-    let (compData, errCom): (ArrayList<Byte>, GrpcError) = compress(data)
-
-    if (!errCom.isNull()) {
-        return (EMPTY_ALBYTE, EMPTY_ALBYTE, EMPTY_ALBYTE, errCom)
-    }
+    let compData: ArrayList<Byte> = EMPTY_ALBYTE
 
     let (hdr, payload): (ArrayList<Byte>, ArrayList<Byte>) = msgHeader(data, compData)
     return (hdr, payload, data, NULL_ERR)

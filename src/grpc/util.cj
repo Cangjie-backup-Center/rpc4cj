@@ -118,10 +118,10 @@ func msgHeader(data: ArrayList<Byte>): (ArrayList<Byte>, ArrayList<Byte>) {
     var hdr = ArrayList<Byte>(Int64(HEADER_LEN))
     hdr.append(COMPRESSION_NONE)
     var s = data.size
-    hdr.append(UInt8(s >> 24))
-    hdr.append(UInt8(s >> 16))
-    hdr.append(UInt8(s >> 8))
-    hdr.append(UInt8(s))
+    hdr.append(UInt8((s >> 24) & 0xff))
+    hdr.append(UInt8((s >> 16) & 0xff))
+    hdr.append(UInt8((s >> 8) & 0xff))
+    hdr.append(UInt8(s & 0xff))
     return (hdr, data)
 }
 

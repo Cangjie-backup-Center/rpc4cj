@@ -3,8 +3,8 @@ import resolver.*
 import exceptions.*
 
 // NewBuilderWithScheme creates a new test resolver builder with the given scheme.
-public func newBuilderWithScheme(scheme: String): Resolver {
-    return Resolver(
+public func newBuilderWithScheme(scheme: String): ManualResolver {
+    return ManualResolver(
         {target: resolver.Target => },
         {rn: resolver.ResolveNowOptions => },
         { => },
@@ -15,7 +15,7 @@ public func newBuilderWithScheme(scheme: String): Resolver {
 /**
  * The class is a manual resolver builder.
  */
-public open class Resolver <: resolver.Builder & resolver.Resolver {
+public open class ManualResolver <: resolver.Builder & resolver.Resolver {
     // BuildCallback is called when the Build method is called.  Must not be
     // nil.  Must not be changed after the resolver may be built.
     private var buildCallback: (resolver.Target) -> Unit

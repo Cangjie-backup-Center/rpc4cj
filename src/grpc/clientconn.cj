@@ -244,7 +244,7 @@ func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
     } catch(e: Exception) {
         throw Exception("connect failed")
     }
-    con.target = target
+    con.target = resolved
     con.socket = socket
     for (opt in opts) {
         opt.apply(con.dopts)

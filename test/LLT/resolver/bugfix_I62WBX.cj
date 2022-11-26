@@ -1,0 +1,66 @@
+// DEPENDENCE: ./helloworld.pb.cj
+// EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: ./main
+
+from std import socket.*
+from grpc import transport.*
+from grpc import exceptions.*
+from grpc import util.*
+from grpc import grpc.*
+from grpc import resolver.*
+from grpc import resolver.manual.*
+from protobuf import protobuf.*
+
+from std import collection.*
+
+let strServer: String = "pass"
+class ServerTest <: GreeterServer {
+    // SayHello implements helloworld.GreeterServer
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        let hy: HelloReply = HelloReply()
+        hy.message = strServer
+        return (hy, GrpcError())
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
+}
+
+var port: UInt16 = 0
+main() {
+    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+    port = ss.port
+
+    spawn{ =>
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+
+        let server: Server = Server()
+        registerGreeterServer(server, ServerTest())
+        server.serve(lis)
+    }
+
+    sleep(1 * 1000 * 1000 * 1000)
+
+
+    var r: ManualResolver = newBuilderWithScheme("test")
+    var list = ArrayList<Address>()
+    var addr1 = Address()
+    addr1.addr = "127.0.0.1:${port}"
+    list.append(addr1)
+    var s = resolver.State(address: list)
+    r.initialState(s)
+    var dialOption =  ArrayList<DialOption>()
+    dialOption.append(withResolvers(r))
+    var req = HelloRequest()
+    var resp = HelloReply()
+    req.name = "post"
+    try {
+        var con = dial("test:///dasdgha", dialOption)
+        con.invoke("/helloworld.Greeter/SayHello", req, resp)
+    } catch (e: Exception) {
+        println(e)
+        return 1
+    }
+    if (resp.message == "pass") {
+        return 0
+    }
+    return 1
+}

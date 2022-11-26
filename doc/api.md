@@ -1545,7 +1545,7 @@ public struct Address {
  * 参数 value - 一个 value 值，该类型必须 实现了Equatable<V>
  * 返回值 Bool - 值是否相等
  */
-public func New<K,V>(key: K, value: V): Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<V>
+public func new<K,V>(key: K, value: V): Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<V>
 ```
 
 
@@ -1649,7 +1649,7 @@ public func newBuilderWithScheme(scheme: String): Resolver
 ```
 
 ```cangjie
-public open class Resolver <: resolver.Builder & resolver.Resolver {
+public open class ManualResolver <: resolver.Builder & resolver.Resolver {
     /**
      * 初始化状态
      * 参数 scheme - 解析头字符串
@@ -1659,12 +1659,10 @@ public open class Resolver <: resolver.Builder & resolver.Resolver {
     /**
      * 传入解析的目标和参数，构造解析器
      * 参数 target - 解析目标
-     * 参数 cc - 用户自定义 ClientConn
-     * 参数 opts - 用户自定义解析参数
-     * 参数 resolver.Resolver - 返回对应的解析器
-     * 参数 GrpcError - 返回错误信息
+     * 返回值 resolver.Resolver - 返回对应的解析器
+     * 返回值 GrpcError - 返回错误信息
      */
-     public func build(target: resolver.Target, cc: resolver.ClientConn, opts: resolver.BuildOptions): (resolver.Resolver, GrpcError)
+     public func build(target: resolver.Target): (resolver.Resolver, GrpcError)
 
     /**
      * 返回当前解析器的头
@@ -1673,8 +1671,8 @@ public open class Resolver <: resolver.Builder & resolver.Resolver {
      public func scheme(): String
 
     /**
-     * 根据解析头取消构造器的注册
-     * 参数 scheme - 解析头字符串
+     * 用户传入自定义参数做自定义解析
+     * 参数 o - ResolveNowOptions 类型的自定义参数
      */
      public func resolveNow(o: resolver.ResolveNowOptions): Unit
 
@@ -1698,3 +1696,10 @@ public open class Resolver <: resolver.Builder & resolver.Resolver {
      public func reportError(err: GrpcError): Unit
 ```
 
+```cangjie
+/**
+ * 获取内置的 dns 解析器 Builder 用于设置域名解析。
+ * 返回值 resolver.Builder - 返回一个 dns 解析器
+ */
+public func newDnsBuilder(): resolver.Builder
+```

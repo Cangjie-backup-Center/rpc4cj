@@ -26,7 +26,7 @@ public class AddressMap {
         if (entry != -1) {
             return (entryList[entry].value, true)
         }
-        return ("", false)
+        throw NoneValueException()
     }
 
 
@@ -59,7 +59,7 @@ public class AddressMap {
         var entryList = this.m[addr.addr]
         var entry = findAddressMapEntryList(entryList,addr)
         if (entry == -1) {
-            return
+            throw NoneValueException()
         }
         if (entryList.size == 1) {
             entryList = ArrayList<addressMapEntry>()

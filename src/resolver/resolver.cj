@@ -109,7 +109,10 @@ public func register(b: Builder): Unit {
  * This function is for testing only.
  */
 public func unregisterForTesting(scheme: String): Unit {
-    reslover_m.remove(scheme)
+    match(reslover_m.remove(scheme)) {
+        case Some(V) => ()
+        case None => throw Exception("the scheme ${scheme} is not registered")
+    }
 }
 
 /**

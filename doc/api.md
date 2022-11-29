@@ -1624,7 +1624,7 @@ public func register(b: Builder): Unit
 /**
  * 根据解析获取一个构造器
  * 参数 scheme - 解析头字符串
- * 返回值 b - 返回对应的构造器，没有获取到则抛异常
+ * 返回值 Builder - 返回对应的构造器，没有获取到则内部抛出异常
  */
 public func get(scheme: String): Builder
 ```
@@ -1657,7 +1657,7 @@ public open class ManualResolver <: resolver.Builder & resolver.Resolver {
      public func initialState(s: resolver.State)
 
     /**
-     * 传入解析的目标和参数，构造解析器
+     * 传入解析的目标，构造解析器
      * 参数 target - 解析目标
      * 返回值 resolver.Resolver - 返回对应的解析器
      * 返回值 GrpcError - 返回错误信息
@@ -1678,7 +1678,6 @@ public open class ManualResolver <: resolver.Builder & resolver.Resolver {
 
     /**
      * 调用用户自定义的 ClientConn 的 close
-     * 参数 scheme - 解析头字符串
      */
      public func close(): Unit
 

@@ -7,4 +7,6 @@ ci_test/
 bin/
 http2/
 json/
+okio/
+module-resolve.json
 .idea

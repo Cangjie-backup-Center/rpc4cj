@@ -19,7 +19,7 @@ from std import time.*
 from protobuf import protobuf.*
 from std import collection.*
 
-public class SubPerRPCCredentials<: PerRPCCredentials {
+public class SubPerRPCCredentials2<: PerRPCCredentials {
     public func getRequestMetadata(uri: ArrayList<String>): (HashMap<String, String>) {
         return HashMap<String, String>()
     }
@@ -41,6 +41,6 @@ public class GRPCServerTest {
         @Assert((waitForReady(true) is CallOption),true)
         @Assert((callCustomCodec(BaseCodec()) is CallOption),true)
         @Assert((forceCodec(BaseCodec()) is CallOption),true)
-        @Assert((perRPCCredentials(SubPerRPCCredentials()) is CallOption),true)
+        @Assert((perRPCCredentials(SubPerRPCCredentials2()) is CallOption),true)
     }
 }

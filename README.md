@@ -98,6 +98,12 @@ python3 ci_test/main.py build;
 
 运行任意一版本语言的 helloworld server example
 可于 [Supported languages | gRPC ](https://grpc.io/docs/languages/) 内获取
+安装 protobuf 软件:
+ubuntu 系统可使用以下命令安装
+...shell
+apt install -y protobuf-compiler
+protoc --version # 正确显示版本号即成功
+...
 
 示例proto文件：
 
@@ -123,40 +129,65 @@ message HelloReply {
   string message = 1;
 }
 ```
+安装 protobuf-cj 插件，使用以下命令安装仓内插件 protobuf/protoc-gen-cj
+```shell
+chmod +x protobuf/protoc-gen-cj
+cp -a protobuf/protoc-gen-cj /usr/local/bin
+```
 
-使用 protobuf-cj 用该 proto 文件生成 helloworld_pb.cj 文件, 放入test/LLT中，参考 [README.md · PLLab/protobuf-cj - 码云 - 开源中国 (gitee.com)](https://gitee.com/HW-PLLab/protobuf-cj/blob/dev_develop/README.md)
+使用 protobuf-cj 用该 proto 文件生成 helloworld_pb.cj 文件, 放入test/LLT中，可以使用以下命令，参考 [README.md · PLLab/protobuf-cj - 码云 - 开源中国 (gitee.com)](https://gitee.com/HW-PLLab/protobuf-cj/blob/dev_develop/README.md)
+
+```shell
+protoc --cj_out=.  --proto_path=. $(proto_files) #--cj_out= 指定输出地址，--proto_path=指定proto文件路径
+```
 
 示例代码
 
 使用测试框架运行，将 “xxxx" 处替换为本地代码仓库地址，并将源代码文件放入test/LLT中。
 
 ```cangjie
-// EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj  --import-path /xxxx/grpc  -l protobuf-cj  /xxxx/grpc/test/LLT/helloworld_pb.cj
+// DEPENDENCE: ./helloworld.pb.cj
+// EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj -l grpc-cj
 // EXEC: ./main
+
+from std import socket.*
 from grpc import grpc.*
+from grpc import transport.*
+from grpc import exceptions.*
+from grpc import util.*
+from std import collection.*
+from protobuf import protobuf.*
+from protobuf import grpc.*
+from std import time.*
+
+var port: UInt16 = 50051
 main (){
     var req = HelloRequest()
     var resp = HelloReply()
     req.name = "World"
-    var con = dial("127.0.0.1:50051")
+    var con = dial("127.0.0.1:${port}")
     con.invoke("/helloworld.Greeter/SayHello", req, resp)
     println("result: ${resp}")
-    println("result: {\"message\": \"Hello World\"}")
 }
 
 ```
 
-执行命令
+启动仓内提供测试用 go 版本服务器
 
 ```shell
-python3 ci_test/main.py test;
+./test/LLT/test_grpc_post/go_server
+```
+
+另开一终端执行命令
+
+```shell
+python3 ci_test/main.py test
 ```
 
 执行结果如下
 
 ```shell
-result: message: Hello World
-result: message: Hello World
+result: {message: "Hello World"}
 ```
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/>参与贡献

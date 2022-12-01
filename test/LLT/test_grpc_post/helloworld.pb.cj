@@ -1,3 +1,5 @@
+package helloworld
+
 from std import collection.*
 from protobuf import protobuf.*
 from protobuf import grpc.*
@@ -27,10 +29,9 @@ public class HelloRequest <: MessageLite {
         m_unpacker = s_unpackers
         m_names = s_names
         m_nameTags = s_nameTags
-        m_proto2 = false
     }
 
-    public func clone() { HelloRequest().m_fieldsClone(this) }
+    public func clone(): HelloRequest { let m = HelloRequest(); m.m_fieldsClone(this); m }
 
     public prop var name: String {
         get( ) { get(1) }
@@ -71,10 +72,9 @@ public class HelloReply <: MessageLite {
         m_unpacker = s_unpackers
         m_names = s_names
         m_nameTags = s_nameTags
-        m_proto2 = false
     }
 
-    public func clone() { HelloReply().m_fieldsClone(this) }
+    public func clone(): HelloReply { let m = HelloReply(); m.m_fieldsClone(this); m }
 
     public prop var message: String {
         get( ) { get(1) }
@@ -105,10 +105,13 @@ public abstract class GreeterService <: Service {
 public class GreeterClient <: Stub {
     public init(chan: Channel) { super(chan, "helloworld.Greeter") }
 
-    public func sayHello(ctx: Context, req: HelloRequest, resp: HelloReply) {
-        sendRequest("SayHello", ctx, req, resp)
+    public func sayHello(req: HelloRequest, resp: HelloReply) {
+        sendRequest("SayHello", req, resp)
     }
-    public func sayHello(ctx: Context, req: HelloRequest) {
-        let resp = HelloReply(); (resp, sendRequest("SayHello", ctx, req, resp))
+    public func sayHello(req: HelloRequest) {
+        let resp = HelloReply(); (resp, sendRequest("SayHello", req, resp))
+    }
+    public func sayHelloAsync(req: HelloRequest) {
+        asyncRequest<HelloReply>("SayHello", req)
     }
 }

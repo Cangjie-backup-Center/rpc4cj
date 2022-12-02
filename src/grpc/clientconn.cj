@@ -39,6 +39,7 @@ public class ClientConn {
     var mkp: ClientParameters = ClientParameters()
     var dopts=             defaultDialOptions()
     var parsedTarget: resolver.Target = resolver.Target()
+    protected var h2conn: Option<H2ClientConn> = Option<H2ClientConn>.None
 
 
     init() {
@@ -246,6 +247,7 @@ func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
     }
     con.target = resolved
     con.socket = socket
+    con.h2conn = H2ClientConn.createClientConn(H2Transport(), socket)
     for (opt in opts) {
         opt.apply(con.dopts)
     }

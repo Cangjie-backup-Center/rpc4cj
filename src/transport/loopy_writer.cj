@@ -199,8 +199,8 @@ public class LoopyWriter {
             return this.earlyAbortStreamHandler((any as EarlyAbortStream).getOrThrow())
         } else if (any is IncomingGoAway) {
             return this.incomingGoAwayHandler((any as IncomingGoAway).getOrThrow())
-        } else if (any is DataFrame) {
-            return this.preprocessData((any as DataFrame).getOrThrow())
+        } else if (any is DataFrameCbItem) {
+            return this.preprocessData((any as DataFrameCbItem).getOrThrow())
         } else if (any is Ping) {
             return this.pingHandler((any as Ping).getOrThrow())
         } else if (any is GoAway) {
@@ -375,7 +375,7 @@ public class LoopyWriter {
         return NULL_ERR
     }
 
-    func preprocessData(df: DataFrame): GrpcError {
+    func preprocessData(df: DataFrameCbItem): GrpcError {
         if (!this.estdStreams.contains(df.streamID)) {
             return NULL_ERR
         }
@@ -440,11 +440,11 @@ public class LoopyWriter {
     }
 
     
-    func applySettings(ss: HashMap<Int64, Int32>): GrpcError {
+    func applySettings(ss: HashMap<Int64, UInt32>): GrpcError {
         for ((k, v) in ss) {
-            if (k == Int64(settingInitialWindowSize)) {
+            if (k == SettingInitialWindowSize) {
                 let num: UInt32 = this.oiws
-                this.oiws = UInt32(v)
+                this.oiws = v
                 if (num < this.oiws) {
                     for ((kk, os) in this.estdStreams) {
                         if (os.state == waitingOnStreamQuota) {
@@ -470,11 +470,11 @@ public class LoopyWriter {
         if (str.isNull() || str.itl.isEmpty()) {
             return (true, NULL_ERR)
         }
-        let dataItemOption: Option<DataFrame> = str.itl.peek() as DataFrame
-        var dataItem: DataFrame = DataFrame()
+        let dataItemOption: Option<DataFrameCbItem> = str.itl.peek() as DataFrameCbItem
+        var dataItem: DataFrameCbItem = DataFrameCbItem()
         match(dataItemOption) {
             case Some(v) => dataItem = v
-            case None => return (true, GrpcError(GrpcUnknown, "str.itl.peek() type is not DataFrame."))
+            case None => return (true, GrpcError(GrpcUnknown, "str.itl.peek() type is not GrpcDataFrame."))
         }
         if (dataItem.h.size == 0 && dataItem.d.size == 0) {
             let (notReturn, errEnd): (Bool, GrpcError) = this.processDataIf(str, dataItem)
@@ -504,7 +504,7 @@ public class LoopyWriter {
     }
 
     //the result is not return--notReturn.
-    func processDataIf(str: OutStream, dataItem: DataFrame): (Bool, GrpcError) {
+    func processDataIf(str: OutStream, dataItem: DataFrameCbItem): (Bool, GrpcError) {
         var (arr, err): (Array<UInt8>, GrpcError) = this.framer.writeData(dataItem.streamID, dataItem.endStream, EMPTY_ARRAY_UINT8)
         if (!err.isNull()) {
             return (false, err)
@@ -535,7 +535,7 @@ public class LoopyWriter {
     }
 
     //the result is not return--notReturn.
-    func processDataCentre(maxSize: Int64, str: OutStream, dataItem: DataFrame): (Bool, GrpcError) {
+    func processDataCentre(maxSize: Int64, str: OutStream, dataItem: DataFrameCbItem): (Bool, GrpcError) {
         var buf: Array<UInt8> = EMPTY_ARRAY_UINT8
         let hSize: Int64 = min(maxSize, dataItem.h.size)
         let dSize: Int64 = min(maxSize - hSize, dataItem.d.size)

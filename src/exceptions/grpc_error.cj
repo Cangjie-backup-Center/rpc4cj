@@ -17,7 +17,7 @@ public let errPadBytes: GrpcError = GrpcError(GrpcUnknown, "padding bytes must a
 public var ErrConnDispatched: GrpcError = GrpcError(GrpcUnknown, "credentials: rawConn is dispatched out of gRPC")
 public var statusOK: GrpcError = GrpcError(OK, "")
 
-public var ErrFrameTooLarge: GrpcError = GrpcError(GrpcUnknown, "http2: Http2Frame too large")
+public var ErrFrameTooLarge: GrpcError = GrpcError(GrpcUnknown, "http2: Frame too large")
 
 public let ErrServerStopped: GrpcError = GrpcError(GrpcUnknown, "grpc: the server has been stopped")
 
@@ -123,6 +123,9 @@ public class ConnectionError <: GrpcError {
 
     public init() {
         super(GrpcUnknown, "ConnectionError")
+    }
+    public init(code: UInt32) {
+        super(code, "ConnectionError")
     }
     public init(desc: String, temp: Bool, err: GrpcError) {
         super(GrpcUnknown, "ConnectionError " + desc)

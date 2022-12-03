@@ -8,10 +8,11 @@
   },
   "package_requires": {
     "protobuf/protobuf-cj": "./protobuf/protobuf.cjo",
+    "okio/okio_okio": "./ci_lib/okio/okio.cjo",
+    "okio/okio_nio": "./ci_lib/okio/nio.cjo",
     "http2/http2_http": "./ci_lib/http2/http.cjo",
     "http2/http2_buffer": "./ci_lib/http2/buffer.cjo",
     "http2/http2_common": "./ci_lib/http2/common.cjo",
-    "http2/http2_frame": "./ci_lib/http2/frame.cjo",
     "http2/http2_proto": "./ci_lib/http2/proto.cjo",
     "http2/http2_hpack": "./ci_lib/http2/hpack.cjo",
     "json/json_json": "./ci_lib/json/json.cjo"

@@ -11,19 +11,19 @@ from net import tls.*
 from net import http.*
 from encoding import base64.*
 
-from http2 import frame.*
+from okio import nio.*
+
 from http2 import buffer.*
 from http2 import hpack.*
 from http2 import http.*
 from http2 import proto.*
+
 from protobuf import protobuf.*
 
 import util.*
 import exceptions.*
 import buffer.*
 
-
-let ERROR_FRAME: Http2Frame = Http2Frame()
 
 //Standard fill character '=' ->61
 let StdPadding: Int32 = 61
@@ -40,34 +40,34 @@ public enum GRPCConn {
     | OutputStreamConn(OutputStream)
     | InputStreamConn(InputStream)
 
-    public func read(buffer: Array<Byte>): Int64 {
+    public func read(buf: Array<Byte>): Int64 {
         return match(this) {
-            case SocketConn(conn) => conn.read(buffer)
-            case TlsConn(conn) => conn.read(buffer)
-            case InputStreamConn(conn) => conn.read(buffer)
+            case SocketConn(conn) => conn.read(buf)
+            case TlsConn(conn) => conn.read(buf)
+            case InputStreamConn(conn) => conn.read(buf)
             case _ => throw Exception("There is no matching Conn value type that can call the read function.")
         }
     }
 
-    public func read(buffer: Array<Byte>, timeout: Duration): Int64 {
+    public func read(buf: Array<Byte>, timeout: Duration): Int64 {
         return match(this) {
-            case SocketConn(conn) => conn.read(buffer, timeout)
+            case SocketConn(conn) => conn.read(buf, timeout)
             case _ => throw Exception("There is no matching Conn value type that can call the read function with a timeout limit.")
         }
     }
 
-    public func write(buffer: Array<Byte>): Unit {
+    public func write(buf: Array<Byte>): Unit {
         return match(this) {
-            case SocketConn(conn) => conn.write(buffer)
-            case TlsConn(conn) => conn.write(buffer)
-            case OutputStreamConn(conn) => conn.write(buffer)
+            case SocketConn(conn) => conn.write(buf)
+            case TlsConn(conn) => conn.write(buf)
+            case OutputStreamConn(conn) => conn.write(buf)
             case _ => throw Exception("There is no matching Conn value type that can call the write function.")
         }
     }
 
-    public func write(buffer: Array<Byte>, timeout: Duration): Unit {
+    public func write(buf: Array<Byte>, timeout: Duration): Unit {
         return match(this) {
-            case SocketConn(conn) => conn.write(buffer, timeout)
+            case SocketConn(conn) => conn.write(buf, timeout)
             case _ => throw Exception("There is no matching Conn value type that can call the write function with a timeout limit.")
         }
     }
@@ -236,87 +236,7 @@ public class BufWriter {
     }
 }
 
-let EMPTY_MHFRAME: MetaHeadersFrame = MetaHeadersFrame()
 
-/*
- * It is the representation of a header frame and zero or more consecutive frames, as well as the decoding of its HPACK encoded content.
- * This type of frame will not appear on the line. It will only be returned by Framer when Framer ReadMetaHeaders is set.
- */
-public class MetaHeadersFrame <: Http2Frame {
-    public var headersFrame: Http2Frame
-    public var fields: ArrayList<HeaderField>
-
-    /*
-     * Truncation refers to whether the maximum header list size limit is reached and whether the field is incomplete.
-     * However, the hpack decoder state is still valid.
-     */
-    public var truncated: Bool
-
-    public init(headersFrame!: Http2Frame = ERROR_FRAME,
-                fields!: ArrayList<HeaderField> = ArrayList<HeaderField>(),
-                truncated!: Bool = false){
-        super(mytypes: headersFrame.getType(),
-                myflags: headersFrame.getFlags(),
-                mystreamID: headersFrame.getStreamID(),
-                data: headersFrame.getData())
-        this.headersFrame = headersFrame
-        this.fields = fields
-        this.truncated = truncated
-    }
-
-    public func isNull(): Bool {
-        return this.fields.size == 0 && !this.truncated && this.headersFrame.getType() == UInt8.Max && this.headersFrame.getFlags() == 0 && this.headersFrame.getStreamID() == 0
-    }
-
-    public func checkPseudos(): GrpcError {
-        var isRequest: Bool = false
-        var isResponse: Bool = false
-        let pf: Array<HeaderField> = pseudoFields()
-        var index: Int64 = 0
-        for (hf in pf) {
-            let name: String = hf.name
-            if (name.equals(":method") || name.equals(":path") || name.equals(":scheme") || name.equals(":authority")) {
-                isRequest = true
-            } else if (name.equals(":status")) {
-                isResponse = true
-            } else {
-                return GrpcError(GrpcUnknown, "invalid pseudo-header ${name}")
-            }
-
-            let pf2: Array<HeaderField> = pf[0..index]
-            for (hf2 in pf2) {
-                if (name.equals(hf2.name)) {
-                    return GrpcError(GrpcUnknown, "duplicate pseudo-header ${name}")
-                }
-            }
-            index++
-        }
-        if (isRequest && isResponse) {
-            return GrpcError(GrpcUnknown, "mix of request and response pseudo headers")
-        }
-        return NULL_ERR
-    }
-
-    //Returns the pseudo header field of mh. The caller does not own the returned slice.
-    public func pseudoFields(): Array<HeaderField> {
-        var num: Int64 = 0
-        for (hf in this.fields) {
-            if (!isPseudo(hf)) {
-                return Array<HeaderField>(this.fields[0..num])
-            }
-            num++
-        }
-        return Array<HeaderField>(this.fields)
-    }
-}
-
-/*
- * Reports whether the header field is an http2 pseudo header. That is, it reports whether it starts with a colon.
- * However, there is no guarantee that it is a valid pseudo header field.
- */
-public func isPseudo(hf: HeaderField): Bool {
-    return hf.name.size != 0 && hf.name[0] == ':'
-}
 
 public func timeoutUnitToDuration(char: Char): (Duration, Bool) {
     if (char == 'H') {

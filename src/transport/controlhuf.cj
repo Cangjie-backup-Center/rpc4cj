@@ -83,7 +83,7 @@ public class HeaderFrame <: CbItem {
     }
 }
 
-public class DataFrame <: CbItem {
+public class DataFrameCbItem <: CbItem {
     protected var streamID: UInt32
     protected var endStream: Bool
     protected var h: Array<UInt8>
@@ -137,9 +137,9 @@ public class OutgoingWindowUpdate <: CbItem {
 }
 
 public class IncomingSettings <: CbItem {
-    protected var ss: HashMap<Int64, Int32>
+    protected var ss: HashMap<Int64, UInt32>
 
-    public init(ss!: HashMap<Int64, Int32> = HashMap<Int64, Int32>()) {
+    public init(ss!: HashMap<Int64, UInt32> = HashMap<Int64, UInt32>()) {
         this.ss = ss
     }
 

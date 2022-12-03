@@ -10,7 +10,8 @@ from net import http.*
 from encoding import base64.*
 from std import format.*
 
-from http2 import frame.*
+from okio import nio.*
+
 from http2 import buffer.*
 from http2 import hpack.*
 from http2 import proto.*
@@ -19,23 +20,6 @@ import exceptions.*
 import buffer.*
 
 public let TIME_UTC_ZONE: Time = Time(1, Month.January, 1, loc: Location.UTC)
-
-public let SettingHeaderTableSize      : UInt16 = 0x1
-public let SettingEnablePush           : UInt16 = 0x2
-public let SettingMaxConcurrentStreams : UInt16 = 0x3
-public let settingInitialWindowSize    : UInt16 = 0x4
-public let SettingMaxFrameSize         : UInt16 = 0x5
-public let SettingMaxHeaderListSize    : UInt16 = 0x6
-
-
-public var settingName: HashMap<UInt16, String> = HashMap<UInt16, String>([
-    (SettingHeaderTableSize,      "HEADER_TABLE_SIZE"),
-    (SettingEnablePush,           "ENABLE_PUSH"),
-    (SettingMaxConcurrentStreams, "MAX_CONCURRENT_STREAMS"),
-    (settingInitialWindowSize,    "INITIAL_WINDOW_SIZE"),
-    (SettingMaxFrameSize,         "MAX_FRAME_SIZE"),
-    (SettingMaxHeaderListSize,    "MAX_HEADER_LIST_SIZE")
-])
 
 //Nanoseconds elapsed since UTC on January 1, 1970(1970.01.01)
 public func unixNano(): Int64 {
@@ -132,43 +116,4 @@ public func appendHashMapValue(map: HashMap<String, Array<String>>, name: String
         map.put(name, Array<String>([value]))
     }
 }
-
-public func headersEnded(frame: Http2Frame): Bool {
-    return (frame.getFlags() & FLAG_END_HEADERS) == FLAG_END_HEADERS
-}
-
-public func streamEnded(frame: Http2Frame): Bool {
-    return (frame.getFlags() & FLAG_END_STREAM) == FLAG_END_STREAM
-}
-
-public func hasPadded(frame: Http2Frame): Bool {
-    return (frame.getFlags() & FLAG_PADDED) == FLAG_PADDED
-}
-
-public func hasPriority(frame: Http2Frame): Bool {
-    return (frame.getFlags() & FLAG_PRIORITY) == FLAG_PRIORITY
-}
-
-public func isAck(frame: Http2Frame): Bool {
-    return (frame.getFlags() & FLAG_ACK) == FLAG_ACK
-}
-
-//Encapsulate the data stored in the payload in the data frame into Array<UInt8>and return it
-public func getDataBuffer(frame: Http2Frame): Array<UInt8> {
-    var buffers: Array<ByteBuffer> = frame.getData()
-    if (buffers.size == 0) {
-        return EMPTY_ARRAY_UINT8
-    } else if (buffers.size == 1) {
-        return Array<UInt8>(buffers[0])
-    }
-    var data: ArrayList<UInt8> = ArrayList<UInt8>(1024)
-    for (buf in buffers) {
-        data.appendAll(buf.getBuf())
-    }
-    return Array<UInt8>(data)
-}
-
-
-
-
 

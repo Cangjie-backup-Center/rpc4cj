@@ -3,7 +3,11 @@ package transport
 
 //add arbitrary data to ping so that its ack can be recognized.
 var bdpPing: Ping = Ping(data: [2, 4, 16, 16, 9, 14, 7, 7])
+
 let bdpLimit: UInt32 = (1 << 20) * 16
+let alpha: Float64 = 0.9
+let beta: Float64 = 0.66
+let gamma: UInt32 = 2
 
 public class BdpEstimator {
 
@@ -84,5 +88,33 @@ public class BdpEstimator {
         }
         this.sample += n
         return false
+    }
+
+    func calculate(buf: Array<UInt8>): Unit {
+        if (bdpPing.data != buf) {
+            return
+        }
+        synchronized(this.mu) {
+            let rttSample: Float64 = Float64(Time.since(this.sentAt).seconds())
+            if (this.sampleCount < 10) {
+                this.rtt += (rttSample - this.rtt) / Float64(this.sampleCount)
+            } else {
+                this.rtt += (rttSample - this.rtt) * alpha
+            }
+            this.isSent = false
+            let bwCurrent: Float64 = Float64(this.sample) / (this.rtt * Float64(1.5))
+            if (bwCurrent > this.bwMax) {
+                this.bwMax = bwCurrent
+            }
+            if (Float64(this.sample) >= beta * Float64(this.bdp) && bwCurrent == this.bwMax && this.bdp != bdpLimit) {
+                let sampleFloat: UInt32 = this.sample
+                this.bdp = gamma * sampleFloat
+                if (this.bdp > bdpLimit) {
+                    this.bdp = bdpLimit
+                }
+                this.updateFlowControl(this.bdp)
+                return
+            }
+        }
     }
 }

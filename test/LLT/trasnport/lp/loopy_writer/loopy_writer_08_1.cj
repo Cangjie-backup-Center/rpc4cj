@@ -22,7 +22,7 @@ main (){
 
     let lw: LoopyWriter = LoopyWriter(estdStreams: estdStreams, framer: framer)
 
-    let df: DataFrame = DataFrame(streamID: 3)
+    let df: DataFrameCbItem = DataFrameCbItem(streamID: 3)
 
     let err: GrpcError = lw.handle(df)
     println("err.getError() = ${err.getError()}")

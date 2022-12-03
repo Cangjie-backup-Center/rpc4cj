@@ -1,7 +1,6 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from http2 import frame.*
 from grpc import util.*
 from std import collection.*
 
@@ -43,18 +42,6 @@ main (){
     var map: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
     map.put("xiaoli", Array<String>(["0"]))
     appendHashMapValue(map, "xiaoli", "1")
-
-    let frame: Http2Frame = Http2Frame(myflags: FLAG_PRIORITY)
-    var bo: Bool = headersEnded(frame)
-    if (bo) {
-        println(-5)
-        return -5
-    }
-    bo = hasPriority(frame)
-    if (!bo) {
-        println(-6)
-        return -6
-    }
 
     return 0
 }

@@ -22,7 +22,6 @@ from encoding import base64.*
 
 from protobuf import protobuf.*
 
-from http2 import frame.*
 from http2 import buffer.*
 from http2 import hpack.*
 from http2 import http.*

@@ -154,7 +154,7 @@ public class Http2Server <: ServerTransport {
             errClose()
             return (None, ConnectionError("transport: http2Server.HandleStreams received bogus greeting from client: ${preface}", false, NULL_ERR))
         }
-        let (frame, isMHFrame, errRF): (Http2Frame, Bool, GrpcError) = t.framer.readFrame()
+        let (frame, isMHFrame, errRF): (Frame, Bool, GrpcError) = t.framer.readFrame()
         if (errRF is EOFError || errRF is ErrUnexpectedEOF) {
             errClose()
             return (None, err)
@@ -165,17 +165,17 @@ public class Http2Server <: ServerTransport {
             return (None, ConnectionError("transport: http2Server.HandleStreams failed to read initial settings frame: ${err.msg}", false, err))
         }
         t.lastRead.store(unixNano())
-        if (frame.getType() != FREAM_SETTINGS) {
+        if (frame.types != FREAM_SETTINGS) {
             errClose()
-            return (None, ConnectionError("transport: http2Server.HandleStreams saw invalid preface type ${frame.getType()} from client", false, NULL_ERR))
+            return (None, ConnectionError("transport: http2Server.HandleStreams saw invalid preface type ${frame.types} from client", false, NULL_ERR))
         }
 
-        newServerTransportEnd(t, frame)
+        newServerTransportEnd(t, (frame as GrpcSettingsFrame).getOrThrow())
         errClose()
         return (Option<ServerTransport>.Some(t), NULL_ERR)
     }
 
-    private static func newServerTransportEnd(h2Server: Http2Server, frame: Http2Frame): Unit {
+    private static func newServerTransportEnd(h2Server: Http2Server, frame: GrpcSettingsFrame): Unit {
         h2Server.handleSettings(frame)
         spawn { =>
             h2Server.loopy = LoopyWriter.newLoopyWriter(serverSide, h2Server.framer, h2Server.controlBuf, h2Server.bdpEst)
@@ -249,10 +249,10 @@ public class Http2Server <: ServerTransport {
             dynamicWindow = false
         }
         if (iwz != defaultWindowSize) {
-            settings.put(UInt16(settingInitialWindowSize), UInt32(iwz))
+            settings.put(UInt16(SettingInitialWindowSize), UInt32(iwz))
         }
         if (config.maxHeaderListSize != 0) {
-            settings.put(UInt16(settingInitialWindowSize), UInt32(config.maxHeaderListSize))
+            settings.put(UInt16(SettingInitialWindowSize), UInt32(config.maxHeaderListSize))
         }
         if (config.headerTableSize != 0) {
             settings.put(UInt16(SettingHeaderTableSize), UInt32(config.headerTableSize))
@@ -343,7 +343,7 @@ public class Http2Server <: ServerTransport {
             increment: this.fc.newLimit(n)
         ))
         this.controlBuf.put(OutgoingSettings(
-            ss: HashMap<UInt16, UInt32>([(settingInitialWindowSize, n)])
+            ss: HashMap<UInt16, UInt32>([(UInt16(SettingInitialWindowSize), n)])
         ))
 
     }
@@ -351,7 +351,7 @@ public class Http2Server <: ServerTransport {
     //Receives the incoming stream using the given handler.
     public func handleStreams(handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit {
         while(true) {
-            let (frame, isMHFrame, err): (Http2Frame, Bool, GrpcError) = this.framer.readFrame()
+            let (frame, isMHFrame, err): (Frame, Bool, GrpcError) = this.framer.readFrame()
             this.lastRead.store(unixNano())
             if (!err.isNull()) {
                 if (err is StreamError) {
@@ -379,13 +379,13 @@ public class Http2Server <: ServerTransport {
                 this.close()
                 return
             }
-            match (toFrameType(frame.getType())) {
-                case DATA => this.handleData(frame)
-                case RST_STREAM => this.handleRSTStream(frame)
-                case SETTINGS => this.handleSettings(frame)
-                case PING => this.handlePing(frame)
-                case WINDOW_UPDATE => this.handleWindowUpdate(frame)
-                case GOAWAY => ()
+            match (frame.types) {
+                case 0x0 => this.handleData((frame as GrpcDataFrame).getOrThrow())
+                case 0x3 => this.handleRSTStream((frame as GrpcRSTStreamFrame).getOrThrow())
+                case 0x4 => this.handleSettings((frame as GrpcSettingsFrame).getOrThrow())
+                case 0x6 => this.handlePing((frame as GrpcPingFrame).getOrThrow())
+                case 0x8 => this.handleWindowUpdate((frame as GrpcWindowUpdateFrame).getOrThrow())
+                case 0x7 => ()//GOAWAY
                 case _ =>
                     if (isMHFrame) {
                         if (this.operateHeaders((frame as MetaHeadersFrame).getOrThrow(), handle, traceCtx)) {
@@ -397,27 +397,27 @@ public class Http2Server <: ServerTransport {
         }
     }
 
-    protected func getStream(f: Http2Frame): (Stream, Bool) {
+    protected func getStream(frame: Frame): (Stream, Bool) {
         synchronized(this.mu) {
             if (this.activeStreams.isEmpty()) {
                 return (Stream(), false)
             }
-            if (!this.activeStreams.contains(f.getStreamID())) {
+            if (!this.activeStreams.contains(frame.streamID)) {
                 return (Stream(), false)
             }
-            let stream: Stream = this.activeStreams[f.getStreamID()]
+            let stream: Stream = this.activeStreams[frame.streamID]
             return (stream, true)
         }
     }
 
-    protected func handleData(frame: Http2Frame): Unit {
-        let size: Int64 = frame.getLength()
+    protected func handleData(frame: GrpcDataFrame): Unit {
+        let size: UInt32 = frame.length
         var sendBDPPing: Bool = false
         if (!this.bdpEst.isNull()) {
-            sendBDPPing = this.bdpEst.add(UInt32(size))
+            sendBDPPing = this.bdpEst.add(size)
         }
 
-        let wnum: UInt32 = this.fc.onData(UInt32(size))
+        let wnum: UInt32 = this.fc.onData(size)
         if (wnum > 0) {
             let owp: OutgoingWindowUpdate = OutgoingWindowUpdate(streamID: 0, increment: wnum)
             this.controlBuf.put(owp)
@@ -441,20 +441,20 @@ public class Http2Server <: ServerTransport {
             return
         }
         if (size > 0) {
-            let err: GrpcError = s.fc.onData(UInt32(size))
+            let err: GrpcError = s.fc.onData(size)
             if (!err.isNull()) {
                 this.closeStream(s, true, ErrCodeFlowControl, false)
                 return
             }
-            if (hasPadded(frame)) {
-                let num: UInt32 = s.fc.onRead(UInt32(size - frame.getLength()))
+            if (hasPadded(frame.flags)) {
+                let num: UInt32 = s.fc.onRead(size - frame.length)
                 if (num > 0) {
                     let owp: OutgoingWindowUpdate = OutgoingWindowUpdate(streamID: s.id, increment: num)
                     this.controlBuf.put(owp)
                 }
             }
-            if (frame.getLength() > 0) {
-                let arr: Array<UInt8> = getDataBuffer(frame)
+            if (frame.length > 0) {
+                let arr: Array<UInt8> = frame.payload
                 var buf: ByteArrayStream = ByteArrayStream()
                 if (arr.size > 0) {
                     buf.write(arr)
@@ -463,7 +463,7 @@ public class Http2Server <: ServerTransport {
                 s.write(rm)
             }
         }
-        if (streamEnded(frame)) {
+        if (streamEnded(frame.flags)) {
             s.compareAndSwapState(streamActive, streamReadDone)
             let rm: RecvMsg = RecvMsg(err: EOFError())
             s.write(rm)
@@ -471,14 +471,14 @@ public class Http2Server <: ServerTransport {
         }
     }
 
-    protected func handleRSTStream(frame: Http2Frame): Unit {
+    protected func handleRSTStream(frame: GrpcRSTStreamFrame): Unit {
         let (s, ok): (Stream, Bool)= this.getStream(frame)
         if (ok) {
             this.closeStream(s, false, 0, false)
             return
         }
         let cs: CleanupStream = CleanupStream(
-            streamID: frame.getStreamID(),
+            streamID: frame.streamID,
             rst:      false,
             rstCode:  0,
             onWrite:  defaultUnitToUnit
@@ -486,16 +486,16 @@ public class Http2Server <: ServerTransport {
         this.controlBuf.put(cs)
     }
 
-    protected func handleSettings(frame: Http2Frame): Unit {
-        if (isAck(frame)) {
+    protected func handleSettings(frame: GrpcSettingsFrame): Unit {
+        if (isAck(frame.flags)) {
             return
         }
-        var ss: HashMap<Int64, Int32> = HashMap<Int64, Int32>()
+        var ss: HashMap<Int64, UInt32> = HashMap<Int64, UInt32>()
         //like: [-1, 4194, -1, 0, -1 1048]
         var index: Int64 = 0
-        let parameters: Array<Int32> = frame.parameters
+        let parameters: Array<UInt32> = frame.parameters
         for (val in parameters) {
-            if (val != -1) {
+            if (val != 0) {
                 ss.put(index, val)
             }
             index++
@@ -504,14 +504,17 @@ public class Http2Server <: ServerTransport {
         this.controlBuf.executeAndPut(defaultAnyToBool, incomingSettings, fIsNull: true)
     }
 
-    func handlePing(frame: Http2Frame): Unit {
-        if (isAck(frame)) {
-            if (frame.getDataUInt8() == goAwayPing.data) {
+    func handlePing(frame: GrpcPingFrame): Unit {
+        if (isAck(frame.flags)) {
+            if (frame.payload == goAwayPing.data) {
                 return
+            }
+            if (!this.bdpEst.isNull()) {
+                this.bdpEst.calculate(frame.payload)
             }
             return
         }
-        let pingAck: Ping = Ping(ack: true, data: frame.getDataUInt8())
+        let pingAck: Ping = Ping(ack: true, data: frame.payload)
         this.controlBuf.put(pingAck)
         let now: Time = Time.now()
         if (this.resetPingStrikes.compareAndSwap(1, 0)) {
@@ -546,10 +549,10 @@ public class Http2Server <: ServerTransport {
         this.lastPingAt = now
     }
 
-    func handleWindowUpdate(frame: Http2Frame): Unit {
+    func handleWindowUpdate(frame: GrpcWindowUpdateFrame): Unit {
         let inwp: IncomingWindowUpdate = IncomingWindowUpdate(
-            streamID:  frame.getStreamID(),
-            increment: UInt32(frame.windowUpdate)
+            streamID:  frame.streamID,
+            increment: frame.increment
         )
         this.controlBuf.put(inwp)
     }
@@ -557,7 +560,7 @@ public class Http2Server <: ServerTransport {
     //Performs operations on decoded headers.
     protected func operateHeaders(frame: MetaHeadersFrame, handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Bool {
         synchronized(this.maxStreamMu){
-            let streamID: UInt32 = frame.headersFrame.getStreamID()
+            let streamID: UInt32 = frame.headersFrame.streamID
             if (frame.truncated) {
                 let cs: CleanupStream = CleanupStream(
                     streamID: streamID,
@@ -657,7 +660,7 @@ public class Http2Server <: ServerTransport {
             let errMsg: String = "num values of :authority: ${authorityLen}, num values of host: ${lenHost}, both must only have 1 value as per HTTP/2 spec"
             let es: EarlyAbortStream = EarlyAbortStream(
                 httpStatus: 400, streamID: streamID, contentSubtype: s.contentSubtype,
-                status: GrpcError(insideInternal, errMsg), rst: !streamEnded(frame)
+                status: GrpcError(insideInternal, errMsg), rst: !streamEnded(frame.flags)
             )
             this.controlBuf.put(es)
             return false
@@ -672,7 +675,7 @@ public class Http2Server <: ServerTransport {
         } else {
             mdata.remove("host")
         }
-        if (streamEnded(frame)) {
+        if (streamEnded(frame.flags)) {
             s.state.store(streamReadDone)
         } else {
             s.hasUnsavedDataFrame = true
@@ -704,7 +707,7 @@ public class Http2Server <: ServerTransport {
                     streamID:       streamID,
                     contentSubtype: s.contentSubtype,
                     status:         GrpcError(insideInternal, errMsg),
-                    rst:            !streamEnded(frame)
+                    rst:            !streamEnded(frame.flags)
                 )
                 this.controlBuf.put(es)
                 s.cancel
@@ -719,7 +722,7 @@ public class Http2Server <: ServerTransport {
                         streamID:       s.id,
                         contentSubtype: s.contentSubtype,
                         status:         err,
-                        rst:            !streamEnded(frame)
+                        rst:            !streamEnded(frame.flags)
                     )
                     this.controlBuf.put(es)
                     return false
@@ -746,7 +749,7 @@ public class Http2Server <: ServerTransport {
                 remoteAddr:  this.remoteAddr,
                 localAddr:   this.localAddr,
                 compression: s.recvCompress,
-                wireLength:  frame.getLength(),
+                wireLength:  Int64(frame.length),
                 header:      mdata.clone()
             )
             sh.handleRPC(inHeader)
@@ -796,7 +799,7 @@ public class Http2Server <: ServerTransport {
                 return NULL_ERR
             }
         }
-        let df: DataFrame = DataFrame(
+        let df: DataFrameCbItem = DataFrameCbItem(
             streamID:    s.id,
             h:           hdr,
             d:           data,
@@ -1008,3 +1011,5 @@ public class Http2Server <: ServerTransport {
         this.controlBuf.put(hdr)
     }
 }
+
+

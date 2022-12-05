@@ -17,18 +17,7 @@ main (){
     let fr: Framer = Framer(ByteArrayStream(), writer)
     fr.allowIllegalReads = true
 
-    var frame: Http2Frame = Http2Frame(mytypes: 0,
-                                       myflags: FLAG_ACK,
-                                       mystreamID: 0,
-                                       padLength: 0,
-                                       errorCode: 0,
-                                       lastStream: 6,
-                                       msg:"",
-                                       streamDependency: 0,
-                                       weight: 0,
-                                       exclusive: false,
-                                       promisedStream: 0,
-                                       windowUpdate: 0)
+    var frame: GrpcHeadersFrame = GrpcHeadersFrame(0, FLAG_ACK, 0, Array<UInt8>())
     let (mf, flag, err): (MetaHeadersFrame, Bool, GrpcError) = fr.readMetaFrame(frame)
     if (err.isNull()) {
         println(-1)

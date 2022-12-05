@@ -19,7 +19,7 @@ main (){
     //let framer: Framer = Framer(conn, 1024)
     let framer: Framer = Framer(ByteArrayStream(), writer)
 
-    var ss: HashMap<Int64, Int32> = HashMap<Int64, Int32>()
+    var ss: HashMap<Int64, UInt32> = HashMap<Int64, UInt32>()
     ss.put(4, 9)
     let s: IncomingSettings = IncomingSettings(ss: ss)
 
@@ -35,7 +35,7 @@ main (){
 
 
     var itl: ItemList<Any> = ItemList<Any>()
-    let df: DataFrame = DataFrame(streamID: 3,
+    let df: DataFrameCbItem = DataFrameCbItem(streamID: 3,
                           endStream: false,
                           h: Array<UInt8>([96, 97, 98]),
                           d: Array<UInt8>([96, 97, 98, 96, 97, 98]),

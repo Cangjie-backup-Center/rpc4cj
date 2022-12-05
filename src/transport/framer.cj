@@ -1,13 +1,20 @@
 
 package transport
 
+public func defaultStringToUnit(str: String): Unit {}
+
 public class Framer {
     protected var writer: BufWriter
     protected var reader: InputStream
 
-    protected var lastFrame: Http2Frame = ERROR_FRAME
+    //Used to save the byte data just read from conn
+    protected var readSocket: ByteArrayStream = ByteArrayStream(4096)
+
+    protected var lastFrame: Frame = ERROR_FRAME
 
     protected var errDetail: GrpcError = NULL_ERR
+
+    protected var countError: (String) -> Unit = defaultStringToUnit
 
     //If the last frame is an unfinished HEADERS/CONTINUATION, the lastHeaderStream is non-zero.
     protected var lastHeaderStream: UInt32 = 0
@@ -30,12 +37,7 @@ public class Framer {
     public var readMetaHeaders: Decoder = Decoder.newDecode()
 
     public var maxHeaderListSize: UInt32 = 16 * 1024
-    protected var fEncoder: FramesEncoder = FramesEncoder()
-    protected var fDecoder: FramesDecoder = FramesDecoder()
     protected let lengthByte: Int64 = 3
-    protected let frameHeaderLen: Int64 = 9
-
-    protected let framesArray: ArrayList<Http2Frame> = ArrayList<Http2Frame>()
 
     public init(conn: GRPCConnSocket, writeSize: Int64, reader!: InputStream = ByteArrayStream(), lastHeaderStream!: UInt32 = 0) {
         var writeBufferSize: Int64 = writeSize
@@ -167,27 +169,6 @@ public class Framer {
         return (buf, err)
     }
 
-    func startWrite(buf: Array<UInt8>, ftype: UInt8, flags: UInt8, streamID: UInt32): Unit {
-        buf[this.lengthByte] = ftype
-        buf[this.lengthByte + 1] = flags
-        buf[this.lengthByte + 2] = UInt8((streamID >> 24) & 0xFF)
-        buf[this.lengthByte + 3] = UInt8((streamID >> 16) & 0xFF)
-        buf[this.lengthByte + 4] = UInt8((streamID >> 8) & 0xFF)
-        buf[this.lengthByte + 5] = UInt8(streamID & 0xFF)
-    }
-
-    func endWrite(buf: Array<UInt8>, length: Int64): GrpcError {
-        if (length >= (1 << 24)) {
-            return ErrFrameTooLarge
-        }
-        putByte3(buf, UInt32(length), 0)
-        let (n, err): (Int64, GrpcError) = this.writer.write(buf)
-        if (err.isNull() && n != (length + frameHeaderLen)) {
-            return ErrShortWrite
-        }
-        return err
-    }
-
     public func writeGoAway(maxStreamID: UInt32, code: UInt32, debugData: Array<UInt8>): (Array<UInt8>, GrpcError) {
         var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + 8 + debugData.size, item: 0)
         this.startWrite(buf, FREAM_GOAWAY, 0, 0)
@@ -249,31 +230,17 @@ public class Framer {
         return (buf, err)
     }
 
-    func getOneFrame(): Http2Frame {
-        if(this.framesArray.size == 0) {
-            readAllToFrame()
-        }
-        if(this.framesArray.size == 0) {
-            return ERROR_FRAME
-        }
-        let frame: Http2Frame = this.framesArray[0]
-        this.framesArray.remove(0)
-        return frame
-    }
-
     //Generate at least one frame or read all the time
-    func readAllToFrame(): Unit {
-        var arrH2Frame: LinkedList<Http2Frame> = fDecoder.arrayFrame
-        var buf: Array<UInt8> = Array<UInt8>(1024, item: 0)
+    func readAllToFrame(len: Int64): Unit {
+        let buf: Array<UInt8> = Array<UInt8>(1024, item: 0)
+        var sum: Int64 = 0
         while(true) {
-            if (arrH2Frame.size > 0) { break }
             let (num, err): (Int64, GrpcError) = this.writer.read(buf)
             if(num <= 0 || !err.isNull()) { break }
-            fDecoder.decode(ByteBuffer(buf[0..num]))
-            arrH2Frame = fDecoder.arrayFrame
+            this.readSocket.write(buf[0..num])
+            sum += num
+            if (sum >= len) { break }
         }
-        framesArray.appendAll(arrH2Frame)
-        arrH2Frame.clear()
     }
 
     /*
@@ -281,15 +248,46 @@ public class Framer {
      * If the frame is larger than the value previously set with SetMaxReadFrameSize, the error returned is ErrFrameTooLarge.
      * Other errors may be ConnectionError, StreamError type, or any other error from the underlying reader.
      */
-    public func readFrame(): (Http2Frame, Bool, GrpcError) {
+    public func readFrame(): (Frame, Bool, GrpcError) {
         let isMHFrame: Bool = false
-        let frame: Http2Frame = getOneFrame()
-        if(frame.TYPE == UInt8.Max) {
-            return (frame, false, GrpcError(GrpcUnknown, "can not read from socket!"))
+
+        let headerBuf: Array<UInt8> = Array<UInt8>(9, item: 0)
+
+        if (this.readSocket.length == 0) {
+            this.readSocket.clear()
+        }
+        if (this.readSocket.length < 9) {
+            readAllToFrame(9)
+        }
+        let num: Int64 = this.readSocket.read(headerBuf)
+
+        let fh: FrameHeader = readFrameHeader(headerBuf)
+        if(fh.types == FREAM_ERRORS || num < 9) {
+            return (ERROR_FRAME, false, GrpcError(GrpcUnknown, "can not read from socket!"))
         }
 
-        if (frame.getType() == FREAM_HEADERS) {
-            return this.readMetaFrame(frame)
+        let length: Int64 = Int64(fh.length)
+        let payload: Array<UInt8> = Array<UInt8>(length, item: 0)
+
+        if (length > 0) {
+            if (this.readSocket.length < length) {
+                readAllToFrame(length)
+            }
+            let numData: Int64 = this.readSocket.read(payload)
+
+            if(numData < length) {
+                return (ERROR_FRAME, false, GrpcError(GrpcUnknown, "read from socket letter than length, numData[${numData}] < length[${length}]!"))
+            }
+        }
+
+        let (frame, err): (Frame, GrpcError) = typeFrameParser(fh.types)(fh, this.countError, payload, false)
+
+        if (!err.isNull()) {
+            return (frame, false, err)
+        }
+
+        if (frame.types == FREAM_HEADERS) {
+            return this.readMetaFrame((frame as GrpcHeadersFrame).getOrThrow())
         }
         return (frame, isMHFrame, NULL_ERR)
     }
@@ -298,28 +296,28 @@ public class Framer {
      * If f is the next invalid frame returned from ReadFrame, checkFrameOrder reports an error.
      * It mainly checks whether the header frame and continuous frame are continuous.
      */
-    public func checkFrameOrder(frame: Http2Frame): GrpcError {
+    public func checkFrameOrder(frame: Frame): GrpcError {
         this.lastFrame = frame
         if (this.allowIllegalReads) {
             return NULL_ERR
         }
 
         if (this.lastHeaderStream != 0) {
-            if (frame.getType() != FREAM_CONTINUATION) {
+            if (frame.types != FREAM_CONTINUATION) {
                 return GrpcError(GrpcUnknown, "The current frame is not the end frame of the head, and the frame type is not CONTINUATION.")
             }
-            if (frame.getStreamID() != this.lastHeaderStream) {
-                return GrpcError(GrpcUnknown, "got CONTINUATION for stream ${frame.getStreamID()}; expected stream ${this.lastHeaderStream}.")
+            if (frame.streamID != this.lastHeaderStream) {
+                return GrpcError(GrpcUnknown, "got CONTINUATION for stream ${frame.streamID}; expected stream ${this.lastHeaderStream}.")
             }
-        } else if (frame.getType() == FREAM_CONTINUATION) {
-            return GrpcError(GrpcUnknown, "unexpected CONTINUATION for stream ${frame.getStreamID()}")
+        } else if (frame.types == FREAM_CONTINUATION) {
+            return GrpcError(GrpcUnknown, "unexpected CONTINUATION for stream ${frame.streamID}")
         }
 
-        if (frame.getType() == FREAM_HEADERS || frame.getType() == FREAM_DATA) {
-            if (frame.getFlag(FLAG_END_HEADERS)) {
+        if (frame.types == FREAM_HEADERS || frame.types == FREAM_DATA) {
+            if (headersEnded(frame.flags)) {
                 this.lastHeaderStream = 0
             } else {
-                this.lastHeaderStream = frame.getStreamID()
+                this.lastHeaderStream = frame.streamID
             }
         }
         return NULL_ERR
@@ -329,7 +327,7 @@ public class Framer {
      * Return 0 or more consecutive frames from fr, merge them into the provided hf,
      * and return MetaHeaderFrame with decoded hpack value.
      */
-    public func readMetaFrame(hf: Http2Frame): (MetaHeadersFrame, Bool, GrpcError) {
+    public func readMetaFrame(hf: GrpcHeadersFrame): (MetaHeadersFrame, Bool, GrpcError) {
         let isMHFrame: Bool = true
         if (this.allowIllegalReads) {
             return (EMPTY_MHFRAME, isMHFrame, GrpcError(GrpcUnknown, "illegal use of allowIllegalReads with ReadMetaHeaders."))
@@ -346,36 +344,55 @@ public class Framer {
          * and encapsulate them into the headerPayloads.
          * Decompression is performed uniformly.
          */
-        let headerPayloads: ArrayList<UInt8> = ArrayList<UInt8>()
-        var hc: Http2Frame = hf
+        let payloads: ByteArrayStream = ByteArrayStream(1024)
+        var hc: Frame = hf
         while(true) {
-            getHeaderPayload(hc, headerPayloads)
-            if (hc.getFlag(FLAG_END_HEADERS)) {
+            if (hc.types == FREAM_HEADERS) {
+                payloads.write((hc as GrpcHeadersFrame).getOrThrow().payload)
+            } else if (hc.types == FREAM_CONTINUATION) {
+                payloads.write((hc as GrpcContinuationFrame).getOrThrow().payload)
+            }
+            if (headersEnded(hc.flags)) {
                 break
             }
-            let (frame, flag, err): (Http2Frame, Bool, GrpcError) = readFrame()
+            let (frame, flag, err): (Frame, Bool, GrpcError) = readFrame()
             if (!err.isNull()) {
                 return (EMPTY_MHFRAME, isMHFrame, err)
             } else {
                 hc = frame
             }
         }
-        let arrHeaderFields: Array<HeaderField> = hdec.decode(Array<UInt8>(headerPayloads))
+        let headerPayloads: Array<Byte> = payloads.readToEnd()
+        let arrHeaderFields: Array<HeaderField> = hdec.decode(headerPayloads)
+
         mh.fields = ArrayList<HeaderField>(arrHeaderFields)
         let err: GrpcError = mh.checkPseudos()
         if (!err.isNull()) {
             this.errDetail = err
-            return (EMPTY_MHFRAME, isMHFrame, StreamError(streamID: mh.headersFrame.getStreamID(), code: ErrCodeProtocol, cause: err))
+            return (EMPTY_MHFRAME, isMHFrame, StreamError(streamID: hf.streamID, code: ErrCodeProtocol, cause: err))
         }
         return (mh, isMHFrame, NULL_ERR)
     }
 
-    protected func getHeaderPayload(frame: Http2Frame, headerPayloads: ArrayList<UInt8>): Unit {
-        let bb: Array<ByteBuffer> = frame.getData()
-        for (buf in bb) {
-            headerPayloads.appendAll(buf.getBuf())
+    func startWrite(buf: Array<UInt8>, ftype: UInt8, flags: UInt8, streamID: UInt32): Unit {
+        buf[this.lengthByte] = ftype
+        buf[this.lengthByte + 1] = flags
+        buf[this.lengthByte + 2] = UInt8((streamID >> 24) & 0xFF)
+        buf[this.lengthByte + 3] = UInt8((streamID >> 16) & 0xFF)
+        buf[this.lengthByte + 4] = UInt8((streamID >> 8) & 0xFF)
+        buf[this.lengthByte + 5] = UInt8(streamID & 0xFF)
+    }
+
+    func endWrite(buf: Array<UInt8>, length: Int64): GrpcError {
+        if (length >= (1 << 24)) {
+            return ErrFrameTooLarge
         }
-        return
+        putByte3(buf, UInt32(length), 0)
+        let (n, err): (Int64, GrpcError) = this.writer.write(buf)
+        if (err.isNull() && n != (length + frameHeaderLen)) {
+            return ErrShortWrite
+        }
+        return err
     }
 
 }

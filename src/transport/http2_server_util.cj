@@ -49,8 +49,9 @@ public class GRPCConnSocket {
     public func write(buffer: Array<Byte>): Unit {
         if (this.hasTimeOut) {
             this.conn.write(buffer, idleConnTimeout)
+        } else {
+            this.conn.write(buffer)
         }
-        this.conn.write(buffer)
     }
 
     public func close(): Unit {

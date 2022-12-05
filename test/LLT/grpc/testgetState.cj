@@ -16,9 +16,10 @@ main (){
     sleep(3 * 1000 * 1000 * 1000)
 
     var con = dial("127.0.0.1:50055")
-    con.close()
-    if (con.getState() == ConState.SHUTDOWN) {
-        println(true)
+    try {
+        con.close()   
+    } catch (e: Exception) {
+        println(false)
     }
-    println(false)
+    println(true)
 }

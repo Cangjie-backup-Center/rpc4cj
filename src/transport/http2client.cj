@@ -9,6 +9,10 @@
 package transport
 
 var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour
+var CACHE = ArrayList<UInt8>()
+var REQ_CACHE = Array<UInt8>()
+var CACHE_TIME: Int64 = 0;
+var REFRESH_TIME: Int64 = 10000000;
 
 /*
  * The class is Http2Client
@@ -27,6 +31,16 @@ public class Http2Client {
      */
     public func write(target: String, h2conn: H2ClientConn, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
         var ss: ByteArrayStream = handleData(hdr, data)
+        if (REQ_CACHE == ss.clone().readToEnd()) {
+            var now = Time.now().unixNano()
+            if (now - CACHE_TIME > REFRESH_TIME) {
+                CACHE = ArrayList<UInt8>()
+                REQ_CACHE = Array<UInt8>()
+            } else {
+                return CACHE
+            }
+        }
+        REQ_CACHE = ss.clone().readToEnd()
         let req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
         req.header.set("content-type","application/grpc")
         req.header.set("te","trailers")
@@ -73,7 +87,9 @@ public class Http2Client {
             if (Int64(dataSize) == 0) {
                 return ArrayList<UInt8>()
             }
-            return data[5..5+Int64(dataSize)]
+            CACHE = data[5..5+Int64(dataSize)]
+            CACHE_TIME = Time.now().unixNano()
+            return CACHE
         }
         return ArrayList<UInt8>()
     }
@@ -127,4 +143,27 @@ public func setGrpcTimeout(ns: Int64): Unit {
         throw Exception("Illegal Value ")
     }
     DEFAULT_TIME_OUT = ns
+}
+
+/*
+ * The function is set request cache refresh time
+ *
+ * @param ns of Int64
+ *
+ */
+public func setRefreshTime(ns: Int64): Unit {
+    if (ns < 0) {
+        throw Exception("Illegal Value ")
+    }
+    REFRESH_TIME = ns
+}
+
+/*
+ * The function is get current request cache refresh time
+ *
+ * @return ns of Int64
+ *
+ */
+public func getRefreshTime(): Int64 {
+    return REFRESH_TIME
 }

@@ -252,8 +252,6 @@ public open class Stream <: InputStream {
 
     protected var isNone: Bool = false
 
-    public var hasUnsavedDataFrame: Bool = false
-
     /**
      * The Function is init constructor
      *
@@ -296,16 +294,12 @@ public open class Stream <: InputStream {
      */
     public func read(data: Array<Byte>): Int64 {
         if (this.trReader.length == 0) {
-            while(true){
-                if(!this.hasUnsavedDataFrame) { break }
-            }
             for (rm in this.buf.backlog) {
                 let arr: Array<Byte> = rm.buffer.readToEnd()
                 (this.trReader as ByteArrayStream).getOrThrow().write(arr)
             }
         }
-        let num: Int64 = this.trReader.read(data)
-        return num
+        return this.trReader.read(data)
     }
 
     public prop let length: Int64 {

@@ -381,10 +381,22 @@ public class Http2Server <: ServerTransport {
             }
             match (frame.types) {
                 case 0x0 => this.handleData((frame as GrpcDataFrame).getOrThrow())
-                case 0x3 => this.handleRSTStream((frame as GrpcRSTStreamFrame).getOrThrow())
-                case 0x4 => this.handleSettings((frame as GrpcSettingsFrame).getOrThrow())
-                case 0x6 => this.handlePing((frame as GrpcPingFrame).getOrThrow())
-                case 0x8 => this.handleWindowUpdate((frame as GrpcWindowUpdateFrame).getOrThrow())
+                case 0x3 =>
+                    spawn { =>
+                            this.handleRSTStream((frame as GrpcRSTStreamFrame).getOrThrow())
+                    }
+                case 0x4 =>
+                    spawn { =>
+                        this.handleSettings((frame as GrpcSettingsFrame).getOrThrow())
+                    }
+                case 0x6 =>
+                    spawn { =>
+                        this.handlePing((frame as GrpcPingFrame).getOrThrow())
+                    }
+                case 0x8 =>
+                    spawn { =>
+                        this.handleWindowUpdate((frame as GrpcWindowUpdateFrame).getOrThrow())
+                    }
                 case 0x7 => ()//GOAWAY
                 case _ =>
                     if (isMHFrame) {
@@ -399,9 +411,6 @@ public class Http2Server <: ServerTransport {
 
     protected func getStream(frame: Frame): (Stream, Bool) {
         synchronized(this.mu) {
-            if (this.activeStreams.isEmpty()) {
-                return (Stream(), false)
-            }
             if (!this.activeStreams.contains(frame.streamID)) {
                 return (Stream(), false)
             }
@@ -467,7 +476,6 @@ public class Http2Server <: ServerTransport {
             s.compareAndSwapState(streamActive, streamReadDone)
             let rm: RecvMsg = RecvMsg(err: EOFError())
             s.write(rm)
-            s.hasUnsavedDataFrame = false
         }
     }
 
@@ -677,8 +685,6 @@ public class Http2Server <: ServerTransport {
         }
         if (streamEnded(frame.flags)) {
             s.state.store(streamReadDone)
-        } else {
-            s.hasUnsavedDataFrame = true
         }
         if (timeoutSet) {
             this.idleTimeout = timeout

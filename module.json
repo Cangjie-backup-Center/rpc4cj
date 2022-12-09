@@ -15,6 +15,7 @@
     "http2/http2_common": "./ci_lib/http2/common.cjo",
     "http2/http2_proto": "./ci_lib/http2/proto.cjo",
     "http2/http2_hpack": "./ci_lib/http2/hpack.cjo",
+    "http2/http2_tcp": "./ci_lib/http2/tcp.cjo",
     "json/json_json": "./ci_lib/json/json.cjo"
   },
   "foreign_requires": {

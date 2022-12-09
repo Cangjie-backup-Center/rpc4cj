@@ -25,27 +25,28 @@ main (){
     let lw: LoopyWriter = LoopyWriter(side: 1, oiws: 10, sendQuota: 3, estdStreams: estdStreams, framer: framer)
 
     let any: CbItem = HeaderFrame(streamID: 2, hf: Array<HeaderField>(),
-                                  endStream: true, cleanup: CleanupStream(),
+                                  endStream: false, cleanup: CleanupStream(),
                                   isClient: false, isServer: false,
                                   initStream: defaultUInt32ToGrpcError,
                                   onOrphaned: defaultErrorToUnit,
                                   onWrite: defaultUnitToUnit, wq: WriteQuota (0))
 
     var err: GrpcError = lw.handle(any)
+    println("err.getError() = ${err.getError()}")
     if (!err.isNull()) {
         println(-1)
         return -1
     }
 
     let any2: CbItem = HeaderFrame(streamID: 3, hf: Array<HeaderField>(),
-                                  endStream: true, cleanup: CleanupStream(),
+                                  endStream: false, cleanup: CleanupStream(),
                                   isClient: false, isServer: false,
                                   initStream: defaultUInt32ToGrpcError,
                                   onOrphaned: defaultErrorToUnit,
                                   onWrite: defaultUnitToUnit, wq: WriteQuota (0))
 
     err = lw.handle(any2)
-    if (err.isNull()) {
+    if (!err.isNull()) {
         println(-2)
         return -2
     }

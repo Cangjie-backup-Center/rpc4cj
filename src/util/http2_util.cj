@@ -103,15 +103,16 @@ public func hasNotPrintable(msg: String): Bool {
 }
 
 public func appendHashMapValue(map: HashMap<String, Array<String>>, name: String, value: String): Unit {
-    let flag: Bool = map.contains(name)
-    if (flag) {
-        let arr: Array<String> = map.get(name) ?? Array<String>()
-        var rst: Array<String> = Array<String>(arr.size + 1, item: "")
-        for (i in 0..arr.size) {
-            rst[i] = arr[i]
+    if (map.contains(name)) {
+        let arr: Array<String> = map[name]
+        if (arr.size == 0) {
+            map.put(name, Array<String>([value]))
+        } else {
+            let rst: Array<String> = Array<String>(arr.size + 1, item: "")
+            arr.copyTo(rst, 0, 0, arr.size)
+            rst[arr.size] = value
+            map.put(name, rst)
         }
-        rst[arr.size] = value
-        map.put(name, rst)
     } else {
         map.put(name, Array<String>([value]))
     }

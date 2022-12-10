@@ -11,6 +11,8 @@ package grpc
 import net.url.*
 import resolver.passthrough.*
 
+from http2 import tcp.*
+
 
 let DEFAULT_CLIENT_MAX_RECEIVE_MESSAGE_SIZE = 1024 * 1024 * 4
 let DEFAULT_CLIENT_MAX_SEND_MESSAGE_SIZE   = Int32.Max
@@ -247,7 +249,7 @@ func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
     }
     con.target = resolved
     con.socket = socket
-    con.h2conn = H2ClientConn.createClientConn(H2Transport(), socket)
+    con.h2conn = H2ClientConn.createClientConn(H2Transport(), SyncSockClient.build(socket))
     for (opt in opts) {
         opt.apply(con.dopts)
     }

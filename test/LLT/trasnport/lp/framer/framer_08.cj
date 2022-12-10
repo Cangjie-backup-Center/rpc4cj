@@ -13,7 +13,7 @@ from http2 import frame.*
 main (){
 
     let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", 0)))
-    let writer: BufWriter = BufWriter(4096, conn, directReadWrite: false)
+    let writer: BufWriter = BufWriter(4096, conn)
     let fr: Framer = Framer(ByteArrayStream(), writer)
 
     var frame: Frame = Frame(0, 9, 0, 0)

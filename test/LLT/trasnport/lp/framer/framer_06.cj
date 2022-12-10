@@ -13,7 +13,7 @@ from http2 import frame.*
 main (){
 
     let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", 0)))
-    let writer: BufWriter = BufWriter(4096, conn, directReadWrite: false)
+    let writer: BufWriter = BufWriter(4096, conn)
     let fr: Framer = Framer(ByteArrayStream(), writer)
     let (arr, err): (Array<UInt8>, GrpcError) = fr.writePing(true, Array<UInt8>([2, 4, 16, 16, 9, 14, 7, 7]))
     if (arr.size <= 0) {

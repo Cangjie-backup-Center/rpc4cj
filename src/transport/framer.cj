@@ -78,6 +78,7 @@ public class Framer {
         var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen, item: 0)
         this.startWrite(buf, FREAM_SETTINGS, FLAG_ACK, 0)
         let err: GrpcError = this.endWrite(buf, 0)
+        this.writer.flush()
         return (buf, err)
     }
 
@@ -90,6 +91,9 @@ public class Framer {
         this.startWrite(buf, FREAM_PING, flags, 0)
         putByteArray(buf, data, frameHeaderLen)
         let err: GrpcError = this.endWrite(buf, 8)
+        if (ack) {
+            this.writer.flush()
+        }
         return (buf, err)
     }
 
@@ -140,6 +144,9 @@ public class Framer {
             putByteArray(buf, src, index + chunk.size)
         }
         let err: GrpcError = this.endWrite(buf, chunk.size + padLength)
+        if (endStream) {
+            this.writer.flush()
+        }
         return (buf, err)
     }
 
@@ -151,6 +158,7 @@ public class Framer {
         this.startWrite(buf, FREAM_RST_STREAM, 0, streamID)
         putUInt32(buf, code, frameHeaderLen)
         let err: GrpcError = this.endWrite(buf, 4)
+        this.writer.flush()
         return (buf, err)
     }
 
@@ -179,6 +187,7 @@ public class Framer {
         index += 4
         putByteArray(buf, debugData, index)
         let err: GrpcError = this.endWrite(buf, 8 + debugData.size)
+        this.writer.flush()
         return (buf, err)
     }
 
@@ -227,6 +236,9 @@ public class Framer {
             index += pad.size
         }
         let err: GrpcError = this.endWrite(buf, index - frameHeaderLen)
+        if (endStream) {
+            this.writer.flush()
+        }
         return (buf, err)
     }
 
@@ -365,7 +377,7 @@ public class Framer {
         let headerPayloads: Array<Byte> = payloads.readToEnd()
         let arrHeaderFields: Array<HeaderField> = hdec.decode(headerPayloads)
 
-        mh.fields = ArrayList<HeaderField>(arrHeaderFields)
+        mh.fields = arrHeaderFields
         let err: GrpcError = mh.checkPseudos()
         if (!err.isNull()) {
             this.errDetail = err

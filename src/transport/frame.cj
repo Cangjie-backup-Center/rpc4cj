@@ -443,7 +443,7 @@ public class UnknownFrame <: Frame {
  */
 public class MetaHeadersFrame <: Frame {
     public var headersFrame: Frame
-    public var fields: ArrayList<HeaderField>
+    public var fields: Array<HeaderField>
 
     /*
      * Truncation refers to whether the maximum header list size limit is reached and whether the field is incomplete.
@@ -452,7 +452,7 @@ public class MetaHeadersFrame <: Frame {
     public var truncated: Bool
 
     public init(headersFrame!: Frame = ERROR_FRAME,
-                fields!: ArrayList<HeaderField> = ArrayList<HeaderField>(),
+                fields!: Array<HeaderField> = Array<HeaderField>(),
                 truncated!: Bool = false){
         super(headersFrame.length, headersFrame.types, headersFrame.flags, headersFrame.streamID)
         this.headersFrame = headersFrame
@@ -498,11 +498,11 @@ public class MetaHeadersFrame <: Frame {
         var num: Int64 = 0
         for (hf in this.fields) {
             if (!isPseudo(hf)) {
-                return Array<HeaderField>(this.fields[0..num])
+                return this.fields[0..num]
             }
             num++
         }
-        return Array<HeaderField>(this.fields)
+        return this.fields
     }
 }
 

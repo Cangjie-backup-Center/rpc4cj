@@ -154,21 +154,18 @@ public class BufWriter {
     protected var conn      : GRPCConnSocket
     protected var err       : GrpcError = NULL_ERR
 
-    public var directReadWrite: Bool = true
-
-    public init(batchSize: Int64, conn: GRPCConnSocket, err!: GrpcError = NULL_ERR, directReadWrite!: Bool = true) {
+    public init(batchSize: Int64, conn: GRPCConnSocket, err!: GrpcError = NULL_ERR) {
         this.buf = Array<UInt8>(batchSize * 2, item: 0)
         this.batchSize = batchSize
         this.conn = conn
         this.err = err
-        this.directReadWrite = directReadWrite
     }
 
     public func write(src: Array<UInt8>): (Int64, GrpcError) {
         if (!this.err.isNull()) {
             return (0, this.err)
         }
-        if (this.directReadWrite || this.batchSize == 0) {
+        if (this.batchSize == 0) {
             try {
                 this.conn.write(src)
             } catch (e: SocketException) {
@@ -176,26 +173,16 @@ public class BufWriter {
             }
             return (src.size, this.err)
         }
-        var data: Array<UInt8> = src
         var num: Int64 = 0
         var err: GrpcError = NULL_ERR
 
-        var bufferNum: Int64 = data.size
+        var bufferNum: Int64 = src.size
         while (bufferNum > 0) {
-            let sum: Int64 = this.buf.size - this.offset
-            var nn: Int64 = sum
-            if (sum > bufferNum) {
+            var nn: Int64 = this.buf.size - this.offset
+            if (nn > bufferNum) {
                 nn = bufferNum
             }
-            for (i in 0..nn) {
-                this.buf[this.offset + i] = data[i]
-            }
-
-            if (nn >= bufferNum) {
-                data = EMPTY_ARRAY_UINT8
-            } else {
-                data = data[nn..bufferNum]
-            }
+            src.copyTo(this.buf, num, this.offset, nn)
 
             bufferNum -= nn
             this.offset += nn
@@ -217,11 +204,10 @@ public class BufWriter {
         }
         try {
             this.conn.write(this.buf[0..this.offset])
+            this.offset = 0
         } catch (e: Exception) {
             this.err = GrpcError(GrpcUnknown, e.toString())
         }
-
-        this.offset = 0
         return this.err
     }
 

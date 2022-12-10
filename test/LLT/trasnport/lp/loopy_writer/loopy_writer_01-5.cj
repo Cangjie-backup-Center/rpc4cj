@@ -32,7 +32,8 @@ main (){
                                   onWrite: defaultUnitToUnit, wq: WriteQuota (0))
 
     let err: GrpcError = lw.handle(any)
-    if (err.isNull()) {
+    println("err.getError() = ${err.getError()}")
+    if (!err.isNull()) {
         println(-1)
         return -1
     }

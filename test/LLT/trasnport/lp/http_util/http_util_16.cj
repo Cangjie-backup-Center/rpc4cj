@@ -17,7 +17,6 @@ main (){
     let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", port)))
 
     let bf: BufWriter = BufWriter(16, conn)
-    bf.directReadWrite = false
     let src: Array<UInt8> = Array<UInt8>([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
     let (num, err0): (Int64, GrpcError) = bf.write(src)
     if (num == 0) {
@@ -43,24 +42,21 @@ main (){
         return -4
     }
 
-    mhf.fields.append(HeaderField(":status", "200"))
-    mhf.fields.append(HeaderField(":method", "post"))
+    mhf.fields = Array<HeaderField>([HeaderField(":status", "200"), HeaderField(":method", "post")])
     var err: GrpcError = mhf.checkPseudos()
     if (err.isNull()) {
         println(-5)
         return -5
     }
 
-    //var fields2: ArrayList<HeaderField> = ArrayList<HeaderField>()
-    mhf.fields.append(HeaderField("abc", "200"))
+    mhf.fields = Array<HeaderField>([HeaderField("abc", "200")])
     err = mhf.checkPseudos()
-    if (err.isNull()) {
+    if (!err.isNull()) {
         println(-6)
         return -6
     }
 
-    mhf.fields.append(HeaderField(":status", "200"))
-    mhf.fields.append(HeaderField(":status", "404"))
+    mhf.fields = Array<HeaderField>([HeaderField(":status", "200"), HeaderField(":status", "404")])
     err = mhf.checkPseudos()
     if (err.isNull()) {
         println(-7)

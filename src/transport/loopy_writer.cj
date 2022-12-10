@@ -580,7 +580,7 @@ public class LoopyWriter {
             dataItem.d = dataItem.d[dSize..dataItem.d.size]
         }
 
-        if (dataItem.h.size == 0 && dataItem.d.size == 0) {
+        if (dataItem.h.size == 0 && dataItem.d.size == 0 && !str.itl.isEmpty()) {
             str.itl.dequeue()
         }
         return this.processDataEnd(str)

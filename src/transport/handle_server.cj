@@ -141,10 +141,11 @@ public class ServerHandlerTransport <: ServerTransport {
                     err = GrpcError(GrpcUnknown, e.message)
                 }
                 if (n > 0) {
-                    let bas: ByteArrayStream = ByteArrayStream()
-                    bas.write(buf[0..n])
-                    s.buf.put(RecvMsg(buffer: bas))
+                    s.write(buf[0..n])
                     buf = buf[n..buf.size]
+                } else if (n == 0) {
+                    s.buf.put(RecvMsg(err: EOFError()))
+                    return
                 }
                 if (!err.isNull()) {
                     s.buf.put(RecvMsg(err: mapRecvMsgError(err)))

@@ -206,6 +206,8 @@ public open class Stream <: InputStream {
 
     protected var buf          : RecvBuffer = RecvBuffer()
     protected var trReader     : InputStream = ByteArrayStream()
+    protected var dataReader   : BlockByteQueue = BlockByteQueue(4096)
+
     protected var fc           : InFlow = NULL_INFLOW
     protected var wq           : WriteQuota = NULL_WRITEQUOTA
 
@@ -293,21 +295,11 @@ public open class Stream <: InputStream {
      * @since 0.32.5
      */
     public func read(data: Array<Byte>): Int64 {
-        if (this.trReader.length == 0) {
-            for (rm in this.buf.backlog) {
-                let arr: Array<Byte> = rm.buffer.readToEnd()
-                (this.trReader as ByteArrayStream).getOrThrow().write(arr)
-            }
-        }
-        return this.trReader.read(data)
+        return this.dataReader.get(data)
     }
 
-    public prop let length: Int64 {
-        get(){ return -1 }
-    }
-
-    protected func compareAndSwapState(oldState: UInt32, newState: UInt32): Bool {
-        return this.state.compareAndSwap(oldState, newState)
+    public func write(data: Array<Byte>): Unit {
+        this.dataReader.appendAll(data)
     }
 
     /**
@@ -320,6 +312,14 @@ public open class Stream <: InputStream {
      */
     public func write(rMsg: RecvMsg): Unit {
         this.buf.put(rMsg)
+    }
+
+    public prop let length: Int64 {
+        get(){ return -1 }
+    }
+
+    protected func compareAndSwapState(oldState: UInt32, newState: UInt32): Bool {
+        return this.state.compareAndSwap(oldState, newState)
     }
 
     /**

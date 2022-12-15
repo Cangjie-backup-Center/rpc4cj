@@ -10,6 +10,7 @@ main() {
     var recv = RecvMsg()
     var arr = Array<Byte>(10, item:0)
     stream.isNull()
+    stream.write(Array<Byte>([98, 99, 100, 98, 99, 100, 98, 99, 100, 98, 99, 100]))
     stream.read(arr)
     stream.write(recv)
     if (stream.length != -1) {

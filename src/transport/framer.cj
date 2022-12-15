@@ -245,13 +245,11 @@ public class Framer {
     //Generate at least one frame or read all the time
     func readAllToFrame(len: Int64): Unit {
         let buf: Array<UInt8> = Array<UInt8>(1024, item: 0)
-        var sum: Int64 = 0
         while(true) {
             let (num, err): (Int64, GrpcError) = this.writer.read(buf)
             if(num <= 0 || !err.isNull()) { break }
             this.readSocket.write(buf[0..num])
-            sum += num
-            if (sum >= len) { break }
+            if (this.readSocket.length >= len) { break }
         }
     }
 

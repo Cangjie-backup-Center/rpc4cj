@@ -47,27 +47,27 @@ main() {
 	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
 	port = ss.port
 
-	spawn{ =>
-        println("ss=${ss.address}")//127.0.0.1:50051/hello
-        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+    println("ss=${ss.address}")//127.0.0.1:50051/hello
+    let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
-        let server: Server = Server()
+    let server: Server = Server()
 
-        var bas: ByteArrayStream = ByteArrayStream()
-        let str: String = "测试--serveHTTP--20221022！"
-        bas.write(str.toUtf8Array())
+    var bas: ByteArrayStream = ByteArrayStream()
+    let str: String = "测试--serveHTTP--20221022！"
+    bas.write(str.toUtf8Array())
 
-        //let r: Request = Request(RequestMethod.POST, "http://192.168.122.128:${port}", bas)
-        let r: Request = Request(RequestMethod.POST, "http://127.0.0.1:${port}", bas)
-        r.proto = "HTTP/2.0"
-        r.protoMajor = 2
-        r.protoMinor = 0
+    //let r: Request = Request(RequestMethod.POST, "http://192.168.122.128:${port}", bas)
+    let r: Request = Request(RequestMethod.POST, "http://127.0.0.1:${port}", bas)
+    r.proto = "HTTP/2.0"
+    r.protoMajor = 2
+    r.protoMinor = 0
 
-        r.header.add("Content-Type", "application/grpc")
+    r.header.add("Content-Type", "application/grpc")
 
-        let rsp: ResponseWriteStream = aa()
-        server.serveHTTP(rsp, r)
-        registerGreeterServer(server, ServerTest())
+    let rsp: ResponseWriteStream = aa()
+    server.serveHTTP(rsp, r)
+    registerGreeterServer(server, ServerTest())
+    spawn{ =>
         server.serve(lis)
 	}
 
@@ -76,8 +76,11 @@ main() {
 	var req = HelloRequest()
     var resp = HelloReply()
     req.name = "World"
+    println("到这儿了-----0")
     var con = dial("127.0.0.1:${port}")//linux
+    println("到这儿了-----1")
     con.invoke("/helloworld.Greeter/SayHello", req, resp)
+    println("到这儿了-----2")
     println("result: ${resp}")
     println("result: {\"message\": \"Hello World\"}")
 
@@ -85,6 +88,10 @@ main() {
         println(-1)
         return -1
     }
+    println("到这儿了-----3")
+    //server.stop()
+    //ss.close()
+    println("到这儿了-----4")
 	return 0
 }
 

@@ -464,12 +464,9 @@ public class Http2Server <: ServerTransport {
             }
             if (frame.length > 0) {
                 let arr: Array<UInt8> = frame.payload
-                var buf: ByteArrayStream = ByteArrayStream()
                 if (arr.size > 0) {
-                    buf.write(arr)
+                    s.write(arr)
                 }
-                let rm: RecvMsg = RecvMsg(buffer: buf)
-                s.write(rm)
             }
         }
         if (streamEnded(frame.flags)) {

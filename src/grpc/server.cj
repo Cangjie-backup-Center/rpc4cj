@@ -508,21 +508,21 @@ public class Server {
 
 
     func sendResponse(t: ServerTransport, stream: Stream, msg: MessageLite): GrpcError {
-        var (data, err): (ArrayList<Byte>, GrpcError) = encodeGrpc(this.getCodec(stream.getContentSubtype()), msg)
+        var (data, err): (Array<Byte>, GrpcError) = encodeGrpc(this.getCodec(stream.getContentSubtype()), msg)
         if (!err.isNull()) {
             return err
         }
 
-        let compData: ArrayList<Byte> = EMPTY_ALBYTE
+        let compData: Array<Byte> = EMPTY_ARRAY
 
-        let (hdr, payload): (ArrayList<Byte>, ArrayList<Byte>) = msgHeader(data, compData)
+        let (hdr, payload): (Array<Byte>, Array<Byte>) = msgHeader(data, compData)
         if (payload.size > this.opts.maxSendMessageSize) {
             return GrpcError(ResourceExhausted, "grpc: trying to send message larger than max (${payload.size} vs. ${this.opts.maxSendMessageSize})")
         }
-        err = t.write(stream, Array<UInt8>(hdr), Array<UInt8>(payload))
+        err = t.write(stream, hdr, payload)
         if (!err.isNull()) {
             for (sh in this.opts.statsHandlers) {
-                sh.handleRPC(OutPayload.getOutPayload(false, msg, Array<UInt8>(data), Array<UInt8>(payload), Time.now()))
+                sh.handleRPC(OutPayload.getOutPayload(false, msg, data, payload, Time.now()))
             }
         }
         return err
@@ -534,16 +534,16 @@ public class Server {
     }
 
     func incrCallsStarted(): Unit {
-        this.czData.callsStarted.fetchAdd(1)
-        this.czData.lastCallStartedTime.store(unixNano())
+        this.czData.callsStarted += 1
+        this.czData.lastCallStartedTime = unixNano()
     }
 
     func incrCallsSucceeded(): Unit {
-        this.czData.callsSucceeded.fetchAdd(1)
+        this.czData.callsSucceeded += 1
     }
 
     func incrCallsFailed(): Unit {
-        this.czData.callsFailed.fetchAdd(1)
+        this.czData.callsFailed += 1
     }
 
     //Set the http/2 transport (use the gRPC http2 server transport in transport/http2_server.go).

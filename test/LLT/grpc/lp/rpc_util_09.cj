@@ -31,13 +31,12 @@ main (){
     }
     println("data2.size = ${data2.size}")
 
-    var buf: ArrayList<Byte> = ArrayList<Byte>(data2.size + 5)
-    buf.append(1)
-    putUInt32(buf, UInt32(data2.size))
-    buf.appendAll(data2)
+    var buf: Array<Byte> = Array<Byte>(data2.size + 5, item: 0)
+    buf[0] = 1
+    putUInt32(buf, UInt32(data2.size), 1)
 
     let bas3: ByteArrayStream = ByteArrayStream()
-    bas3.write(Array<Byte>(buf))
+    bas3.write(buf)
     let parser3: Parser = Parser(r: bas3)
     let (arr3, err3): (Array<UInt8>, GrpcError) = recvAndDecompress(parser3, Stream(recvCompress: "abc"), data2.size + 10, PayloadInfo())
     if (err3.isNull()) {

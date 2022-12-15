@@ -1,7 +1,7 @@
 
 package grpc
 
-let EMPTY_ALBYTE: ArrayList<Byte> = ArrayList<Byte>()
+let EMPTY_ARRAY: Array<Byte> = Array<Byte>()
 
 let maxInt: Int64 = Int64.Max
 
@@ -12,16 +12,16 @@ let maxInt: Int64 = Int64.Max
 let Identity: String = "identity"
 
 public class ChannelzDataInside {
-    protected var callsStarted: AtomicInt64 = AtomicInt64(0)
-    protected var callsFailed: AtomicInt64 = AtomicInt64(0)
-    protected var callsSucceeded: AtomicInt64 = AtomicInt64(0)
+    protected var callsStarted: Int64 = 0
+    protected var callsFailed: Int64 = 0
+    protected var callsSucceeded: Int64 = 0
 
     /*
      * Stores the timestamp when the last call started.
      * It is of int64 type instead of time time,
      * because atomic updating of time time variables is more expensive than int64 variables.
      */
-    protected var lastCallStartedTime: AtomicInt64 = AtomicInt64(0)
+    protected var lastCallStartedTime: Int64 = 0
 }
 
 //The parser reads the complete gRPC message from the underlying reader.
@@ -85,17 +85,17 @@ public class Parser {
 }
 
 //Use the passed compressor or use the passed prepareMsg to return the hdr, payload, and data。
-public func prepareMsg(m: MessageLite, codec: BaseCodec): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>, GrpcError) {
+public func prepareMsg(m: MessageLite, codec: BaseCodec): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError) {
 
     //The input interface is not a prepared msg. Marshaling and compressing data at this time.
-    let (data, err): (ArrayList<Byte>, GrpcError) = encodeGrpc(codec, m)
+    let (data, err): (Array<Byte>, GrpcError) = encodeGrpc(codec, m)
     if (!err.isNull()) {
-        return (EMPTY_ALBYTE, EMPTY_ALBYTE, EMPTY_ALBYTE, err)
+        return (EMPTY_ARRAY, EMPTY_ARRAY, EMPTY_ARRAY, err)
     }
 
-    let compData: ArrayList<Byte> = EMPTY_ALBYTE
+    let compData: Array<Byte> = EMPTY_ARRAY
 
-    let (hdr, payload): (ArrayList<Byte>, ArrayList<Byte>) = msgHeader(data, compData)
+    let (hdr, payload): (Array<Byte>, Array<Byte>) = msgHeader(data, compData)
     return (hdr, payload, data, NULL_ERR)
 }
 
@@ -104,19 +104,19 @@ public func prepareMsg(m: MessageLite, codec: BaseCodec): (ArrayList<Byte>, Arra
  * If the message is too large to be transmitted by grpc, an error is returned.
  * If msg is nil, an empty message is generated.
  */
-public func encodeGrpc(c: BaseCodec, msg: MessageLite): (ArrayList<Byte>, GrpcError) {
-    var data: ArrayList<Byte> = ArrayList<Byte>()
+public func encodeGrpc(c: BaseCodec, msg: MessageLite): (Array<Byte>, GrpcError) {
+    var data: Array<Byte> = Array<Byte>()
     var err: GrpcError = NULL_ERR
     try {
-        data = c.marshal((msg as MessageLite).getOrThrow())
+        data = Array<Byte>(c.marshal((msg as MessageLite).getOrThrow()))
     } catch (e: Exception) {
         err = GrpcError(GrpcUnknown, e.message)
     }
     if (!err.isNull()) {
-        return (EMPTY_ALBYTE, GrpcError(insideInternal, "grpc: error while marshaling: ${err.msg}"))
+        return (EMPTY_ARRAY, GrpcError(insideInternal, "grpc: error while marshaling: ${err.msg}"))
     }
     if (UInt64(data.size) > UInt64(UInt32.Max)) {
-        return (EMPTY_ALBYTE, GrpcError(ResourceExhausted, "grpc: message too large (${data.size} bytes)"))
+        return (EMPTY_ARRAY, GrpcError(ResourceExhausted, "grpc: message too large (${data.size} bytes)"))
     }
     return (data, NULL_ERR)
 }
@@ -156,16 +156,16 @@ public func compress(inbuf: ArrayList<Byte>): (ArrayList<Byte>, GrpcError) {
  * 5 bytes of the header. The first byte indicates whether to compress, 0-uncompressed, 1-compressed.
  * 2-5 bytes represent the length of transmitted data.
  */
-public func msgHeader(buf: ArrayList<Byte>, compData: ArrayList<Byte>): (ArrayList<Byte>, ArrayList<Byte>) {
-    var data: ArrayList<Byte> = buf
-    var hdr: ArrayList<Byte> = ArrayList<Byte>(Int64(HEADER_LEN))
+public func msgHeader(buf: Array<Byte>, compData: Array<Byte>): (Array<Byte>, Array<Byte>) {
+    var data: Array<Byte> = buf
+    let hdr: Array<Byte> = Array<Byte>(Int64(HEADER_LEN), item: 0)
     if (compData.size != 0) {
-        hdr.append(COMPRESSION_MADE)
+        hdr[0] = COMPRESSION_MADE
         data = compData
     } else {
-        hdr.append(COMPRESSION_NONE)
+        hdr[0] = COMPRESSION_NONE
     }
-    putUInt32(hdr, UInt32(data.size))
+    putUInt32(hdr, UInt32(data.size), 1)
     return (hdr, data)
 }
 

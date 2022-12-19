@@ -617,3 +617,73 @@ public class LoopyWriter {
         return (true, NULL_ERR)
     }
 }
+
+let digits: String = "0123456789abcdefghijklmnopqrstuvwxyz"
+let RUNESELF: UInt32  = 0x80
+let NSMALLS: Int64 = 100
+let SMALLS_STR: String = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899"
+let SMALLS_STRING: Array<Char> = SMALLS_STR.toCharArray()
+let a: Array<UInt8> = Array<UInt8>(64 + 1, item: 0) // +1 for sign of 64bit value in base 2
+
+
+func itoa(num: Int64): String {
+    return formatInt(num, 10)
+}
+
+// FormatInt returns the string representation of i in the given base,
+// for 2 <= base <= 36. The result uses the lower-case letters 'a' to 'z'
+// for digit values >= 10.
+func formatInt(num: Int64, base: Int64): String {
+    if (0 <= num && num < NSMALLS && base == 10) {
+        return small(num)
+    }
+    return formatBits(UInt64(num), base, num < 0, false)
+}
+
+// small returns the string for an i with 0 <= i < nSmalls.
+func small(num: Int64): String {
+    if (num < 10) {
+        return digits.substring(num, 1)
+    }
+    return SMALLS_STR.substring(num * 2, 2)
+}
+
+func formatBits(num: UInt64, base: Int64, neg: Bool, append_: Bool): String {
+    if (base < 2 || base > digits.size) {
+        throw Exception("strconv: illegal AppendInt/FormatInt base")
+    }
+    // 2 <= base && base <= digits.size()
+    var i: Int64 = a.size
+    var u: UInt64 = num
+    if (neg) {
+        u = -u
+    }
+    if (base == 10) {
+        var us: UInt64 = u
+        while (us >= 100) {
+            let isu: Int64 = Int64(us % 100 * 2)
+            us /= 100
+            i -= 2
+            a[i + 1] = UInt8(UInt32(SMALLS_STRING[isu + 1]))
+            a[i] = UInt8(UInt32(SMALLS_STRING[isu]))
+        }
+
+        // us < 100
+        let ius: Int64 = Int64(us * 2)
+        i--
+        a[i] = UInt8(UInt32(SMALLS_STRING[ius + 1]))
+        if (us >= 10) {
+            i--
+            a[i] = UInt8(UInt32(SMALLS_STRING[ius]))
+        }
+    }
+    // add sign, if any
+    if (neg) {
+        i--
+        a[i] = UInt8(UInt32('-'))
+    }
+    if (append_) {
+        return ""
+    }
+    return String.fromUtf8(a[i .. a.size])
+}

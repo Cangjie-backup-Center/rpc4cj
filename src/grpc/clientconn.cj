@@ -120,9 +120,9 @@ public class ClientConn {
         let (ip, port) = handleTarget(addr)
         let socket: Socket = Socket(TCP, ip, port)
         socket.connect()
-        var addr = AddrConn(ClientConn(addr,socket))
-        addr.updateConnectivityState(ConState.CONNECTING)
-        this.conns.append(addr)
+        var newaddr = AddrConn(ClientConn(addr,socket))
+        newaddr.updateConnectivityState(ConState.CONNECTING)
+        this.conns.append(newaddr)
     }
 
     /**
@@ -357,12 +357,12 @@ public func parseTarget(target: String): (resolver.Target, GrpcError) {
         endpoint = u.Opaque
     }
     endpoint = trimPrefix(endpoint, "/")
-    var target = resolver.Target()
-    target.scheme = u.Scheme
-    target.authority = u.Host
-    target.endpoint = endpoint
-    target.url = u
-    return (target, NULL_ERR)
+    var newtarget = resolver.Target()
+    newtarget.scheme = u.Scheme
+    newtarget.authority = u.Host
+    newtarget.endpoint = endpoint
+    newtarget.url = u
+    return (newtarget, NULL_ERR)
 }
 
 /**

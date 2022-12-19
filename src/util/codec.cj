@@ -8,9 +8,6 @@
  */
 package util
 
-from std import collection.*
-from protobuf import protobuf.*
-
 /**
  * The class is BaseCodec
  * @author chenshushen

@@ -9,7 +9,6 @@
 package util
 
 from protobuf import protobuf.*
-from std import collection.*
 
 /*
  * The class is Proto

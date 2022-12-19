@@ -5,8 +5,9 @@ build/
 ci_lib/
 ci_test/
 bin/
-http2/
 json/
+cryptocj/
+http2/
 okio/
 module-resolve.json
 .idea

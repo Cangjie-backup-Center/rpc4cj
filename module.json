@@ -1,27 +1,21 @@
 {
-  "cjc_version": "0.34.3",
+  "cjc_version": "0.35.6",
   "organization": "cangjie",
   "name": "grpc",
   "description": "nothing here",
   "version": "0.0.4",
   "requires": {
+    "http2": {
+      "organization": "cangjie",
+      "version": "0.0.4",
+      "path": "./http2"
+    }
   },
   "package_requires": {
-    "protobuf/protobuf-cj": "./protobuf/protobuf.cjo",
-    "okio/okio_okio": "./ci_lib/okio/okio.cjo",
-    "okio/okio_nio": "./ci_lib/okio/nio.cjo",
-    "http2/http2_http": "./ci_lib/http2/http.cjo",
-    "http2/http2_buffer": "./ci_lib/http2/buffer.cjo",
-    "http2/http2_common": "./ci_lib/http2/common.cjo",
-    "http2/http2_proto": "./ci_lib/http2/proto.cjo",
-    "http2/http2_hpack": "./ci_lib/http2/hpack.cjo",
-    "http2/http2_tcp": "./ci_lib/http2/tcp.cjo",
-    "json/json_json": "./ci_lib/json/json.cjo"
-  },
-  "foreign_requires": {
-    "dns": {
-      "path": "./lib/",
-      "export": []
+    "path_option": "./protobuf",
+    "package_option": {
+      "protobuf-cj": "./protobuf/protobuf.cjo",
+      "json_json": "./protobuf/json/json.cjo"
     }
   },
   "output_type": "dynamic",

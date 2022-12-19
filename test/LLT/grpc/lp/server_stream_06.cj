@@ -3,12 +3,6 @@
 // EXEC: ./main
 
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
-from std import collection.*
-from protobuf import protobuf.*
 
 main (){
     let st: ServerTransport = ServerHandlerTransport()

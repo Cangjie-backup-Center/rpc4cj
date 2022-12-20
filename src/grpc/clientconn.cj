@@ -42,6 +42,9 @@ public class ClientConn {
     var dopts=             defaultDialOptions()
     var parsedTarget: resolver.Target = resolver.Target()
     protected var h2conn: Option<H2ClientConn> = Option<H2ClientConn>.None
+    protected var unary: Option<UnaryInvoker> = Option<UnaryInvoker>.None
+    protected var Streamunary: Option<StreamClientInterceptor> = Option<StreamClientInterceptor>.None
+    protected var compressor: String = ""
 
 
     init() {
@@ -74,6 +77,10 @@ public class ClientConn {
         }
         if (method.isEmpty()) { 
             throw Exception("call method is method")
+        }
+        match (dopts.unaryInt) {
+            case Some(v) => v.orderUnaryClientInterceptor(method, input, output)
+            case None => ()
         }
         var cs = ClientStream(this, method, StreamDesc(false,false))
         var result: ArrayList<UInt8> = cs.sendMsg(input)
@@ -195,6 +202,30 @@ public class ClientConn {
             }
         }
         return resolver.get(scheme)
+    }
+
+    /**
+     * The Function is newStreamClient
+     *
+     * @return Type of ClientStream
+     */
+    public func newStreamClient(): ClientStream {
+        match (this.socket) {
+            case None => throw Exception("socket is not connected")
+            case Some(v) => ()
+        }
+        if (this.csMgr.getState() == ConState.SHUTDOWN) {
+            throw Exception("connect is isClosed")
+        }
+        return ClientStream(this, "", StreamDesc(false,false))        
+    }
+
+    /**
+     * The Function is useCompressor
+     * enable gzip Compressor
+     */
+    public func useCompressor(): Unit {
+        this.compressor = "zlib"
     }
 }
 

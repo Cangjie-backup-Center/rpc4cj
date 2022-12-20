@@ -8,6 +8,8 @@
  */
 package transport
 
+from http2 import utils.*
+
 var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour
 var CACHE = ArrayList<UInt8>()
 var REQ_CACHE = Array<UInt8>()
@@ -42,6 +44,9 @@ public class Http2Client {
         }
         REQ_CACHE = ss.clone().readToEnd()
         let req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
+        if (hdr[0] == 1) {
+            req.header.set("grpc-encoding","gzip")
+        }
         req.header.set("content-type","application/grpc")
         req.header.set("te","trailers")
         req.body = ss
@@ -93,6 +98,47 @@ public class Http2Client {
         }
         return ArrayList<UInt8>()
     }
+
+    /*
+     * The Function is handleResponse
+     *
+     * @param resp of H2Response
+     *
+     * @return Type of ArrayList<UInt8>
+     */
+    public func handleStreamResponse(resp: H2Response): ArrayList<Array<UInt8>> {
+        if (resp.status != "200 Ok") {
+            throw Exception("receive errer")
+        }
+        for ((k,v) in resp.header){
+            if (k.trim() == "grpc-status" || k.trim() =="Grpc-Status") {
+                handleError(v[0].trim())
+            }
+        }
+        var res: ArrayList<Array<UInt8>> = ArrayList<Array<UInt8>>()
+        for (dataframe in resp.datas) {
+            var byteArray = ByteArrayStream()
+            for (v in  dataframe.data) {
+                byteArray.write(ByteBufferToArray(v))
+            }
+            var data = byteArray.readToEnd()
+            if(data.size < 5) {
+                continue
+            }
+            var size = UInt32(data[1]) << 24
+            size += UInt32(data[2]) << 16
+            size += UInt32(data[3]) << 8
+            size += UInt32(data[4])
+            if (Int64(size) + 5 > data.size) {
+                throw Exception("data size error, data size should be ${size} but receive ${data.size}")
+            }
+            if (Int64(size) == 0) {
+                continue
+            }
+            res.append(data[5..5+Int64(size)])
+        }
+        return res
+    }
     
     /*
      * The function is handle received error
@@ -100,7 +146,7 @@ public class Http2Client {
      * @param errCode of String
      *
      */
-    func handleError(errCode: String): Unit {
+    public func handleError(errCode: String): Unit {
         var num: Int64 = 0
         for (u in errCode.utf8View) {
             if (u < b'0' || u > b'9') {

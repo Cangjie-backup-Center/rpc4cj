@@ -1,0 +1,90 @@
+// DEPENDENCE: ./helloworld.pb.cj
+// EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: ./main
+
+from std import socket.*
+from grpc import grpc.*
+from grpc import transport.*
+from grpc import exceptions.*
+from grpc import util.*
+from std import collection.*
+from protobuf import protobuf.*
+
+let strServer: String = "test"
+class ServerTest <: GreeterServer {
+	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+		let hy: HelloReply = HelloReply()
+		hy.message = strServer
+		return (hy, GrpcError())
+	}
+	public func mustEmbedUnimplementedGreeterServer() {}
+}
+
+var port: UInt16 = 50052
+main() {
+
+	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	port = ss.port
+
+	spawn{ =>
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+        let server: Server = Server()
+        registerGreeterServer(server, ServerTest())
+        server.serve(lis)
+	}
+
+	sleep(1 * 1000 * 1000 * 1000)
+
+	var req = HelloRequest()
+    var resp = HelloReply()
+    req.name = "World"
+
+    var opts = ArrayList<DialOption>()
+    opts.append(withStreamInterceptor(unary()))
+
+    var con = dial("127.0.0.1:${port}",opts)//linux
+
+    var stream = con.newStreamClient()
+    stream.doStreamRequest("/helloworld.Greeter/SayHello")
+    for (i in 0..3) {
+        req.name = "World${i}"
+        stream.sendStreamMsg(req)
+    }
+    var readstream = stream.closeAndRecv()
+    while (readstream.recv(resp)) {
+        println(resp)
+    }
+    return 0
+}
+
+class unary <: StreamClientInterceptor {
+    public func orderStreamClientInterceptor(method: String): Unit {
+        if (method == "/helloworld.Greeter/SayHello") {
+            println(method)
+            println("method ok")
+        } else {
+            throw Exception("error method")
+        }
+    }
+
+    public func orderStreamClientInterceptorReq(req: MessageLite): Unit {
+        var r = (req as HelloRequest).getOrThrow()
+        if (r.name.size > 1) {
+            println(r.name)
+            println("request ok")
+        }
+        else {
+            throw Exception("error request")
+        }  
+    }
+
+    public func orderStreamClientInterceptorResp(resp: MessageLite): Unit {
+        var r = (resp as HelloReply).getOrThrow()
+        if (r.message == "test") {
+            println("response ok")
+        }
+        else {
+            throw Exception("error response")
+        }  
+    }
+}

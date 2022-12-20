@@ -60,6 +60,9 @@ public class ClientStream <: GrpcStream {
     func prepareMsg(m: MessageLite, codec: BaseCodec): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>) {
         var data: ArrayList<Byte> = encode(codec, m)
         var (hdr, payload) = msgHeader(data)
+        if(!this.cc.compressor.isEmpty()) {
+            hdr[0] = COMPRESSION_MADE
+        }
         return (hdr, payload, data)
     }
 
@@ -72,6 +75,118 @@ public class ClientStream <: GrpcStream {
      * @return Type of Unit
      */
     public func recvMsg(output: MessageLite, data: ArrayList<UInt8>): Unit {
+        BaseCodec().unmarshal(data, output)
+    }
+
+    /**
+     * The Function is doStreamRequest,do stream request
+     *
+     * @param method of String
+     *
+     * @return Type of Unit
+     */
+    public func doStreamRequest(method: String): Unit {
+        if (method.isEmpty()) { 
+            throw Exception("call method is empty")
+        }
+        match (cc.dopts.streamInt) {
+            case Some(v) => v.orderStreamClientInterceptor(method)
+            case None => ()
+        }
+        var target = this.cc.getTarget() + method
+        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
+        req.header.set("content-type","application/grpc")
+        req.header.set("te","trailers")
+        var data = Array<UInt8>([0])
+        var body = ByteArrayStream()
+        body.write(data)
+        req.body = body
+        this.cc.h2conn.getOrThrow().doStreamRequest(req)
+    }
+
+    /**
+     * The Function is doStreamRequest,do stream request
+     *
+     * @param method of String
+     *
+     * @return Type of Unit
+     */
+    public func sendStreamMsg(message: MessageLite): Unit {
+        match (cc.dopts.streamInt) {
+            case Some(v) => v.orderStreamClientInterceptorReq(message)
+            case None => ()
+        }
+        let (hdr, payload, body) = prepareMsg(message, codec)
+        let data: ByteArrayStream = handleStreamData(hdr, body)
+        try {
+            this.cc.h2conn.getOrThrow().sendStreamMsg(data.readToEnd())
+        } catch (e: Exception) {
+            throw Exception("data send failed")
+        }
+    }
+ 
+
+    /*
+     * The Function is handleStreamData,do stream request
+     *
+     * @param hdr of ArrayList<Byte>
+     * @param data of ArrayList<Byte>
+     *
+     * @return Type of ByteArrayStream
+     */
+    func handleStreamData(hdr: ArrayList<Byte>, data: ArrayList<Byte>): ByteArrayStream {
+        let streamHdr: Array<UInt8> = Array<UInt8>(hdr)
+        let streamData: Array<UInt8> = Array<UInt8>(data)
+        var ss: ByteArrayStream = ByteArrayStream()
+        ss.write(streamHdr)
+        ss.write(streamData)
+        return ss
+    }
+
+    /**
+     * The Function is closeAndRecv,do stream request
+     *
+     * @param method of String
+     *
+     * @return Type of Unit
+     */
+    public func closeAndRecv(): ReadStream {
+        try {
+            let res = this.cc.h2conn.getOrThrow().closeAndRecv()
+            return ReadStream(Http2Client().handleStreamResponse(res),this.cc.dopts.streamInt)
+        } catch (e: Exception) {
+            throw Exception("stream close failed")
+        }
+    }
+}
+
+public class ReadStream {
+    private var bytebuffer: ArrayList<Array<UInt8>>
+    private var index: Int64
+    private var size: Int64
+    private var streamInt:  Option<StreamClientInterceptor> = Option<StreamClientInterceptor>.None
+
+    protected init(bytebuffer: ArrayList<Array<UInt8>>, streamInt: Option<StreamClientInterceptor>) {
+        this.bytebuffer = bytebuffer
+        this.index = 0
+        this.size = bytebuffer.size
+        this.streamInt = streamInt
+    }
+
+    public func recv(output: MessageLite): Bool {
+        if (index + 1  > size) {
+            return false
+        }
+        recvStreamMsg(output,ArrayList(bytebuffer[index]))
+        match (this.streamInt) {
+            case Some(v) => v.orderStreamClientInterceptorResp(output)
+            case None => ()
+        }
+        index ++
+        return true
+    }
+
+    private func recvStreamMsg(output: MessageLite, data: ArrayList<UInt8>): Unit {
         BaseCodec().unmarshal(data, output)
     }
 }

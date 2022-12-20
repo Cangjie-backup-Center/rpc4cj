@@ -51,6 +51,8 @@ public class DialOptions{
     var defaultServiceConfigRawJSON: String = ""
     var healthCheckFunc = HealthChecker
     var resolvers = ArrayList<resolver.Builder>()
+    var unaryInt:  Option<UnaryInvoker> = Option<UnaryInvoker>.None
+	var streamInt:  Option<StreamClientInterceptor> = Option<StreamClientInterceptor>.None
 
 }
 
@@ -363,6 +365,32 @@ public func withDefaultServiceConfig(s: String): DialOption {
 public func withResolvers(rs: resolver.Builder): DialOption {
     return newFuncDialOption({dos: DialOptions =>
         dos.resolvers.append(rs)
+    })
+}
+
+/**
+ * The Function is withResolvers
+ *
+ * @param rs of Builder
+ *
+ * @return Type of DialOption
+ */
+public func WithUnaryInterceptor(unary: UnaryInvoker): DialOption {
+    return newFuncDialOption({dos: DialOptions =>
+        dos.unaryInt = unary
+    })
+}
+
+/**
+ * The Function is withResolvers
+ *
+ * @param rs of Builder
+ *
+ * @return Type of DialOption
+ */
+public func withStreamInterceptor(unary: StreamClientInterceptor): DialOption {
+    return newFuncDialOption({dos: DialOptions =>
+        dos.streamInt = unary
     })
 }
 

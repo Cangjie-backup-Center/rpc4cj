@@ -284,12 +284,12 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-11-17 15:05:31</td>
+            <td class="headerValue">2022-12-22 15:01:38</td>
             <td></td>
             <td class="headerName">Lines:</td>
-            <td class="headerTableEntry">366</td>
-            <td class="headerTableEntry">390</td>
-            <td class="headerTableEntry" style="background-color:LightGreen">93.8 %</td>
+            <td class="headerTableEntry">370</td>
+            <td class="headerTableEntry">431</td>
+            <td class="headerTableEntry" style="background-color:Yellow">85.8 %</td>
           </tr>
           <tr>
             <td class="headerName">Legend:</td>
@@ -1061,14 +1061,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>124</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                    this.cbuf.isClosed = true</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                    this.cbuf.isClosed = true</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>125</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                    return errd</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                    return errd</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>126</pre></td>
@@ -1530,13 +1530,13 @@ pre
 <td align="right" class="lineno"><pre>202</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        } else if (any is DataFrame) {</pre></td>
+<td align="left" class="src coveredLine"><pre>        } else if (any is DataFrameCbItem) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>203</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            return this.preprocessData((any as DataFrame).getOrThrow())</pre></td>
+<td align="left" class="src coveredLine"><pre>            return this.preprocessData((any as DataFrameCbItem).getOrThrow())</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>204</pre></td>
@@ -1949,8 +1949,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>272</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                return err</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                return err</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>273</pre></td>
@@ -2123,8 +2123,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>301</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            return err</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            return err</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>302</pre></td>
@@ -2411,8 +2411,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>349</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>                return errRST</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>                return errRST</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>350</pre></td>
@@ -2429,8 +2429,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>352</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        return NULL_ERR</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        return NULL_ERR</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>353</pre></td>
@@ -2586,7 +2586,7 @@ pre
 <td align="right" class="lineno"><pre>378</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    func preprocessData(df: DataFrame): GrpcError {</pre></td>
+<td align="left" class="src coveredLine"><pre>    func preprocessData(df: DataFrameCbItem): GrpcError {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>379</pre></td>
@@ -2976,7 +2976,7 @@ pre
 <td align="right" class="lineno"><pre>443</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    func applySettings(ss: HashMap&lt;Int64, Int32&gt;): GrpcError {</pre></td>
+<td align="left" class="src coveredLine"><pre>    func applySettings(ss: HashMap&lt;Int64, UInt32&gt;): GrpcError {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>444</pre></td>
@@ -2988,7 +2988,7 @@ pre
 <td align="right" class="lineno"><pre>445</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            if (k == Int64(settingInitialWindowSize)) {</pre></td>
+<td align="left" class="src coveredLine"><pre>            if (k == SettingInitialWindowSize) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>446</pre></td>
@@ -3000,7 +3000,7 @@ pre
 <td align="right" class="lineno"><pre>447</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                this.oiws = UInt32(v)</pre></td>
+<td align="left" class="src coveredLine"><pre>                this.oiws = v</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>448</pre></td>
@@ -3156,13 +3156,13 @@ pre
 <td align="right" class="lineno"><pre>473</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        let dataItemOption: Option&lt;DataFrame&gt; = str.itl.peek() as DataFrame</pre></td>
+<td align="left" class="src coveredLine"><pre>        let dataItemOption: Option&lt;DataFrameCbItem&gt; = str.itl.peek() as DataFrameCbItem</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>474</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        var dataItem: DataFrame = DataFrame()</pre></td>
+<td align="left" class="src coveredLine"><pre>        var dataItem: DataFrameCbItem = DataFrameCbItem()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>475</pre></td>
@@ -3179,8 +3179,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>477</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            case None =&gt; return (true, GrpcError(GrpcUnknown, "str.itl.peek() type is not DataFrame."))</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            case None =&gt; return (true, GrpcError(GrpcUnknown, "str.itl.peek() type is not GrpcDataFrame."))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>478</pre></td>
@@ -3221,8 +3221,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>484</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            return (false, NULL_ERR)</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            return (false, NULL_ERR)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>485</pre></td>
@@ -3360,7 +3360,7 @@ pre
 <td align="right" class="lineno"><pre>507</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    func processDataIf(str: OutStream, dataItem: DataFrame): (Bool, GrpcError) {</pre></td>
+<td align="left" class="src coveredLine"><pre>    func processDataIf(str: OutStream, dataItem: DataFrameCbItem): (Bool, GrpcError) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>508</pre></td>
@@ -3377,8 +3377,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>510</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>            return (false, err)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            return (false, err)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>511</pre></td>
@@ -3389,8 +3389,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>512</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        str.itl.dequeue()</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        str.itl.dequeue()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>513</pre></td>
@@ -3401,20 +3401,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>514</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        var trailer: Any = 0</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        var trailer: Any = 0</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>515</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        if (!str.itl.isEmpty()) {</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        if (!str.itl.isEmpty()) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>516</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            trailer = str.itl.peek()</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            trailer = str.itl.peek()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>517</pre></td>
@@ -3431,44 +3431,44 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>519</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        if (str.itl.isEmpty()) {</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        if (str.itl.isEmpty()) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>520</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            str.state = empty</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            str.state = empty</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>521</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        } else if (trailer is HeaderFrame) {</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        } else if (trailer is HeaderFrame) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>522</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            let headerFrame: HeaderFrame = (trailer as HeaderFrame).getOrThrow()</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            let headerFrame: HeaderFrame = (trailer as HeaderFrame).getOrThrow()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>523</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            err = this.writeHeader(headerFrame.streamID, headerFrame.endStream, headerFrame.hf, headerFrame.onWrite)</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            err = this.writeHeader(headerFrame.streamID, headerFrame.endStream, headerFrame.hf, headerFrame.onWrite)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>524</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            if (!err.isNull()) {</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            if (!err.isNull()) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>525</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                return (false, err)</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                return (false, err)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>526</pre></td>
@@ -3509,8 +3509,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>532</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            this.activeStreams.enqueue(str)</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            this.activeStreams.enqueue(str)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>533</pre></td>
@@ -3521,8 +3521,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>534</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        return (true, NULL_ERR)</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        return (true, NULL_ERR)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>535</pre></td>
@@ -3546,7 +3546,7 @@ pre
 <td align="right" class="lineno"><pre>538</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    func processDataCentre(maxSize: Int64, str: OutStream, dataItem: DataFrame): (Bool, GrpcError) {</pre></td>
+<td align="left" class="src coveredLine"><pre>    func processDataCentre(maxSize: Int64, str: OutStream, dataItem: DataFrameCbItem): (Bool, GrpcError) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>539</pre></td>
@@ -3713,8 +3713,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>566</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>            return (false, errWD)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            return (false, errWD)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>567</pre></td>
@@ -3797,8 +3797,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>580</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            dataItem.d = dataItem.d[dSize..dataItem.d.size]</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            dataItem.d = dataItem.d[dSize..dataItem.d.size]</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>581</pre></td>
@@ -3816,7 +3816,7 @@ pre
 <td align="right" class="lineno"><pre>583</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        if (dataItem.h.size == 0 &amp;&amp; dataItem.d.size == 0) {</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (dataItem.h.size == 0 &amp;&amp; dataItem.d.size == 0 &amp;&amp; !str.itl.isEmpty()) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>584</pre></td>
@@ -3887,8 +3887,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>595</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            trailer = str.itl.peek()</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            trailer = str.itl.peek()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>596</pre></td>
@@ -3911,38 +3911,38 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>599</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        } else if (trailer is HeaderFrame) {</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        } else if (trailer is HeaderFrame) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>600</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            match(trailer as HeaderFrame) {</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            match(trailer as HeaderFrame) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>601</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                case Some(v) =&gt;</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                case Some(v) =&gt;</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>602</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                    var err: GrpcError = this.writeHeader(v.streamID, v.endStream, v.hf, v.onWrite)</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                    var err: GrpcError = this.writeHeader(v.streamID, v.endStream, v.hf, v.onWrite)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>603</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                    if (!err.isNull()) {</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                    if (!err.isNull()) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>604</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                        return (false, err)</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                        return (false, err)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>605</pre></td>
@@ -3953,14 +3953,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>606</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                    err = this.cleanupStreamHandler(v.cleanup)</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                    err = this.cleanupStreamHandler(v.cleanup)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>607</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>                    if (!err.isNull()) {</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                    if (!err.isNull()) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>608</pre></td>
@@ -3989,14 +3989,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>612</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        } else if (Int64(this.oiws) - str.bytesOutStanding &lt;= 0) {</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        } else if (Int64(this.oiws) - str.bytesOutStanding &lt;= 0) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>613</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            str.state = waitingOnStreamQuota</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            str.state = waitingOnStreamQuota</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>614</pre></td>
@@ -4007,8 +4007,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>615</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            this.activeStreams.enqueue(str)</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            this.activeStreams.enqueue(str)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>616</pre></td>
@@ -4030,6 +4030,426 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>619</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>}</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>620</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre></pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>621</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>let digits: String = "0123456789abcdefghijklmnopqrstuvwxyz"</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>622</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>let RUNESELF: UInt32  = 0x80</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>623</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>let NSMALLS: Int64 = 100</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>624</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>let SMALLS_STR: String = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899"</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>625</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>let SMALLS_STRING: Array&lt;Char&gt; = SMALLS_STR.toCharArray()</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>626</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>let a: Array&lt;UInt8&gt; = Array&lt;UInt8&gt;(64 + 1, item: 0) // +1 for sign of 64bit value in base 2</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>627</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre></pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>628</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre></pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>629</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func itoa(num: Int64): String {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>630</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return formatInt(num, 10)</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>631</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>}</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>632</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre></pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>633</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>// FormatInt returns the string representation of i in the given base,</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>634</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>// for 2 &lt;= base &lt;= 36. The result uses the lower-case letters 'a' to 'z'</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>635</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>// for digit values &gt;= 10.</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>636</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func formatInt(num: Int64, base: Int64): String {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>637</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (0 &lt;= num &amp;&amp; num &lt; NSMALLS &amp;&amp; base == 10) {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>638</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return small(num)</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>639</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>    }</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>640</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return formatBits(UInt64(num), base, num &lt; 0, false)</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>641</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>}</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>642</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre></pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>643</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>// small returns the string for an i with 0 &lt;= i &lt; nSmalls.</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>644</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func small(num: Int64): String {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>645</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (num &lt; 10) {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>646</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return digits.substring(num, 1)</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>647</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>    }</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>648</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return SMALLS_STR.substring(num * 2, 2)</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>649</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>}</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>650</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre></pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>651</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func formatBits(num: UInt64, base: Int64, neg: Bool, append_: Bool): String {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>652</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (base &lt; 2 || base &gt; digits.size) {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>653</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        throw Exception("strconv: illegal AppendInt/FormatInt base")</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>654</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>    }</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>655</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>    // 2 &lt;= base &amp;&amp; base &lt;= digits.size()</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>656</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    var i: Int64 = a.size</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>657</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    var u: UInt64 = num</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>658</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (neg) {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>659</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        u = -u</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>660</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>    }</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>661</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (base == 10) {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>662</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        var us: UInt64 = u</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>663</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        while (us &gt;= 100) {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>664</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            let isu: Int64 = Int64(us % 100 * 2)</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>665</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            us /= 100</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>666</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            i -= 2</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>667</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            a[i + 1] = UInt8(UInt32(SMALLS_STRING[isu + 1]))</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>668</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            a[i] = UInt8(UInt32(SMALLS_STRING[isu]))</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>669</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>        }</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>670</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre></pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>671</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>        // us &lt; 100</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>672</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        let ius: Int64 = Int64(us * 2)</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>673</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        i--</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>674</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        a[i] = UInt8(UInt32(SMALLS_STRING[ius + 1]))</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>675</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (us &gt;= 10) {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>676</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            i--</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>677</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            a[i] = UInt8(UInt32(SMALLS_STRING[ius]))</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>678</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>        }</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>679</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>    }</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>680</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>    // add sign, if any</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>681</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (neg) {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>682</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        i--</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>683</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        a[i] = UInt8(UInt32('-'))</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>684</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>    }</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>685</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (append_) {</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>686</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        return ""</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>687</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>    }</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>688</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return String.fromUtf8(a[i .. a.size])</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>689</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
 <td align="left" class="src "><pre>}</pre></td>

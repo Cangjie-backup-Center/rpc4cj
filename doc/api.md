@@ -219,6 +219,20 @@ public func withDefaultServiceConfig(s: String): DialOption
  * 返回值 DialOption - 返回的 DialOption
  */
 public func withResolvers(rs: resolver.Builder): DialOption
+
+/*
+ * 配置一元请求解析器
+ * 参数 unary - 配置的一元拦截器
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func WithUnaryInterceptor(unary: UnaryInvoker): DialOption
+
+/*
+ * 配置流式请求拦截器
+ * 参数 unary - 配置的流式解析器
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withStreamInterceptor(unary: StreamClientInterceptor): DialOption
 ```
 
 ### calloption

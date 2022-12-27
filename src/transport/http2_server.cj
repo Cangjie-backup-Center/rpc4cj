@@ -1,5 +1,9 @@
 package transport
 
+//headerFields length
+let HEADER_FIELDS_NUM_START: Int64 = 2
+let HEADER_FIELDS_NUM: Int64 = 4
+
 //Use HTTP2 to implement the ServerTransport interface.
 public class Http2Server <: ServerTransport {
 
@@ -26,7 +30,7 @@ public class Http2Server <: ServerTransport {
     var controlBuf: ControlBuffer = ControlBuffer()
     var fc: TrInFlow = TrInFlow()
 
-    protected var stats: ArrayList<GrpcHandler> = ArrayList<GrpcHandler>()
+    protected var stats: Array<GrpcHandler> = Array<GrpcHandler>()
     //Keepalive and max age parameters of the server.
     protected var kp: ServerParameters = ServerParameters()
     //Maintain the effectiveness of the execution strategy.
@@ -77,7 +81,7 @@ public class Http2Server <: ServerTransport {
         maxStreams!: UInt32 = 0,
         controlBuf!: ControlBuffer = ControlBuffer(),
         fc!: TrInFlow = TrInFlow(),
-        stats!: ArrayList<GrpcHandler> = ArrayList<GrpcHandler>(),
+        stats!: Array<GrpcHandler> = Array<GrpcHandler>(),
         kp!: ServerParameters = ServerParameters(),
         kep!: EnforcementPolicy = EnforcementPolicy(),
         lastPingAt!: Time = Time.now(), pingStrikes!: UInt8 = 0,
@@ -227,7 +231,7 @@ public class Http2Server <: ServerTransport {
             conn: conn, remoteAddr: conn.getRemoteAddr(), localAddr: conn.getLocalAddr(),
             authInfo: authInfo, framer: framer, loopy: loopy, maxStreams: maxStreams,
             inTapHandle: config.inTapHandle, fc: TrInFlow(UInt32(icwz)), state: reachable,
-            stats: config.statsHandlers, kp: kp, idle: Time.now(), kep: kep, initialWindowSize: iwz
+            stats: Array<GrpcHandler>(config.statsHandlers), kp: kp, idle: Time.now(), kep: kep, initialWindowSize: iwz
         )
         newServerTransportH2Server(h2Server, dynamicWindow)
         return(framer, loopy, h2Server, NULL_ERR)
@@ -264,7 +268,9 @@ public class Http2Server <: ServerTransport {
             bdpe.bdp = UInt32(initialWindowSizeLen)
             t.bdpEst = bdpe
         }
-        for (sh in t.stats) {
+        let num: Int64 = t.stats.size
+        for (i in 0..num) {
+            let sh: GrpcHandler = t.stats[i]
             sh.tagConn(ConnTagInfo(remoteAddr: t.remoteAddr, localAddr: t.localAddr))
             sh.handleConn(ConnBegin())
         }
@@ -351,7 +357,7 @@ public class Http2Server <: ServerTransport {
             if (!err.isNull()) {
                 if (err is StreamError) {
                     let se: StreamError = (err as StreamError).getOrThrow()
-                    let stream: Stream
+                    var stream: Stream
                     synchronized(this.mu){
                         stream = this.activeStreams[se.streamID]
                     }
@@ -492,13 +498,13 @@ public class Http2Server <: ServerTransport {
         }
         var ss: HashMap<Int64, UInt32> = HashMap<Int64, UInt32>()
         //like: [-1, 4194, -1, 0, -1 1048]
-        var index: Int64 = 0
         let parameters: Array<UInt32> = frame.parameters
-        for (val in parameters) {
+        let num: Int64 = parameters.size
+        for (i in 0..num) {
+            let val: UInt32 = parameters[i]
             if (val != 0) {
-                ss.put(index, val)
+                ss.put(i, val)
             }
-            index++
         }
         let incomingSettings: IncomingSettings = IncomingSettings(ss: ss)
         this.controlBuf.executeAndPut(defaultAnyToBool, incomingSettings, fIsNull: true)
@@ -604,7 +610,10 @@ public class Http2Server <: ServerTransport {
 
         var timeoutSet: Bool = false
         var timeout: Duration = Duration.nanosecond()
-        for (hf in frame.fields) {
+        let fields: Array<HeaderField> = frame.fields
+        let num: Int64 = fields.size
+        for (i in 0..num) {
+            let hf: HeaderField = fields[i]
             if (hf.name.equals("content-type")) {
                 let (contentSubtype, validContentType): (String, Bool) = handleContentSubtype(hf.value)
                 if (!validContentType) {
@@ -741,7 +750,9 @@ public class Http2Server <: ServerTransport {
             this.czData.streamsStarted++
             this.czData.lastStreamCreatedTime = unixNano()
         }
-        for (sh in this.stats) {
+        let num: Int64 = this.stats.size
+        for (i in 0..num) {
+            let sh: GrpcHandler = this.stats[i]
             sh.tagRPC(RPCTagInfo(fullMethodName: s.method))
             let inHeader: InHeader = InHeader(
                 fullMethod:  s.method,
@@ -818,26 +829,36 @@ public class Http2Server <: ServerTransport {
             return NULL_ERR
         }
         var trailingHeader: HeaderFrame = HeaderFrame()
-        let headerFields: ArrayList<HeaderField> = ArrayList<HeaderField>()
-        if (!s.updateHeaderSent()) {
+        let flag: Bool = s.updateHeaderSent()
+
+        var len: Int64 = HEADER_FIELDS_NUM_START
+        if (!flag && s.header.size <= 0) {
+            len = HEADER_FIELDS_NUM
+        }
+
+        var headerFields: Array<HeaderField> = Array<HeaderField>(len, item: EMPTY_HEADER_FIELD)
+        if (!flag) {
             if (s.header.size > 0) {
                 let err: GrpcError = this.writeHeaderLocked(s)
                 if (!err.isNull()) {
                     return err
                 }
             } else {
-                headerFields.append(HeaderField(":status", "200"))
+                headerFields[0] = HeaderField(":status", "200")
                 let ctValue: String = contentType(s.contentSubtype)
-                headerFields.append(HeaderField("content-type", ctValue))
+                headerFields[1] = HeaderField("content-type", ctValue)
             }
         }
-        headerFields.append(HeaderField("grpc-status", itoa(Int64(st.code))))
-        headerFields.append(HeaderField("grpc-message", encodeGrpcMessage(st.message())))
+        headerFields[len-2] = HeaderField("grpc-status", itoa(Int64(st.code)))
+        headerFields[len-1] = HeaderField("grpc-message", encodeGrpcMessage(st.message()))
 
-        appendHeaderFieldsFromMD(headerFields, s.trailer)
+        if (s.trailer.size > 0) {
+            headerFields = appendHeaderFieldsFromMD(headerFields, s.trailer)
+        }
+
         trailingHeader = HeaderFrame(
             streamID:  s.id,
-            hf:        Array<HeaderField>(headerFields),
+            hf:        headerFields,
             endStream: true,
             onWrite:   this.setResetPingStrikes
         )
@@ -853,26 +874,36 @@ public class Http2Server <: ServerTransport {
 
         let rst: Bool = s.getState() == streamActive
         this.finishStream(s, rst, ErrCodeNo, trailingHeader, true)
-        for (sh in this.stats) {
+        let num: Int64 = this.stats.size
+        for (i in 0..num) {
+            let sh: GrpcHandler = this.stats[i]
             sh.handleRPC(OutTrailer(trailer: s.trailer.clone()))
         }
         return NULL_ERR
     }
 
     protected func writeHeaderLocked(s: Stream): GrpcError {
-        let headerFields: ArrayList<HeaderField> = ArrayList<HeaderField>()
-        headerFields.append(HeaderField(":status", "200"))
+        let flag: Bool = s.sendCompress.isEmpty()
+        var len: Int64 = HEADER_FIELDS_NUM_START
+        if (!flag) {
+            len++
+        }
+
+        var headerFields: Array<HeaderField> = Array<HeaderField>(len, item: EMPTY_HEADER_FIELD)
+        headerFields[0] = HeaderField(":status", "200")
 
         let ctValue: String = contentType(s.contentSubtype)
-        headerFields.append(HeaderField("content-type", ctValue))
+        headerFields[1] = HeaderField("content-type", ctValue)
 
-        if (!s.sendCompress.isEmpty()) {
-            headerFields.append(HeaderField("grpc-encoding", s.sendCompress))
+        if (!flag) {
+            headerFields[2] = HeaderField("grpc-encoding", s.sendCompress)
         }
-        appendHeaderFieldsFromMD(headerFields, s.header)
+        if (s.trailer.size > 0) {
+            headerFields = appendHeaderFieldsFromMD(headerFields, s.header)
+        }
         let hf: HeaderFrame = HeaderFrame(
             streamID:  s.id,
-            hf:        Array<HeaderField>(headerFields),
+            hf:        headerFields,
             endStream: false,
             onWrite:   this.setResetPingStrikes
         )
@@ -884,7 +915,9 @@ public class Http2Server <: ServerTransport {
             this.closeStream(s, true, ErrCodeInternal, false)
             return ErrHeaderListSizeLimitViolation
         }
-        for (sh in this.stats) {
+        let num: Int64 = this.stats.size
+        for (i in 0..num) {
+            let sh: GrpcHandler = this.stats[i]
             let outHeader: OutHeader = OutHeader(header: s.header.clone(), compression: s.sendCompress)
             sh.handleRPC(outHeader)
         }
@@ -916,8 +949,8 @@ public class Http2Server <: ServerTransport {
             let hdrFrame: HeaderFrame = (it as HeaderFrame).getOrThrow()
             let hf: Array<HeaderField> = hdrFrame.hf
             var sz: Int64 = 0
-            for (f in hf) {
-                sz += f.size()
+            for (i in 0..hf.size) {
+                sz += hf[i].size()
                 if (sz > Int64(this.maxSendHeaderListSize)) {
                     return false
                 }
@@ -941,7 +974,9 @@ public class Http2Server <: ServerTransport {
         for ((k, s) in streams) {
             s.cancel
         }
-        for (sh in this.stats) {
+        let num: Int64 = this.stats.size
+        for (i in 0..num) {
+            let sh: GrpcHandler = this.stats[i]
             let connEnd: ConnEnd = ConnEnd()
             sh.handleConn(connEnd)
         }

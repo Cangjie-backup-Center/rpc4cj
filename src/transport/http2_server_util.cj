@@ -5,12 +5,6 @@ var goAwayPing: Ping = Ping(data: [1, 6, 1, 8, 0, 3, 3, 9])
 let maxPingStrikes: Int64 = 2
 let defaultPingTimeout: Duration = Duration.hour(2)
 
-/*
- * Count the number of connections seen by the server (equal to the number of HTTP2 servers created).
- * Must be accessed atomically.
- */
-let serverConnectionCounter: AtomicUInt64 = AtomicUInt64(0)
-
 public class GRPCConnSocket {
 
     protected var idleConnTimeout: Duration = Duration.second()

@@ -11,14 +11,6 @@ public func getUInt32(data: Array<UInt8>): UInt32 {
     return UInt32(buf[3]) | UInt32(buf[2])<<8 | UInt32(buf[1])<<16 | UInt32(buf[0])<<24
 }
 
-public func putUInt32(buf: ArrayList<Byte>, num: UInt32): Unit {
-    buf.append(UInt8((num >> 24) & 0xFF))
-    buf.append(UInt8((num >> 16) & 0xFF))
-    buf.append(UInt8((num >> 8) & 0xFF))
-    buf.append(UInt8(num & 0xFF))
-}
-
-
 public func putUInt16(buf: Array<Byte>, num: UInt16, index: Int64): Unit {
     if (buf.size < (index + 2)) {
         throw Exception("putUInt16: buf.size too little!")

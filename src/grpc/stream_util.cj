@@ -20,7 +20,9 @@ public func validate(md: HashMap<String, Array<String>>): String {
         if (k.endsWith("-bin")) {
             continue
         }
-        for (str in vals) {
+        let len: Int64 = vals.size
+        for (i in 0..len) {
+            let str: String = vals[i]
             if (hasNotPrintable(str)) {
                 return "header key ${k} contains value with non-printable ASCII characters"
             }

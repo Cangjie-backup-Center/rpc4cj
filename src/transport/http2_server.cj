@@ -4,7 +4,7 @@ package transport
 public class Http2Server <: ServerTransport {
 
     //Keep this field 64 bit aligned. Accessed atomically.
-    protected var lastRead: AtomicInt64 = AtomicInt64(0)
+    protected var lastRead: Int64 = 0
 
     protected var conn: GRPCConnSocket
 
@@ -41,7 +41,7 @@ public class Http2Server <: ServerTransport {
      * Flag indicating that the ping hits should be reset to 0.
      * This option is set whenever data or header frames are sent. 1 means yes.
      */
-    protected var resetPingStrikes: AtomicUInt32 = AtomicUInt32(0)
+    protected var resetPingStrikes: UInt32 = 0
     protected var initialWindowSize: Int32 = 0
 
     //Broadband related
@@ -61,15 +61,13 @@ public class Http2Server <: ServerTransport {
 
     var czData: ChannelzData = ChannelzData()
 
-    protected var connectionID: UInt64 = 0
-
     protected var maxStreamMu: ReentrantMutex = ReentrantMutex()
     //Max stream ID seen
     protected var maxStreamID: UInt32 = 0
 
     public var idleTimeout: Duration = EMPTY_TIME
 
-    init(lastRead!: AtomicInt64 = AtomicInt64(0),
+    init(lastRead!: Int64 = 0,
         conn!: GRPCConnSocket,
         remoteAddr!: SocketAddress = EMPTY_ADDR,
         localAddr!: SocketAddress = EMPTY_ADDR,
@@ -83,13 +81,13 @@ public class Http2Server <: ServerTransport {
         kp!: ServerParameters = ServerParameters(),
         kep!: EnforcementPolicy = EnforcementPolicy(),
         lastPingAt!: Time = Time.now(), pingStrikes!: UInt8 = 0,
-        resetPingStrikes!: AtomicUInt32 = AtomicUInt32(0),
+        resetPingStrikes!: UInt32 = 0,
         initialWindowSize!: Int32 = 0,
         maxSendHeaderListSize!: UInt32 = 0, state!: Int64 = 0,
         activeStreams!: HashMap<UInt32, Stream> = HashMap<UInt32, Stream>(),
         idle!: Time = Time.now(),
         czData!: ChannelzData = ChannelzData(),
-        connectionID!: UInt64 = 0, maxStreamID!: UInt32 = 0,
+        maxStreamID!: UInt32 = 0,
         idleTimeout!: Duration = EMPTY_TIME
     ) {
         this.lastRead = lastRead
@@ -115,7 +113,6 @@ public class Http2Server <: ServerTransport {
         this.activeStreams = activeStreams
         this.idle = idle
         this.czData = czData
-        this.connectionID = connectionID
         this.maxStreamID = maxStreamID
         this.idleTimeout = idleTimeout
     }
@@ -164,7 +161,7 @@ public class Http2Server <: ServerTransport {
             errClose()
             return (None, ConnectionError("transport: http2Server.HandleStreams failed to read initial settings frame: ${err.msg}", false, err))
         }
-        t.lastRead.store(unixNano())
+        t.lastRead = unixNano()
         if (frame.types != FREAM_SETTINGS) {
             errClose()
             return (None, ConnectionError("transport: http2Server.HandleStreams saw invalid preface type ${frame.types} from client", false, NULL_ERR))
@@ -271,8 +268,6 @@ public class Http2Server <: ServerTransport {
             sh.tagConn(ConnTagInfo(remoteAddr: t.remoteAddr, localAddr: t.localAddr))
             sh.handleConn(ConnBegin())
         }
-        serverConnectionCounter.fetchAdd(1)
-        t.connectionID = serverConnectionCounter.load()
         t.framer.writer.flush()
     }
 
@@ -352,7 +347,7 @@ public class Http2Server <: ServerTransport {
     public func handleStreams(handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit {
         while(true) {
             let (frame, isMHFrame, err): (Frame, Bool, GrpcError) = this.framer.readFrame()
-            this.lastRead.store(unixNano())
+            this.lastRead = unixNano()
             if (!err.isNull()) {
                 if (err is StreamError) {
                     let se: StreamError = (err as StreamError).getOrThrow()
@@ -522,7 +517,8 @@ public class Http2Server <: ServerTransport {
         let pingAck: Ping = Ping(ack: true, data: frame.payload)
         this.controlBuf.put(pingAck)
         let now: Time = Time.now()
-        if (this.resetPingStrikes.compareAndSwap(1, 0)) {
+        if (this.resetPingStrikes == 1) {
+            this.resetPingStrikes = 0
             this.pingStrikes = 0
             this.lastPingAt = now
             return
@@ -681,7 +677,7 @@ public class Http2Server <: ServerTransport {
             mdata.remove("host")
         }
         if (streamEnded(frame.flags)) {
-            s.state.store(streamReadDone)
+            s.state = streamReadDone
         }
         if (timeoutSet) {
             this.idleTimeout = timeout
@@ -742,8 +738,8 @@ public class Http2Server <: ServerTransport {
 
     private func operateHeadersEnd(s: Stream, mdata: HashMap<String, Array<String>>, frame: MetaHeadersFrame): Unit {
         if (isOn()) {
-            this.czData.streamsStarted.fetchAdd(1)
-            this.czData.lastStreamCreatedTime.store(unixNano())
+            this.czData.streamsStarted++
+            this.czData.lastStreamCreatedTime = unixNano()
         }
         for (sh in this.stats) {
             sh.tagRPC(RPCTagInfo(fullMethodName: s.method))
@@ -908,7 +904,7 @@ public class Http2Server <: ServerTransport {
     }
 
     func setResetPingStrikes(): Unit {
-        this.resetPingStrikes.store(1)
+        this.resetPingStrikes = 1
     }
 
     func checkForHeaderListSize(it: Any): Bool {
@@ -967,13 +963,13 @@ public class Http2Server <: ServerTransport {
     }
 
     public func incrMsgSent(): Unit {
-        this.czData.msgSent.fetchAdd(1)
-        this.czData.lastMsgSentTime.store(unixNano())
+        this.czData.msgSent++
+        this.czData.lastMsgSentTime = unixNano()
     }
 
     public func incrMsgRecv(): Unit {
-        this.czData.msgRecv.fetchAdd(1)
-        this.czData.lastMsgRecvTime.store(unixNano())
+        this.czData.msgRecv++
+        this.czData.lastMsgRecvTime = unixNano()
     }
 
     func deleteStream(s: Stream, eosReceived: Bool): Unit {
@@ -989,9 +985,9 @@ public class Http2Server <: ServerTransport {
         }
         if (isOn()) {
             if (eosReceived) {
-                this.czData.streamsSucceeded.fetchAdd(1)
+                this.czData.streamsSucceeded++
             } else {
-                this.czData.streamsFailed.fetchAdd(1)
+                this.czData.streamsFailed++
             }
         }
     }

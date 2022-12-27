@@ -237,9 +237,9 @@ public open class Stream <: InputStream {
     protected var noHeaders: Bool = false
 
     //On the server side, headerSent is automatically set to 1 when sending headers.
-    protected var headerSent: AtomicUInt32 = AtomicUInt32(0)
+    protected var headerSent: UInt32 = 0
 
-    protected var state: AtomicUInt32 = AtomicUInt32(0)
+    protected var state: UInt32 = 0
 
     //On the client side, it is a status error received from the server. On the server side, it is unused.
     protected var status: GrpcError = NULL_ERR
@@ -319,7 +319,11 @@ public open class Stream <: InputStream {
     }
 
     protected func compareAndSwapState(oldState: UInt32, newState: UInt32): Bool {
-        return this.state.compareAndSwap(oldState, newState)
+        let flag: Bool = this.state == oldState
+        if (flag) {
+            this.state = newState
+        }
+        return flag
     }
 
     /**
@@ -426,11 +430,11 @@ public open class Stream <: InputStream {
 
     //Valid only on the server side.
     protected func isHeaderSent(): Bool {
-        return this.headerSent.load() == 1
+        return this.headerSent == 1
     }
 
     protected func getState(): UInt32 {
-        return this.state.load()
+        return this.state
     }
 
     /**
@@ -446,7 +450,9 @@ public open class Stream <: InputStream {
 
     //Update headerSent. If it is set, return true. It is only valid on the server side.
     protected func updateHeaderSent(): Bool {
-        return this.headerSent.swap(1) == 1
+        let oldNum: UInt32 = this.headerSent
+        this.headerSent = 1
+        return oldNum == 1
     }
 
     /**
@@ -458,7 +464,9 @@ public open class Stream <: InputStream {
      * @since 0.32.5
      */
     public func swapState(st: UInt32): UInt32 {
-        return this.state.swap(st)
+        let oldNum: UInt32 = this.state
+        this.state = st
+        return oldNum
     }
     
     public func headerAddMD(md: HashMap<String, Array<String>>): Unit {
@@ -478,15 +486,15 @@ class ChannelzData {
     protected var kpCount: Int64 = 0
 
     //The number of flows that have started, including those that have completed.
-    protected var streamsStarted: AtomicInt64 = AtomicInt64(0)
+    protected var streamsStarted: Int64 = 0
 
     /*
      * Client: The number of streams successfully ended by receiving EoS bit set frames from the server.
      * Server side: The number of streams successfully ended by sending frames with the EoS bit set.
      */
-    protected var streamsSucceeded: AtomicInt64 = AtomicInt64(0)
+    protected var streamsSucceeded: Int64 = 0
 
-    protected var streamsFailed: AtomicInt64 = AtomicInt64(0)
+    protected var streamsFailed: Int64 = 0
 
     /*
      * Stores the timestamp of the last stream created.
@@ -494,10 +502,10 @@ class ChannelzData {
      * The time variable is greater than the int64 variable.
      * The same is true for LastMsgEntTime and LastMscGrecTime.
      */
-    protected var lastStreamCreatedTime: AtomicInt64 = AtomicInt64(0)
+    protected var lastStreamCreatedTime: Int64 = 0
 
-    protected var msgSent: AtomicInt64 = AtomicInt64(0)
-    protected var msgRecv: AtomicInt64 = AtomicInt64(0)
-    protected var lastMsgSentTime: AtomicInt64 = AtomicInt64(0)
-    protected var lastMsgRecvTime: AtomicInt64 = AtomicInt64(0)
+    protected var msgSent: Int64 = 0
+    protected var msgRecv: Int64 = 0
+    protected var lastMsgSentTime: Int64 = 0
+    protected var lastMsgRecvTime: Int64 = 0
 }

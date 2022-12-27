@@ -79,17 +79,18 @@ public func clearHeadAndTailControlCharacters(contentType: String): String {
     if (!hasNotPrintable(contentType)) {
         return contentType
     }
-    var arr: Array<UInt8> = contentType.toUtf8Array()
-    var res: ArrayList<UInt8> = ArrayList<UInt8>()
-    for(i in arr) {
-        if(i >= 32 && i < 127) {
-            res.append(i)
+    let arr: Array<UInt8> = contentType.toUtf8Array()
+    let ctSize: Int64 = arr.size
+    let res: Array<UInt8> = Array<UInt8>(ctSize, item: 0)
+    var index: Int64 = 0
+    for(i in 0..ctSize) {
+        let num: UInt8 = arr[i]
+        if(num >= 32 && num < 127) {
+            res[index] = num
+            index++
         }
     }
-    if (arr.size == res.size) {
-        return contentType
-    }
-    return String.fromUtf8(Array<UInt8>(res))
+    return String.fromUtf8(res[0..index])
 }
 
 //If msg contains any characters not in 0x20-0x7E(32-126)/(' ' - '~'), return true
@@ -138,4 +139,3 @@ let IS_TOKEN_TABLE_SIZE: Int64 = 127
 func isTokenRune(r: Int64): Bool {
     return r < isTokenTable.size && isTokenTable[r]
 }
-

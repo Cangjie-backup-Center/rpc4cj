@@ -7,8 +7,8 @@ from std import collection.*
 main (){
     var arr: Array<Byte> = [1,2,1,8]
     var num: UInt32 = 16908552
-    var buf = ArrayList<Byte>()
-    putUInt32(buf, num)
+    var buf = Array<Byte>(4, item: 0)
+    putUInt32(buf, num, 0)
     if (buf.toString() != "[1, 2, 1, 8]"){
         return 1
     }

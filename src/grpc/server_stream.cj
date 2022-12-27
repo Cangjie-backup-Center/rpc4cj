@@ -149,7 +149,7 @@ public class ServerStream <: Stream {
         }
 
         //We only have one compression of zlib library, which is not applicable to cp/dc or comp/dcomp
-        let (hdr, payload, data, errPM): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>, GrpcError)= prepareMsg(m, this.codec)
+        let (hdr, payload, data, errPM): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError)= prepareMsg(m, this.codec)
         if (!errPM.isNull()) {
             sendMsgInside()
             return errPM
@@ -159,14 +159,15 @@ public class ServerStream <: Stream {
             sendMsgInside()
             return GrpcError(ResourceExhausted, "trying to send message larger than max (${payload.size} vs. ${this.maxSendMessageSize})")
         }
-        err = this.stss.write(this.stream, Array<UInt8>(hdr), Array<UInt8>(payload))
+        err = this.stss.write(this.stream, hdr, payload)
         if (!err.isNull()) {
             sendMsgInside()
             return toRPCErr(err)
         }
         if (this.statsHandler.size != 0) {
+            let nowTime: Time = Time.now()
             for (sh in this.statsHandler) {
-                sh.handleRPC(OutPayload.getOutPayload(false, m, Array<UInt8>(data), Array<UInt8>(payload), Time.now()))
+                sh.handleRPC(OutPayload.getOutPayload(false, m, data, payload, nowTime))
             }
         }
         sendMsgInside()

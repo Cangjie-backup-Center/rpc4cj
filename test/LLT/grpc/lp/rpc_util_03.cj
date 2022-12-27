@@ -20,8 +20,8 @@ main (){
         return -1
     }
 
-    let compData: ArrayList<Byte> = ArrayList<Byte>([1, 2, 3, 4, 5, 6, 7, 8, 9, 0])
-    let (data, data2): (ArrayList<Byte>, ArrayList<Byte>) = msgHeader(ArrayList<Byte>(), compData)
+    let compData: Array<Byte> = Array<Byte>([1, 2, 3, 4, 5, 6, 7, 8, 9, 0])
+    let (data, data2): (Array<Byte>, Array<Byte>) = msgHeader(Array<Byte>(), compData)
 
 
     var bf: Array<Byte> = Array<Byte>(1024 * 4, {i => UInt8(i % 256)})

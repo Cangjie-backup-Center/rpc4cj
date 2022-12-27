@@ -11,11 +11,7 @@ let NULL_INFLOW: InFlow = InFlow()
  */
 public class WriteQuota {
     /* var member quota type is Int32 */
-    protected var quotaNum: AtomicInt32 = AtomicInt32(0)
-    public prop var quota: Int32 {
-        get() { return this.quotaNum.load() }
-        set(value) { this.quotaNum.store(value) }
-    }
+    protected var quota: Int32 = 0
 
     /* var member ch type is Int32 */
     var ch: Int32 = 0
@@ -47,14 +43,13 @@ public class WriteQuota {
 
     public func get(sz: Int32): GrpcError {
         if (this.quota > 0) {
-            this.quotaNum.fetchAdd(-sz)
+            this.quota = this.quota - sz
         }
         return NULL_ERR
     }
 
     public func realReplenish(n: Int64): Unit {
-        let sz: Int32 = Int32(n)
-        this.quotaNum.fetchAdd(sz)
+        this.quota = this.quota + Int32(n)
     }
 }
 
@@ -157,7 +152,7 @@ public class InFlow {
 class TrInFlow {
     protected var limit: UInt32 = 0
     protected var unacked: UInt32 = 0
-    protected var effectiveWindowSize: AtomicUInt32 = AtomicUInt32(0)
+    protected var effectiveWindowSize: UInt32 = 0
 
     protected var isNone: Bool = false
 
@@ -202,12 +197,6 @@ class TrInFlow {
     }
 
     public func updateEffectiveWindowSize(): Unit {
-        this.effectiveWindowSize.store(this.limit - this.unacked)
+        this.effectiveWindowSize = this.limit - this.unacked
     }
-
-    /*
-    public func getSize(): UInt32 {
-        return this.effectiveWindowSize.load()
-    }
-    */
 }

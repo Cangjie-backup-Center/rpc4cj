@@ -49,6 +49,85 @@ public func WaitForStateChange(sourceState: ConState): Bool
  * 返回值 MethodConfig - 方法配置实例对象
  */
 public func GetMethodConfig(method: String): MethodConfig
+
+
+/*
+ * 启用默认 zlib 内置压缩器压缩请求数据
+ */
+public func useCompressor(): Unit
+
+/*
+ * 创建流式客户端
+ * 返回值 ClientStream - 返回一个流式客户端
+ */
+public func newStreamClient(): ClientStream
+```
+
+### class ClientStream
+
+```
+/*
+ * 指定要请求的服务
+ * 参数 method - 要请求的服务
+ */
+public func doStreamRequest(method: String): Unit
+
+/*
+ * 发送流数据
+ * 参数 message - 要发送的 protobuf 请求对象
+ */
+public func sendStreamMsg(message: MessageLite): Unit
+
+/*
+ * 停止发送并开始接收服务器响应
+ * 返回值 ReadStream - 返回一个 ReadStream 用于读取接收到的响应数据
+ */
+public func closeAndRecv(): ReadStream
+```
+
+### class ReadStream
+
+```
+/*
+ * 从返回流读取 protobuf 对象
+ * 参数 output - 用于接收读取到的 protobuf 对象
+ * 返回值 Bool - 是否成功读取到，true 为读取成功， false 为未读到数据
+ */
+public func recv(output: MessageLite): Bool
+```
+
+### interface UnaryInvoker
+
+```
+/*
+ * 拦截一元 inkove 请求
+ * 参数 method - 请求的 grpc 方法名
+ * 参数 req - 请求的参数
+ * 参数 resp - 请求的返回值
+ */
+func orderUnaryClientInterceptor(method: String, req: MessageLite, resp: MessageLite): Unit
+```
+
+### interface StreamClientInterceptor
+
+```
+/*
+ * 拦截客户端流式请求方法名
+ * 参数 method - 请求的 grpc 方法名
+ */
+func orderStreamClientInterceptor(method: String): Unit
+
+/*
+ * 拦截客户端流式请求参数
+ * 参数 req - 请求的参数
+ */
+func orderStreamClientInterceptorReq(req: MessageLite): Unit
+
+/*
+ * 拦截客户端流式请求返回值
+ * 参数 resp - 请求的返回值
+ */
+func orderStreamClientInterceptorResp(resp: MessageLite): Unit
 ```
 
 ### func dial
@@ -221,7 +300,7 @@ public func withDefaultServiceConfig(s: String): DialOption
 public func withResolvers(rs: resolver.Builder): DialOption
 
 /*
- * 配置一元请求解析器
+ * 配置一元请求拦截器
  * 参数 unary - 配置的一元拦截器
  * 返回值 DialOption - 返回的 DialOption
  */
@@ -229,7 +308,7 @@ public func WithUnaryInterceptor(unary: UnaryInvoker): DialOption
 
 /*
  * 配置流式请求拦截器
- * 参数 unary - 配置的流式解析器
+ * 参数 unary - 配置的流式拦截器
  * 返回值 DialOption - 返回的 DialOption
  */
 public func withStreamInterceptor(unary: StreamClientInterceptor): DialOption

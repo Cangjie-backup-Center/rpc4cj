@@ -78,13 +78,14 @@ public class ClientConn {
         if (method.isEmpty()) { 
             throw Exception("call method is method")
         }
+        var cs = ClientStream(this, method, StreamDesc(false,false))
+        var result: ArrayList<UInt8> = cs.sendMsg(input)
+        cs.recvMsg(output, result)
         match (dopts.unaryInt) {
             case Some(v) => v.orderUnaryClientInterceptor(method, input, output)
             case None => ()
         }
-        var cs = ClientStream(this, method, StreamDesc(false,false))
-        var result: ArrayList<UInt8> = cs.sendMsg(input)
-        return cs.recvMsg(output, result)
+        return output
     }
 
     /**

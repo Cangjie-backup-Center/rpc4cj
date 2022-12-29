@@ -13,7 +13,7 @@ package grpc
  * @author chenshushen
  * @since 0.31.4
  */
-interface TransportCredentials {
+public interface TransportCredentials {
     /*
      * The Function is clientHandshake
      *
@@ -63,7 +63,7 @@ public interface PerRPCCredentials {
     func requireTransportSecurity(): Bool
 }
 
-struct ProtocolInfo {
+public struct ProtocolInfo {
     /* var member protocolVersion type is String */
     var protocolVersion: String = ""
     /* var member securityProtocol type is String */
@@ -74,7 +74,7 @@ struct ProtocolInfo {
     var serverName: String = ""
 }
 
-struct InsecureTC <: TransportCredentials{
+public struct InsecureTC <: TransportCredentials{
     /**
      * The Function is clientHandshake
      *

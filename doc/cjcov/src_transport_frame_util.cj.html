@@ -284,12 +284,12 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-12-22 15:01:38</td>
+            <td class="headerValue">2022-12-29 16:32:21</td>
             <td></td>
             <td class="headerName">Lines:</td>
-            <td class="headerTableEntry">59</td>
+            <td class="headerTableEntry">160</td>
             <td class="headerTableEntry">162</td>
-            <td class="headerTableEntry" style="background-color:LightPink">36.4 %</td>
+            <td class="headerTableEntry" style="background-color:LightGreen">98.8 %</td>
           </tr>
           <tr>
             <td class="headerName">Legend:</td>
@@ -893,8 +893,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>96</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    return parseUnknownFrame</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return parseUnknownFrame</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>97</pre></td>
@@ -911,8 +911,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>99</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>func parseUnknownFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func parseUnknownFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>100</pre></td>
@@ -923,14 +923,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>101</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let frame: Frame = UnknownFrame(fh.length, fh.flags, fh.streamID, payload)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let frame: Frame = UnknownFrame(fh.length, fh.flags, fh.streamID, payload)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>102</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>103</pre></td>
@@ -965,14 +965,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>108</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_data_stream_0")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_data_stream_0")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>109</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeProtocol, "DATA frame with stream ID 0"))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeProtocol, "DATA frame with stream ID 0"))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>110</pre></td>
@@ -1007,20 +1007,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>115</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        padLength = Int64(buf[0])</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        padLength = Int64(buf[0])</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>116</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        let endIndex: Int64 = buf.size - padLength</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        let endIndex: Int64 = buf.size - padLength</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>117</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        buf = buf[1 .. endIndex]</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        buf = buf[1 .. endIndex]</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>118</pre></td>
@@ -1079,14 +1079,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>127</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_headers_zero_stream")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_headers_zero_stream")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>128</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeProtocol, "HEADERS frame with stream ID 0"))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeProtocol, "HEADERS frame with stream ID 0"))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>129</pre></td>
@@ -1115,20 +1115,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>133</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        padLength = Int64(buf[0])</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        padLength = Int64(buf[0])</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>134</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        let endIndex: Int64 = buf.size - padLength</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        let endIndex: Int64 = buf.size - padLength</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>135</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        buf = buf[1 .. endIndex]</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        buf = buf[1 .. endIndex]</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>136</pre></td>
@@ -1175,26 +1175,26 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>143</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        let num: UInt32 = UInt32(buf[3]) | UInt32(buf[2])&lt;&lt;8 | UInt32(buf[1])&lt;&lt;16 | UInt32(buf[0])&lt;&lt;24</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        let num: UInt32 = UInt32(buf[3]) | UInt32(buf[2])&lt;&lt;8 | UInt32(buf[1])&lt;&lt;16 | UInt32(buf[0])&lt;&lt;24</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>144</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        myStreamDependency = Int64(num &amp; 0x7fffffff)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        myStreamDependency = Int64(num &amp; 0x7fffffff)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>145</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        myExclusive = (Int64(num) != myStreamDependency)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        myExclusive = (Int64(num) != myStreamDependency)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>146</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        myWeight = Int64(buf[4])</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        myWeight = Int64(buf[4])</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>147</pre></td>
@@ -1205,8 +1205,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>148</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        buf = buf[5 .. buf.size]</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        buf = buf[5 .. buf.size]</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>149</pre></td>
@@ -1235,8 +1235,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>153</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        frame.setPriority(myStreamDependency, myExclusive, myWeight)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        frame.setPriority(myStreamDependency, myExclusive, myWeight)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>154</pre></td>
@@ -1265,8 +1265,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>158</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>func parsePriorityFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func parsePriorityFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>159</pre></td>
@@ -1277,20 +1277,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>160</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (fh.streamID == 0) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (fh.streamID == 0) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>161</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_priority_zero_stream")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_priority_zero_stream")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>162</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeProtocol, "PRIORITY frame with stream ID 0"))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeProtocol, "PRIORITY frame with stream ID 0"))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>163</pre></td>
@@ -1301,20 +1301,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>164</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (payload.size != 5) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (payload.size != 5) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>165</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_priority_bad_length")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_priority_bad_length")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>166</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeFrameSize, "PRIORITY frame payload size was ${payload.size}; want 5"))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeFrameSize, "PRIORITY frame payload size was ${payload.size}; want 5"))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>167</pre></td>
@@ -1331,8 +1331,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>169</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let num: UInt32 = UInt32(payload[3]) | UInt32(payload[2])&lt;&lt;8 | UInt32(payload[1])&lt;&lt;16 | UInt32(payload[0])&lt;&lt;24</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let num: UInt32 = UInt32(payload[3]) | UInt32(payload[2])&lt;&lt;8 | UInt32(payload[1])&lt;&lt;16 | UInt32(payload[0])&lt;&lt;24</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>170</pre></td>
@@ -1343,20 +1343,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>171</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let myStreamDependency: Int64 = Int64(num &amp; 0x7fffffff)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let myStreamDependency: Int64 = Int64(num &amp; 0x7fffffff)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>172</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let myWeight: Int64 = Int64(payload[4])</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let myWeight: Int64 = Int64(payload[4])</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>173</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let myExclusive: Bool = (Int64(num) != myStreamDependency)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let myExclusive: Bool = (Int64(num) != myStreamDependency)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>174</pre></td>
@@ -1367,14 +1367,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>175</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let hf: Frame = GrpcPriorityFrame(fh.length, fh.streamID, myStreamDependency, myExclusive, myWeight)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let hf: Frame = GrpcPriorityFrame(fh.length, fh.streamID, myStreamDependency, myExclusive, myWeight)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>176</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    return (hf, NULL_ERR)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return (hf, NULL_ERR)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>177</pre></td>
@@ -1391,8 +1391,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>179</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>func parseRSTStreamFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func parseRSTStreamFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>180</pre></td>
@@ -1403,20 +1403,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>181</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (payload.size != 4) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (payload.size != 4) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>182</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_rststream_bad_len")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_rststream_bad_len")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>183</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>184</pre></td>
@@ -1427,20 +1427,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>185</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (fh.streamID == 0) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (fh.streamID == 0) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>186</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_rststream_zero_stream")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_rststream_zero_stream")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>187</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>188</pre></td>
@@ -1451,20 +1451,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>189</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let errCode: UInt32 = UInt32(payload[3]) | UInt32(payload[2])&lt;&lt;8 | UInt32(payload[1])&lt;&lt;16 | UInt32(payload[0])&lt;&lt;24</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let errCode: UInt32 = UInt32(payload[3]) | UInt32(payload[2])&lt;&lt;8 | UInt32(payload[1])&lt;&lt;16 | UInt32(payload[0])&lt;&lt;24</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>190</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let frame: Frame = GrpcRSTStreamFrame(fh.length, fh.streamID, errCode)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let frame: Frame = GrpcRSTStreamFrame(fh.length, fh.streamID, errCode)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>191</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>192</pre></td>
@@ -1499,14 +1499,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>197</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_settings_ack_with_length")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_settings_ack_with_length")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>198</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>199</pre></td>
@@ -1523,14 +1523,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>201</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_settings_has_stream")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_settings_has_stream")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>202</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>203</pre></td>
@@ -1547,14 +1547,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>205</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_settings_mod_6")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_settings_mod_6")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>206</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>207</pre></td>
@@ -1619,8 +1619,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>217</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>func parsePushPromise(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func parsePushPromise(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>218</pre></td>
@@ -1631,20 +1631,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>219</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (fh.streamID == 0) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (fh.streamID == 0) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>220</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_pushpromise_zero_stream")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_pushpromise_zero_stream")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>221</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>222</pre></td>
@@ -1655,56 +1655,56 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>223</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    var padLength: Int64 = 0</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    var padLength: Int64 = 0</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>224</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    var myPromiseID: Int64 = 0</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    var myPromiseID: Int64 = 0</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>225</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    var buf: Array&lt;UInt8&gt; = payload</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    var buf: Array&lt;UInt8&gt; = payload</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>226</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (hasPadded(fh.flags)) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (hasPadded(fh.flags)) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>227</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        padLength = Int64(buf[0])</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        padLength = Int64(buf[0])</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>228</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        let num: UInt32 = UInt32(buf[4]) | UInt32(buf[3])&lt;&lt;8 | UInt32(buf[2])&lt;&lt;16 | UInt32(buf[1])&lt;&lt;24</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        let num: UInt32 = UInt32(buf[4]) | UInt32(buf[3])&lt;&lt;8 | UInt32(buf[2])&lt;&lt;16 | UInt32(buf[1])&lt;&lt;24</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>229</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        myPromiseID = Int64(num)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        myPromiseID = Int64(num)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>230</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        let endIndex: Int64 = buf.size - padLength</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        let endIndex: Int64 = buf.size - padLength</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>231</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        buf = buf[5 .. endIndex]</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        buf = buf[5 .. endIndex]</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>232</pre></td>
@@ -1715,20 +1715,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>233</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        let num: UInt32 = UInt32(buf[3]) | UInt32(buf[2])&lt;&lt;8 | UInt32(buf[1])&lt;&lt;16 | UInt32(buf[0])&lt;&lt;24</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        let num: UInt32 = UInt32(buf[3]) | UInt32(buf[2])&lt;&lt;8 | UInt32(buf[1])&lt;&lt;16 | UInt32(buf[0])&lt;&lt;24</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>234</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        myPromiseID = Int64(num &amp; (1&lt;&lt;31 - 1))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        myPromiseID = Int64(num &amp; (1&lt;&lt;31 - 1))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>235</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        buf = buf[4 .. buf.size]</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        buf = buf[4 .. buf.size]</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>236</pre></td>
@@ -1745,14 +1745,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>238</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let frame: Frame = GrpcPushPromiseFrame(fh.length, fh.flags, fh.streamID, buf, padLength, myPromiseID)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let frame: Frame = GrpcPushPromiseFrame(fh.length, fh.flags, fh.streamID, buf, padLength, myPromiseID)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>239</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>240</pre></td>
@@ -1769,8 +1769,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>242</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>func parsePingFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func parsePingFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>243</pre></td>
@@ -1781,20 +1781,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>244</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (payload.size != 8) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (payload.size != 8) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>245</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_ping_length")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_ping_length")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>246</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>247</pre></td>
@@ -1805,20 +1805,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>248</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (fh.streamID != 0) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (fh.streamID != 0) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>249</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_ping_has_stream")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_ping_has_stream")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>250</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>251</pre></td>
@@ -1829,14 +1829,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>252</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let frame: Frame = GrpcPingFrame(fh.length, fh.flags, payload.clone())</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let frame: Frame = GrpcPingFrame(fh.length, fh.flags, payload.clone())</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>253</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>254</pre></td>
@@ -1853,8 +1853,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>256</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>func parseGoAwayFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func parseGoAwayFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>257</pre></td>
@@ -1865,20 +1865,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>258</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (fh.streamID != 0) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (fh.streamID != 0) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>259</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_goaway_has_stream")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_goaway_has_stream")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>260</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>261</pre></td>
@@ -1889,20 +1889,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>262</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (payload.size &lt; 8) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (payload.size &lt; 8) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>263</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_goaway_short")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_goaway_short")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>264</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>265</pre></td>
@@ -1913,14 +1913,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>266</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let lastStreamID: UInt32 = UInt32(payload[3]) | UInt32(payload[2])&lt;&lt;8 | UInt32(payload[1])&lt;&lt;16 | UInt32(payload[0])&lt;&lt;24</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let lastStreamID: UInt32 = UInt32(payload[3]) | UInt32(payload[2])&lt;&lt;8 | UInt32(payload[1])&lt;&lt;16 | UInt32(payload[0])&lt;&lt;24</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>267</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let errCode: UInt32 = UInt32(payload[7]) | UInt32(payload[6])&lt;&lt;8 | UInt32(payload[5])&lt;&lt;16 | UInt32(payload[4])&lt;&lt;24</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let errCode: UInt32 = UInt32(payload[7]) | UInt32(payload[6])&lt;&lt;8 | UInt32(payload[5])&lt;&lt;16 | UInt32(payload[4])&lt;&lt;24</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>268</pre></td>
@@ -1931,20 +1931,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>269</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let data: Array&lt;UInt8&gt; = if (payload.size == 8) { EMPTY_ARRAY_UINT8 } else { payload[8..payload.size] }</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let data: Array&lt;UInt8&gt; = if (payload.size == 8) { EMPTY_ARRAY_UINT8 } else { payload[8..payload.size] }</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>270</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let frame: Frame = GrpcGoAwayFrame(fh.length, lastStreamID &amp; (1&lt;&lt;31 - 1), errCode, data)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let frame: Frame = GrpcGoAwayFrame(fh.length, lastStreamID &amp; (1&lt;&lt;31 - 1), errCode, data)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>271</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>272</pre></td>
@@ -1979,14 +1979,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>277</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_windowupdate_bad_len")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_windowupdate_bad_len")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>278</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, ConnectionError(ErrCodeFrameSize))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>279</pre></td>
@@ -2015,20 +2015,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>283</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (fh.streamID == 0) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (fh.streamID == 0) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>284</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>            if (hasCountError) {countError("frame_windowupdate_zero_inc_conn")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            if (hasCountError) {countError("frame_windowupdate_zero_inc_conn")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>285</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>            return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>            return (ERROR_FRAME, ConnectionError(ErrCodeProtocol))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>286</pre></td>
@@ -2039,14 +2039,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>287</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_windowupdate_zero_inc_stream")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_windowupdate_zero_inc_stream")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>288</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, StreamError(streamID: fh.streamID, code: ErrCodeProtocol))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, StreamError(streamID: fh.streamID, code: ErrCodeProtocol))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>289</pre></td>
@@ -2081,8 +2081,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>294</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>func parseContinuationFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>func parseContinuationFrame(fh: FrameHeader, countError: (String) -&gt; Unit,</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>295</pre></td>
@@ -2093,20 +2093,20 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>296</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    if (fh.streamID == 0) {</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    if (fh.streamID == 0) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>297</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        if (hasCountError) {countError("frame_continuation_zero_stream")}</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        if (hasCountError) {countError("frame_continuation_zero_stream")}</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>298</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeProtocol, "CONTINUATION frame with stream ID 0"))</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>        return (ERROR_FRAME, GrpcError(ErrCodeProtocol, "CONTINUATION frame with stream ID 0"))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>299</pre></td>
@@ -2117,14 +2117,14 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>300</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    let frame: Frame = GrpcContinuationFrame(fh.length, fh.flags, fh.streamID, payload)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    let frame: Frame = GrpcContinuationFrame(fh.length, fh.flags, fh.streamID, payload)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>301</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>    return (frame, NULL_ERR)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>302</pre></td>

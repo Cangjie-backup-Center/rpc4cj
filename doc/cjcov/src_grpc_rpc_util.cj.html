@@ -284,12 +284,12 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-12-22 15:01:38</td>
+            <td class="headerValue">2022-12-29 16:32:21</td>
             <td></td>
             <td class="headerName">Lines:</td>
-            <td class="headerTableEntry">148</td>
+            <td class="headerTableEntry">147</td>
             <td class="headerTableEntry">161</td>
-            <td class="headerTableEntry" style="background-color:LightGreen">91.9 %</td>
+            <td class="headerTableEntry" style="background-color:LightGreen">91.3 %</td>
           </tr>
           <tr>
             <td class="headerName">Legend:</td>
@@ -342,7 +342,7 @@ pre
 <td align="right" class="lineno"><pre>4</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>let EMPTY_ALBYTE: ArrayList&lt;Byte&gt; = ArrayList&lt;Byte&gt;()</pre></td>
+<td align="left" class="src coveredLine"><pre>let EMPTY_ARRAY: Array&lt;Byte&gt; = Array&lt;Byte&gt;()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>5</pre></td>
@@ -408,19 +408,19 @@ pre
 <td align="right" class="lineno"><pre>15</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    protected var callsStarted: AtomicInt64 = AtomicInt64(0)</pre></td>
+<td align="left" class="src coveredLine"><pre>    protected var callsStarted: Int64 = 0</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>16</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    protected var callsFailed: AtomicInt64 = AtomicInt64(0)</pre></td>
+<td align="left" class="src coveredLine"><pre>    protected var callsFailed: Int64 = 0</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>17</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    protected var callsSucceeded: AtomicInt64 = AtomicInt64(0)</pre></td>
+<td align="left" class="src coveredLine"><pre>    protected var callsSucceeded: Int64 = 0</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>18</pre></td>
@@ -462,7 +462,7 @@ pre
 <td align="right" class="lineno"><pre>24</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    protected var lastCallStartedTime: AtomicInt64 = AtomicInt64(0)</pre></td>
+<td align="left" class="src coveredLine"><pre>    protected var lastCallStartedTime: Int64 = 0</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>25</pre></td>
@@ -846,7 +846,7 @@ pre
 <td align="right" class="lineno"><pre>88</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>public func prepareMsg(m: MessageLite, codec: BaseCodec): (ArrayList&lt;Byte&gt;, ArrayList&lt;Byte&gt;, ArrayList&lt;Byte&gt;, GrpcError) {</pre></td>
+<td align="left" class="src coveredLine"><pre>public func prepareMsg(m: MessageLite, codec: BaseCodec): (Array&lt;Byte&gt;, Array&lt;Byte&gt;, Array&lt;Byte&gt;, GrpcError) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>89</pre></td>
@@ -864,7 +864,7 @@ pre
 <td align="right" class="lineno"><pre>91</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    let (data, err): (ArrayList&lt;Byte&gt;, GrpcError) = encodeGrpc(codec, m)</pre></td>
+<td align="left" class="src coveredLine"><pre>    let (data, err): (Array&lt;Byte&gt;, GrpcError) = encodeGrpc(codec, m)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>92</pre></td>
@@ -876,7 +876,7 @@ pre
 <td align="right" class="lineno"><pre>93</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (EMPTY_ALBYTE, EMPTY_ALBYTE, EMPTY_ALBYTE, err)</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        return (EMPTY_ARRAY, EMPTY_ARRAY, EMPTY_ARRAY, err)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>94</pre></td>
@@ -894,7 +894,7 @@ pre
 <td align="right" class="lineno"><pre>96</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    let compData: ArrayList&lt;Byte&gt; = EMPTY_ALBYTE</pre></td>
+<td align="left" class="src coveredLine"><pre>    let compData: Array&lt;Byte&gt; = EMPTY_ARRAY</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>97</pre></td>
@@ -906,7 +906,7 @@ pre
 <td align="right" class="lineno"><pre>98</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    let (hdr, payload): (ArrayList&lt;Byte&gt;, ArrayList&lt;Byte&gt;) = msgHeader(data, compData)</pre></td>
+<td align="left" class="src coveredLine"><pre>    let (hdr, payload): (Array&lt;Byte&gt;, Array&lt;Byte&gt;) = msgHeader(data, compData)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>99</pre></td>
@@ -960,13 +960,13 @@ pre
 <td align="right" class="lineno"><pre>107</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>public func encodeGrpc(c: BaseCodec, msg: MessageLite): (ArrayList&lt;Byte&gt;, GrpcError) {</pre></td>
+<td align="left" class="src coveredLine"><pre>public func encodeGrpc(c: BaseCodec, msg: MessageLite): (Array&lt;Byte&gt;, GrpcError) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>108</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    var data: ArrayList&lt;Byte&gt; = ArrayList&lt;Byte&gt;()</pre></td>
+<td align="left" class="src coveredLine"><pre>    var data: Array&lt;Byte&gt; = Array&lt;Byte&gt;()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>109</pre></td>
@@ -984,7 +984,7 @@ pre
 <td align="right" class="lineno"><pre>111</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        data = c.marshal((msg as MessageLite).getOrThrow())</pre></td>
+<td align="left" class="src coveredLine"><pre>        data = Array&lt;Byte&gt;(c.marshal((msg as MessageLite).getOrThrow()))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>112</pre></td>
@@ -1014,7 +1014,7 @@ pre
 <td align="right" class="lineno"><pre>116</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (EMPTY_ALBYTE, GrpcError(insideInternal, "grpc: error while marshaling: ${err.msg}"))</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        return (EMPTY_ARRAY, GrpcError(insideInternal, "grpc: error while marshaling: ${err.msg}"))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>117</pre></td>
@@ -1032,7 +1032,7 @@ pre
 <td align="right" class="lineno"><pre>119</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        return (EMPTY_ALBYTE, GrpcError(ResourceExhausted, "grpc: message too large (${data.size} bytes)"))</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        return (EMPTY_ARRAY, GrpcError(ResourceExhausted, "grpc: message too large (${data.size} bytes)"))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>120</pre></td>
@@ -1272,19 +1272,19 @@ pre
 <td align="right" class="lineno"><pre>159</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>public func msgHeader(buf: ArrayList&lt;Byte&gt;, compData: ArrayList&lt;Byte&gt;): (ArrayList&lt;Byte&gt;, ArrayList&lt;Byte&gt;) {</pre></td>
+<td align="left" class="src coveredLine"><pre>public func msgHeader(buf: Array&lt;Byte&gt;, compData: Array&lt;Byte&gt;): (Array&lt;Byte&gt;, Array&lt;Byte&gt;) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>160</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    var data: ArrayList&lt;Byte&gt; = buf</pre></td>
+<td align="left" class="src coveredLine"><pre>    var data: Array&lt;Byte&gt; = buf</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>161</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    var hdr: ArrayList&lt;Byte&gt; = ArrayList&lt;Byte&gt;(Int64(HEADER_LEN))</pre></td>
+<td align="left" class="src coveredLine"><pre>    let hdr: Array&lt;Byte&gt; = Array&lt;Byte&gt;(Int64(HEADER_LEN), item: 0)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>162</pre></td>
@@ -1296,7 +1296,7 @@ pre
 <td align="right" class="lineno"><pre>163</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        hdr.append(COMPRESSION_MADE)</pre></td>
+<td align="left" class="src coveredLine"><pre>        hdr[0] = COMPRESSION_MADE</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>164</pre></td>
@@ -1314,7 +1314,7 @@ pre
 <td align="right" class="lineno"><pre>166</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        hdr.append(COMPRESSION_NONE)</pre></td>
+<td align="left" class="src coveredLine"><pre>        hdr[0] = COMPRESSION_NONE</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>167</pre></td>
@@ -1326,7 +1326,7 @@ pre
 <td align="right" class="lineno"><pre>168</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    putUInt32(hdr, UInt32(data.size))</pre></td>
+<td align="left" class="src coveredLine"><pre>    putUInt32(hdr, UInt32(data.size), 1)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>169</pre></td>
@@ -1703,8 +1703,8 @@ pre
 <tr>
 <td align="right" class="lineno"><pre>231</pre></td>
 <td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>            return (EMPTY_ARRAY_UINT8, GrpcError(ResourceExhausted, "grpc: received message after decompression larger than max (${size} vs. ${maxReceiveMessageSize})"))</pre></td>
+<td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
+<td align="left" class="src uncoveredLine"><pre>            return (EMPTY_ARRAY_UINT8, GrpcError(ResourceExhausted, "grpc: received message after decompression larger than max (${size} vs. ${maxReceiveMessageSize})"))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>232</pre></td>

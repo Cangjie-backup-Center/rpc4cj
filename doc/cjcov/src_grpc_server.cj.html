@@ -284,7 +284,7 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-12-22 15:01:38</td>
+            <td class="headerValue">2022-12-29 16:32:21</td>
             <td></td>
             <td class="headerName">Lines:</td>
             <td class="headerTableEntry">238</td>
@@ -3384,7 +3384,7 @@ pre
 <td align="right" class="lineno"><pre>511</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        var (data, err): (ArrayList&lt;Byte&gt;, GrpcError) = encodeGrpc(this.getCodec(stream.getContentSubtype()), msg)</pre></td>
+<td align="left" class="src coveredLine"><pre>        var (data, err): (Array&lt;Byte&gt;, GrpcError) = encodeGrpc(this.getCodec(stream.getContentSubtype()), msg)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>512</pre></td>
@@ -3414,7 +3414,7 @@ pre
 <td align="right" class="lineno"><pre>516</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        let compData: ArrayList&lt;Byte&gt; = EMPTY_ALBYTE</pre></td>
+<td align="left" class="src coveredLine"><pre>        let compData: Array&lt;Byte&gt; = EMPTY_ARRAY</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>517</pre></td>
@@ -3426,7 +3426,7 @@ pre
 <td align="right" class="lineno"><pre>518</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        let (hdr, payload): (ArrayList&lt;Byte&gt;, ArrayList&lt;Byte&gt;) = msgHeader(data, compData)</pre></td>
+<td align="left" class="src coveredLine"><pre>        let (hdr, payload): (Array&lt;Byte&gt;, Array&lt;Byte&gt;) = msgHeader(data, compData)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>519</pre></td>
@@ -3450,7 +3450,7 @@ pre
 <td align="right" class="lineno"><pre>522</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        err = t.write(stream, Array&lt;UInt8&gt;(hdr), Array&lt;UInt8&gt;(payload))</pre></td>
+<td align="left" class="src coveredLine"><pre>        err = t.write(stream, hdr, payload)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>523</pre></td>
@@ -3468,7 +3468,7 @@ pre
 <td align="right" class="lineno"><pre>525</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>                sh.handleRPC(OutPayload.getOutPayload(false, msg, Array&lt;UInt8&gt;(data), Array&lt;UInt8&gt;(payload), Time.now()))</pre></td>
+<td align="left" class="src uncoveredLine"><pre>                sh.handleRPC(OutPayload.getOutPayload(false, msg, data, payload, Time.now()))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>526</pre></td>
@@ -3540,13 +3540,13 @@ pre
 <td align="right" class="lineno"><pre>537</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        this.czData.callsStarted.fetchAdd(1)</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        this.czData.callsStarted += 1</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>538</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        this.czData.lastCallStartedTime.store(unixNano())</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        this.czData.lastCallStartedTime = unixNano()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>539</pre></td>
@@ -3570,7 +3570,7 @@ pre
 <td align="right" class="lineno"><pre>542</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        this.czData.callsSucceeded.fetchAdd(1)</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        this.czData.callsSucceeded += 1</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>543</pre></td>
@@ -3594,7 +3594,7 @@ pre
 <td align="right" class="lineno"><pre>546</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount uncoveredLine"><pre>N</pre></td>
-<td align="left" class="src uncoveredLine"><pre>        this.czData.callsFailed.fetchAdd(1)</pre></td>
+<td align="left" class="src uncoveredLine"><pre>        this.czData.callsFailed += 1</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>547</pre></td>

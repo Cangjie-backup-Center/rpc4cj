@@ -97,21 +97,6 @@ public class Http2Client {
             if (Int64(dataSize) == 0) {
                 return ArrayList<UInt8>()
             }
-            if (data[0] == 1) {
-                if (compress.isEmpty() || compress != "gzip") {
-                    throw Exception("unknow compress method")
-                }
-                var buf: ByteArrayStream = ByteArrayStream(1024)
-                var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
-                var temp: Array<Byte> = unsafe {data[5..5+Int64(dataSize)].getRawArray()}
-                dc.write(temp)
-                dc.flush()
-                dc.close()
-                var uncompressdata = buf.readToEnd()
-                CACHE = ArrayList<Byte>(uncompressdata)
-                CACHE_TIME = Time.now().unixNano()
-                return CACHE
-            }
             CACHE = data[5..5+Int64(dataSize)]
             CACHE_TIME = Time.now().unixNano()
             return CACHE
@@ -157,20 +142,6 @@ public class Http2Client {
                 throw Exception("data size error, data size should be ${size} but receive ${data.size}")
             }
             if (Int64(size) == 0) {
-                continue
-            }
-            if (data[0] == 1) {
-                if (compress.isEmpty() || compress != "gzip") {
-                    throw Exception("unknow compress method")
-                }
-                var buf: ByteArrayStream = ByteArrayStream(1024)
-                var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
-                var temp: Array<Byte> = data[5..5+Int64(size)]
-                dc.write(temp)
-                dc.flush()
-                dc.close()
-                var uncompressdata = buf.readToEnd()
-                res.append(uncompressdata)
                 continue
             }
             res.append(data[5..5+Int64(size)])

@@ -1332,8 +1332,8 @@ public func recv(output: MessageLite): Bool
 /*
  * 拦截一元 inkove 请求
  * 参数 method - 请求的 grpc 方法名
- * 参数 input - 请求的参数
- * 参数 output - 请求的返回值
+ * 参数 req - 请求的参数
+ * 参数 resp - 请求的返回值
  */
 func orderUnaryClientInterceptor(method: String, req: MessageLite, resp: MessageLite): Unit
 ```
@@ -1528,6 +1528,20 @@ public func withDefaultServiceConfig(s: String): DialOption
  * 返回值 DialOption - 返回的 DialOption
  */
 public func withResolvers(rs: resolver.Builder): DialOption
+
+/*
+ * 配置一元请求拦截器
+ * 参数 unary - 配置的一元拦截器
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func WithUnaryInterceptor(unary: UnaryInvoker): DialOption
+
+/*
+ * 配置流式请求拦截器
+ * 参数 unary - 配置的流式拦截器
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withStreamInterceptor(unary: StreamClientInterceptor): DialOption
 ```
 
 ### calloption

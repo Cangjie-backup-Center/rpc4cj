@@ -114,7 +114,9 @@ public class ServerHandlerTransport <: ServerTransport {
             contentSubtype: this.contentSubtype
         )
 
-        for (sh in this.stats) {
+        let num: Int64 = this.stats.size
+        for (i in 0..num) {
+            let sh: GrpcHandler = this.stats[i]
             sh.tagRPC(RPCTagInfo(fullMethodName: s.method))
             let inHeader: InHeader = InHeader(
                 fullMethod:  s.method,
@@ -170,7 +172,9 @@ public class ServerHandlerTransport <: ServerTransport {
         this.rw.flush()
     
         if (err.isNull()) {
-            for (sh in this.stats) {
+            let num: Int64 = this.stats.size
+            for (i in 0..num) {
+                let sh: GrpcHandler = this.stats[i]
                 sh.handleRPC(OutHeader(header: md.clone(), compression: s.sendCompress))
             }
         }
@@ -217,14 +221,17 @@ public class ServerHandlerTransport <: ServerTransport {
                     if (isReservedHeader(k)) {
                         continue
                     }
-                    for (v in vv) {
-                        header.add(trailerPrefix + k, encodeMetadataHeader(k, v))
+                    let num: Int64 = vv.size
+                    for (i in 0..num) {
+                        header.add(trailerPrefix + k, encodeMetadataHeader(k, vv[i]))
                     }
                 }
             }
 
             if (err.isNull()) {
-                for (sh in this.stats) {
+                let num: Int64 = this.stats.size
+                for (i in 0..num) {
+                    let sh: GrpcHandler = this.stats[i]
                     sh.handleRPC(OutTrailer(trailer: s.trailer.clone()))
                 }
             }
@@ -273,8 +280,9 @@ public class ServerHandlerTransport <: ServerTransport {
             if (isReservedHeader(k)) {
                 continue
             }
-            for (v in vv) {
-                header.add(k, encodeMetadataHeader(k, v))
+            let num: Int64 = vv.size
+            for (i in 0..num) {
+                header.add(k, encodeMetadataHeader(k, vv[i]))
             }
         }
         streamHeader.clear()

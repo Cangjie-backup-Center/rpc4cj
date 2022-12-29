@@ -1,5 +1,7 @@
 package util
 
+public let EMPTY_HEADER_FIELD: HeaderField = HeaderField("", "")
+
 let arrHexadecimal: Array<String> = [
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
     "A", "B", "C", "D", "E", "F"
@@ -83,17 +85,18 @@ public func join(mds: HashMap<String, Array<String>>, md: HashMap<String, Array<
 }
 
 
-public func appendHeaderFieldsFromMD(headerFields: ArrayList<HeaderField>, md: HashMap<String, Array<String>>):Unit {
+public func appendHeaderFieldsFromMD(headerFields: Array<HeaderField>, md: HashMap<String, Array<String>>): Array<HeaderField> {
+    let buf: ArrayList<HeaderField> = ArrayList<HeaderField>(headerFields)
     for ((k, vv) in md) {
         if (isReservedHeader(k)) {
             //Clients are not allowed to read restriction headers after sending some unrestricted headers.
             continue
         }
         for (v in vv) {
-            headerFields.append(HeaderField(k, encodeMetadataHeader(k, v)))
+            buf.append(HeaderField(k, encodeMetadataHeader(k, v)))
         }
     }
-    return
+    return Array<HeaderField>(buf)
 }
 
 public func encodeMetadataHeader(k: String, v: String): String {

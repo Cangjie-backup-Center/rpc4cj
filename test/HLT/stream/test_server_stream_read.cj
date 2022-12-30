@@ -1,6 +1,8 @@
 //3rd_party_lib:grpc/build/grpc
 //3rd_party_lib:grpc/ci_lib/http2
 //3rd_party_lib:grpc/ci_lib/json
+//3rd_party_lib:grpc/ci_lib/okio
+//3rd_party_lib:grpc/ci_lib/cryptocj
 //3rd_party_lib:grpc/protobuf
 //dependence:../utils_test/server_test_base.cj   ../utils_test/parsestringdata.cj  ../utils_test/build_data_common.cj
 
@@ -53,12 +55,15 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制
 			registerGreeterServer(serverIns, ServerTest())
+			serverIns.serve(lis)  
+
 			// public func read(data: Array<Byte>): Int64
 			var baseData:Array<UInt8> = Array<UInt8>([12,8,14,23,99,100])
 			var readRes:Int64 = stream_Instance.read(baseData)
 			println("readRes :: > ${readRes}")
 			@Assert(readRes,0)
 			/* ############################ */
+
 			var byteArrayStream: ByteArrayStream = ByteArrayStream()
 			byteArrayStream.write(Array<UInt8>([96, 97, 98, 99, 100]))
 			let rMsg: RecvMsg = RecvMsg(buffer: byteArrayStream)
@@ -67,10 +72,6 @@ public class GRPCServerTest {
 			var readRes_2:Int64 = stream_Instance.read(baseData)
 			println("readRes_2 :: > ${readRes_2}")
 			@Assert(readRes_2,5)
-			
-			var aa :GrpcError = serverIns.serve(lis)  
-			var serviceInfo:HashMap<String, ServiceInfo> = serverIns.getServiceInfo()
-
 
 		}
 

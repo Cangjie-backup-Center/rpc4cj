@@ -74,8 +74,7 @@ public class MetaData  {
      * @return Type of MetaData
      */
     public func copy(): MetaData {
-        var arr = ArrayList<MetaData>()
-        arr.append(this)
+        var arr = Array<MetaData>([this])
         return join(arr)
     }
 
@@ -174,9 +173,10 @@ public func DecodeKeyValue(k: String, v: String): (String, String) {
  *
  * @return Type of MetaData
  */
-public func join(mds: ArrayList<MetaData>): MetaData {
+public func join(mds: Array<MetaData>): MetaData {
     var out: MetaData = MetaData()
-    for (data in mds) {
+    for (i in 0..mds.size) {
+        let data = mds[i]
         for ((k, v) in data.md) {
             out.append(k, v)
         }

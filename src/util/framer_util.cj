@@ -4,9 +4,7 @@ public func getUInt32(data: Array<UInt8>): UInt32 {
     var buf: Array<Byte> = data
     if (buf.size < 4) {
         buf = Array<Byte>(4, item: 0)
-        for(i in 0..data.size) {
-            buf[i] = data[i]
-        }
+        data.copyTo(buf, 0, 0, data.size)
     }
     return UInt32(buf[3]) | UInt32(buf[2])<<8 | UInt32(buf[1])<<16 | UInt32(buf[0])<<24
 }
@@ -45,9 +43,7 @@ public func putByteArray(buf: Array<Byte>, src: Array<Byte>, index: Int64): Unit
     if (buf.size < (src.size + index)) {
         throw Exception("putByteArray: buf.size too little!")
     }
-    for(i in 0..src.size) {
-        buf[index + i] = src[i]
-    }
+    src.copyTo(buf, 0, index, src.size)
     return
 }
 

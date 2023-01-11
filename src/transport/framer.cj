@@ -204,8 +204,9 @@ public class Framer {
                 return (EMPTY_ARRAY_UINT8, errPadLength)
             }
             if (!this.allowIllegalWrites) {
-                for (b in pad) {
-                    if (b != 0) {
+                let num: Int64 = pad.size
+                for (i in 0..num) {
+                    if (pad[i] != 0) {
                         return (EMPTY_ARRAY_UINT8, errPadBytes)
                     }
                 }

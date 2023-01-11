@@ -48,7 +48,7 @@ main() {
 }
 
 class unary <: UnaryInvoker {
-    public func orderUnaryClientInterceptor(method: String, req: MessageLite, resp: MessageLite): Unit {
+    public func orderUnaryClientInterceptor(method: String, req: Message, resp: Message): Unit {
         if (method == "/helloworld.Greeter/SayHello") {
             println(method)
             println("method ok")

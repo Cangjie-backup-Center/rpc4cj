@@ -38,7 +38,7 @@ main (){
     return 0
 }
 
-public func defaultUnaryServerInterceptor(any: Any, ss: UnaryServerInfo, sh: UnaryHandler): (MessageLite, GrpcError) {
+public func defaultUnaryServerInterceptor(any: Any, ss: UnaryServerInfo, sh: UnaryHandler): (Message, GrpcError) {
     return (C_DEFAULT_MESSAGELITE, GrpcError())
 }
 

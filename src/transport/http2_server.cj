@@ -147,7 +147,7 @@ public class Http2Server <: ServerTransport {
         if (!err.isNull()) {
             errClose()
             if (err is EOFError) {
-                return (None, EOFError())
+                return (None, EOF_ERR)
             }
             return (None, ConnectionError("transport: http2Server.HandleStreams failed to receive the preface from client: ${err.msg}", false, err))
         }
@@ -472,7 +472,7 @@ public class Http2Server <: ServerTransport {
         }
         if (streamEnded(frame.flags)) {
             s.compareAndSwapState(streamActive, streamReadDone)
-            let rm: RecvMsg = RecvMsg(err: EOFError())
+            let rm: RecvMsg = RecvMsg(err: EOF_ERR)
             s.write(rm)
         }
     }
@@ -849,8 +849,8 @@ public class Http2Server <: ServerTransport {
                 headerFields[1] = HeaderField("content-type", ctValue)
             }
         }
-        headerFields[len-2] = HeaderField("grpc-status", itoa(Int64(st.code)))
-        headerFields[len-1] = HeaderField("grpc-message", encodeGrpcMessage(st.message()))
+        headerFields[len-2] = HeaderField("grpc-status", st.code.toString())
+        headerFields[len-1] = HeaderField("grpc-message", st.message())
 
         if (s.trailer.size > 0) {
             headerFields = appendHeaderFieldsFromMD(headerFields, s.trailer)

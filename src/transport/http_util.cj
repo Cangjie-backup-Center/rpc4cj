@@ -11,8 +11,6 @@ from net import tls.*
 from net import http.*
 from encoding import base64.*
 
-from okio import nio.*
-
 from http2 import buffer.*
 from http2 import hpack.*
 from http2 import http.*

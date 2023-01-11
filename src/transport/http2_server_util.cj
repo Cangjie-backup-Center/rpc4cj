@@ -70,7 +70,7 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
     protected var idleWriteTimeout: Duration = Duration.second()
     protected var hasTimeOut: Bool = false
 
-    protected var acceptSockets: ArrayList<GRPCConn> = ArrayList<GRPCConn>()
+    protected var acceptSockets: ArrayList<GRPCConn> = ArrayList<GRPCConn>(512)
 
     public var ss: GRPCServer
 

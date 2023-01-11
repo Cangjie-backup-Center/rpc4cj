@@ -25,9 +25,9 @@ from std import collection.*
 /*
 	public func doStreamRequest(method: String): Unit
     public func newStreamClient(): ClientStream
-    public func sendStreamMsg(message: MessageLite): Unit
+    public func sendStreamMsg(message: Message): Unit
     public func closeAndRecv(): ReadStream
-    public func recv(output: MessageLite): Bool
+    public func recv(output: Message): Bool
     public func withStreamInterceptor(unary: StreamClientInterceptor): DialOption
 */
 
@@ -134,7 +134,7 @@ class unary <: StreamClientInterceptor {
         }
     }
 
-    public func orderStreamClientInterceptorReq(req: MessageLite): Unit {
+    public func orderStreamClientInterceptorReq(req: Message): Unit {
         var r = (req as HelloRequest).getOrThrow()
         if (r.name.size > 1) {
             println("request : ${r.name}")
@@ -144,7 +144,7 @@ class unary <: StreamClientInterceptor {
         }  
     }
 
-    public func orderStreamClientInterceptorResp(resp: MessageLite): Unit {
+    public func orderStreamClientInterceptorResp(resp: Message): Unit {
         var r = (resp as HelloReply).getOrThrow()
         if (r.message.toString().contains("Hello")) {
             println("response ok")

@@ -846,7 +846,7 @@ pre
 <td align="right" class="lineno"><pre>88</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>public func prepareMsg(m: MessageLite, codec: BaseCodec): (Array&lt;Byte&gt;, Array&lt;Byte&gt;, Array&lt;Byte&gt;, GrpcError) {</pre></td>
+<td align="left" class="src coveredLine"><pre>public func prepareMsg(m: Message, codec: BaseCodec): (Array&lt;Byte&gt;, Array&lt;Byte&gt;, Array&lt;Byte&gt;, GrpcError) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>89</pre></td>
@@ -960,7 +960,7 @@ pre
 <td align="right" class="lineno"><pre>107</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>public func encodeGrpc(c: BaseCodec, msg: MessageLite): (Array&lt;Byte&gt;, GrpcError) {</pre></td>
+<td align="left" class="src coveredLine"><pre>public func encodeGrpc(c: BaseCodec, msg: Message): (Array&lt;Byte&gt;, GrpcError) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>108</pre></td>
@@ -984,7 +984,7 @@ pre
 <td align="right" class="lineno"><pre>111</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        data = Array&lt;Byte&gt;(c.marshal((msg as MessageLite).getOrThrow()))</pre></td>
+<td align="left" class="src coveredLine"><pre>        data = Array&lt;Byte&gt;(c.marshal((msg as Message).getOrThrow()))</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>112</pre></td>
@@ -1944,7 +1944,7 @@ pre
 <td align="right" class="lineno"><pre>271</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>public func recv(p: Parser, c: BaseCodec, s: Stream, m: MessageLite, maxReceiveMessageSize: Int64, payInfo: PayloadInfo): GrpcError {</pre></td>
+<td align="left" class="src coveredLine"><pre>public func recv(p: Parser, c: BaseCodec, s: Stream, m: Message, maxReceiveMessageSize: Int64, payInfo: PayloadInfo): GrpcError {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>272</pre></td>

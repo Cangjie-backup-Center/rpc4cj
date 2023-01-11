@@ -1,6 +1,7 @@
 package util
 
 public let EMPTY_ARRAY_UINT8: Array<UInt8> = Array<UInt8>()
+public let EMPTY_ARRAY_LIST_UINT8: ArrayList<UInt8> = ArrayList<UInt8>()
 public let EMPTY_ADDR: SocketAddress = SocketAddress("0.0.0.0", 0)
 public func defaultAnyToUnit(any: Any): Unit {}
 public func defaultErrorToUnit(any: Any): Unit {}
@@ -24,13 +25,21 @@ public func defaultServerInHandle(info: String): GrpcError {
     return NULL_ERR
 }
 
-public class DEFAULT_MESSAGELITE <: MessageLite {
+public class DEFAULT_MESSAGELITE <: Message {
+    public prop let size: Int64 {
+        get(){ 0 }
+    }
     public func clone() { this }
+    public func clear(): Unit {}
+    public func isEmpty(): Bool { false }
+    public func unpacki(src: BytesReader): Unit {}
+    public func packi(out: BytesWriter): Unit {}
+    public func toString(): String { return "" }
 }
 
 public let C_DEFAULT_MESSAGELITE: DEFAULT_MESSAGELITE = DEFAULT_MESSAGELITE()
 
-public func defaultAnyToAnyAndGrpcError(any: Any): (MessageLite, GrpcError) {
+public func defaultAnyToAnyAndGrpcError(any: Any): (Message, GrpcError) {
     return (C_DEFAULT_MESSAGELITE, NULL_ERR)
 }
 
@@ -83,21 +92,38 @@ public let defaultServerMaxHeaderListSize: Int64 = 16 << 20
 public let clientPrefaceStr: String = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
 
 public var clientPreface: Array<UInt8> = clientPrefaceStr.toUtf8Array()
-public var http2ErrConvTab: HashMap<UInt32, UInt32> = HashMap<UInt32, UInt32>([
-    (ErrCodeNo,                 insideInternal),
-    (ErrCodeProtocol,           insideInternal),
-    (ErrCodeInternal,           insideInternal),
-    (ErrCodeFlowControl,        ResourceExhausted),
-    (ErrCodeSettingsTimeout,    insideInternal),
-    (ErrCodeStreamClosed,       insideInternal),
-    (ErrCodeFrameSize,          insideInternal),
-    (ErrCodeRefusedStream,      Unavailable),
-    (ErrCodeCancel,             Canceled),
-    (ErrCodeCompression,        insideInternal),
-    (ErrCodeConnect,            insideInternal),
-    (ErrCodeEnhanceYourCalm,    ResourceExhausted),
-    (ErrCodeInadequateSecurity, PermissionDenied),
-    (ErrCodeHTTP11Required,     insideInternal)
+/*
+ * ErrCodeNo - ErrCodeHTTP11Required -> 0x0 - 0xd
+ *     (ErrCodeNo,                 insideInternal),
+ *     (ErrCodeProtocol,           insideInternal),
+ *     (ErrCodeInternal,           insideInternal),
+ *     (ErrCodeFlowControl,        ResourceExhausted),
+ *     (ErrCodeSettingsTimeout,    insideInternal),
+ *     (ErrCodeStreamClosed,       insideInternal),
+ *     (ErrCodeFrameSize,          insideInternal),
+ *     (ErrCodeRefusedStream,      Unavailable),
+ *     (ErrCodeCancel,             Canceled),
+ *     (ErrCodeCompression,        insideInternal),
+ *     (ErrCodeConnect,            insideInternal),
+ *     (ErrCodeEnhanceYourCalm,    ResourceExhausted),
+ *     (ErrCodeInadequateSecurity, PermissionDenied),
+ *     (ErrCodeHTTP11Required,     insideInternal)
+ */
+public var http2ErrConvTab: Array<UInt32> = Array<UInt32>([
+    insideInternal,
+    insideInternal,
+    insideInternal,
+    ResourceExhausted,
+    insideInternal,
+    insideInternal,
+    insideInternal,
+    Unavailable,
+    Canceled,
+    insideInternal,
+    insideInternal,
+    ResourceExhausted,
+    PermissionDenied,
+    insideInternal
 ])
 
 //HTTPStatusConvTab is the HTTP status code to gRPC error code conversion table.

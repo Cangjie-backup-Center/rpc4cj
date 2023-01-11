@@ -41,10 +41,10 @@ public class ClientStream <: GrpcStream {
      *
      * @param m of Any
      *
-     * @return Type of ArrayList<UInt8>
+     * @return Type of Array<UInt8>
      */
-    public func sendMsg(m: MessageLite): ArrayList<UInt8> {
-        var (hdr, payload, data) = prepareMsg(m, codec)
+    public func sendMsg(m: Message): Array<UInt8> {
+        let (hdr, payload, data): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt(this)
         return csAttemp.sendMsg(cc.getTarget(), cc.h2conn.getOrThrow(), method, hdr, payload, data)
     }
@@ -57,25 +57,25 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>)
      */
-    func prepareMsg(m: MessageLite, codec: BaseCodec): (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>) {
-        var data: ArrayList<Byte> = encode(codec, m)
-        var (hdr, payload) = msgHeader(data)
+    func prepareMsg(m: Message, codec: BaseCodec): (Array<Byte>, Array<Byte>, Array<Byte>) {
+        let data: Array<Byte> = encode(codec, m)
+        let (hdr, payload): (Array<Byte>, Array<Byte>) = msgHeader(data)
         if(!this.cc.compressor.isEmpty()) {
             hdr[0] = COMPRESSION_MADE
         }
-        return (hdr, payload, data)
+        return (hdr, payload, Array<Byte>(data))
     }
 
     /**
      * The Function is recvMsg
      *
      * @param output of Any
-     * @param data of ArrayList<UInt8>
+     * @param data of Array<UInt8>
      *
      * @return Type of Unit
      */
-    public func recvMsg(output: MessageLite, data: ArrayList<UInt8>): Unit {
-        BaseCodec().unmarshal(data, output)
+    public func recvMsg(output: Message, data: Array<UInt8>): Unit {
+        BaseCodec().unmarshal(ArrayList<UInt8>(data), output)
     }
 
     /**
@@ -111,12 +111,12 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of Unit
      */
-    public func sendStreamMsg(message: MessageLite): Unit {
+    public func sendStreamMsg(message: Message): Unit {
         match (cc.dopts.streamInt) {
             case Some(v) => v.orderStreamClientInterceptorReq(message)
             case None => ()
         }
-        let (hdr, payload, body) = prepareMsg(message, codec)
+        let (hdr, payload, body): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(message, codec)
         let data: ByteArrayStream = handleStreamData(hdr, body)
         try {
             this.cc.h2conn.getOrThrow().sendStreamMsg(data.readToEnd())
@@ -134,12 +134,10 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of ByteArrayStream
      */
-    func handleStreamData(hdr: ArrayList<Byte>, data: ArrayList<Byte>): ByteArrayStream {
-        let streamHdr: Array<UInt8> = Array<UInt8>(hdr)
-        let streamData: Array<UInt8> = Array<UInt8>(data)
+    func handleStreamData(hdr: Array<Byte>, data: Array<Byte>): ByteArrayStream {
         var ss: ByteArrayStream = ByteArrayStream()
-        ss.write(streamHdr)
-        ss.write(streamData)
+        ss.write(hdr)
+        ss.write(data)
         return ss
     }
 
@@ -173,7 +171,7 @@ public class ReadStream {
         this.streamInt = streamInt
     }
 
-    public func recv(output: MessageLite): Bool {
+    public func recv(output: Message): Bool {
         if (index + 1  > size) {
             return false
         }
@@ -186,7 +184,7 @@ public class ReadStream {
         return true
     }
 
-    private func recvStreamMsg(output: MessageLite, data: ArrayList<UInt8>): Unit {
+    private func recvStreamMsg(output: Message, data: ArrayList<UInt8>): Unit {
         BaseCodec().unmarshal(data, output)
     }
 }
@@ -224,7 +222,7 @@ class ClientStreamAttempt {
      *
      * @return Type of ArrayList<UInt8>
      */
-    func sendMsg(target: String, h2conn: H2ClientConn, method: String, hdr: ArrayList<Byte>, payload: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8>{
+    func sendMsg(target: String, h2conn: H2ClientConn, method: String, hdr: Array<Byte>, payload: Array<Byte>, data: Array<Byte>): Array<UInt8>{
         return t.write(target + method, h2conn, hdr, data)
     }
 }

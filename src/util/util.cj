@@ -3,6 +3,13 @@ package util
 
 from compress import zlib.*
 
+/* let member COMPRESSION_NONE type is UInt8 */
+let COMPRESSION_NONE: UInt8 = 0 // no compression
+/* let member COMPRESSION_MADE type is UInt8 */
+let COMPRESSION_MADE: UInt8 = 1 // compressed
+
+let EMPTY_ARRAY: Array<Byte> = Array<Byte>()
+
 /*
  * The Function is handleTarget
  *
@@ -19,56 +26,52 @@ public func handleTarget(target: String): (String, UInt16) {
 /*
  * The Function is handleData
  *
- * @param hdr of ArrayList<Byte>
- * @param data of ArrayList<Byte>
+ * @param hdr of Array<Byte>
+ * @param data of Array<Byte>
  *
  * @return Type of StringStream
  */
-public func handleData(hdr: ArrayList<Byte>, data: ArrayList<Byte>): ByteArrayStream {
-    var grpcHdr: Array<UInt8> = Array<UInt8>(hdr)
-    var grpcData: Array<UInt8> = Array<UInt8>(data)
-    if(grpcHdr[0] == 1) {
-        var compdata = compress(data)
-        var newData: Array<UInt8> = Array<UInt8>(compdata)
-        var header = Array<UInt8>(newmsgHeader(compdata))
+public func handleData(hdr: Array<Byte>, data: Array<Byte>): ByteArrayStream {
+    if(hdr[0] == 1) {
+        let compdata: Array<Byte> = compress(data)
+        let header: Array<Byte> = newmsgHeader(compdata)
         var ss: ByteArrayStream = ByteArrayStream()
         ss.write(header)
-        ss.write(newData)
+        ss.write(compdata)
         return ss
     }
     var ss: ByteArrayStream = ByteArrayStream()
-    ss.write(grpcHdr)
-    ss.write(grpcData)
+    ss.write(hdr)
+    ss.write(data)
     return ss
 }
 
-func compress(inbuf: ArrayList<Byte>): (ArrayList<Byte>) {
+func compress(inbuf: Array<Byte>): Array<Byte> {
     if(inbuf.size < 2) {
         return inbuf
     }
-    var dest: ArrayList<Byte> = ArrayList<Byte>()
+    var dest: Array<Byte> = EMPTY_ARRAY
     try {
         var buf: ByteArrayStream = ByteArrayStream(1024)
         var com: CompressOutputStream = CompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
         com.write(Array<Byte>(inbuf))
         com.flush()
         com.close()
-        let data: Array<Byte> = buf.readToEnd()
+        dest = buf.readToEnd()
         buf.clear()
-        dest.appendAll(data)
     } catch (e: Exception) {
         throw Exception("compress failed")
     }
     return dest
 }
 
-func newmsgHeader(data: ArrayList<Byte>): (ArrayList<Byte>) {
-    var hdr = ArrayList<Byte>(Int64(HEADER_LEN))
-    hdr.append(1)
-    var s = data.size
-    hdr.append(UInt8((s >> 24) & 0xff))
-    hdr.append(UInt8((s >> 16) & 0xff))
-    hdr.append(UInt8((s >> 8) & 0xff))
-    hdr.append(UInt8(s & 0xff))
+func newmsgHeader(data: Array<Byte>): Array<Byte> {
+    let hdr: Array<Byte> = Array<Byte>(Int64(HEADER_LEN), item: 0)
+    hdr[0] = COMPRESSION_MADE
+    let s: Int64 = data.size
+    hdr[1] = UInt8((s >> 24) & 0xff)
+    hdr[2] = UInt8((s >> 16) & 0xff)
+    hdr[3] = UInt8((s >> 8) & 0xff)
+    hdr[4] = UInt8(s & 0xff)
     return hdr
 }

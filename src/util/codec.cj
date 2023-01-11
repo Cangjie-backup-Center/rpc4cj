@@ -21,11 +21,11 @@ public class BaseCodec {
      *
      * @return Type of ArrayList<Byte>
      */
-    public func marshal(m: MessageLite): ArrayList<Byte> {
+    public func marshal(m: Message): Array<Byte> {
         return Proto.marshal(m)
     }
 
-    public func unmarshal(data: ArrayList<Byte>, m: MessageLite): Unit {
+    public func unmarshal(data: ArrayList<Byte>, m: Message): Unit {
         Proto.unmarshal(data, m)
     }
 }

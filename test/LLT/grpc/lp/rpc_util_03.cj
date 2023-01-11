@@ -12,8 +12,8 @@ from std import io.*
 
 
 main (){
-    let inbuf: ArrayList<Byte> = ArrayList<Byte>()
-    let (arr, err): (ArrayList<Byte>, GrpcError) = compress(inbuf)
+    let inbuf: Array<Byte> = Array<Byte>()
+    let (arr, err): (Array<Byte>, GrpcError) = compress(inbuf)
 
     if (!err.isNull()) {
         println(-1)
@@ -25,14 +25,14 @@ main (){
 
 
     var bf: Array<Byte> = Array<Byte>(1024 * 4, {i => UInt8(i % 256)})
-    let (res, err2): (ArrayList<Byte>, GrpcError) = compress(ArrayList<Byte>(bf))
+    let (res, err2): (Array<Byte>, GrpcError) = compress(bf)
     println(res.size)
     if (res.size == 0) {
         println(-2)
         return -2
     }
 
-    let (res3, num, err3): (Array<Byte>, Int64, GrpcError) = decompress(Array<UInt8>(res), 1024 * 5)
+    let (res3, num, err3): (Array<Byte>, Int64, GrpcError) = decompress(res, 1024 * 5)
     /*
     if (res3.size == 0) {
         println(-3)

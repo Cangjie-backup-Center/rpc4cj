@@ -71,8 +71,10 @@ public class Server {
      */
     public static func newServer(opt: Array<ServerOption>): Server {
         let opts: ServerOptions = defaultServerOptions
-        for (o in opt) {
-            o.apply(opts)
+        let num: Int64 = opt.size
+        for (i in 0..num) {
+            let so: ServerOption = opt[i]
+            so.apply(opts)
         }
         let s: Server = Server(
             opts:     opts
@@ -97,20 +99,24 @@ public class Server {
      * @return Type of Unit
      * @since 0.32.5
      */
-    public func registerService(desc: ServiceDesc, ss: MessageLite): Unit {
+    public func registerService(desc: ServiceDesc, ss: Message): Unit {
         this.register(desc, ss)
     }
 
-    protected func register(sd: ServiceDesc, ss: MessageLite): Unit {
+    protected func register(sd: ServiceDesc, ss: Message): Unit {
         synchronized(this.mu) {
             let info: ServiceInfoInside = ServiceInfoInside(
                 serviceImpl: ss,
                 mdata:       sd.metadata
             )
-            for (md in sd.methods) {
+            let numm: Int64 = sd.methods.size
+            for (i in 0..numm) {
+                let md: MethodDesc = sd.methods[i]
                 info.methods.put(md.methodName, md)
             }
-            for (sDesc in sd.streams) {
+            let nums: Int64 = sd.streams.size
+            for (i in 0..nums) {
+                let sDesc: StreamDesc = sd.streams[i]
                 info.streams.put(sDesc.streamName, sDesc)
             }
             this.services.put(sd.serviceName, info)
@@ -337,7 +343,9 @@ public class Server {
         var err: GrpcError = GrpcError()
         let (hasLastStep, statsBegin): (Bool, Begin) = this.processUnaryRPCStart(shs)
         func lastStep() {
-            for (sh in shs) {
+            let num: Int64 = shs.size
+            for (i in 0..num) {
+                let sh: GrpcHandler = shs[i]
                 let end: End = End(beginTime: statsBegin.beginTime, endTime: Time.now())
                 if (!err.isNull() && !(err is EOFError)) {
                     end.error = toRPCErr(err)
@@ -367,17 +375,19 @@ public class Server {
         let payInfodf: PayloadInfo = payInfo
         let hasLastStepdf: Bool = hasLastStep
         let getCodecStr: String = stream.getContentSubtype()
-        func df(v: MessageLite): GrpcError {
+        func df(v: Message): GrpcError {
             getCodec(getCodecStr).unmarshal(ArrayList<UInt8>(ddf), v)
             if (!errdf.isNull()) {
                 return GrpcError(insideInternal, "grpc: error unmarshalling request: ${errdf.msg}")
             }
-            for (sh in shs) {
+            let num: Int64 = shs.size
+            for (i in 0..num) {
+                let sh: GrpcHandler = shs[i]
                 sh.handleRPC(InPayload(recvTime: Time.now(), payload: v, wireLength: payInfodf.wireLength + headerLen, data: ddf, length: ddf.size))
             }
             return NULL_ERR
         }
-        let (reply, appErr): (MessageLite, GrpcError) = md.handler(info.serviceImpl, df, this.opts.unaryInt)
+        let (reply, appErr): (Message, GrpcError) = md.handler(info.serviceImpl, df, this.opts.unaryInt)
         err = this.processUnaryRPCEnd(reply, appErr, t, stream)
         if (hasLastStep) { lastStep() }
         return err
@@ -390,7 +400,9 @@ public class Server {
             if (isOn()) {
                 this.incrCallsStarted()
             }
-            for (sh in shs) {
+            let num: Int64 = shs.size
+            for (i in 0..num) {
+                let sh: GrpcHandler = shs[i]
                 let beginTime: Time = Time.now()
                 statsBegin = Begin(
                     beginTime:      beginTime,
@@ -404,7 +416,7 @@ public class Server {
         return (hasLastStep, statsBegin)
     }
 
-    func processUnaryRPCEnd(reply: MessageLite, appErr: GrpcError, t: ServerTransport, stream: Stream): GrpcError {
+    func processUnaryRPCEnd(reply: Message, appErr: GrpcError, t: ServerTransport, stream: Stream): GrpcError {
         var err: GrpcError = GrpcError()
         if (!appErr.isNull()) {
             return t.writeStatus(stream, appErr)
@@ -442,7 +454,9 @@ public class Server {
                 if (!err.isNull() && !(err is EOFError)) {
                     end.error = toRPCErr(err)
                 }
-                for (sh in shs) {
+                let num: Int64 = shs.size
+                for (i in 0..num) {
+                    let sh: GrpcHandler = shs[i]
                     sh.handleRPC(end)
                 }
             }
@@ -489,7 +503,9 @@ public class Server {
                 isClientStream: sd.clientStreams,
                 isServerStream: sd.serverStreams
             )
-            for (sh in shs) {
+            let num: Int64 = shs.size
+            for (i in 0..num) {
+                let sh: GrpcHandler = shs[i]
                 sh.handleRPC(statsBegin)
             }
         }
@@ -507,7 +523,7 @@ public class Server {
     }
 
 
-    func sendResponse(t: ServerTransport, stream: Stream, msg: MessageLite): GrpcError {
+    func sendResponse(t: ServerTransport, stream: Stream, msg: Message): GrpcError {
         var (data, err): (Array<Byte>, GrpcError) = encodeGrpc(this.getCodec(stream.getContentSubtype()), msg)
         if (!err.isNull()) {
             return err

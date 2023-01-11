@@ -1,7 +1,16 @@
 
-public  class Cla_1 <: MessageLite {
+public  class Cla_1 <: Message {
     public func mustEmbedUnimplementedGreeterServer() {}
-	public func clone() { this }
+
+	public prop let size: Int64 {
+        get(){ 0 }
+    }
+    public func clone() { this }
+    public func clear(): Unit {}
+    public func isEmpty(): Bool { false }
+    public func unpacki(src: BytesReader): Unit {}
+    public func packi(out: BytesWriter): Unit {}
+    public func toString(): String { return "" }
 }
 
 public class  SubGrpcHandler<:GrpcHandler{
@@ -24,7 +33,7 @@ public class Cla_Instance{
         return (cal_Ins_ServiceInfoInside,method,stream)
     }
 
-    func handlerIns(any: MessageLite, sd: (MessageLite) -> GrpcError, us: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
+    func handlerIns(any: Message, sd: (Message) -> GrpcError, us: ?UnaryServerInterceptor): (Message, GrpcError) {
         return (ins_MessageLite, GrpcError())
     }
 
@@ -54,12 +63,12 @@ public class Cla_Instance{
         return cal_Ins_UnaryHandler
     }
 
-    func funcIns_1(any:Any,unaryServerInfo:UnaryServerInfo, unaryHandler:UnaryHandler): (MessageLite, GrpcError) {
+    func funcIns_1(any:Any,unaryServerInfo:UnaryServerInfo, unaryHandler:UnaryHandler): (Message, GrpcError) {
         return (ins_MessageLite, GrpcError())
     }
 
     public  func getInstance_UnaryServerInterceptor():UnaryServerInterceptor{
-        //init(f: (Any, UnaryServerInfo, UnaryHandler) -> (MessageLite, GrpcError))
+        //init(f: (Any, UnaryServerInfo, UnaryHandler) -> (Message, GrpcError))
         let cal_Ins_UnaryServerInterceptor :UnaryServerInterceptor = UnaryServerInterceptor(funcIns_1)
         return cal_Ins_UnaryServerInterceptor
     }

@@ -918,7 +918,7 @@ pre
 <td align="right" class="lineno"><pre>100</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    public func registerService(desc: ServiceDesc, ss: MessageLite): Unit {</pre></td>
+<td align="left" class="src coveredLine"><pre>    public func registerService(desc: ServiceDesc, ss: Message): Unit {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>101</pre></td>
@@ -942,7 +942,7 @@ pre
 <td align="right" class="lineno"><pre>104</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    protected func register(sd: ServiceDesc, ss: MessageLite): Unit {</pre></td>
+<td align="left" class="src coveredLine"><pre>    protected func register(sd: ServiceDesc, ss: Message): Unit {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>105</pre></td>
@@ -2538,7 +2538,7 @@ pre
 <td align="right" class="lineno"><pre>370</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        func df(v: MessageLite): GrpcError {</pre></td>
+<td align="left" class="src coveredLine"><pre>        func df(v: Message): GrpcError {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>371</pre></td>
@@ -2598,7 +2598,7 @@ pre
 <td align="right" class="lineno"><pre>380</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        let (reply, appErr): (MessageLite, GrpcError) = md.handler(info.serviceImpl, df, this.opts.unaryInt)</pre></td>
+<td align="left" class="src coveredLine"><pre>        let (reply, appErr): (Message, GrpcError) = md.handler(info.serviceImpl, df, this.opts.unaryInt)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>381</pre></td>
@@ -2760,7 +2760,7 @@ pre
 <td align="right" class="lineno"><pre>407</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    func processUnaryRPCEnd(reply: MessageLite, appErr: GrpcError, t: ServerTransport, stream: Stream): GrpcError {</pre></td>
+<td align="left" class="src coveredLine"><pre>    func processUnaryRPCEnd(reply: Message, appErr: GrpcError, t: ServerTransport, stream: Stream): GrpcError {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>408</pre></td>
@@ -3378,7 +3378,7 @@ pre
 <td align="right" class="lineno"><pre>510</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    func sendResponse(t: ServerTransport, stream: Stream, msg: MessageLite): GrpcError {</pre></td>
+<td align="left" class="src coveredLine"><pre>    func sendResponse(t: ServerTransport, stream: Stream, msg: Message): GrpcError {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>511</pre></td>

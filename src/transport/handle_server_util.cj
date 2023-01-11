@@ -16,8 +16,8 @@ public func mapRecvMsgError(err: GrpcError): GrpcError {
     }
     let flagSError: Bool = err is StreamError
     if (flagSError) {
-        if (http2ErrConvTab.contains(err.code)) {
-            let code: UInt32 = http2ErrConvTab[err.code]
+        if (err.code >= ErrCodeNo && err.code <= ErrCodeHTTP11Required) {
+            let code: UInt32 = http2ErrConvTab[Int64(err.code)]
             return GrpcError(code, err.msg)
         }
     }

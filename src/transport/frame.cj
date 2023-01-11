@@ -469,7 +469,9 @@ public class MetaHeadersFrame <: Frame {
         var isResponse: Bool = false
         let pf: Array<HeaderField> = pseudoFields()
         var index: Int64 = 0
-        for (hf in pf) {
+        let num: Int64 = pf.size
+        for (i in 0..num) {
+            let hf: HeaderField = pf[i]
             let name: String = hf.name
             if (name.equals(":method") || name.equals(":path") || name.equals(":scheme") || name.equals(":authority")) {
                 isRequest = true
@@ -479,8 +481,8 @@ public class MetaHeadersFrame <: Frame {
                 return GrpcError(GrpcUnknown, "invalid pseudo-header ${name}")
             }
 
-            let pf2: Array<HeaderField> = pf[0..index]
-            for (hf2 in pf2) {
+            for (j in 0..index) {
+                let hf2: HeaderField = pf[j]
                 if (name.equals(hf2.name)) {
                     return GrpcError(GrpcUnknown, "duplicate pseudo-header ${name}")
                 }
@@ -495,12 +497,11 @@ public class MetaHeadersFrame <: Frame {
 
     //Returns the pseudo header field of mh. The caller does not own the returned slice.
     public func pseudoFields(): Array<HeaderField> {
-        var num: Int64 = 0
-        for (hf in this.fields) {
-            if (!isPseudo(hf)) {
-                return this.fields[0..num]
+        let num: Int64 = this.fields.size
+        for (i in 0..num) {
+            if (!isPseudo(this.fields[i])) {
+                return this.fields[0..i]
             }
-            num++
         }
         return this.fields
     }

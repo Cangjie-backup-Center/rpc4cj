@@ -98,8 +98,8 @@ public interface CallOption {
  *
  * @return Type of ArrayList<Byte>
  */
-func encode(bc: BaseCodec, msg: Any): ArrayList<Byte> {
-    var data = bc.marshal((msg as MessageLite).getOrThrow())
+func encode(bc: BaseCodec, msg: Any): Array<Byte> {
+    var data = bc.marshal((msg as Message).getOrThrow())
     if (data.size > Int64(UInt32.Max)) {
         throw Exception("message too large")
     }
@@ -109,18 +109,18 @@ func encode(bc: BaseCodec, msg: Any): ArrayList<Byte> {
 /*
  * The Function is msgHeader
  *
- * @param data of ArrayList<Byte>
+ * @param data of Array<Byte>
  *
- * @return Type of (ArrayList<Byte>, ArrayList<Byte>)
+ * @return Type of (Array<Byte>, Array<Byte>)
  */
-func msgHeader(data: ArrayList<Byte>): (ArrayList<Byte>, ArrayList<Byte>) {
-    var hdr = ArrayList<Byte>(Int64(HEADER_LEN))
-    hdr.append(COMPRESSION_NONE)
-    var s = data.size
-    hdr.append(UInt8((s >> 24) & 0xff))
-    hdr.append(UInt8((s >> 16) & 0xff))
-    hdr.append(UInt8((s >> 8) & 0xff))
-    hdr.append(UInt8(s & 0xff))
+func msgHeader(data: Array<Byte>): (Array<Byte>, Array<Byte>) {
+    let hdr: Array<Byte> = Array<Byte>(Int64(HEADER_LEN), item: 0)
+    hdr[0] = COMPRESSION_NONE
+    let s: Int64 = data.size
+    hdr[1] = UInt8((s >> 24) & 0xff)
+    hdr[2] = UInt8((s >> 16) & 0xff)
+    hdr[3] = UInt8((s >> 8) & 0xff)
+    hdr[4] = UInt8(s & 0xff)
     return (hdr, data)
 }
 

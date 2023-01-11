@@ -38,6 +38,6 @@ main (){
 }
 
 
-func handler(any: MessageLite, sd: (MessageLite) -> GrpcError, us: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
+func handler(any: Message, sd: (Message) -> GrpcError, us: ?UnaryServerInterceptor): (Message, GrpcError) {
     return (C_DEFAULT_MESSAGELITE, GrpcError())
 }

@@ -1,5 +1,6 @@
 package exceptions
 
+from std import collection.*
 from protobuf import protobuf.*
 
 //Indicates that the setting header is illegal due to the state of the stream.
@@ -9,6 +10,7 @@ public let ErrIllegalHeaderWrite: GrpcError = GrpcError(insideInternal, "transpo
 public let ErrHeaderListSizeLimitViolation: GrpcError = GrpcError(insideInternal, "transport: trying to send header list size larger than the limit set by peer")
 
 public let NULL_ERR: GrpcError = GrpcError()
+public let EOF_ERR: EOFError = EOFError()
 
 //ErrConnConClosing indicates that the transmission is closing.
 public let ErrConnClosing: ConnectionError = ConnectionError("transport is closing", true, NULL_ERR)
@@ -39,7 +41,7 @@ public let ErrCodeEnhanceYourCalm: UInt32 = 0xb
 public let ErrCodeInadequateSecurity: UInt32 = 0xc
 public let ErrCodeHTTP11Required: UInt32 = 0xd
 
-public open class GrpcError <: MessageLite {
+public open class GrpcError {
 
     public var code: UInt32 = 0
     public var msg: String = ""
@@ -66,8 +68,6 @@ public open class GrpcError <: MessageLite {
     public func getCode(): UInt32 {
         return this.code
     }
-
-    public func clone() { this }
 
 }
 
@@ -158,3 +158,74 @@ public class ConnectionError <: GrpcError {
     }
 }
 
+public class GrpcErrorMessage <: Message & TypedMessage<GrpcErrorMessage> {
+
+    public var code: UInt32 = 0
+    public var msg: String = ""
+    public var unknownFields = ArrayList<MessageUnknownField>()
+
+    public init() {}
+    public init(code: UInt32, msg: String) {
+        this.code = code
+        this.msg = msg
+    }
+
+    public prop let size: Int64 { get() {
+        var i_tmp = 0
+        if (code != 0) { i_tmp += 1 + varintSize(code) }
+        if (!msg.isEmpty()) { i_tmp += 1 + binSize(msg) }
+        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
+        return i_tmp
+    } }
+
+    public func isEmpty(): Bool {
+        code == 0 && msg.isEmpty() &&
+        unknownFields.isEmpty()
+    }
+
+    public func clear(): Unit {
+        code = 0
+        msg = ""
+        unknownFields.clear()
+    }
+
+    public func clone(): GrpcErrorMessage {
+        let i_tmp = GrpcErrorMessage()
+        i_tmp.code = code
+        i_tmp.msg = msg
+        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
+        return i_tmp
+    }
+
+    public func unpack<T>(src: T): Unit where T <: BytesReader {
+        while (!src.isEmpty()) {
+            let i_tmp = src.parseTag()
+            match (i_tmp[0]) {
+                case 1 => code = src.parseUInt32()
+                case 2 => msg = src.parseString()
+                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+            }
+        }
+    }
+
+    public func pack<T>(out: T): Unit where T <: BytesWriter {
+        if (code != 0) { out.append(8); out.packVarint(code) }
+        if (!msg.isEmpty()) { out.append(18); out.packBin(msg) }
+        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+    }
+
+    public func toString(): String {
+        var i_tmp = StructPrinter()
+        if (code != 0) { i_tmp.append("code", code) }
+        if (!msg.isEmpty()) { i_tmp.append("msg", msg) }
+        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        return i_tmp.done().toString()
+    }
+
+    public func packi(out: BytesWriter) { match (out) { case i_tmp: SimpleWriter => pack(i_tmp) case _ => pack(out) } }
+    public func unpacki(src: BytesReader) { match (src) { case i_stmp: SimpleReader => unpack(i_stmp) case _ => unpack(src) } }
+
+    public static func empty() { GrpcErrorMessage() }
+    public static func fromBytes(src: Collection<Byte>) { let i_tmp = GrpcErrorMessage(); i_tmp.unpack(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = GrpcErrorMessage(); i_tmp.unpacki(src); i_tmp }
+}

@@ -12,8 +12,8 @@ from http2 import utils.*
 from compress import zlib.*
 
 var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour
-var CACHE = ArrayList<UInt8>()
-var REQ_CACHE = Array<UInt8>()
+var CACHE = EMPTY_ARRAY_LIST_UINT8
+var REQ_CACHE = EMPTY_ARRAY_UINT8
 var CACHE_TIME: Int64 = 0;
 var REFRESH_TIME: Int64 = 10000000;
 
@@ -27,20 +27,20 @@ public class Http2Client {
      * The Function is Write
      *
      * @param target of String
-     * @param hdr of ArrayList<Byte>
-     * @param data of ArrayList<Byte>
+     * @param hdr of Array<Byte>
+     * @param data of Array<Byte>
      *
-     * @return Type of ArrayList<UInt8>
+     * @return Type of Array<UInt8>
      */
-    public func write(target: String, h2conn: H2ClientConn, hdr: ArrayList<Byte>, data: ArrayList<Byte>): ArrayList<UInt8> {
+    public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>): Array<UInt8> {
         var ss: ByteArrayStream = handleData(hdr, data)
         if (REQ_CACHE == ss.clone().readToEnd()) {
-            var now = Time.now().unixNano()
+            var now = Time.now().unixTimeStamp().nanoseconds()
             if (now - CACHE_TIME > REFRESH_TIME) {
-                CACHE = ArrayList<UInt8>()
-                REQ_CACHE = Array<UInt8>()
+                CACHE = EMPTY_ARRAY_LIST_UINT8
+                REQ_CACHE = EMPTY_ARRAY_UINT8
             } else {
-                return CACHE
+                return Array<UInt8>(CACHE)
             }
         }
         REQ_CACHE = ss.clone().readToEnd()
@@ -67,9 +67,9 @@ public class Http2Client {
      *
      * @param resp of H2Response
      *
-     * @return Type of ArrayList<UInt8>
+     * @return Type of Array<UInt8>
      */
-    public func handleResponse(resp: H2Response): ArrayList<UInt8> {
+    public func handleResponse(resp: H2Response): Array<UInt8> {
         var compress: String = ""
         if (resp.status != "200 Ok") {
             throw Exception("receive errer")
@@ -84,24 +84,40 @@ public class Http2Client {
         }
         if (!resp.datas.isEmpty()) {
             var ss = resp.body as ByteArrayStream
-            var data = ArrayList<UInt8>(ss.getOrThrow().readToEnd())
-            var dataSize = UInt32(data[1]) << 24
-            dataSize += UInt32(data[2]) << 16
-            dataSize += UInt32(data[3]) << 8
-            dataSize += UInt32(data[4])
+            var data: Array<UInt8> = ss.getOrThrow().readToEnd()
+            var dataSize: Int64 = Int64(data[1]) << 24
+            dataSize += Int64(data[2]) << 16
+            dataSize += Int64(data[3]) << 8
+            dataSize += Int64(data[4])
 
-            if (Int64(dataSize) + 5 > data.size) {
+            if (dataSize + 5 > data.size) {
                 throw Exception("data size error, data size should be ${dataSize} but receive ${data.size}")
             }
 
-            if (Int64(dataSize) == 0) {
-                return ArrayList<UInt8>()
+            if (dataSize == 0) {
+                return EMPTY_ARRAY_UINT8
             }
-            CACHE = data[5..5+Int64(dataSize)]
-            CACHE_TIME = Time.now().unixNano()
-            return CACHE
+            if (data[0] == 1) {
+                if (compress.isEmpty() || compress != "gzip") {
+                    throw Exception("unknow compress method")
+                }
+                var buf: ByteArrayStream = ByteArrayStream(1024)
+                var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
+                let temp: Array<Byte> = data[5..5+dataSize]
+                dc.write(temp)
+                dc.flush()
+                dc.close()
+                let uncompressdata: Array<Byte> = buf.readToEnd()
+                CACHE = ArrayList<Byte>(uncompressdata)
+                CACHE_TIME = Time.now().unixTimeStamp().nanoseconds()
+                return uncompressdata
+            }
+            let temp: Array<Byte> = data[5..5+dataSize]
+            CACHE = ArrayList<UInt8>(temp)
+            CACHE_TIME = Time.now().unixTimeStamp().nanoseconds()
+            return temp
         }
-        return ArrayList<UInt8>()
+        return EMPTY_ARRAY_UINT8
     }
 
     /*
@@ -142,6 +158,20 @@ public class Http2Client {
                 throw Exception("data size error, data size should be ${size} but receive ${data.size}")
             }
             if (Int64(size) == 0) {
+                continue
+            }
+            if (data[0] == 1) {
+                if (compress.isEmpty() || compress != "gzip") {
+                    throw Exception("unknow compress method")
+                }
+                var buf: ByteArrayStream = ByteArrayStream(1024)
+                var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
+                var temp: Array<Byte> = data[5..5+Int64(size)]
+                dc.write(temp)
+                dc.flush()
+                dc.close()
+                var uncompressdata = buf.readToEnd()
+                res.append(uncompressdata)
                 continue
             }
             res.append(data[5..5+Int64(size)])

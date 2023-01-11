@@ -19,17 +19,15 @@ class Proto {
     /**
      * The Function is marshal
      *
-     * @param m of MessageLite
+     * @param m of Message
      *
      * @return Type of ArrayList<Byte>
      */
-    public static func marshal(m: MessageLite): ArrayList<Byte> {
-        var q = ArrayList<Byte>()
-        m.pack(q)
-        return q
+    public static func marshal(m: Message): Array<Byte> {
+        return m.pack()
     }
 
-    public static func unmarshal(b: ArrayList<Byte>, m: MessageLite): Unit {
+    public static func unmarshal(b: ArrayList<Byte>, m: Message): Unit {
         m.unpack(b)
     }
 }

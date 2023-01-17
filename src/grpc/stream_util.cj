@@ -52,9 +52,9 @@ func chainUnaryServerInterceptors(s: Server): Unit {
 }
 
 func chainUnaryInterceptors(interceptors: Array<UnaryServerInterceptor>): UnaryServerInterceptor {
-    func usi(req: Any, info: UnaryServerInfo, handler: UnaryHandler): (MessageLite, GrpcError) {
+    func usi(req: Any, info: UnaryServerInfo, handler: UnaryHandler): (Message, GrpcError) {
         let state: State = State()
-        func stateNext(req: Any): (MessageLite, GrpcError) {
+        func stateNext(req: Any): (Message, GrpcError) {
             if (state.index == interceptors.size - 1) {
                 return interceptors[state.index].f(req, info, handler)
             }

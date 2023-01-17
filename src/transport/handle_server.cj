@@ -143,7 +143,7 @@ public class ServerHandlerTransport <: ServerTransport {
                     s.write(buf[0..n])
                     buf = buf[n..buf.size]
                 } else if (n == 0) {
-                    s.buf.put(RecvMsg(err: EOFError()))
+                    s.buf.put(RecvMsg(err: EOF_ERR))
                     return
                 }
                 if (!err.isNull()) {
@@ -241,14 +241,15 @@ public class ServerHandlerTransport <: ServerTransport {
     }
 
     public func handleMarshal(err: GrpcError): (Array<UInt8>, GrpcError) {
-        var data: ArrayList<Byte> = ArrayList<Byte>()
+        var data: Array<Byte> = Array<Byte>()
         var error: GrpcError = NULL_ERR
         try {
-            data = BaseCodec().marshal((err as MessageLite).getOrThrow())
+            let errMessage: GrpcErrorMessage = GrpcErrorMessage(err.code, err.msg)
+            data = BaseCodec().marshal((errMessage as Message).getOrThrow())
         } catch (e: Exception) {
             error = GrpcError(GrpcUnknown, e.message)
         }
-        return (Array<UInt8>(data), error)
+        return (data, error)
     }
 
     //Set public and custom headers on the first write call (write, WriteHeader, or WriteStatus)

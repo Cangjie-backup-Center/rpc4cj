@@ -1,4 +1,4 @@
-public class HelloRequest <: MessageLite {
+public class HelloRequest <: Message {
     private static let s_once = s_newOnce()
     private static var s_unpackers = s_initHashMapTagUnpacker
     private static var s_names = s_initHashMapTagString
@@ -41,7 +41,7 @@ extend HelloRequest <: MessageParser<HelloRequest> {
     public static func fromBytes(src: Collection<Byte>) { fromBytes(SimpleReader(src)) }
 }
 
-public class HelloReply <: MessageLite {
+public class HelloReply <: Message {
     private static let s_once = s_newOnce()
     private static var s_unpackers = s_initHashMapTagUnpacker
     private static var s_names = s_initHashMapTagString
@@ -85,7 +85,7 @@ extend HelloReply <: MessageParser<HelloReply> {
 }
 
 //server端
-public abstract class GreeterServer <: MessageLite {
+public abstract class GreeterServer <: Message {
 	func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
 	func mustEmbedUnimplementedGreeterServer(): Unit
 	public func clone() { this }
@@ -103,7 +103,7 @@ interface UnsafeGreeterServer {
 }
 
 
-func Greeter_SayHello_Handler(srv: MessageLite, dec: (MessageLite) -> GrpcError, interceptor: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
+func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
 	let inhr: HelloRequest = HelloRequest()
 
 	var err: GrpcError = dec(inhr) // **
@@ -146,7 +146,7 @@ public var Greeter_ServiceDesc :ServiceDesc= ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(server: Server, srv: MessageLite) {
+func registerGreeterServer(server: Server, srv: Message) {
 	server.registerService(Greeter_ServiceDesc, srv)
 }
 

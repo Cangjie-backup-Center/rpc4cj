@@ -504,7 +504,7 @@ pre
 <td align="right" class="lineno"><pre>31</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>    public var handler: (MessageLite, (MessageLite) -&gt; GrpcError, ?UnaryServerInterceptor) -&gt; (MessageLite, GrpcError)</pre></td>
+<td align="left" class="src "><pre>    public var handler: (Message, (Message) -&gt; GrpcError, ?UnaryServerInterceptor) -&gt; (Message, GrpcError)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>32</pre></td>
@@ -564,7 +564,7 @@ pre
 <td align="right" class="lineno"><pre>41</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>                handler!: (MessageLite, (MessageLite) -&gt; GrpcError, ?UnaryServerInterceptor) -&gt; (MessageLite, GrpcError)) {</pre></td>
+<td align="left" class="src "><pre>                handler!: (Message, (Message) -&gt; GrpcError, ?UnaryServerInterceptor) -&gt; (Message, GrpcError)) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>42</pre></td>
@@ -1206,7 +1206,7 @@ pre
 <td align="right" class="lineno"><pre>148</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>    protected var serviceImpl: MessageLite</pre></td>
+<td align="left" class="src "><pre>    protected var serviceImpl: Message</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>149</pre></td>
@@ -1242,7 +1242,7 @@ pre
 <td align="right" class="lineno"><pre>154</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    public init(serviceImpl!: MessageLite = C_DEFAULT_MESSAGELITE,</pre></td>
+<td align="left" class="src coveredLine"><pre>    public init(serviceImpl!: Message = C_DEFAULT_MESSAGELITE,</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>155</pre></td>
@@ -1362,7 +1362,7 @@ pre
 <td align="right" class="lineno"><pre>174</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    protected var nextUnary: (Any) -&gt; (MessageLite, GrpcError) = defaultAnyToAnyAndGrpcError</pre></td>
+<td align="left" class="src coveredLine"><pre>    protected var nextUnary: (Any) -&gt; (Message, GrpcError) = defaultAnyToAnyAndGrpcError</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>175</pre></td>
@@ -1392,7 +1392,7 @@ pre
 <td align="right" class="lineno"><pre>179</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    public init(index: Int64, nextUnary: (Any) -&gt; (MessageLite, GrpcError), nextStream: (Any, ServerStream) -&gt; (GrpcError)){</pre></td>
+<td align="left" class="src coveredLine"><pre>    public init(index: Int64, nextUnary: (Any) -&gt; (Message, GrpcError), nextStream: (Any, ServerStream) -&gt; (GrpcError)){</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>180</pre></td>

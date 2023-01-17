@@ -137,7 +137,7 @@ public class ServerStream <: Stream {
      * @return Type of GrpcError
      * @since 0.32.5
      */
-    public func sendMsg(m: MessageLite): GrpcError {
+    public func sendMsg(m: Message): GrpcError {
         var err: GrpcError = NULL_ERR
         func sendMsgInside() {
             if (!err.isNull() && !(err is EOFError)) {
@@ -166,7 +166,9 @@ public class ServerStream <: Stream {
         }
         if (this.statsHandler.size != 0) {
             let nowTime: Time = Time.now()
-            for (sh in this.statsHandler) {
+            let num: Int64 = this.statsHandler.size
+            for (i in 0..num) {
+                let sh: GrpcHandler = this.statsHandler[i]
                 sh.handleRPC(OutPayload.getOutPayload(false, m, data, payload, nowTime))
             }
         }
@@ -186,7 +188,7 @@ public class ServerStream <: Stream {
      * @return Type of GrpcError
      * @since 0.32.5
      */
-    public func recvMsg(m: MessageLite): GrpcError {
+    public func recvMsg(m: Message): GrpcError {
         var err: GrpcError = NULL_ERR
         func recvMsgInside() {
             if (!err.isNull() && !(err is EOFError)) {
@@ -220,7 +222,9 @@ public class ServerStream <: Stream {
             return toRPCErr(err)
         }
         if (this.statsHandler.size != 0) {
-            for (sh in this.statsHandler) {
+            let num: Int64 = this.statsHandler.size
+            for (i in 0..num) {
+                let sh: GrpcHandler = this.statsHandler[i]
                 sh.handleRPC(InPayload(
                     payload:    m,
                     data:       payInfo.uncompressedBytes,

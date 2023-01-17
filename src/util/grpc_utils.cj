@@ -63,22 +63,15 @@ public func encodeGrpcMessageUnchecked(str: String): String {
  * The value order of each key is determined by the rendering order of the mds containing these values.
  */
 public func join(mds: HashMap<String, Array<String>>, md: HashMap<String, Array<String>>): Unit {
-    for ((k, v) in md) {
+    for ((k, vv) in md) {
         if (mds.contains(k)) {
             var arr: Array<String> = mds.get(k) ?? Array<String>()
-            let vals: Array<String> = Array<String>(arr.size + v.size, item: "")
-            var index: Int64 = 0
-            for (str in v) {
-                vals.set(index, str)
-                index++
-            }
-            for (str in arr) {
-                vals.set(index, str)
-                index++
-            }
+            let vals: Array<String> = Array<String>(arr.size + vv.size, item: "")
+            vv.copyTo(vals, 0, 0, vv.size)
+            arr.copyTo(vals, 0, vv.size, arr.size)
             mds.put(k, vals)
         } else {
-            mds.put(k, v)
+            mds.put(k, vv)
         }
     }
     return
@@ -92,8 +85,9 @@ public func appendHeaderFieldsFromMD(headerFields: Array<HeaderField>, md: HashM
             //Clients are not allowed to read restriction headers after sending some unrestricted headers.
             continue
         }
-        for (v in vv) {
-            buf.append(HeaderField(k, encodeMetadataHeader(k, v)))
+        let num: Int64 = vv.size
+        for (i in 0..num) {
+            buf.append(HeaderField(k, encodeMetadataHeader(k, vv[i])))
         }
     }
     return Array<HeaderField>(buf)

@@ -71,7 +71,7 @@ public class ClientConn {
      *
      * @return Type of Any
      */
-    public func invoke(method: String, input: MessageLite, output: MessageLite): Any {
+    public func invoke(method: String, input: Message, output: Message): Any {
         if (this.csMgr.getState() == ConState.SHUTDOWN) {
             throw Exception("connect is isClosed")
         }
@@ -79,7 +79,7 @@ public class ClientConn {
             throw Exception("call method is method")
         }
         var cs = ClientStream(this, method, StreamDesc(false,false))
-        var result: ArrayList<UInt8> = cs.sendMsg(input)
+        let result: Array<UInt8> = cs.sendMsg(input)
         cs.recvMsg(output, result)
         match (dopts.unaryInt) {
             case Some(v) => v.orderUnaryClientInterceptor(method, input, output)

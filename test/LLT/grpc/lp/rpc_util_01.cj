@@ -7,14 +7,14 @@ from std import time.*
 main (){
 
     let str: String = "server-20220929......123456789123456789123456789"
-    let (data, err): (ArrayList<Byte>, GrpcError) = compress(ArrayList<Byte>(str.toUtf8Array()))
+    let (data, err): (Array<Byte>, GrpcError) = compress(str.toUtf8Array())
     if (data.size <= 0) {
         println(-1)
         return -1
     }
     println("data = ${data}")
 
-    let (res, num, err2): (Array<Byte>, Int64, GrpcError) = decompress(Array<UInt8>(data), 1024)
+    let (res, num, err2): (Array<Byte>, Int64, GrpcError) = decompress(data, 1024)
     if (res.size < 0) {
         println(-2)
         return -2

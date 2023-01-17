@@ -590,7 +590,7 @@ public class LoopyWriter {
     //the result is not return--notReturn.
     func processDataEnd(str: OutStream): (Bool, GrpcError) {
         let flagStrItlIsEmpty: Bool = str.itl.isEmpty()
-        var trailer: Any = EMPTY_OUTSTREAM
+        var trailer: Any = 0
         if(!flagStrItlIsEmpty) {
             trailer = str.itl.peek()
         }

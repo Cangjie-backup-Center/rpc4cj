@@ -11,7 +11,7 @@
  * 参数 input - 该方法参数
  * 参数 output - 用于接收该方法返回值
  */
-public func invoke(method: String, input: MessageLite, output: MessageLite): Unit
+public func invoke(method: String, input: Message, output: Message): Unit
 
 /*
  * 获取当前 clientconn 目标地址
@@ -76,7 +76,7 @@ public func doStreamRequest(method: String): Unit
  * 发送流数据
  * 参数 message - 要发送的 protobuf 请求对象
  */
-public func sendStreamMsg(message: MessageLite): Unit
+public func sendStreamMsg(message: Message): Unit
 
 /*
  * 停止发送并开始接收服务器响应
@@ -93,7 +93,7 @@ public func closeAndRecv(): ReadStream
  * 参数 output - 用于接收读取到的 protobuf 对象
  * 返回值 Bool - 是否成功读取到，true 为读取成功， false 为未读到数据
  */
-public func recv(output: MessageLite): Bool
+public func recv(output: Message): Bool
 ```
 
 ### interface UnaryInvoker
@@ -105,7 +105,7 @@ public func recv(output: MessageLite): Bool
  * 参数 req - 请求的参数
  * 参数 resp - 请求的返回值
  */
-func orderUnaryClientInterceptor(method: String, req: MessageLite, resp: MessageLite): Unit
+func orderUnaryClientInterceptor(method: String, req: Message, resp: Message): Unit
 ```
 
 ### interface StreamClientInterceptor
@@ -121,13 +121,13 @@ func orderStreamClientInterceptor(method: String): Unit
  * 拦截客户端流式请求参数
  * 参数 req - 请求的参数
  */
-func orderStreamClientInterceptorReq(req: MessageLite): Unit
+func orderStreamClientInterceptorReq(req: Message): Unit
 
 /*
  * 拦截客户端流式请求返回值
  * 参数 resp - 请求的返回值
  */
-func orderStreamClientInterceptorResp(resp: MessageLite): Unit
+func orderStreamClientInterceptorResp(resp: Message): Unit
 ```
 
 ### func dial
@@ -514,10 +514,10 @@ public class Server {
     /**
      * 向gRPC服务器注册服务及其实现。这必须在调用服务之前调用。
      * 参数 desc - RPC 服务的规范
-     * 参数 ss - MessageLite 数据结构，可以是实际应用中自行实现的protobuf实现类
+     * 参数 ss - Message 数据结构，可以是实际应用中自行实现的protobuf实现类
      * 注意：参数 ss 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
-    public func registerService(desc: ServiceDesc, ss: MessageLite): Unit
+    public func registerService(desc: ServiceDesc, ss: Message): Unit
     
     /**
      * 返回从服务名称到服务信息的映射。服务名称包括包名称，形式为<package>、<Service>。
@@ -834,22 +834,22 @@ public class ServerStream <: Stream {
      * 不会等到客户端收到消息。过早关闭流可能会导致消息丢失。
      * 让一个goroutine同时调用SendMsg和另一个goroutine同时在同一个流上调用RecVMS是安全的，
      * 但在不同的goroutines中在同一流上调用SendMsg是不安全的。
-     * 参数 m - MessageLite 数据结构
+     * 参数 m - Message 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      * 注意：参数 m 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
-    public func sendMsg(m: MessageLite): GrpcError
+    public func sendMsg(m: Message): GrpcError
     
     /**
      * 阻塞，直到它接收到m中的消息或流完成。
      * 当客户端执行CloseSend时，它返回io EOF。对于任何非EOF错误，流将被中止，错误包含RPC状态。
      * 让一个goroutine同时调用SendMsg和另一个goroutine同时在同一个流上调用RecVMs是安全的，
      * 但在不同的goroutines中在同一流上调用RECVMs是不安全的。
-     * 参数 m - MessageLite 数据结构
+     * 参数 m - Message 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      * 注意：参数 m 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
-    public func recvMsg(m: MessageLite): GrpcError
+    public func recvMsg(m: Message): GrpcError
 }
 ```
 
@@ -864,7 +864,7 @@ public class MethodDesc {
      * 参数 handler - 函数 数据结构
      */
 	public init(methodName!: String = "",
-                handler!: (MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError))
+                handler!: (Message, (Message) -> GrpcError, ?UnaryServerInterceptor) -> (Message, GrpcError))
 }
 ```
 
@@ -970,7 +970,7 @@ public class UnaryServerInterceptor {
      * 根据参数函数f，创建 StreamServerInterceptor 实例。
      * 参数 f - 函数类型
      */
-    public init(f: (Any, UnaryServerInfo, UnaryHandler) -> (MessageLite, GrpcError))
+    public init(f: (Any, UnaryServerInfo, UnaryHandler) -> (Message, GrpcError))
 }
 ```
 

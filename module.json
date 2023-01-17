@@ -1,5 +1,5 @@
 {
-  "cjc_version": "0.35.6",
+  "cjc_version": "0.36.4",
   "organization": "cangjie",
   "name": "grpc",
   "description": "nothing here",
@@ -15,7 +15,7 @@
     "path_option": "./protobuf",
     "package_option": {
       "protobuf-cj": "./protobuf/protobuf.cjo",
-      "json_json": "./protobuf/json/json.cjo"
+      "json": "./protobuf/json/json.cjo"
     }
   },
   "output_type": "dynamic",

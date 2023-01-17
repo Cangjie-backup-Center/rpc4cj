@@ -265,10 +265,8 @@ public class ControlBuffer {
 
     public var isClosed: Bool = false
 
-    private var notFull: ConditionID
     private var notEmpty: ConditionID
     private let m: MultiConditionMonitor = MultiConditionMonitor()
-
 
     public init(consumerWaiting!: Bool = false,
             list!: ItemList<CbItem> = ItemList<CbItem>(),
@@ -279,7 +277,6 @@ public class ControlBuffer {
         this.err = err
         this.transportResponseFrames = transportResponseFrames
         synchronized(this.m) {
-            this.notFull = this.m.newCondition()
             this.notEmpty = this.m.newCondition()
         }
     }
@@ -351,7 +348,6 @@ public class ControlBuffer {
                     while(this.list.isEmpty()){
                         m.wait(notEmpty)
                     }
-                    m.notify(notFull)
                 }
             }
         }

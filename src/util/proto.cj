@@ -21,7 +21,7 @@ class Proto {
      *
      * @param m of Message
      *
-     * @return Type of ArrayList<Byte>
+     * @return Type of Array<Byte>
      */
     public static func marshal(m: Message): Array<Byte> {
         return m.pack()

@@ -19,7 +19,7 @@ public class BaseCodec {
      *
      * @param m of Any
      *
-     * @return Type of ArrayList<Byte>
+     * @return Type of Array<Byte>
      */
     public func marshal(m: Message): Array<Byte> {
         return Proto.marshal(m)

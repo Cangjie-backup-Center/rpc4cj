@@ -12,9 +12,6 @@ from http2 import utils.*
 from compress import zlib.*
 
 var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour
-var CACHE = EMPTY_ARRAY_LIST_UINT8
-var REQ_CACHE = EMPTY_ARRAY_UINT8
-var CACHE_TIME: Int64 = 0;
 var REFRESH_TIME: Int64 = 10000000;
 
 /*
@@ -34,16 +31,6 @@ public class Http2Client {
      */
     public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>): Array<UInt8> {
         var ss: ByteArrayStream = handleData(hdr, data)
-        if (REQ_CACHE == ss.clone().readToEnd()) {
-            var now = Time.now().unixTimeStamp().nanoseconds()
-            if (now - CACHE_TIME > REFRESH_TIME) {
-                CACHE = EMPTY_ARRAY_LIST_UINT8
-                REQ_CACHE = EMPTY_ARRAY_UINT8
-            } else {
-                return Array<UInt8>(CACHE)
-            }
-        }
-        REQ_CACHE = ss.clone().readToEnd()
         let req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
         if (hdr[0] == 1) {
             req.header.set("grpc-encoding","gzip")
@@ -75,10 +62,10 @@ public class Http2Client {
             throw Exception("receive errer")
         }
         for ((k,v) in resp.header){
-            if (k.trim() == "grpc-status" || k.trim() =="Grpc-Status") {
+            let strKey: String = k.trim()
+            if (strKey == "grpc-status" || strKey =="Grpc-Status") {
                 handleError(v[0].trim())
-            }
-            if (k.trim() == "grpc-encoding") {
+            } else if (strKey == "grpc-encoding") {
                 compress = v[0].trim()
             }
         }
@@ -108,14 +95,9 @@ public class Http2Client {
                 dc.flush()
                 dc.close()
                 let uncompressdata: Array<Byte> = buf.readToEnd()
-                CACHE = ArrayList<Byte>(uncompressdata)
-                CACHE_TIME = Time.now().unixTimeStamp().nanoseconds()
                 return uncompressdata
             }
-            let temp: Array<Byte> = data[5..5+dataSize]
-            CACHE = ArrayList<UInt8>(temp)
-            CACHE_TIME = Time.now().unixTimeStamp().nanoseconds()
-            return temp
+            return data[5..5+dataSize]
         }
         return EMPTY_ARRAY_UINT8
     }
@@ -133,31 +115,34 @@ public class Http2Client {
             throw Exception("receive errer")
         }
         for ((k,v) in resp.header){
-            if (k.trim() == "grpc-status" || k.trim() =="Grpc-Status") {
+            let strKey: String = k.trim()
+            if (strKey == "grpc-status" || strKey =="Grpc-Status") {
                 handleError(v[0].trim())
-            }
-            if (k.trim() == "grpc-encoding") {
+            } else if (strKey == "grpc-encoding") {
                 compress = v[0].trim()
             }
         }
         var res: ArrayList<Array<UInt8>> = ArrayList<Array<UInt8>>()
-        for (dataframe in resp.datas) {
-            var byteArray = ByteArrayStream()
-            for (v in  dataframe.data) {
+        let dataframes: Array<DataFrame> = resp.datas
+        let len: Int64 = dataframes.size
+        let byteArray: ByteArrayStream = ByteArrayStream()
+        for (i in 0..len) {
+            let dataframe: DataFrame = dataframes[i]
+            for (v in dataframe.data) {
                 byteArray.write(ByteBufferToArray(v))
             }
-            var data = byteArray.readToEnd()
+            let data: Array<Byte> = byteArray.readToEnd()
             if(data.size < 5) {
                 continue
             }
-            var size = UInt32(data[1]) << 24
-            size += UInt32(data[2]) << 16
-            size += UInt32(data[3]) << 8
-            size += UInt32(data[4])
-            if (Int64(size) + 5 > data.size) {
+            var size: Int64 = Int64(data[1]) << 24
+            size += Int64(data[2]) << 16
+            size += Int64(data[3]) << 8
+            size += Int64(data[4])
+            if (size + 5 > data.size) {
                 throw Exception("data size error, data size should be ${size} but receive ${data.size}")
             }
-            if (Int64(size) == 0) {
+            if (size == 0) {
                 continue
             }
             if (data[0] == 1) {
@@ -166,7 +151,7 @@ public class Http2Client {
                 }
                 var buf: ByteArrayStream = ByteArrayStream(1024)
                 var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
-                var temp: Array<Byte> = data[5..5+Int64(size)]
+                var temp: Array<Byte> = data[5..5+size]
                 dc.write(temp)
                 dc.flush()
                 dc.close()
@@ -174,7 +159,7 @@ public class Http2Client {
                 res.append(uncompressdata)
                 continue
             }
-            res.append(data[5..5+Int64(size)])
+            res.append(data[5..5+size])
         }
         return res
     }

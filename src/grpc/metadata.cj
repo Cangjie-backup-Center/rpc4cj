@@ -169,7 +169,7 @@ public func DecodeKeyValue(k: String, v: String): (String, String) {
 /**
  * The Function is join
  *
- * @param mds of ArrayList<MetaData>
+ * @param mds of Array<MetaData>
  *
  * @return Type of MetaData
  */

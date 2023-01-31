@@ -216,11 +216,11 @@ class ClientStreamAttempt {
      *
      * @param target of String
      * @param method of String
-     * @param hdr of ArrayList<Byte>
-     * @param payload of ArrayList<Byte>
-     * @param data of ArrayList<Byte>
+     * @param hdr of Array<Byte>
+     * @param payload of Array<Byte>
+     * @param data of Array<Byte>
      *
-     * @return Type of ArrayList<UInt8>
+     * @return Type of Array<UInt8>
      */
     func sendMsg(target: String, h2conn: H2ClientConn, method: String, hdr: Array<Byte>, payload: Array<Byte>, data: Array<Byte>): Array<UInt8>{
         return t.write(target + method, h2conn, hdr, data)

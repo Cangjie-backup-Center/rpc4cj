@@ -14,6 +14,7 @@ from encoding import base64.*
 from http2 import buffer.*
 from http2 import hpack.*
 from http2 import http.*
+from http2 import frame.*
 from http2 import proto.*
 
 from protobuf import protobuf.*

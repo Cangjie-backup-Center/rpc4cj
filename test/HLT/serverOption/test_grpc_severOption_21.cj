@@ -1,7 +1,6 @@
 //3rd_party_lib:grpc/build/grpc
 //3rd_party_lib:grpc/ci_lib/http2
 //3rd_party_lib:grpc/ci_lib/json
-//3rd_party_lib:grpc/ci_lib/okio
 //3rd_party_lib:grpc/ci_lib/cryptocj
 //3rd_party_lib:grpc/protobuf
 //dependence:../utils_test/server_test_base.cj    ../utils_test/build_data_common.cj

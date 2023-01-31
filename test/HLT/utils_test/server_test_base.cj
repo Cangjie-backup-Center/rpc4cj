@@ -1,94 +1,136 @@
-public class HelloRequest <: Message {
-    private static let s_once = s_newOnce()
-    private static var s_unpackers = s_initHashMapTagUnpacker
-    private static var s_names = s_initHashMapTagString
-    private static var s_nameTags = s_initHashMapStringTag
+public class HelloRequest <: Message & TypedMessage<HelloRequest> {
+    public var name = ""
+    public var unknownFields = ArrayList<MessageUnknownField>()
 
-    static func s_init() {
-        s_unpackers = HashMap<Tag, Unpacker>([
-            (1, StringUnpacker.instance)
-        ])
+    public prop let size: Int64 { get() {
+        var i_tmp = 0
+        if (!name.isEmpty()) { i_tmp += 1 + binSize(name) }
+        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
+        return i_tmp
+    } }
 
-        s_names = HashMap<Tag, String>([
-            (1, "name")
-        ])
-
-        s_nameTags = HashMap<String, Tag>([
-            ("name", 1)
-        ])
+    public func isEmpty(): Bool {
+        name.isEmpty() &&
+        unknownFields.isEmpty()
     }
 
-    public init() {
-        s_once.once(s_init)
-        m_unpacker = s_unpackers
-        m_names = s_names
-        m_nameTags = s_nameTags
+    public func clear(): Unit {
+        name = ""
+        unknownFields.clear()
     }
 
-    public func clone() { this }
-
-    public prop var name: String {
-        get( ) { get(1) }
-        set(v) { set(1, v) }
+    public func clone(): HelloRequest {
+        let i_tmp = HelloRequest()
+        i_tmp.name = name
+        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
+        return i_tmp
     }
+
+    public func unpack<T>(src: T): Unit where T <: BytesReader {
+        while (!src.isEmpty()) {
+            let i_tmp = src.parseTag()
+            match (i_tmp[0]) {
+                case 1 => name = src.parseString()
+                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+            }
+        }
+    }
+
+    public func pack<T>(out: T): Unit where T <: BytesWriter {
+        if (!name.isEmpty()) { out.append(10); out.packBin(name) }
+        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+    }
+
+    public func toString(): String {
+        var i_tmp = StructPrinter()
+        if (!name.isEmpty()) { i_tmp.append("name", name) }
+        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        return i_tmp.done().toString()
+    }
+
+    public func packi(out: BytesWriter) { match (out) { case i_tmp: SimpleWriter => pack(i_tmp) case _ => pack(out) } }
+    public func unpacki(src: BytesReader) { match (src) { case i_stmp: SimpleReader => unpack(i_stmp) case _ => unpack(src) } }
+
+    public static func empty() { HelloRequest() }
+    public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpacki(src); i_tmp }
 }
 
-extend HelloRequest <: MessageParser<HelloRequest> {
-    public static func fromJson(src: JsonObject) { let m = HelloRequest(); m.unpack(src); m }
-    public static func fromBytes(src: BytesReader) { let m = HelloRequest(); m.unpack(src); m }
-    public static func fromJson(src: JsonReader) { fromJson(src.readObject()) }
-    public static func fromJson(src: String) { fromJson(JsonStringReader(src).readObject()) }
-    public static func fromBytes(src: Collection<Byte>) { fromBytes(SimpleReader(src)) }
-}
+public class HelloReply <: Message & TypedMessage<HelloReply> {
+    public var message = ""
+    public var unknownFields = ArrayList<MessageUnknownField>()
 
-public class HelloReply <: Message {
-    private static let s_once = s_newOnce()
-    private static var s_unpackers = s_initHashMapTagUnpacker
-    private static var s_names = s_initHashMapTagString
-    private static var s_nameTags = s_initHashMapStringTag
+    public prop let size: Int64 { get() {
+        var i_tmp = 0
+        if (!message.isEmpty()) { i_tmp += 1 + binSize(message) }
+        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
+        return i_tmp
+    } }
 
-    static func s_init() {
-        s_unpackers = HashMap<Tag, Unpacker>([
-            (1, StringUnpacker.instance)
-        ])
-
-        s_names = HashMap<Tag, String>([
-            (1, "message")
-        ])
-
-        s_nameTags = HashMap<String, Tag>([
-            ("message", 1)
-        ])
+    public func isEmpty(): Bool {
+        message.isEmpty() &&
+        unknownFields.isEmpty()
     }
 
-    public init() {
-        s_once.once(s_init)
-        m_unpacker = s_unpackers
-        m_names = s_names
-        m_nameTags = s_nameTags
+    public func clear(): Unit {
+        message = ""
+        unknownFields.clear()
     }
 
-    public func clone() { this }
-
-    public prop var message: String {
-        get( ) { get(1) }
-        set(v) { set(1, v) }
+    public func clone(): HelloReply {
+        let i_tmp = HelloReply()
+        i_tmp.message = message
+        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
+        return i_tmp
     }
+
+    public func unpack<T>(src: T): Unit where T <: BytesReader {
+        while (!src.isEmpty()) {
+            let i_tmp = src.parseTag()
+            match (i_tmp[0]) {
+                case 1 => message = src.parseString()
+                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+            }
+        }
+    }
+
+    public func pack<T>(out: T): Unit where T <: BytesWriter {
+        if (!message.isEmpty()) { out.append(10); out.packBin(message) }
+        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+    }
+
+    public func toString(): String {
+        var i_tmp = StructPrinter()
+        if (!message.isEmpty()) { i_tmp.append("message", message) }
+        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        return i_tmp.done().toString()
+    }
+
+    public func packi(out: BytesWriter) { match (out) { case i_tmp: SimpleWriter => pack(i_tmp) case _ => pack(out) } }
+    public func unpacki(src: BytesReader) { match (src) { case i_stmp: SimpleReader => unpack(i_stmp) case _ => unpack(src) } }
+
+    public static func empty() { HelloReply() }
+    public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpacki(src); i_tmp }
 }
 
-extend HelloReply <: MessageParser<HelloReply> {
-    public static func fromJson(src: JsonObject) { let m = HelloReply(); m.unpack(src); m }
-    public static func fromBytes(src: BytesReader) { let m = HelloReply(); m.unpack(src); m }
-    public static func fromJson(src: JsonReader) { fromJson(src.readObject()) }
-    public static func fromJson(src: String) { fromJson(JsonStringReader(src).readObject()) }
-    public static func fromBytes(src: Collection<Byte>) { fromBytes(SimpleReader(src)) }
-}
 
 //server端
 public abstract class GreeterServer <: Message {
 	func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
 	func mustEmbedUnimplementedGreeterServer(): Unit
-	public func clone() { this }
+
+    public prop let size: Int64 {
+        get(){ 0 }
+    }
+    public func clone() { this }
+    public func clear(): Unit {}
+    public func isEmpty(): Bool { false }
+    public func unpacki(src: BytesReader): Unit {}
+    public func packi(out: BytesWriter): Unit {}
+
+    public func toString(): String { return "" }
+
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
@@ -106,7 +148,7 @@ interface UnsafeGreeterServer {
 func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
 	let inhr: HelloRequest = HelloRequest()
 
-	var err: GrpcError = dec(inhr) // **
+	var err: GrpcError = dec(inhr)
 	if (!err.isNull()) {
 		return (inhr, err)
 	}
@@ -116,37 +158,49 @@ func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interce
 					server:     srv,
 					fullMethod: "/helloworld.Greeter/SayHello"
 				)
-				inhr.name = "dec(inhr)解析到的HelloRequest是空的?-----000"
+				println("--------------------------000")
+				println("inhr.name = ${inhr.name}")
+				println("--------------------------000")
+				inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
 				func handlercs(req: Any): (Any, GrpcError) {
 					return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
+					//return srv.SayHello((req as HelloRequest).getOrThrow())
 				}
 				return v.f(inhr, info, UnaryHandler(handlercs))
 		case None =>
+				println("--------------------------111")
+				println("inhr.name = ${inhr.name}")
+				println("--------------------------111")
 				return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
 	}
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
+	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
     if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
+        println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
 		let hy: HelloReply = (any as HelloReply).getOrThrow()
+		println("hy.message = hy.message")
 	}
 
 	let hr: HelloRequest = HelloRequest()
-	hr.name = "测试processStreamingRPC--20221012! 仓颉666--01234567899876543210"
+	hr.name = "测试processStreamingRPC--20221012！仓颉666--01234567899876543210"
 	ss.sendMsg(hr)
+
+	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
 	return NULL_ERR
 }
 
-public var Greeter_ServiceDesc :ServiceDesc= ServiceDesc(
+var Greeter_ServiceDesc = ServiceDesc(
 	serviceName: "helloworld.Greeter",
 	handlerType: -1,
 	methods: [MethodDesc(methodName: "SayHello", handler:  Greeter_SayHello_Handler)],
+	//streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(server: Server, srv: Message) {
-	server.registerService(Greeter_ServiceDesc, srv)
+func registerGreeterServer(s: Server, srv: Message) {
+	s.registerService(Greeter_ServiceDesc, srv)
 }
-

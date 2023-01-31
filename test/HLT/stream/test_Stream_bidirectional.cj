@@ -1,11 +1,9 @@
 //3rd_party_lib:grpc/build/grpc
 //3rd_party_lib:grpc/ci_lib/http2
 //3rd_party_lib:grpc/ci_lib/json
-//3rd_party_lib:grpc/ci_lib/okio
 //3rd_party_lib:grpc/ci_lib/cryptocj
 //3rd_party_lib:grpc/protobuf
-//dependence:./helloworld.pb.cj  ../utils_test/build_data_common.cj
-
+//dependence:../utils_test/helloworld.pb.cj  ../utils_test/build_data_common.cj
 
 from std import io.*
 from std import socket.*

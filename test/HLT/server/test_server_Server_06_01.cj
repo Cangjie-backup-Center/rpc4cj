@@ -1,7 +1,6 @@
 //3rd_party_lib:grpc/build/grpc
 //3rd_party_lib:grpc/ci_lib/http2
 //3rd_party_lib:grpc/ci_lib/json
-//3rd_party_lib:grpc/ci_lib/okio
 //3rd_party_lib:grpc/ci_lib/cryptocj
 //3rd_party_lib:grpc/protobuf
 //dependence:../utils_test/server_test_base.cj     ../utils_test/build_data_common.cj
@@ -53,10 +52,13 @@ public class ServerTest {
 		req.name = "World"
 		var resp = HelloReply()
         serverIns.stop()
+        sleep(1 * 1000 * 1000 * 1000)
         var flag=1
         try{
             con.invoke("/helloworld.Greeter/SayHello", req, resp)
+            sleep(1 * 1000 * 1000 * 1000)
         }catch(e:Exception){
+            println("Exception: ${e}")
             if(e.toString().contains("SocketException")){
                 flag=0
             }

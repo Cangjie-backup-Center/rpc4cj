@@ -65,7 +65,7 @@ public class Http2Client {
             let strKey: String = k.trim()
             if (strKey == "grpc-status" || strKey =="Grpc-Status") {
                 handleError(v[0].trim())
-            } else if (strKey == "grpc-encoding") {
+            } else if (strKey == "grpc-encoding" || strKey == "Grpc-Encoding") {
                 compress = v[0].trim()
             }
         }
@@ -118,7 +118,7 @@ public class Http2Client {
             let strKey: String = k.trim()
             if (strKey == "grpc-status" || strKey =="Grpc-Status") {
                 handleError(v[0].trim())
-            } else if (strKey == "grpc-encoding") {
+            } else if (strKey == "grpc-encoding" || strKey == "Grpc-Encoding") {
                 compress = v[0].trim()
             }
         }

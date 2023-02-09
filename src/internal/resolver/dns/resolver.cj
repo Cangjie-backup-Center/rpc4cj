@@ -18,14 +18,12 @@ public func parseTarget(target: String, defaultPort!: String = DEFAULT_PORT): (S
         return (host, UInt16.parse(port))
     }
     //reslove
-    var ipArr = match (resolveDomain(TCP, host, 0)) {
-        case Some(route) => route[1]
-        case None => throw Exception("could not find host ${host}")
-    }
-    var ip = ipArr[0].toString() + "." +
-             ipArr[1].toString() + "." +
-             ipArr[2].toString() + "." +
-             ipArr[3].toString()
+    var ipArr = resolveDomain(TCP, host)
+    var (kind,arr) = ipArr[0]
+    var ip = arr[0].toString() + "." +
+             arr[1].toString() + "." +
+             arr[2].toString() + "." +
+             arr[3].toString()
     return (ip, UInt16.parse(port))
 }
 

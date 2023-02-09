@@ -13,19 +13,22 @@ var port: UInt16 = 0
 main (){
     try {
         println(0)
-        let cfg: TlsServerConfig = TlsServerConfig("", "")
+        //let utf8Data: Array<UInt8> = Array<UInt8>([96, 97])
+        //let str1: String = String.fromUtf8(utf8Data)
+        let str1: String = "http_util.cj"
+        let cfg: TlsServerConfig = TlsServerConfig(str1, str1)
         println(1)
         let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfg)
         port = ss.port
         println(2)
 
         spawn{ =>
-            GrpcTlsS(ss).accept()
+            GRPCServer.GrpcTlsS(ss).accept()
         }
         sleep(1000 * 1000 * 1000)
     } catch (e: Exception) {
+        e.printStackTrace()
         return 0
-        println("err")
     }
 
     return -1

@@ -18,7 +18,7 @@ main (){
         port = ss.port
         println(1)
 
-        let gs = GrpcTlsS(ss)
+        let gs = GRPCServer.GrpcTlsS(ss)
         println(2)
         gs.isClosed()
         println(3)

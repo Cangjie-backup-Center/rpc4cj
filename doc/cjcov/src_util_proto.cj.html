@@ -284,12 +284,12 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-12-29 16:32:21</td>
+            <td class="headerValue">2023-02-09 10:47:59</td>
             <td></td>
             <td class="headerName">Lines:</td>
-            <td class="headerTableEntry">6</td>
-            <td class="headerTableEntry">7</td>
-            <td class="headerTableEntry" style="background-color:Yellow">85.7 %</td>
+            <td class="headerTableEntry">4</td>
+            <td class="headerTableEntry">5</td>
+            <td class="headerTableEntry" style="background-color:Yellow">80.0 %</td>
           </tr>
           <tr>
             <td class="headerName">Legend:</td>
@@ -300,8 +300,8 @@ pre
             </td>
             <td></td>
             <td class="headerName">Branches:</td>
-            <td class="headerTableEntry">-</td>
-            <td class="headerTableEntry">-</td>
+            <td class="headerTableEntry">0</td>
+            <td class="headerTableEntry">0</td>
             <td class="headerTableEntry" style="background-color:LightGreen">-</td>
           </tr>
         </table>
@@ -462,7 +462,7 @@ pre
 <td align="right" class="lineno"><pre>24</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre>     * @return Type of ArrayList&lt;Byte&gt;</pre></td>
+<td align="left" class="src "><pre>     * @return Type of Array&lt;Byte&gt;</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>25</pre></td>
@@ -474,58 +474,46 @@ pre
 <td align="right" class="lineno"><pre>26</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    public static func marshal(m: Message): ArrayList&lt;Byte&gt; {</pre></td>
+<td align="left" class="src coveredLine"><pre>    public static func marshal(m: Message): Array&lt;Byte&gt; {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>27</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        var q = ArrayList&lt;Byte&gt;()</pre></td>
+<td align="left" class="src coveredLine"><pre>        return m.pack()</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>28</pre></td>
-<td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        m.pack(q)</pre></td>
-</tr>
-<tr>
-<td align="right" class="lineno"><pre>29</pre></td>
-<td align="right" class="linebranch"></td>
-<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>        return q</pre></td>
-</tr>
-<tr>
-<td align="right" class="lineno"><pre>30</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
 <td align="left" class="src "><pre>    }</pre></td>
 </tr>
 <tr>
-<td align="right" class="lineno"><pre>31</pre></td>
+<td align="right" class="lineno"><pre>29</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
 <td align="left" class="src "><pre></pre></td>
 </tr>
 <tr>
-<td align="right" class="lineno"><pre>32</pre></td>
+<td align="right" class="lineno"><pre>30</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>    public static func unmarshal(b: ArrayList&lt;Byte&gt;, m: Message): Unit {</pre></td>
 </tr>
 <tr>
-<td align="right" class="lineno"><pre>33</pre></td>
+<td align="right" class="lineno"><pre>31</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        m.unpack(b)</pre></td>
 </tr>
 <tr>
-<td align="right" class="lineno"><pre>34</pre></td>
+<td align="right" class="lineno"><pre>32</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
 <td align="left" class="src "><pre>    }</pre></td>
 </tr>
 <tr>
-<td align="right" class="lineno"><pre>35</pre></td>
+<td align="right" class="lineno"><pre>33</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
 <td align="left" class="src "><pre>}</pre></td>

@@ -1,0 +1,80 @@
+// DEPENDENCE: ./helloworld.pb.cj
+// EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: ./main
+
+from std import socket.*
+from grpc import grpc.*
+from grpc import transport.*
+from grpc import exceptions.*
+from grpc import util.*
+from std import collection.*
+from protobuf import protobuf.*
+
+let strServer: String = "测试server端-20220928......哈哈哈哈，测试通了！"
+class ServerTest <: GreeterServer {
+	// SayHello implements helloworld.GreeterServer
+	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+		let hy: HelloReply = HelloReply()
+		hy.message = strServer
+		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0")
+		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~1")
+		println("测试server端-20220919")
+		println("received: hr.name = ${hr.name}")
+		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~2")
+		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~3")
+		return (hy, GrpcError())
+	}
+	public func mustEmbedUnimplementedGreeterServer() {}
+}
+
+var port: UInt16 = 0
+main() {
+
+	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	port = ss.port
+
+	spawn{ =>
+        println("ss=${ss.address}")//127.0.0.1:50051/hello
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+
+        var statsHandlers: ArrayList<GrpcHandler> = ArrayList<GrpcHandler>([DefaultGrpcHandler()])
+
+        let opts: ServerOptions = ServerOptions(statsHandlers: statsHandlers)
+
+        let server: Server = Server(opts: opts)
+        registerGreeterServer(server, ServerTest())
+        server.serve(lis)
+	}
+
+	sleep(1 * 1000 * 1000 * 1000)
+
+	var req = HelloRequest()
+    var resp = HelloReply()
+    req.name = "World"
+    //var con = dial("192.168.122.1:${port}")//windows
+    var con = dial("127.0.0.1:${port}")//linux
+    con.invoke("/helloworld.Greeter/SayHello", req, resp)
+    println("result: ${resp}")
+    println("result: {\"message\": \"Hello World\"}")
+    if (!resp.message.contains(strServer)) {
+        println(-1)
+        return -1
+    }
+
+    /*
+    let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", 0)))
+    var config: ServerConfig = ServerConfig()
+    var res = Http2Server.newServerTransport(conn, config)//(Option<ServerTransport>, GrpcError)
+    */
+
+	return 0
+}
+
+public class DefaultGrpcHandler <: GrpcHandler {
+    public func tagRPC(info: RPCTagInfo): Unit{}
+    public func handleRPC(stats: RPCStats): Unit{}
+    public func tagConn(ctInfo: ConnTagInfo): Unit{}
+    public func handleConn(cs: ConnStats): Unit{}
+}
+
+

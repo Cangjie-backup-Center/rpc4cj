@@ -295,7 +295,7 @@ public class Http2Server <: ServerTransport {
         }
     }
 
-    func outgoingGoAwayHandler(g: GoAway): (Bool, GrpcError) {
+    public func outgoingGoAwayHandler(g: GoAway): (Bool, GrpcError) {
         synchronized(this.maxStreamMu){
             synchronized(this.mu){
                 if (this.state == closing) {
@@ -770,18 +770,6 @@ public class Http2Server <: ServerTransport {
         this.controlBuf.put(rs)
     }
 
-    /*
-     * If the data requested by the application is larger than the window size,
-     * adjustWindow will send additional window updates on the initial window size of the stream.
-     */
-    func adjustWindow(s: Stream, n: UInt32): Unit {
-        let w: UInt32 = s.fc.maybeAdjust(n)
-        if (w > 0) {
-            let owp: OutgoingWindowUpdate = OutgoingWindowUpdate(streamID: s.id, increment: w)
-            this.controlBuf.put(owp)
-        }
-    }
-
     public func writeHeader(s: Stream, md: HashMap<String, Array<String>>): GrpcError {
         if (s.updateHeaderSent()) {
             return ErrIllegalHeaderWrite
@@ -940,7 +928,7 @@ public class Http2Server <: ServerTransport {
         this.resetPingStrikes = 1
     }
 
-    func checkForHeaderListSize(it: Any): Bool {
+    public func checkForHeaderListSize(it: Any): Bool {
         if (this.maxSendHeaderListSize == 0) {
             return true
         }

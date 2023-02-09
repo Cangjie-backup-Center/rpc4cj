@@ -186,7 +186,7 @@ func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interce
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
     println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
+	//println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
     if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
@@ -200,7 +200,7 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
 	ss.sendMsg(hr)
 
 	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
+	//println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
 	return NULL_ERR
 }
 
@@ -214,5 +214,17 @@ var Greeter_ServiceDesc = ServiceDesc(
 
 func registerGreeterServer(s: Server, srv: Message) {
 	s.registerService(Greeter_ServiceDesc, srv)
+}
+
+var Greeter_ServiceDesc2 = ServiceDesc(
+	serviceName: "helloworld.Greeter",
+	handlerType: -1,
+	//methods: [MethodDesc(methodName: "SayHello", handler:  Greeter_SayHello_Handler)],
+	streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
+	metadata: "./helloworld.proto"
+)
+
+func registerGreeterServer2(s: Server, srv: Message) {
+	s.registerService(Greeter_ServiceDesc2, srv)
 }
 

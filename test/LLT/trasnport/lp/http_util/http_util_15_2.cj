@@ -18,7 +18,7 @@ main (){
         let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfg)
         port = ss.port
 
-        let gs = GrpcTlsS(ss)
+        let gs = GRPCServer.GrpcTlsS(ss)
         let str: String = gs.toString()
         if (str.isEmpty()) {
             println(-1)

@@ -284,7 +284,7 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-12-29 16:32:21</td>
+            <td class="headerValue">2023-02-09 10:47:59</td>
             <td></td>
             <td class="headerName">Lines:</td>
             <td class="headerTableEntry">75</td>
@@ -300,9 +300,9 @@ pre
             </td>
             <td></td>
             <td class="headerName">Branches:</td>
-            <td class="headerTableEntry">-</td>
-            <td class="headerTableEntry">-</td>
-            <td class="headerTableEntry" style="background-color:LightGreen">-</td>
+            <td class="headerTableEntry">12</td>
+            <td class="headerTableEntry">24</td>
+            <td class="headerTableEntry" style="background-color:LightPink">50.0 %</td>
           </tr>
         </table>
       </td>
@@ -924,17 +924,29 @@ pre
 <td align="right" class="lineno"><pre>101</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>func encode(bc: BaseCodec, msg: Any): ArrayList&lt;Byte&gt; {</pre></td>
+<td align="left" class="src coveredLine"><pre>func encode(bc: BaseCodec, msg: Any): Array&lt;Byte&gt; {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>102</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 276 times.</div><div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>    var data = bc.marshal((msg as Message).getOrThrow())</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>103</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/4</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 276 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="takenBranch">&check; Branch 3 taken 276 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>    if (data.size &gt; Int64(UInt32.Max)) {</pre></td>
 </tr>
@@ -990,7 +1002,7 @@ pre
 <td align="right" class="lineno"><pre>112</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre> * @param data of ArrayList&lt;Byte&gt;</pre></td>
+<td align="left" class="src "><pre> * @param data of Array&lt;Byte&gt;</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>113</pre></td>
@@ -1002,7 +1014,7 @@ pre
 <td align="right" class="lineno"><pre>114</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount "><pre></pre></td>
-<td align="left" class="src "><pre> * @return Type of (ArrayList&lt;Byte&gt;, ArrayList&lt;Byte&gt;)</pre></td>
+<td align="left" class="src "><pre> * @return Type of (Array&lt;Byte&gt;, Array&lt;Byte&gt;)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>115</pre></td>
@@ -1014,49 +1026,79 @@ pre
 <td align="right" class="lineno"><pre>116</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>func msgHeader(data: ArrayList&lt;Byte&gt;): (ArrayList&lt;Byte&gt;, ArrayList&lt;Byte&gt;) {</pre></td>
+<td align="left" class="src coveredLine"><pre>func msgHeader(data: Array&lt;Byte&gt;): (Array&lt;Byte&gt;, Array&lt;Byte&gt;) {</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>117</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 276 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    var hdr = ArrayList&lt;Byte&gt;(Int64(HEADER_LEN))</pre></td>
+<td align="left" class="src coveredLine"><pre>    let hdr: Array&lt;Byte&gt; = Array&lt;Byte&gt;(Int64(HEADER_LEN), item: 0)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>118</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    hdr.append(COMPRESSION_NONE)</pre></td>
+<td align="left" class="src coveredLine"><pre>    hdr[0] = COMPRESSION_NONE</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>119</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    var s = data.size</pre></td>
+<td align="left" class="src coveredLine"><pre>    let s: Int64 = data.size</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>120</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/4</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 276 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="takenBranch">&check; Branch 3 taken 276 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    hdr.append(UInt8((s &gt;&gt; 24) &amp; 0xff))</pre></td>
+<td align="left" class="src coveredLine"><pre>    hdr[1] = UInt8((s &gt;&gt; 24) &amp; 0xff)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>121</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/4</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 276 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="takenBranch">&check; Branch 3 taken 276 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    hdr.append(UInt8((s &gt;&gt; 16) &amp; 0xff))</pre></td>
+<td align="left" class="src coveredLine"><pre>    hdr[2] = UInt8((s &gt;&gt; 16) &amp; 0xff)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>122</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/4</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 276 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="takenBranch">&check; Branch 3 taken 276 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    hdr.append(UInt8((s &gt;&gt; 8) &amp; 0xff))</pre></td>
+<td align="left" class="src coveredLine"><pre>    hdr[3] = UInt8((s &gt;&gt; 8) &amp; 0xff)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>123</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/4</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 276 times.</div><div class="notTakenBranch">&cross; Branch 2 not taken.</div><div class="takenBranch">&check; Branch 3 taken 276 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    hdr.append(UInt8(s &amp; 0xff))</pre></td>
+<td align="left" class="src coveredLine"><pre>    hdr[4] = UInt8(s &amp; 0xff)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>124</pre></td>

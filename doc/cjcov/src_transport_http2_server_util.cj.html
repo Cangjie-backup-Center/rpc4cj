@@ -284,7 +284,7 @@ pre
           </tr>
           <tr>
             <td class="headerName">Date:</td>
-            <td class="headerValue">2022-12-29 16:32:21</td>
+            <td class="headerValue">2023-02-09 10:47:59</td>
             <td></td>
             <td class="headerName">Lines:</td>
             <td class="headerTableEntry">62</td>
@@ -300,9 +300,9 @@ pre
             </td>
             <td></td>
             <td class="headerName">Branches:</td>
-            <td class="headerTableEntry">-</td>
-            <td class="headerTableEntry">-</td>
-            <td class="headerTableEntry" style="background-color:LightGreen">-</td>
+            <td class="headerTableEntry">13</td>
+            <td class="headerTableEntry">18</td>
+            <td class="headerTableEntry" style="background-color:LightPink">72.2 %</td>
           </tr>
         </table>
       </td>
@@ -472,7 +472,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>26</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 69 times.</div><div class="takenBranch">&check; Branch 1 taken 86 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        if(time &lt; Duration.nanosecond(1)) {</pre></td>
 </tr>
@@ -538,7 +544,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>37</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 155 times.</div><div class="takenBranch">&check; Branch 1 taken 118 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        if (this.hasTimeOut) {</pre></td>
 </tr>
@@ -580,7 +592,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>44</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 86 times.</div><div class="takenBranch">&check; Branch 1 taken 397 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        if (this.hasTimeOut) {</pre></td>
 </tr>
@@ -756,7 +774,7 @@ pre
 <td align="right" class="lineno"><pre>73</pre></td>
 <td align="right" class="linebranch"></td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
-<td align="left" class="src coveredLine"><pre>    protected var acceptSockets: ArrayList&lt;GRPCConn&gt; = ArrayList&lt;GRPCConn&gt;()</pre></td>
+<td align="left" class="src coveredLine"><pre>    protected var acceptSockets: ArrayList&lt;GRPCConn&gt; = ArrayList&lt;GRPCConn&gt;(512)</pre></td>
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>74</pre></td>
@@ -808,7 +826,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>82</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 89 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        return (31 &lt;&lt; 2) + this.ss.toString().hashCode()</pre></td>
 </tr>
@@ -832,7 +856,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>86</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 6 times.</div><div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        return refEq(this, that) || this.ss.toString().equals(that.ss.toString())</pre></td>
 </tr>
@@ -856,7 +886,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>90</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 6 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        return !refEq(this, that) &amp;&amp; !this.ss.toString().equals(that.ss.toString())</pre></td>
 </tr>
@@ -880,7 +916,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>94</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="notTakenBranch">&cross; Branch 0 not taken.</div><div class="takenBranch">&check; Branch 1 taken 3 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        if(time &lt; Duration.nanosecond(1)) {</pre></td>
 </tr>
@@ -946,7 +988,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>105</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">2/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 3 times.</div><div class="takenBranch">&check; Branch 1 taken 174 times.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        let conn: GRPCConn = if (this.hasTimeOut) {</pre></td>
 </tr>
@@ -1054,7 +1102,13 @@ pre
 </tr>
 <tr>
 <td align="right" class="lineno"><pre>123</pre></td>
-<td align="right" class="linebranch"></td>
+<td align="right" class="linebranch"><details class="linebranchDetails">
+<summary class="linebranchSummary">1/2</summary>
+<div class="linebranchContents">
+<div class="takenBranch">&check; Branch 0 taken 5 times.</div><div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+</div>
+</details>
+</td>
 <td align="center" class="linecount coveredLine"><pre>Y</pre></td>
 <td align="left" class="src coveredLine"><pre>        for (socket in this.acceptSockets) {</pre></td>
 </tr>

@@ -622,7 +622,7 @@ public class Http2Server <: ServerTransport {
                 appendHashMapValue(mdata, hf.name, hf.value)
                 s.contentSubtype = contentSubtype
                 isGRPC = true
-            } else if (hf.name.equals("grpc-encoding")) {
+            } else if (hf.name.equals("grpc-encoding") || hf.name.equals("Grpc-Encoding")) {
                 s.recvCompress = hf.value
             } else if (hf.name.equals(":method")) {
                 httpMethod = hf.value
@@ -824,6 +824,12 @@ public class Http2Server <: ServerTransport {
             len = HEADER_FIELDS_NUM
         }
 
+        let compress: String = s.getRecvCompress()
+        let flagCompress: Bool = compress.equals("gzip")
+        if (flagCompress) {
+            len++
+        }
+
         var headerFields: Array<HeaderField> = Array<HeaderField>(len, item: EMPTY_HEADER_FIELD)
         if (!flag) {
             if (s.header.size > 0) {
@@ -836,6 +842,9 @@ public class Http2Server <: ServerTransport {
                 let ctValue: String = contentType(s.contentSubtype)
                 headerFields[1] = HeaderField("content-type", ctValue)
             }
+        }
+        if (flagCompress) {
+            headerFields[len-3] = HeaderField("grpc-encoding", compress)
         }
         headerFields[len-2] = HeaderField("grpc-status", st.code.toString())
         headerFields[len-1] = HeaderField("grpc-message", st.message())

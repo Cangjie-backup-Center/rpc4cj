@@ -24,7 +24,7 @@ main (){
     let res: Array<Byte> = Array<Byte>(count, {i => UInt8(i % 256)})
     println("res.size = ${res.size}")
 
-    let (data2, err2): (Array<Byte>, GrpcError) = compress(res)
+    let (data2, err2): (Array<Byte>, GrpcError) = compressGRPC(res)
     if (data2.size <= 0) {
         println(-2)
         return -2

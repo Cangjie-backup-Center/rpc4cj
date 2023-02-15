@@ -18,13 +18,361 @@
 ##### 1.1.1 主要接口
 
 ```cangjie
+public class ClientConn {
+    /*
+    * 获取当前 clientconn 目标地址
+    * 返回值 String - 当前 grpc 的请求目标地址
+    */
+    public func getTarget(): String
+
+    /*
+    * 关闭当前和服务器的连接
+    */
+    public func close()
+
+    /*
+    * 获取当前 grpc 请求状态
+    * 返回值 ConState - 当前 grpc 请求状态
+    */
+    public func getState(): ConState
+
+    /*
+    * 添加新的地址目标容器 clientconn 的 conn 属性
+    * 参数 String - 要添加目标地址
+    */
+    public func newAddrConn(addr: String): Unit
+
+    /*
+    * 判断当前状态是否等于 sourceState
+    * 参数 sourceState - 判断的状态
+    * 返回值 Bool - 是否相等
+    */
+    public func WaitForStateChange(sourceState: ConState): Bool
+
+    /*
+    * 获取方法的 MethodConfig 信息
+    * 参数 method - 请求方法名
+    * 返回值 MethodConfig - 方法配置实例对象
+    */
+    public func GetMethodConfig(method: String): MethodConfig
+}
+
+public enum ConState {
+
+    |IDLE
+    |CONNECTING
+    |READY
+    |TRANSIENT_FAILURE
+    |SHUTDOWN
+    |INVALID_STATE
+
+    /*
+    * 操作符运算 ==
+    * 参数 that- 用于比较的其他的 ConState
+    * 参数 Bool - 相等返回 true；否则返回 false
+    */
+    public operator func == (that: ConState): Bool
+
+    /*
+    * 操作符运算 !=
+    * 参数 that - 用于比较的其他的 ConState
+    * 参数 Bool - 不相等返回 true；否则返回 false
+    */
+    public operator func != (that: ConState): Bool
+}
+
 /*
- * 发起一个 grpc 请求, 该 api 为 ClientConn 的核心 api
- * 参数 method - 调用的 grpc 方法名
- * 参数 input - 该方法参数
- * 参数 output - 用于接收该方法返回值
+ * 和 grpc 服务器创建连接, 该 api 为 dial 的核心 api
+ * 参数 target - 服务器地址
+ * 返回值 ClientConn - 返回一个 ClientConn 实例对象
  */
-public func invoke(method: String, input: Message, output: Message): Unit
+public func dial(target: String): ClientConn
+
+/*
+ * 带额外连接参数的 dial
+ * 参数 target - 服务器地址
+ * 参数 opts - 连接参数 DialOption 列表，目前仅支持 withResolvers
+ * 返回值 ClientConn - 返回一个 ClientConn 实例对象
+ */
+public func dial(target: String, opts: ArrayList<DialOption>): ClientConn
+
+/*
+ * 指定 gRPC 是否因非临时拨号错误而失败
+ * 参数 bol - 是否启用
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func failOnNonTempDialError(bol: Bool): DialOption
+
+/*
+ * 指定要用作 authority 伪标头的值，并在身份验证握手中用作服务器名称
+ * 参数 str - 设置的值
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withAuthority(str: String): DialOption
+
+/*
+ * 设置在连接失败后使用提供的回退参数。
+ * 参数 b - 设置的 BackoffConfig 参数
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withBackoffConfig(b: BackoffConfig): DialOption
+
+/*
+ * 设置用于连接的回退策略失败后重试次数
+ * 参数 bs - 设置的 Strategy
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withBackoff(bs: Strategy): DialOption
+
+/*
+ * 设置读取缓冲区的大小
+ * 参数 s - 设置的大小
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withReadBufferSize(s: Int64): DialOption
+
+/*
+ * 设置流上初始窗口大小的值
+ * 参数 s - 设置的大小
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withInitialWindowSize(s: Int32): DialOption
+
+/*
+ * 设置连接上初始窗口大小的值
+ * 参数 s - 设置的大小
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withInitialConnWindowSize(s: Int32): DialOption
+
+/*
+ * 设置客户端可以接收的最大消息大小
+ * 参数 s - 设置的大小
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withMaxMsgSize(s: Int64): DialOption
+
+/*
+ * 设置用于消息封送处理和取消封送处理的编解码器
+ * 参数 c - 设置的编解码器
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withCodec(c: BaseCodec): DialOption
+
+/*
+ * 设置使拨号的呼叫者阻塞，直到基础连接启动。
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withBlock(): DialOption
+
+/*
+ * 确定在网络上执行写入操作之前可以批量处理的数据量
+ * 参数 s - 设置的数据量大小
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withWriteBufferSize(s: Int64): DialOption
+
+/*
+ * 指定所有 RPC 的用户代理字符串
+ * 参数 s - 指定的字符串
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withUserAgent(s: String): DialOption
+
+/*
+ * 配置客户端的超时等待时间
+ * 参数 d - 设置等待时间长度
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withTimeout(d: Duration): DialOption
+
+/*
+ * 使客户端连接返回一个字符串，其中包含最后一个连接错误
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withReturnConnectionError(): DialOption
+
+/*
+ * 禁止使用此客户端通信的代理
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withNoProxy(): DialOption
+
+/*
+ * 指定客户端准备的头列表的最大大小
+ * 参数 s - 指定的大小
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withMaxHeaderListSize(s: UInt32): DialOption
+
+/*
+ * 禁用此客户端通讯子的传输安全性
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withInsecure(): DialOption
+
+/*
+ * 使 gRPC 忽略解析程序提供的任何服务配置
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withDisableServiceConfig(): DialOption
+
+/*
+ * 禁用重试
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withDisableRetry(): DialOption
+
+/*
+ * 禁用此客户端康纳的所有子计算机的 LB 通道运行状况检查
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withDisableHealthCheck(): DialOption
+
+/*
+ * 配置默认服务配置
+ * 参数 s - 配置的字符串
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withDefaultServiceConfig(s: String): DialOption
+
+/*
+ * 配置解析器
+ * 参数 rs - 配置的解析器
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withResolvers(rs: resolver.Builder): DialOption
+
+/*
+ * 配置一元请求拦截器
+ * 参数 unary - 配置的一元拦截器
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func WithUnaryInterceptor(unary: UnaryInvoker): DialOption
+
+/*
+ * 配置流式请求拦截器
+ * 参数 unary - 配置的流式拦截器
+ * 返回值 DialOption - 返回的 DialOption
+ */
+public func withStreamInterceptor(unary: StreamClientInterceptor): DialOption
+
+/*
+ * 返回一个 CallOption，设置客户端可以接收的最大消息大小
+ * 参数 m - 设置的大小
+ * 返回值 CallOption - 返回的 CallOption
+ */
+public func maxCallRecvMsgSize(bytes: Int64): CallOption
+
+/*
+ * 返回一个 CallOption，该选项将设置用于调用的所有请求和响应消息的编解码器
+ * 参数 m - 设置的 BaseCodec
+ * 返回值 CallOption - 返回的 CallOption
+ */
+public func callCustomCodec(codec: BaseCodec): CallOption
+
+/*
+ * 为一个请求设置 content-subtype
+ * 参数 m - 设置的 contentSubtype 字符串
+ * 返回值 CallOption - 返回的 CallOption
+ */
+public func CallContentSubtype(contentSubtype: String): CallOption
+
+/*
+ * 返回一个 CallOption，该选项将设置用于调用的所有请求和响应消息的编解码器
+ * 参数 m - 设置的 BaseCodec
+ * 返回值 CallOption - 返回的 CallOption
+ */
+public func forceCodec(codec: BaseCodec): CallOption
+
+/*
+ * 返回一个 CallOption，设置客户端可以发送的最大消息大小
+ * 参数 m - 设置的消息大小
+ * 返回值 CallOption - 返回的 CallOption
+ */
+public func maxCallSendMsgSize(bytes: Int64): CallOption
+
+/*
+ * 限制用于缓冲此 RPC 的请求进行重试的内存量。
+ * 参数 m - 设置的重试的内存量大小
+ * 返回值 CallOption - 返回的 CallOption
+ */
+public func maxRetryRPCBufferSize(bytes: Int64): CallOption
+
+/*
+ * 设置发送请求时使用的压缩器
+ * 参数 m - 设置使用的压缩器
+ * 返回值 CallOption - 返回的 CallOption
+ */
+public func useCompressor(name: String): CallOption
+
+/*
+ * 配置在断开的连接或无法访问的服务器上尝试 RPC 时要执行的操作
+ * 参数 m - 设置是否启用
+ * 返回值 CallOption - 返回的 CallOption
+ */
+public func waitForReady(waitForReady: Bool): CallOption
+
+/*
+ * 配置 PerRPCCredentials 指示用于呼叫的每个 RPC 凭据
+ * 参数 m - 设置的 PerRPCCredentials
+ * 返回值 CallOption - 返回的 CallOption
+ */
+public func perRPCCredentials(creds: PerRPCCredentials): CallOption
+
+/**
+ * 设置发起 grpc 请求后等待服务器响应的时长，未设置时默认等待2小时。
+ * 参数 ns - 设置等待的时间,单位纳秒
+ */
+public func setGrpcTimeout(ns: Int64): Unit  {
+}
+
+/**
+ * 设置 grpc 响应的缓存有效期，未设置时默认缓存有效期10000000ns。
+ * 参数 ns - 设置缓存有效期,单位纳秒
+ */
+public func setRefreshTime(ns: Int64): Unit
+
+/**
+ * 获取当前 grpc 响应的缓存有效期。
+ * 返回值 Int64 - 当前 grpc 响应的缓存有效期，单位纳秒
+ */
+public func getRefreshTime(): Int64
+
+/**
+ * grpc 客户端内部请求发送处理类
+ */
+public class Http2Client {
+    /*
+    * 通过 H2ClientConn 发起 grpc 请求，内部接口
+    * 参数 target - 目标服务器地址
+    * 参数 h2conn - HTTP2 客户端
+    * 参数 hdr - grpc 请求头
+    * 参数 data - grpc 请求体
+    * 返回值 Array<UInt8> - 收到的原始响应数据
+    */
+    public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>): Array<UInt8>
+
+    /*
+    * 从服务器响应中获取原始响应数据，内部接口
+    * 参数 resp - HTTP2 服务器响应的 H2Response 对象
+    * 返回值 ArrayList<Array<UInt8>> - 收到的原始响应数据
+    */
+    public func handleResponse(resp: H2Response): Array<UInt8>
+
+    /*
+    * 从服务器流式响应中获取原始响应数据，内部接口
+    * 参数 resp - HTTP2 服务器响应的流式 H2Response 对象
+    * 返回值 ArrayList<Array<UInt8>> - 收到的原始响应数据
+    */
+    public func handleStreamResponse(resp: H2Response): ArrayList<Array<UInt8>>
+
+    /*
+    * 处理 grpc 错误代码，根据错误码抛出响应异常，内部接口
+    * 参数 errCode - grpc 标准错误代码字符串
+    */
+    public func handleError(errCode: String): Unit
+}
 ```
 
 #### 1.2 服务端一元请求处理
@@ -364,17 +712,42 @@ test pass
 ##### 2.1.1 主要接口
 
 ```cangjie
-/*
- * 创建流式客户端
- * 返回值 ClientStream - 返回一个流式客户端
- */
-public func newStreamClient(): ClientStream
+public class ClientConn {
+    /*
+    * 创建流式客户端
+    * 返回值 ClientStream - 返回一个流式客户端
+    */
+    public func newStreamClient(): ClientStream
+}
 
-/*
- * 指定要请求的服务
- * 参数 method - 要请求的服务
- */
-public func doStreamRequest(method: String): Unit
+public class ClientStream <: GrpcStream {
+    /*
+    * 指定要请求的服务
+    * 参数 method - 要请求的服务
+    */
+    public func doStreamRequest(method: String): Unit
+
+    /*
+    * 发送流数据
+    * 参数 message - 要发送的 protobuf 请求对象
+    */
+    public func sendStreamMsg(message: Message): Unit
+
+    /*
+    * 停止发送并开始接收服务器响应
+    * 返回值 ReadStream - 返回一个 ReadStream 用于读取接收到的响应数据
+    */
+    public func closeAndRecv(): ReadStream
+}
+
+public class ReadStream {
+    /*
+    * 从返回流读取 protobuf 对象
+    * 参数 output - 用于接收读取到的 protobuf 对象
+    * 返回值 Bool - 是否成功读取到，true 为读取成功， false 为未读到数据
+    */
+    public func recv(output: Message): Bool
+}
 ```
 
 #### 2.2 服务端流式请求处理
@@ -682,10 +1055,12 @@ client-resp = {message: "ceshi-20221227-stream-4"}
 ##### 3.1.1 主要接口
 
 ```cangjie
-/*
- * 启用默认 zlib 内置压缩器压缩请求数据
- */
-public func useCompressor(): Unit
+public class ClientConn {
+    /*
+    * 启用默认 zlib 内置压缩器压缩请求数据
+    */
+    public func useCompressor(): Unit
+}
 ```
 
 #### 3.2 服务端数据返回数据压缩处理
@@ -966,16 +1341,40 @@ func registerGreeterServer(s: Server, srv: Message) {
 
 #### 4.1 客户端请求拦截器
 
+实现拦截器接口，调用对应函数，对客户设置拦截器。
+
 ##### 4.1.1 主要接口
 
 ```cangjie
-/*
- * 拦截一元 inkove 请求
- * 参数 method - 请求的 grpc 方法名
- * 参数 req - 请求的参数
- * 参数 resp - 请求的返回值
- */
-func orderUnaryClientInterceptor(method: String, req: Message, resp: Message): Unit
+public interface UnaryInvoker {
+    /*
+    * 拦截一元 inkove 请求
+    * 参数 method - 请求的 grpc 方法名
+    * 参数 req - 请求的参数
+    * 参数 resp - 请求的返回值
+    */
+    func orderUnaryClientInterceptor(method: String, req: Message, resp: Message): Unit
+}
+
+public interface StreamClientInterceptor {
+    /*
+    * 拦截客户端流式请求方法名
+    * 参数 method - 请求的 grpc 方法名
+    */
+    func orderStreamClientInterceptor(method: String): Unit
+
+    /*
+    * 拦截客户端流式请求参数
+    * 参数 req - 请求的参数
+    */
+    func orderStreamClientInterceptorReq(req: Message): Unit
+
+    /*
+    * 拦截客户端流式请求返回值
+    * 参数 resp - 请求的返回值
+    */
+    func orderStreamClientInterceptorResp(resp: Message): Unit
+}
 ```
 
 #### 4.2 服务端请求拦截器
@@ -1489,12 +1888,163 @@ request ok
 #### 5.1.1 主要接口
 
 ```cangjie
+public struct Address {
+    public var addr: String
+    public var serverName: String
+    public var addrType: UInt8
+    public var attributes: attributes.Attributes<Int64,String>
+
+    /**
+     * 判断是否和另一个 Address 的所有值是否相等
+     * 参数 o - 要对比的另一个 Address 的所有值
+     * 返回值 Bool - 值是否相等
+     */
+    public func equal(o: Address): Bool {
+}
+
+/**
+ * 创建一个 Attributes<K,V>
+ * 参数 key - 一个 key 值，该类型必须 实现了Hashable和Equatable<K>
+ * 参数 value - 一个 value 值，该类型必须 实现了Equatable<V>
+ * 返回值 Bool - 值是否相等
+ */
+public func new<K,V>(key: K, value: V): Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<V>
+
+/**
+ * 创建一个空 AddressMap 对象
+ * 返回值 AddressMap - 返回一个空 AddressMap 对象
+ */
+public func newAddressMap(): AddressMap
+
+public class AddressMap {
+    /**
+     * 设置一个 Address
+     * 参数 addr - 设置的 Address
+     * 参数 value - 设置对应的字符串值
+     */
+     public func set(addr: Address, value: String): Unit
+
+    /**
+     * 获取 Address 对应的值
+     * 参数 addr - 要获取的 Address
+     * 返回值 (String, Bool) - 值和是否成功获取
+     */
+     public func get(addr: Address): (String, Bool)
+
+    /**
+     * 移除一个 Address
+     * 参数 addr - 要删除 Address
+     */
+     public func delete(addr: Address): Unit
+
+    /**
+     * 当前存入的 Address 数量
+     * 返回值 Int64 - 返回大小
+     */
+     public func len(): Int64
+
+    /**
+     * 获取所有的 Address
+     * 返回值 ArrayList<Address> - 返回 Address 列表
+     */
+     public func keys(): ArrayList<Address>
+}
+
+/**
+ * 设置默认解析头
+ * 参数 scheme - 设置默认解析头字符串
+ */
+public func setDefaultScheme(scheme: String)
+
+/**
+ * 获取默认解析头
+ * 返回值 String - 返回当前解析头
+ */
+public func getDefaultScheme(): String
+
+/**
+ * 将一个构造器 Builder 注册进系统
+ * 参数 b - 要注册的构造器
+ */
+public func register(b: Builder): Unit
+
+/**
+ * 根据解析获取一个构造器
+ * 参数 scheme - 解析头字符串
+ * 返回值 Builder - 返回对应的构造器，没有获取到则内部抛出异常
+ */
+public func get(scheme: String): Builder
+
+/**
+ * 根据解析头取消构造器的注册
+ * 参数 scheme - 解析头字符串
+ */
+public func unregisterForTesting(scheme: String): Unit
+
 /*
  * 配置解析器
  * 参数 rs - 配置的解析器
  * 返回值 DialOption - 返回的 DialOption
  */
 public func withResolvers(rs: resolver.Builder): DialOption
+
+/**
+ * 获取内置的 dns 解析器 Builder 用于设置域名解析。
+ * 返回值 resolver.Builder - 返回一个 dns 解析器
+ */
+public func newDnsBuilder(): resolver.Builder
+
+/**
+ * 通过 scheme 名创建一个空 Resolver 对象。
+ * 返回值 Resolver - 返回一个空 Resolver 对象
+ */
+public func newBuilderWithScheme(scheme: String): Resolver
+
+public open class ManualResolver <: resolver.Builder & resolver.Resolver {
+    /**
+     * 初始化状态
+     * 参数 scheme - 解析头字符串
+     */
+     public func initialState(s: resolver.State)
+
+    /**
+     * 传入解析的目标，构造解析器
+     * 参数 target - 解析目标
+     * 返回值 resolver.Resolver - 返回对应的解析器
+     * 返回值 GrpcError - 返回错误信息
+     */
+     public func build(target: resolver.Target): (resolver.Resolver, GrpcError)
+
+    /**
+     * 返回当前解析器的头
+     * 参数 String - 返回解析头字符串
+     */
+     public func scheme(): String
+
+    /**
+     * 用户传入自定义参数做自定义解析
+     * 参数 o - ResolveNowOptions 类型的自定义参数
+     */
+     public func resolveNow(o: resolver.ResolveNowOptions): Unit
+
+    /**
+     * 调用用户自定义的 ClientConn 的 close
+     */
+     public func close(): Unit
+
+    /**
+     * 调用用户自定义的 ClientConn 的 updateState
+     * 参数 resolver.State - 要处理的 State
+     * 返回值 GrpcError - 返回一个 GrpcError
+     */
+     public func updateState(s: resolver.State): GrpcError
+
+    /**
+     * 处理 grpc 错误，调用用户自定义的 ClientConn 的 reportError
+     * 参数 err - 要处理的 GrpcError
+     */
+     public func reportError(err: GrpcError): Unit
+}
 ```
 
 #### 5.2 示例

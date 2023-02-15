@@ -379,6 +379,8 @@ public class Http2Client {
 
 ##### 1.2.1 主要接口
 
+###### 1.2.1.1 class Server
+服务器是用于服务RPC请求的gRPC服务器。
 ```cangjie
 public class Server {
     
@@ -414,7 +416,13 @@ public class Server {
      * 注意：参数 ss 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
     public func registerService(desc: ServiceDesc, ss: Message): Unit
-
+    
+    /**
+     * 返回从服务名称到服务信息的映射。服务名称包括包名称，形式为<package>、<Service>。
+     * 返回值 HashMap<String, ServiceInfo> - HashMap 数据结构， key 为 service 名称, value 为 ServiceInfo 数据类型
+     */
+    public func getServiceInfo(): HashMap<String, ServiceInfo>
+    
     /**
      * 接受监听器lis上的传入连接，为每个连接创建一个新的ServerTransport和service 数据处理线程。
      * 在数据处理线程中，读取gRPC请求，然后调用注册的处理程序来回复它们。
@@ -424,6 +432,740 @@ public class Server {
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      */
     public func serve(ss: GRPCServerSocket): GrpcError
+    
+    /**
+     * ServeHTTP通过响应gRPC请求r，通过在gRPC服务器s中查找请求的gRPC方法，实现了Go标准库的http处理程序接口。
+     * 提供的HTTP请求必须通过HTTP/2连接到达。当使用Go标准库的服务器时，实际上这意味着请求也必须通过TLS到达。
+     * 要在gRPC和现有http处理程序之间共享一个端口（如https的443），请使用根http处理程序，如：
+     *    if r.ProtoMajor == 2 && strings.HasPrefix(
+     *        r.Header.Get("Content-Type"), "application/grpc") {
+     *        grpcServer.ServeHTTP(w, r)
+     *    } else {
+     *        yourMux.ServeHTTP(w, r)
+     *    }
+     * 请注意，ServeHTTP使用Go的HTTP/2服务器实现，它与grpc Go的HTTP/2服务器完全分离。
+     * 两条路径之间的性能和特性可能有所不同。ServeHTTP不支持通过GRPCGo的HTTP/2服务器提供的一些gRPC功能。
+     *
+     * 注意：此API是实验性的，可能会在以后的版本中更改或删除。
+     *
+     * 参数 w - ResponseWriteStream 接口，用于处理响应信息。
+     * 参数 r - Request 数据结构
+     * 备注：参数 r 必须同时符合以下3个条件：
+     *    1. Request.protoMajor = 2；
+     *    2. 必须为 POST 请求；
+     *    3. Request.header 必须包含 key = "Content-Type", 且 value 值的第一个为 "application/grpc" 的键值对。
+     * 备注：若参数 r 未同时符合以上3个条件，代码逻辑跳过本函数，对外不感知：
+     */
+    public func serveHTTP(w: ResponseWriteStream, r: Request): Unit
+   
+    /**
+     * 停止停止gRPC服务器。它会立即关闭所有打开的连接和侦听器。
+     * 它将取消服务器端的所有活动RPC，客户端上相应的挂起RPC将收到连接错误通知。
+     */
+    public func stop(): Unit
+
+    /**
+     * 优雅地停止gRPC服务器。它将停止服务器接受新的连接、RPC和块，直到所有挂起的RPC完成。
+     */
+    public func gracefulStop(): Unit
+
+}
+```
+
+###### 1.2.1.2 interface ServerOption
+服务器选项设置诸如凭据、编解码器和保留活动参数等选项。
+
+```cangjie
+public interface ServerOption {
+    /**
+     * 传入参数so，执行apply函数。
+     * 参数 so - Server的服务器选项设置类
+     */
+    func apply(so: ServerOptions): Unit
+}
+```
+
+###### 1.2.1.3 class MethodDesc
+表示RPC服务的方法规范。
+
+```cangjie
+public class MethodDesc {
+    /**
+     * 根据可选择参数，创建 MethodDesc 实例。
+     * 参数 methodName - String 数据结构
+     * 参数 handler - 函数 数据结构
+     */
+    public init(methodName!: String = "",
+                handler!: (Message, (Message) -> GrpcError, ?UnaryServerInterceptor) -> (Message, GrpcError))
+}
+```
+
+###### 1.2.1.4 class MethodInfo
+包含有关RPC的信息，包括其方法名称和类型。
+
+```cangjie
+public class MethodInfo {
+    /**
+     * 根据可选择参数，创建 MethodInfo 实例。
+     * 参数 name - String 数据结构，该名称只是方法名，不包含服务名或包名。
+     * 参数 isClientStream - Bool 数据结构，指示RPC是否是客户端流式RPC。
+     * 参数 isServerStream - Bool 数据结构，指示RPC是否是服务器流式RPC。
+     */
+    public init(name!: String = "", isClientStream!: Bool = false, isServerStream!: Bool = false)
+}
+```
+
+###### 1.2.1.5 class ServiceInfo
+包含服务的一元RPC方法信息、流式RPC方法信息和元数据。
+
+```cangjie
+public class ServiceInfo {
+    /**
+     * 根据可选择参数，创建 ServiceInfo 实例。
+     * 参数 methods - Array<MethodInfo> 数据结构
+     * 参数 metadata - Any 数据结构，元数据是注册服务时在ServiceDesc中指定的元数据。
+     */
+    public init(methods!: Array<MethodInfo> = Array<MethodInfo>(), metadata!: Any)
+}
+```
+
+###### 1.2.1.6 class UnaryHandler
+定义由UnaryServerInterceptor调用的处理程序，以完成一元RPC的正常执行。  
+如果一个UnaryHandler返回一个错误，它应该由状态包生成，或者是上下文错误之一。  
+否则，gRPC将使用Unknown作为状态代码，使用Error()作为RPC的状态消息。
+
+```cangjie
+public class UnaryHandler { 
+    /**
+     * 根据参数函数f，创建 StreamServerInterceptor 实例。
+     * 参数 f - 函数类型
+     */
+    public init(f: (Any) -> (Any, GrpcError))
+}
+```
+
+###### 1.2.1.7 class UnaryServerInterceptor
+提供了一个钩子来拦截服务器上一元RPC的执行。info包含拦截器可以操作的这个RPC的所有信息。  
+handler是服务方法实现的包装器。拦截器负责调用处理程序来完成RPC。
+
+```cangjie
+public class UnaryServerInterceptor {   
+    /**
+     * 根据参数函数f，创建 StreamServerInterceptor 实例。
+     * 参数 f - 函数类型
+     */
+    public init(f: (Any, UnaryServerInfo, UnaryHandler) -> (Message, GrpcError))
+}
+```
+
+###### 1.2.1.8 class UnaryServerInfo
+包含关于服务器端一元RPC的各种信息。拦截器可以改变所有每rpc信息。
+
+```cangjie
+public class UnaryServerInfo {
+    /**
+     * 根据可选择参数，创建 UnaryServerInfo 实例。
+     * 参数 server - Any 数据结构，服务器是用户提供的服务实现。这是只读的。
+     * 参数 fullMethod - String 数据结构，是完整的RPC方法字符串，即/package.service/method。
+     */
+    public init(server!: Any, fullMethod!: String = "")
+}
+```
+
+###### 1.2.1.9 class ServerConfig
+包含建立服务器传输的所有配置。
+
+```cangjie
+public class ServerConfig {
+    /**
+     * 根据可选择参数，创建 ServerConfig 实例。
+     * 参数 maxStreams - UInt32 数据结构
+     * 参数 connectionTimeout - Duration 数据结构
+     * 参数 inTapHandle - ServerInHandle 数据结构
+     * 参数 statsHandlers - ArrayList<GrpcHandler> 数据结构
+     * 参数 keepaliveParams - ServerParameters 数据结构
+     * 参数 keepalivePolicy - EnforcementPolicy 数据结构
+     * 参数 initialWindowSize - Int32 数据结构
+     * 参数 initialConnWindowSize - Int32 数据结构
+     * 参数 writeBufferSize - Int64 数据结构
+     * 参数 readBufferSize - Int64 数据结构
+     * 参数 maxHeaderListSize - UInt32 数据结构
+     * 参数 headerTableSize - UInt32 数据结构
+     */
+    public init(
+                maxStreams            !: UInt32 = 0,
+                connectionTimeout     !: Duration = Duration.second(),
+                inTapHandle           !: ServerInHandle = ServerInHandle(),
+                statsHandlers         !: ArrayList<GrpcHandler> = ArrayList<GrpcHandler>(),
+                keepaliveParams       !: ServerParameters = ServerParameters(),
+                keepalivePolicy       !: EnforcementPolicy = EnforcementPolicy(),
+                initialWindowSize     !: Int32 = 0,
+                initialConnWindowSize !: Int32 = 0,
+                writeBufferSize       !: Int64 = 0,
+                readBufferSize        !: Int64 = 0,
+                maxHeaderListSize     !: UInt32 = 0,
+                headerTableSize       !: UInt32 = 0)
+}
+```
+
+###### 1.2.1.10 class Stream
+表示传输层中的RPC。
+
+```cangjie
+public open class Stream <: InputStream {
+    
+    /**
+     * 根据可选择参数，创建 Stream 实例。
+     * 参数 id - UInt32 数据结构，流 id
+     * 参数 method - String 数据结构，mothod 名称
+     * 参数 recvCompress - String 数据结构，接收压缩名称
+     * 参数 st - Option<ServerTransport> 数据结构，ServerTransport 是所有 gRPC 服务器端传输实现的通用父类
+     * 参数 fc - InFlow 数据结构，流入处理入站流量控制
+     * 参数 contentSubtype - String 数据结构，是请求的内容子类型
+     * 参数 isNone - Bool 数据结构，创建的实例是否是空结构
+     */
+    public init(id!: UInt32 = 0,
+                method! : String = "",
+                recvCompress! : String = "",
+                st!: ?ServerTransport = None,
+                fc!: InFlow = NULL_INFLOW,
+                contentSubtype!: String = "",
+                isNone!: Bool = false)
+
+    /**
+     * 从输入流中读取数据放到 data 中
+     * 参数 data - 读取数据存放的缓冲区，若 buffer 为空则抛出异常
+     * 返回值 Int64 - 读取成功，返回读取字节数
+     * 若流被关闭或者没有数据可读，则返回 0
+     * 读取失败，则抛出异常
+     */
+    public func read(data: Array<Byte>): Int64
+    
+    /**
+     * 返回应用于入站消息的压缩算法。如果未应用压缩，则为空字符串。
+     * 返回值 String - 返回应用于入站消息的压缩算法名称
+     */
+    public func getRecvCompress(): String
+    
+    /**
+     * 拖车返回缓存的拖车metedata。请注意，如果在完成整个流之后不调用它，它可能只返回空的MD.客户端。
+     * 只有在流结束后，即读或写返回io.EOF，它才能安全地读取。
+     * 返回值 HashMap<String, Array<String>> - 返回拖车返回缓存的拖车metedata
+     */
+    public func getTrailer(): HashMap<String, Array<String>>
+    
+    /**
+     * 返回请求的内容子类型。
+     * 返回值 String - 返回请求的内容子类型名称
+     */
+    public func getContentSubtype(): String
+    
+    /**
+     * 返回流的方法。
+     * 返回值 String - 返回流的方法名称
+     */
+    public func getMethod(): String
+    
+    /**
+     * 状态返回从服务器接收的状态。只有在流结束后，也就是在完成关闭后，才能安全读取状态。
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public func getStatus(): GrpcError
+    
+    /**
+     * 设置头元数据。这可以被称为多次。仅限服务器端。这不应与其他数据写入并行调用。
+     * 参数 md - HashMap<String, Array<String>>，头部的键值对数据
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public open func setHeader(md: HashMap<String, Array<String>>): GrpcError
+    
+    /**
+     * 发送给定的头元数据。给定元数据与之前调用SetHeader设置的任何元数据组合，然后写入传输流。
+     * 参数 md - HashMap<String, Array<String>>，头部的键值对数据
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public open func sendHeader(md: HashMap<String, Array<String>>): GrpcError
+    
+    /**
+     * 设置服务器将随RPC状态一起发送的尾部元数据。这可以调用多次。仅服务器端。
+     * 这不应与其他数据写入并行调用。
+     * 参数 md - HashMap<String, Array<String>>，头部的键值对数据
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public open func setTrailer(md: HashMap<String, Array<String>>): GrpcError
+}
+```
+
+###### 1.2.1.11 class ServerTransport
+是所有gRPC服务器端传输实现的通用接口。
+
+```cangjie
+public abstract class ServerTransport <: Hashable & Equatable<ServerTransport> {
+    
+    /**
+     * 使用给定的处理程序接收传入流。
+     * 参数 handle - 函数类型
+     * 参数 traceCtx - 函数类型
+     */
+    public func handleStreams(handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit
+
+    /**
+     * 发送给定流的头元数据。不能对所有流调用WriteHeader。
+     * 参数 s - Stream 数据结构
+     * 参数 md - HashMap 数据结构
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public func writeHeader(s: Stream, md: HashMap<String, Array<String>>): GrpcError
+
+    /**
+     * 发送给定流的数据。不能对所有流调用Write。
+     * 参数 s - Stream 数据结构
+     * 参数 hdr - Array<UInt8> 数据结构
+     * 参数 data - Array<UInt8> 数据结构
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError
+
+    /**
+     * 将流的状态发送给客户端。WriteStatus是对流进行的最后一个调用，并且总是发生。
+     * 参数 s - Stream 数据结构
+     * 参数 st - GrpcError 数据结构
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public func writeStatus(s: Stream, st: GrpcError): GrpcError
+
+    /**
+     * 关闭会撕裂传输线。一旦调用，就不应再访问传输。所有挂起的流及其处理程序将异步终止。
+     */
+    public func close(): Unit
+
+    /**
+     * 返回远程网络地址。
+     * 返回值 SocketAddress - SocketAddress 数据结构，返回远程网络地址。
+     */
+    public func getRemoteAddr(): SocketAddress
+
+    /**
+     * 通知客户端此ServerTransport停止接受新的RPC。
+     */
+    public func drain(): Unit
+
+    /**
+     * 增加通过此传输发送的消息数。
+     */
+    public func incrMsgSent(): Unit
+
+    /**
+     * 增加通过此传输接收的消息数。
+     */
+    public func incrMsgRecv(): Unit
+}
+```
+
+###### 1.2.1.12 interface GrpcHandler
+定义相关统计处理的接口（例如，RPC、连接）。
+
+```cangjie
+public interface GrpcHandler {
+
+    /**
+     * 传入参数info，执行函数。
+     * 参数 info - RPCTagInfo 数据结构，定义 RPC 上下文标记器所需的相关信息
+     */
+    func tagRPC(info: RPCTagInfo): Unit
+
+    /**
+     * 处理RPC统计数据。
+     * 参数 stats - RPCStats 数据结构，包含关于RPC的统计信息。
+     */
+    func handleRPC(stats: RPCStats): Unit
+
+    /**
+     * 可以将一些信息附加到给定的上下文中。返回的上下文将用于统计处理。对于conn stats处理，HandleConn中用于此连接的上下文将从返回的上下文派生。
+     * 对于RPC状态处理，
+     *   -在服务器端，HandleRPC中用于此连接上所有RPC的上下文将从返回的上下文派生。
+     *   -在客户端，上下文不是从返回的上下文派生的。
+     * 参数 ctInfo - ConnTagInfo 数据结构
+     */
+    func tagConn(ctInfo: ConnTagInfo): Unit
+
+    /**
+     * 处理Conn统计数据。
+     * 参数 cs - ConnStats 数据结构
+     */
+    func handleConn(cs: ConnStats): Unit
+}
+```
+
+###### 1.2.1.13 class ConnTagInfo
+定义连接上下文标记器所需的相关信息。
+
+```cangjie
+public class ConnTagInfo {
+    /**
+     * 根据可选择参数，创建 ConnTagInfo 实例。
+     * 参数 remoteAddr - SocketAddress 数据类型，是相应连接的远程地址
+     * 参数 localAddr - SocketAddress 数据类型，是相应连接的本地地址。
+     */
+    public init(remoteAddr!: SocketAddress = DEFAULT_SADDRESS, localAddr!: SocketAddress = DEFAULT_SADDRESS)
+
+}
+```
+
+###### 1.2.1.14 class RPCTagInfo
+定义RPC上下文标记器所需的相关信息。
+
+```cangjie
+public class RPCTagInfo {
+    /**
+     * 根据可选择参数，创建 RPCTagInfo 实例。
+     * 参数 fullMethodName - String 数据类型，package.service/method格式的RPC方法。
+     * 参数 failFast - Bool 数据类型，此RPC是否为FailFat。此字段仅在客户端有效，在服务器端始终为false。
+     */
+    public init (fullMethodName!: String = "", failFast!: Bool = false) {
+        this.fullMethodName = fullMethodName
+        this.failFast = failFast
+    }
+
+}
+```
+
+###### 1.2.1.15 interface RPCStats
+包含关于RPC的统计信息。
+
+```cangjie
+public interface RPCStats {
+    /**
+     * 如果此RPCStats来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
+     */
+    func isClient(): Bool
+}
+```
+
+###### 1.2.1.16 class Begin
+接口RPCStats的实现类，包含RPC尝试开始时的统计信息。FailFast仅在从客户端开始时有效。
+
+```cangjie
+public class Begin <: RPCStats {
+    /**
+     * 根据可选择参数，创建 Begin 实例。
+     * 参数 client - 如果来自客户端，则为 true。
+     * 参数 beginTime - Time 数据结构， 是RPC尝试开始的时间
+     * 参数 failFast - Bool 数据类型，指示此RPC是否为FailFast
+     * 参数 isClientStream - Bool 数据类型，指示RPC是否是客户端流式RPC
+     * 参数 isServerStream - Bool 数据类型，指示RPC是否为服务器流式RPC
+     * 参数 isTransparentRetryAttempt - Bool 数据结构， 指示此尝试是否是由于透明地重试以前的尝试而启动的
+     */
+    public init(client!: Bool = false,
+                beginTime!: Time = Time.now(),
+                failFast!: Bool = false,
+                isClientStream!: Bool = false,
+                isServerStream!: Bool = false,
+                isTransparentRetryAttempt!: Bool = false)
+
+    /**
+     * 如果此RPCStats来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.17 class InPayload
+接口RPCStats的实现类，包含传入有效负载的信息。
+
+```cangjie
+public class InPayload <: RPCStats {
+    /**
+     * 根据可选择参数，创建 InPayload 实例。
+     * 参数 client - 如果来自客户端，则客户端为真
+     * 参数 payload - Any 数据结构，原始类型的有效载荷
+     * 参数 data - Array<UInt8> 数据类型，序列化消息负载
+     * 参数 length - Int64 数据类型，未压缩数据的长度
+     * 参数 wireLength - Int64 数据类型，有线数据的长度（压缩、签名、加密）
+     * 参数 recvTime - Time 数据结构，收到有效载荷的时间
+     */
+    public init(client!: Bool = false,
+                payload!: Any,
+                data!: Array<UInt8> = EMPTY_ARRAY_UINT8,
+                length!: Int64 = 0,
+                wireLength!: Int64 = 0,
+                recvTime!: Time = Time.now())
+
+    /**
+     * 如果此RPCStats来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.18 class InHeader
+接口RPCStats的实现类，包含收到报头时的统计信息。
+
+```cangjie
+public class InHeader <: RPCStats {
+    /**
+     * 根据可选择参数，创建 InHeader 实例。
+     * 参数 client - 如果来自客户端，则客户端为真
+     * 参数 wireLength - Int64 数据类型，头部的有线长度
+     * 参数 compression - String 数据类型，用于RPC的压缩算法
+     * 参数 header - HashMap<String, Array<String>> 数据类型，包含接收到的标头元数据
+     * 参数 fullMethod - String 数据结构，是完整的RPC方法字符串，即/package.service/method
+     * 参数 remoteAddr - SocketAddress 数据类型，相应连接的远程地址
+     * 参数 localAddr - SocketAddress 数据结构，相应连接的本地地址
+     */
+    public init(client!: Bool = false, wireLength!: Int64 = 0, compression!: String = "",
+            header!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
+            fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
+            localAddr!: SocketAddress = EMPTY_ADDR)
+
+    /**
+     * 如果此RPCStats来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.19 class InTrailer
+接口RPCStats的实现类，包含接收到拖车时的统计信息。
+
+```cangjie
+public class InTrailer <: RPCStats {
+    /**
+     * 根据可选择参数，创建 InTrailer 实例。
+     * 参数 client - 如果来自客户端，则客户端为真
+     * 参数 wireLength - Int64 数据类型，trailer 的长度。
+     * 参数 trailer - HashMap<String, Array<String>> 数据结构，拖车包含从服务器接收的拖车元数据。仅当此InTrailer来自客户端时，此字段才有效。
+     */
+    public init(client!: Bool = false, wireLength!: Int64 = 0,
+            trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>())
+
+    /**
+     * 如果此RPCStats来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.20 class OutPayload
+接口RPCStats的实现类，包含传出有效负载的信息。
+
+```cangjie
+public class OutPayload <: RPCStats {
+    /**
+     * 根据可选择参数，创建 OutPayload 实例。
+     * 参数 client - 如果来自客户端，则客户端为真
+     * 参数 payload - Any 数据结构，原始类型的有效载荷
+     * 参数 data - Array<UInt8> 数据类型，序列化消息负载
+     * 参数 length - Int64 数据类型，未压缩数据的长度
+     * 参数 wireLength - Int64 数据类型，有线数据的长度（压缩、签名、加密）
+     * 参数 sentTime - Time 数据结构，发送有效载荷的时间
+     */
+    public init(client!: Bool = false,
+                payload!: Any,
+                data!: Array<UInt8> = EMPTY_ARRAY_UINT8,
+                length!: Int64 = 0,
+                wireLength!: Int64 = 0,
+                sentTime!: Time = Time.now()
+    )
+    
+    /**
+     * 根据可选择参数，创建 OutPayload 实例。
+     * 参数 client - 如果来自客户端，则客户端为真
+     * 参数 msg - Any 数据结构，原始类型的有效载荷
+     * 参数 data - Array<UInt8> 数据类型，序列化消息负载；data.size 为 length
+     * 参数 payload - Array<UInt8> 数据类型，payload + HEADER_LEN(5)  = wireLength
+     * 参数 t - Time 数据结构，发送有效载荷的时间
+     */
+    public static func getOutPayload(client: Bool, msg: Any, data: Array<UInt8>, payload: Array<UInt8>, t: Time): OutPayload
+
+    /**
+     * 如果此RPCStats来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.21 class OutHeader
+接口RPCStats的实现类，发送标头时包含统计信息。
+
+```cangjie
+public class OutHeader <: RPCStats { 
+    /**
+     * 根据可选择参数，创建 OutHeader 实例。
+     * 参数 client - 如果来自客户端，则客户端为真
+     * 参数 compression - String 数据类型，用于RPC的压缩算法
+     * 参数 header - HashMap<String, Array<String>> 数据类型，包含发送的标头元数据
+     * 参数 fullMethod - String 数据结构，是完整的RPC方法字符串，即/package.service/method
+     * 参数 remoteAddr - SocketAddress 数据类型，相应连接的远程地址
+     * 参数 localAddr - SocketAddress 数据结构，相应连接的本地地址
+     */
+    public init(client!: Bool = false, compression!: String = "",
+            header!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
+            fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
+            localAddr!: SocketAddress = EMPTY_ADDR)
+
+    /**
+     * 如果此RPCStats来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.22 class OutTrailer
+接口RPCStats的实现类，包含发送预告片时的统计信息。
+
+```cangjie
+public class OutTrailer <: RPCStats {
+    /**
+     * 根据可选择参数，创建 OutTrailer 实例。
+     * 参数 client - 如果来自客户端，则客户端为真
+     * 参数 wireLength - Int64 数据类型，trailer 的长度。
+     * 参数 trailer - HashMap<String, Array<String>> 数据结构，拖车包含发送给客户端的拖车元数据。此字段仅在该输出尾文件来自服务器端时有效。
+     */
+    public init(client!: Bool = false, wireLength!: Int64 = 0,
+            trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>())
+
+    /**
+     * 如果此RPCStats来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.23 class End
+接口RPCStats的实现类，包含RPC结束时的统计信息。
+
+```cangjie
+public class End <: RPCStats {
+    /**
+     * 根据可选择参数，创建 End 实例。
+     * 参数 client - 如果来自客户端，则为 true。
+     * 参数 beginTime - Time 数据结构，RPC 尝试开始的时间
+     * 参数 endTime - Time 数据结构，RPC 结束的时间。
+     * 参数 trailer - HashMap<String, Array<String>> 数据类型
+     * 参数 error - GrpcError 数据类型
+     */
+    public init(client!: Bool = false,
+                beginTime!: Time = Time.now(),
+                endTime!: Time = Time.now(),
+                trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
+                error!: GrpcError = NULL_ERR)
+
+    /**
+     * 如果此RPCStats来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.24 interface ConnStats
+包含关于连接的统计信息。
+
+```cangjie
+public interface ConnStats {
+    /**
+     * 如果来自客户端，则返回true。
+     * 返回值 Bool - Bool 数据结构，如果来自客户端，则返回true。
+     */
+    func isClient(): Bool
+}
+```
+
+###### 1.2.1.25 class ConnBegin
+接口ConnStats的实现类，包含连接建立时的状态。
+
+```cangjie
+public class ConnBegin <: ConnStats {
+    /**
+     * 根据可选择参数，创建 ConnBegin 实例。
+     * 参数 client - 如果来自客户端，则客户端为真
+     */
+    public init(client!: Bool = false)
+
+    /**
+     * 是否来自客户端.
+     * 返回值 Bool - Bool 数据结构，如果来自客户端，则返回true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.26 class ConnEnd
+接口ConnStats的实现类，包含连接结束时的状态。
+
+```cangjie
+public class ConnEnd <: ConnStats {
+    /**
+     * 根据可选择参数，创建 ConnEnd 实例。
+     * 参数 client - 如果来自客户端，则客户端为真
+     */
+    public init(client!: Bool = false)
+
+    /**
+     * 是否来自客户端.
+     * 返回值 Bool - Bool 数据结构，如果来自客户端，则返回 true
+     */
+    public func isClient(): Bool
+}
+```
+
+###### 1.2.1.27 class ServerParameters
+用于在服务器端设置keepalive和max-age参数。
+
+```cangjie
+public class ServerParameters {
+    /**
+     * 根据可选择参数，创建 ServerParameters 实例。
+     * 参数 maxConnectionIdle - Duration 数据结构，空闲持续时间是从最近一次未完成的RPC数变为零或连接建立起定义的。当前默认值为无穷大。
+     * 参数 maxConnectionAge - Duration 数据结构，连接在通过发送GoAway关闭之前可能存在的最长时间。
+     * 参数 maxConnectionAgeGrace - Duration 数据结构，是MaxConnectionAge之后的一个加法时段，在此时段之后，连接将被强制关闭。
+     * 参数 time - Duration 数据结构，经过一段时间后，如果服务器没有看到任何活动，它将ping客户端以查看传输是否仍然有效。如果设置为低于1s，则将使用最小值1s。当前默认值为2小时。
+     * 参数 timeout - Duration 数据结构，在ping以进行keepalive检查之后，服务器将等待一段时间的超时，如果在此之后没有看到任何活动，则连接将关闭。当前默认值为20秒。
+     */
+    public init(maxConnectionIdle!: Duration = EMPTY_TIME,
+                maxConnectionAge!: Duration = EMPTY_TIME,
+                maxConnectionAgeGrace!: Duration = EMPTY_TIME,
+                time!: Duration = Duration.hour(2),
+                timeout!: Duration = Duration.second(20))
+}
+```
+
+###### 1.2.1.28 class EnforcementPolicy
+用于在服务器端设置keepalive强制策略。服务器将关闭与违反此策略的客户端的连接。
+
+```cangjie
+public class EnforcementPolicy {
+    /**
+     * 根据可选择参数，创建 EnforcementPolicy 实例。
+     * 参数 minTime - Duration 数据结构，是客户端在发送保活 ping 之前应等待的最短时间。当前默认值为5分钟
+     * 参数 permitWithoutStream - Bool 数据类型，如果为true，则即使在没有活动流（RPC）的情况下，服务器也允许保持活动ping。
+     *                           如果为false，并且客户端在没有活动流时发送ping，服务器将发送GOAWAY并关闭连接。
+     *                           默认为false。
+     */
+    public init(minTime!: Duration = Duration.minute(5), permitWithoutStream!: Bool = false)
+}
+```
+
+###### 1.2.1.29 class Peer
+对等体包含RPC对等体的信息，如地址和身份验证信息。
+
+```cangjie
+public class Peer {
+    /**
+     * 根据可选择参数，创建 Peer 实例。
+     * 参数 addr - SocketAddress 数据结构，对等地址
+     * 参数 authInfo - Option<AuthInfo> 数据类型，传输的身份验证信息。如果没有使用传输安全，则为None。
+     */
+    public init(addr!: SocketAddress = EMPTY_ADDR, authInfo!: Option<AuthInfo> = None)
 }
 ```
 
@@ -440,29 +1182,29 @@ from protobuf import protobuf.*
 
 let strServer: String = "test pass！"
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		let hy: HelloReply = HelloReply()
-		hy.message = strServer
-		return (hy, GrpcError())
-	}
-	public func mustEmbedUnimplementedGreeterServer() {}
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        let hy: HelloReply = HelloReply()
+        hy.message = strServer
+        return (hy, GrpcError())
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 var port: UInt16 = 0
 main() {
 
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+    port = ss.port
 
-	spawn{ =>
+    spawn{ =>
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
         let server: Server = Server()
         registerGreeterServer(server, ServerTest())
         server.serve(lis)
-	}
+    }
 
-	sleep(1 * 1000 * 1000 * 1000)
+    sleep(1 * 1000 * 1000 * 1000)
 
     var req = HelloRequest()
     var resp = HelloReply()
@@ -474,7 +1216,7 @@ main() {
         return -1
     }
     println("test pass")
-	return 0
+    return 0
 }
 
 public class HelloRequest <: Message & TypedMessage<HelloRequest> {
@@ -596,8 +1338,8 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 //server端
 public abstract class GreeterServer <: Message {
-	func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
-	func mustEmbedUnimplementedGreeterServer(): Unit
+    func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
+    func mustEmbedUnimplementedGreeterServer(): Unit
 
     public prop let size: Int64 {
         get(){ 0 }
@@ -613,78 +1355,75 @@ public abstract class GreeterServer <: Message {
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
-	}
-	public func mustEmbedUnimplementedGreeterServer() {}
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 interface UnsafeGreeterServer {
-	func mustEmbedUnimplementedGreeterServer(): Unit
+    func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
 func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
-	let inhr: HelloRequest = HelloRequest()
+    let inhr: HelloRequest = HelloRequest()
 
-	var err: GrpcError = dec(inhr)
-	if (!err.isNull()) {
-		return (inhr, err)
-	}
-	match(interceptor){
-		case Some(v) =>
-				let info: UnaryServerInfo = UnaryServerInfo(
-					server:     srv,
-					fullMethod: "/helloworld.Greeter/SayHello"
-				)
-				println("--------------------------000")
-				println("inhr.name = ${inhr.name}")
-				println("--------------------------000")
-				inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
-				func handlercs(req: Any): (Any, GrpcError) {
-					return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
-					//return srv.SayHello((req as HelloRequest).getOrThrow())
-				}
-				return v.f(inhr, info, UnaryHandler(handlercs))
-		case None =>
-				println("--------------------------111")
-				println("inhr.name = ${inhr.name}")
-				println("--------------------------111")
-				//inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----111"
-				return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
-				//return srv.SayHello(inhr)
-	}
+    var err: GrpcError = dec(inhr)
+    if (!err.isNull()) {
+        return (inhr, err)
+    }
+    match(interceptor){
+        case Some(v) =>
+                let info: UnaryServerInfo = UnaryServerInfo(
+                    server:     srv,
+                    fullMethod: "/helloworld.Greeter/SayHello"
+                )
+                println("--------------------------000")
+                println("inhr.name = ${inhr.name}")
+                println("--------------------------000")
+                inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
+                func handlercs(req: Any): (Any, GrpcError) {
+                    return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
+                }
+                return v.f(inhr, info, UnaryHandler(handlercs))
+        case None =>
+                println("--------------------------111")
+                println("inhr.name = ${inhr.name}")
+                println("--------------------------111")
+                return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
+    }
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
     println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
+    println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
     if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
-		let hy: HelloReply = (any as HelloReply).getOrThrow()
-		println("hy.message = hy.message")
-	}
+        let hy: HelloReply = (any as HelloReply).getOrThrow()
+        println("hy.message = hy.message")
+    }
 
-	let hr: HelloRequest = HelloRequest()
-	hr.name = "测试processStreamingRPC--20221008！仓颉666"
-	ss.sendMsg(hr)
+    let hr: HelloRequest = HelloRequest()
+    hr.name = "测试processStreamingRPC--20221008！仓颉666"
+    ss.sendMsg(hr)
 
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
-	return NULL_ERR
+    println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
+    println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
+    return NULL_ERR
 }
 
 var Greeter_ServiceDesc = ServiceDesc(
-	serviceName: "helloworld.Greeter",
-	handlerType: -1,
-	methods: [MethodDesc(methodName: "SayHello", handler:  Greeter_SayHello_Handler)],
-	//streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
-	metadata: "./helloworld.proto"
+    serviceName: "helloworld.Greeter",
+    handlerType: -1,
+    methods: [MethodDesc(methodName: "SayHello", handler:  Greeter_SayHello_Handler)],
+    //streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
+    metadata: "./helloworld.proto"
 )
 
 func registerGreeterServer(s: Server, srv: Message) {
-	s.registerService(Greeter_ServiceDesc, srv)
+    s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
 
@@ -751,7 +1490,154 @@ public class ReadStream {
 ```
 
 #### 2.2 服务端流式请求处理
-服务端流式请求处理不增加新的api接口，在用例中书写注册配置ServiceDesc时，去掉一元配置methods字段，增加流式配置streams字段。
+服务端流式请求，在用例中书写注册配置ServiceDesc时，去掉一元配置methods字段，增加流式配置streams字段。
+
+##### 2.2.1 主要接口
+
+###### 2.2.1.1 class ServerStream
+实现服务器端流RPC。
+
+```cangjie
+public class ServerStream <: Stream {
+    
+    /**
+     * 根据可选择参数，创建 ServerStream 实例。
+     * 参数 stss - ServerTransport 数据结构，是所有gRPC服务器端传输实现的通用父类
+     * 参数 stream - Stream 数据结构，表示传输层中的RPC
+     * 参数 parser - Parser 数据结构，解析器从底层读取器读取完整的gRPC消息
+     * 参数 codec - BaseCodec 数据类型，包含编解码器和编码的功能
+     * 参数 maxReceiveMessageSize - Int64 数据类型
+     * 参数 maxSendMessageSize - Int64 数据结构
+     * 参数 statsHandler - Array<GrpcHandler> 数据类型，GrpcHandler 定义相关统计处理的接口
+     */
+    public init(stss!: ServerTransport,
+            stream!: Stream = Stream(isNone: true),
+            parser!: Parser = Parser(),
+            codec!: BaseCodec = BaseCodec(),
+            maxReceiveMessageSize!: Int64 = 0,
+            maxSendMessageSize!: Int64 = 0,
+            statsHandler!: Array<GrpcHandler> = Array<GrpcHandler>()
+            )
+    
+    /**
+     * 设置头元数据。它可以被多次调用。
+     * 多次调用时，将合并所有提供的元数据。
+     * 发生以下情况之一时，将发送所有元数据：
+     *  -调用 sendHeader()；
+     *  -发出第一个响应；
+     *  -发送RPC状态（错误或成功）。
+     * 参数 md - HashMap 数据结构
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public override func setHeader(md: HashMap<String, Array<String>>): GrpcError
+    
+    /**
+     * 发送标头元数据。将发送由 setHeader() 设置的提供的md和标头。
+     * 如果多次调用，则会失败。
+     * 参数 md - HashMap 数据结构
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public override func sendHeader(md: HashMap<String, Array<String>>): GrpcError
+    
+    /**
+     * 设置将随RPC状态一起发送的尾部元数据。多次调用时，将合并所有提供的元数据。
+     * 参数 md - HashMap 数据结构
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     */
+    public override func setTrailer(md: HashMap<String, Array<String>>): GrpcError
+    
+    /**
+     * 发送消息。出现错误时，sendMsg中止流，并直接返回错误。
+     *  sendMsg阻止，直到：
+     *    -有足够的流量控制来安排m的运输，或
+     *    -流完成，或
+     *    -溪流中断。
+     * 不会等到客户端收到消息。过早关闭流可能会导致消息丢失。
+     * 让一个goroutine同时调用SendMsg和另一个goroutine同时在同一个流上调用RecVMS是安全的，
+     * 但在不同的goroutines中在同一流上调用SendMsg是不安全的。
+     * 参数 m - Message 数据结构
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     * 注意：参数 m 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
+     */
+    public func sendMsg(m: Message): GrpcError
+    
+    /**
+     * 阻塞，直到它接收到m中的消息或流完成。
+     * 当客户端执行CloseSend时，它返回io EOF。对于任何非EOF错误，流将被中止，错误包含RPC状态。
+     * 让一个goroutine同时调用SendMsg和另一个goroutine同时在同一个流上调用RecVMs是安全的，
+     * 但在不同的goroutines中在同一流上调用RECVMs是不安全的。
+     * 参数 m - Message 数据结构
+     * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
+     * 注意：参数 m 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
+     */
+    public func recvMsg(m: Message): GrpcError
+}
+```
+
+###### 2.2.1.2 class ServiceDesc
+表示流RPC服务的规范.
+
+```cangjie
+public class ServiceDesc {
+    /**
+     * 根据可选择参数，创建 ServiceDesc 实例。
+     * 参数 serviceName - String 数据结构
+     * 参数 handlerType - Any 数据结构, 指向服务接口的指针。
+     * 参数 methods - Array<MethodDesc> 数据结构
+     * 参数 streams - Array<StreamDesc> 数据结构
+     * 参数 metadata - Any 数据结构
+     */
+    public init(serviceName!: String = "",
+                handlerType!: Any,
+                methods!: Array<MethodDesc> = Array<MethodDesc>(),
+                streams!: Array<StreamDesc> = Array<StreamDesc>(),
+                metadata!: Any)
+}
+```
+
+###### 2.2.1.3 class StreamHandler
+定义gRPC服务器调用的处理程序，以完成流式RPC的执行。
+
+```cangjie
+public class StreamHandler {    
+    /**
+     * 根据参数函数f，创建 StreamHandler 实例。
+     * 参数 f - 函数类型
+     */
+    public init(f: (Any, ServerStream) -> GrpcError)
+}
+```
+
+###### 2.2.1.4 class StreamServerInterceptor
+提供了一个钩子来拦截服务器上流式RPC的执行。
+info包含拦截器可以操作的RPC的所有信息。处理程序是服务方法实现。拦截器负责调用处理程序来完成RPC。
+
+```cangjie
+public class StreamServerInterceptor { 
+    /**
+     * 根据参数函数f，创建 StreamServerInterceptor 实例。
+     * 参数 f - 函数类型
+     */
+    public init(f: (Any, ServerStream, StreamServerInfo, StreamHandler) -> GrpcError)
+}
+```
+
+###### 2.2.1.5 class StreamServerInfo
+包含关于服务器端流式RPC的各种信息。拦截器可以改变所有每rpc信息。
+
+```cangjie
+public class StreamServerInfo {
+    /**
+     * 根据可选择参数，创建 StreamServerInfo 实例。
+     * 参数 fullMethod - String 数据结构，完整的RPC方法字符串，即/package.service/method。
+     * 参数 isClientStream - Bool 数据结构，指示RPC是否是客户端流RPC。
+     * 参数 isServerStream - Bool 数据结构，指示RPC是否是服务器流RPC。
+     */
+    public init(fullMethod!: String = "",
+         isClientStream!: Bool = false,
+         isServerStream!: Bool = false)
+}
+```
 
 #### 2.3 示例
 
@@ -771,20 +1657,20 @@ let strServer: String = "20221226abc"
 var port: UInt16 = 0
 let num: Int64 = 5
 main() {
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+    port = ss.port
 
-	spawn{ =>
+    spawn{ =>
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
         let server: Server = Server()
         registerGreeterServer(server, ServerTest())
         server.serve(lis)
-	}
+    }
 
-	sleep(1 * 1000 * 1000 * 1000)
+    sleep(1 * 1000 * 1000 * 1000)
 
-	var req = HelloRequest()
+    var req = HelloRequest()
     var resp = HelloReply()
     req.name = "World"
     var con = dial("127.0.0.1:${port}")//linux
@@ -794,26 +1680,26 @@ main() {
     stream.doStreamRequest("/helloworld.Greeter/SayHello")
     for (i in 0..num) {
         req.name = "World-" + i.toString()
-    	stream.sendStreamMsg(req)
+        stream.sendStreamMsg(req)
     }
     var readstream = stream.closeAndRecv()
-	while (readstream.recv(resp)) {
-		println("client-resp = ${resp}")
-	}
+    while (readstream.recv(resp)) {
+        println("client-resp = ${resp}")
+    }
   return 0
 }
 
 //protobuf 依赖
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		let hy: HelloReply = HelloReply()
-		hy.message = "ceshi-20221227"
-		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0")
-		println("received: hr.name = ${hr.name}")
-		println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~1")
-		return (hy, GrpcError())
-	}
-	public func mustEmbedUnimplementedGreeterServer() {}
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        let hy: HelloReply = HelloReply()
+        hy.message = "ceshi-20221227"
+        println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0")
+        println("received: hr.name = ${hr.name}")
+        println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~1")
+        return (hy, GrpcError())
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 public class HelloRequest <: Message & TypedMessage<HelloRequest> {
@@ -935,8 +1821,8 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 //server端
 public abstract class GreeterServer <: Message {
-	func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
-	func mustEmbedUnimplementedGreeterServer(): Unit
+    func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
+    func mustEmbedUnimplementedGreeterServer(): Unit
 
     public prop let size: Int64 {
         get(){ 0 }
@@ -952,75 +1838,71 @@ public abstract class GreeterServer <: Message {
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
-	}
-	public func mustEmbedUnimplementedGreeterServer() {}
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 interface UnsafeGreeterServer {
-	func mustEmbedUnimplementedGreeterServer(): Unit
+    func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
 func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
-	let inhr: HelloRequest = HelloRequest()
+    let inhr: HelloRequest = HelloRequest()
 
-	var err: GrpcError = dec(inhr)
-	if (!err.isNull()) {
-		return (inhr, err)
-	}
-	match(interceptor){
-		case Some(v) =>
-				let info: UnaryServerInfo = UnaryServerInfo(
-					server:     srv,
-					fullMethod: "/helloworld.Greeter/SayHello"
-				)
-				inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
-				func handlercs(req: Any): (Any, GrpcError) {
-					return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
-				}
-				return v.f(inhr, info, UnaryHandler(handlercs))
-		case None =>
-				return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
-	}
+    var err: GrpcError = dec(inhr)
+    if (!err.isNull()) {
+        return (inhr, err)
+    }
+    match(interceptor){
+        case Some(v) =>
+                let info: UnaryServerInfo = UnaryServerInfo(
+                    server:     srv,
+                    fullMethod: "/helloworld.Greeter/SayHello"
+                )
+                inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
+                func handlercs(req: Any): (Any, GrpcError) {
+                    return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
+                }
+                return v.f(inhr, info, UnaryHandler(handlercs))
+        case None =>
+                return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
+    }
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
-    //println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
-    
-	if (any is HelloRequest) {
+    if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
-		let hy: HelloReply = (any as HelloReply).getOrThrow()
-		println("hy.message = hy.message")
-	}
+        let hy: HelloReply = (any as HelloReply).getOrThrow()
+        println("hy.message = hy.message")
+    }
 
-	let hr: HelloRequest = HelloRequest()
-	for (i in 0..num) {
-		hr.name = "ceshi-20221227-stream-" + i.toString()
-		ss.sendMsg(hr)
-	}
-	
-	var resp = HelloReply()
-	for (i in 0..num) {
-		let err: GrpcError = ss.recvMsg(resp)
-		println("server-resp = ${resp}")
-	}
-
-	//println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
-	return NULL_ERR
+    let hr: HelloRequest = HelloRequest()
+    for (i in 0..num) {
+        hr.name = "ceshi-20221227-stream-" + i.toString()
+        ss.sendMsg(hr)
+    }
+    
+    var resp = HelloReply()
+    for (i in 0..num) {
+        let err: GrpcError = ss.recvMsg(resp)
+        println("server-resp = ${resp}")
+    }
+    return NULL_ERR
 }
 
 var Greeter_ServiceDesc = ServiceDesc(
-	serviceName: "helloworld.Greeter",
-	handlerType: -1,
-	streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
-	metadata: "./helloworld.proto"
+    serviceName: "helloworld.Greeter",
+    handlerType: -1,
+    streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
+    metadata: "./helloworld.proto"
 )
 
 func registerGreeterServer(s: Server, srv: Message) {
-	s.registerService(Greeter_ServiceDesc, srv)
+    s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
 
@@ -1079,28 +1961,28 @@ from protobuf import protobuf.*
 
 let strServer: String = "test pass"
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		let hy: HelloReply = HelloReply()
-		hy.message = strServer
-		return (hy, GrpcError())
-	}
-	public func mustEmbedUnimplementedGreeterServer() {}
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        let hy: HelloReply = HelloReply()
+        hy.message = strServer
+        return (hy, GrpcError())
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 var port: UInt16 = 50051
 main() {
 
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+    port = ss.port
 
-	spawn{ =>
+    spawn{ =>
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         let server: Server = Server()
         registerGreeterServer(server, ServerTest())
         server.serve(lis)
-	}
+    }
 
-	sleep(1 * 1000 * 1000 * 1000)
+    sleep(1 * 1000 * 1000 * 1000)
 
     var req = HelloRequest()
     var resp = HelloReply()
@@ -1232,8 +2114,8 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 //server端
 public abstract class GreeterServer <: Message {
-	func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
-	func mustEmbedUnimplementedGreeterServer(): Unit
+    func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
+    func mustEmbedUnimplementedGreeterServer(): Unit
 
     public prop let size: Int64 {
         get(){ 0 }
@@ -1249,76 +2131,71 @@ public abstract class GreeterServer <: Message {
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
-	}
-	public func mustEmbedUnimplementedGreeterServer() {}
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 interface UnsafeGreeterServer {
-	func mustEmbedUnimplementedGreeterServer(): Unit
+    func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
 func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
-	let inhr: HelloRequest = HelloRequest()
+    let inhr: HelloRequest = HelloRequest()
 
-	var err: GrpcError = dec(inhr)
-	if (!err.isNull()) {
-		return (inhr, err)
-	}
-	match(interceptor){
-		case Some(v) =>
-				let info: UnaryServerInfo = UnaryServerInfo(
-					server:     srv,
-					fullMethod: "/helloworld.Greeter/SayHello"
-				)
-				println("--------------------------000")
-				println("inhr.name = ${inhr.name}")
-				println("--------------------------000")
-				inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
-				func handlercs(req: Any): (Any, GrpcError) {
-					return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
-					//return srv.SayHello((req as HelloRequest).getOrThrow())
-				}
-				return v.f(inhr, info, UnaryHandler(handlercs))
-		case None =>
-				println("--------------------------111")
-				println("inhr.name = ${inhr.name}")
-				println("--------------------------111")
-				//inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----111"
-				return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
-				//return srv.SayHello(inhr)
-	}
+    var err: GrpcError = dec(inhr)
+    if (!err.isNull()) {
+        return (inhr, err)
+    }
+    match(interceptor){
+        case Some(v) =>
+                let info: UnaryServerInfo = UnaryServerInfo(
+                    server:     srv,
+                    fullMethod: "/helloworld.Greeter/SayHello"
+                )
+                println("--------------------------000")
+                println("inhr.name = ${inhr.name}")
+                println("--------------------------000")
+                inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
+                func handlercs(req: Any): (Any, GrpcError) {
+                    return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
+                }
+                return v.f(inhr, info, UnaryHandler(handlercs))
+        case None =>
+                println("--------------------------111")
+                println("inhr.name = ${inhr.name}")
+                println("--------------------------111")
+                return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
+    }
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
-    //println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
     if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
-		let hy: HelloReply = (any as HelloReply).getOrThrow()
-		println("hy.message = hy.message")
-	}
+        let hy: HelloReply = (any as HelloReply).getOrThrow()
+        println("hy.message = hy.message")
+    }
 
-	let hr: HelloRequest = HelloRequest()
-	hr.name = "测试processStreamingRPC--20221008！仓颉666"
-	ss.sendMsg(hr)
-
-	//println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
-	return NULL_ERR
+    let hr: HelloRequest = HelloRequest()
+    hr.name = "测试processStreamingRPC--20221008！仓颉666"
+    ss.sendMsg(hr)
+    
+    return NULL_ERR
 }
 
 var Greeter_ServiceDesc = ServiceDesc(
-	serviceName: "helloworld.Greeter",
-	handlerType: -1,
-	//methods: [MethodDesc(methodName: "SayHello", handler:  Greeter_SayHello_Handler)],
-	streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
-	metadata: "./helloworld.proto"
+    serviceName: "helloworld.Greeter",
+    handlerType: -1,
+    //methods: [MethodDesc(methodName: "SayHello", handler:  Greeter_SayHello_Handler)],
+    streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
+    metadata: "./helloworld.proto"
 )
 
 func registerGreeterServer(s: Server, srv: Message) {
-	s.registerService(Greeter_ServiceDesc, srv)
+    s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
 
@@ -1585,21 +2462,21 @@ from protobuf import protobuf.*
 
 let strServer: String = "World"
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		let hy: HelloReply = HelloReply()
-		hy.message = strServer
-		return (hy, GrpcError())
-	}
-	public func mustEmbedUnimplementedGreeterServer() {}
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        let hy: HelloReply = HelloReply()
+        hy.message = strServer
+        return (hy, GrpcError())
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 var port: UInt16 = 50052
 main() {
 
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+    port = ss.port
 
-	spawn{ =>
+    spawn{ =>
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         let ssi1: StreamServerInterceptor = getInstance_StreamServerInterceptor()
         let so1: ServerOption = streamInterceptor(ssi1)
@@ -1610,11 +2487,11 @@ main() {
         registerGreeterServer(server, ServerTest())
 
         server.serve(lis)
-	}
+    }
 
-	sleep(1 * 1000 * 1000 * 1000)
+    sleep(1 * 1000 * 1000 * 1000)
 
-	var req = HelloRequest()
+    var req = HelloRequest()
     var resp = HelloReply()
     req.name = "World"
 
@@ -1773,8 +2650,8 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 //server端
 public abstract class GreeterServer <: Message {
-	func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
-	func mustEmbedUnimplementedGreeterServer(): Unit
+    func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
+    func mustEmbedUnimplementedGreeterServer(): Unit
 
     public prop let size: Int64 {
         get(){ 0 }
@@ -1790,76 +2667,71 @@ public abstract class GreeterServer <: Message {
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
-	}
-	public func mustEmbedUnimplementedGreeterServer() {}
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 interface UnsafeGreeterServer {
-	func mustEmbedUnimplementedGreeterServer(): Unit
+    func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
 func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
-	let inhr: HelloRequest = HelloRequest()
+    let inhr: HelloRequest = HelloRequest()
 
-	var err: GrpcError = dec(inhr)
-	if (!err.isNull()) {
-		return (inhr, err)
-	}
-	match(interceptor){
-		case Some(v) =>
-				let info: UnaryServerInfo = UnaryServerInfo(
-					server:     srv,
-					fullMethod: "/helloworld.Greeter/SayHello"
-				)
-				println("--------------------------000")
-				println("inhr.name = ${inhr.name}")
-				println("--------------------------000")
-				inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
-				func handlercs(req: Any): (Any, GrpcError) {
-					return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
-					//return srv.SayHello((req as HelloRequest).getOrThrow())
-				}
-				return v.f(inhr, info, UnaryHandler(handlercs))
-		case None =>
-				println("--------------------------111")
-				println("inhr.name = ${inhr.name}")
-				println("--------------------------111")
-				//inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----111"
-				return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
-				//return srv.SayHello(inhr)
-	}
+    var err: GrpcError = dec(inhr)
+    if (!err.isNull()) {
+        return (inhr, err)
+    }
+    match(interceptor){
+        case Some(v) =>
+                let info: UnaryServerInfo = UnaryServerInfo(
+                    server:     srv,
+                    fullMethod: "/helloworld.Greeter/SayHello"
+                )
+                println("--------------------------000")
+                println("inhr.name = ${inhr.name}")
+                println("--------------------------000")
+                inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
+                func handlercs(req: Any): (Any, GrpcError) {
+                    return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
+                }
+                return v.f(inhr, info, UnaryHandler(handlercs))
+        case None =>
+                println("--------------------------111")
+                println("inhr.name = ${inhr.name}")
+                println("--------------------------111")
+                return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
+    }
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
-    //println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
     if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
-		let hy: HelloReply = (any as HelloReply).getOrThrow()
-		println("hy.message = hy.message")
-	}
+        let hy: HelloReply = (any as HelloReply).getOrThrow()
+        println("hy.message = hy.message")
+    }
 
-	let hr: HelloRequest = HelloRequest()
-	hr.name = "测试processStreamingRPC--20221008！仓颉666"
-	ss.sendMsg(hr)
+    let hr: HelloRequest = HelloRequest()
+    hr.name = "测试processStreamingRPC--20221008！仓颉666"
+    ss.sendMsg(hr)
 
-	//println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
-	return NULL_ERR
+    return NULL_ERR
 }
 
 var Greeter_ServiceDesc = ServiceDesc(
-	serviceName: "helloworld.Greeter",
-	handlerType: -1,
-	//methods: [MethodDesc(methodName: "SayHello", handler:  Greeter_SayHello_Handler)],
-	streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
-	metadata: "./helloworld.proto"
+    serviceName: "helloworld.Greeter",
+    handlerType: -1,
+    //methods: [MethodDesc(methodName: "SayHello", handler:  Greeter_SayHello_Handler)],
+    streams: [StreamDesc(streamName: "SayHello", handler:  StreamHandler(defaultAnyAndServerStreamToGrpcError) )],
+    metadata: "./helloworld.proto"
 )
 
 func registerGreeterServer(s: Server, srv: Message) {
-	s.registerService(Greeter_ServiceDesc, srv)
+    s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
 

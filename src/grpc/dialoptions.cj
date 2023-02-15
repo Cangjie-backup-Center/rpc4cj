@@ -52,7 +52,7 @@ public class DialOptions{
     var healthCheckFunc = HealthChecker
     var resolvers = ArrayList<resolver.Builder>()
     var unaryInt:  Option<UnaryInvoker> = Option<UnaryInvoker>.None
-	var streamInt:  Option<StreamClientInterceptor> = Option<StreamClientInterceptor>.None
+    var streamInt:  Option<StreamClientInterceptor> = Option<StreamClientInterceptor>.None
 
 }
 

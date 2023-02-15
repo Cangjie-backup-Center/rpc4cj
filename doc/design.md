@@ -383,12 +383,12 @@ public class ServerStream <: Stream {
 
 ```cangjie
 public class MethodDesc {
-	/**
+    /**
      * 根据可选择参数，创建 MethodDesc 实例。
      * 参数 methodName - String 数据结构
      * 参数 handler - 函数 数据结构
      */
-	public init(methodName!: String = "",
+    public init(methodName!: String = "",
                 handler!: (Message, (Message) -> GrpcError, ?UnaryServerInterceptor) -> (Message, GrpcError))
 }
 ```
@@ -398,7 +398,7 @@ public class MethodDesc {
 
 ```cangjie
 public class ServiceDesc {
-	/**
+    /**
      * 根据可选择参数，创建 ServiceDesc 实例。
      * 参数 serviceName - String 数据结构
      * 参数 handlerType - Any 数据结构, 指向服务接口的指针。
@@ -406,11 +406,11 @@ public class ServiceDesc {
      * 参数 streams - Array<StreamDesc> 数据结构
      * 参数 metadata - Any 数据结构
      */
-	public init(serviceName!: String = "",
-	            handlerType!: Any,
-	            methods!: Array<MethodDesc> = Array<MethodDesc>(),
-	            streams!: Array<StreamDesc> = Array<StreamDesc>(),
-	            metadata!: Any)
+    public init(serviceName!: String = "",
+                handlerType!: Any,
+                methods!: Array<MethodDesc> = Array<MethodDesc>(),
+                streams!: Array<StreamDesc> = Array<StreamDesc>(),
+                metadata!: Any)
 }
 ```
 
@@ -419,13 +419,13 @@ public class ServiceDesc {
 
 ```cangjie
 public class MethodInfo {
-	/**
+    /**
      * 根据可选择参数，创建 MethodInfo 实例。
      * 参数 name - String 数据结构，该名称只是方法名，不包含服务名或包名。
      * 参数 isClientStream - Bool 数据结构，指示RPC是否是客户端流式RPC。
      * 参数 isServerStream - Bool 数据结构，指示RPC是否是服务器流式RPC。
      */
-	public init(name!: String = "", isClientStream!: Bool = false, isServerStream!: Bool = false)
+    public init(name!: String = "", isClientStream!: Bool = false, isServerStream!: Bool = false)
 }
 ```
 
@@ -434,12 +434,12 @@ public class MethodInfo {
 
 ```cangjie
 public class ServiceInfo {
-	/**
+    /**
      * 根据可选择参数，创建 ServiceInfo 实例。
      * 参数 methods - Array<MethodInfo> 数据结构
      * 参数 metadata - Any 数据结构，元数据是注册服务时在ServiceDesc中指定的元数据。
      */
-	public init(methods!: Array<MethodInfo> = Array<MethodInfo>(), metadata!: Any)
+    public init(methods!: Array<MethodInfo> = Array<MethodInfo>(), metadata!: Any)
 }
 ```
 
@@ -504,13 +504,13 @@ public class UnaryServerInterceptor {
 
 ```cangjie
 public class StreamServerInfo {
-	/**
+    /**
      * 根据可选择参数，创建 StreamServerInfo 实例。
      * 参数 fullMethod - String 数据结构，完整的RPC方法字符串，即/package.service/method。
      * 参数 isClientStream - Bool 数据结构，指示RPC是否是客户端流RPC。
      * 参数 isServerStream - Bool 数据结构，指示RPC是否是服务器流RPC。
      */
-	public init(fullMethod!: String = "",
+    public init(fullMethod!: String = "",
          isClientStream!: Bool = false,
          isServerStream!: Bool = false)
 }
@@ -521,12 +521,12 @@ public class StreamServerInfo {
 
 ```cangjie
 public class UnaryServerInfo {
-	/**
+    /**
      * 根据可选择参数，创建 UnaryServerInfo 实例。
      * 参数 server - Any 数据结构，服务器是用户提供的服务实现。这是只读的。
      * 参数 fullMethod - String 数据结构，是完整的RPC方法字符串，即/package.service/method。
      */
-	public init(server!: Any, fullMethod!: String = "")
+    public init(server!: Any, fullMethod!: String = "")
 }
 ```
 
@@ -535,7 +535,7 @@ public class UnaryServerInfo {
 
 ```cangjie
 public class ServerConfig {
-	/**
+    /**
      * 根据可选择参数，创建 ServerConfig 实例。
      * 参数 maxStreams - UInt32 数据结构
      * 参数 connectionTimeout - Duration 数据结构
@@ -550,8 +550,8 @@ public class ServerConfig {
      * 参数 maxHeaderListSize - UInt32 数据结构
      * 参数 headerTableSize - UInt32 数据结构
      */
-	public init(
-	            maxStreams            !: UInt32 = 0,
+    public init(
+                maxStreams            !: UInt32 = 0,
                 connectionTimeout     !: Duration = Duration.second(),
                 inTapHandle           !: ServerInHandle = ServerInHandle(),
                 statsHandlers         !: ArrayList<GrpcHandler> = ArrayList<GrpcHandler>(),
@@ -668,56 +668,56 @@ public abstract class ServerTransport <: Hashable & Equatable<ServerTransport> {
      */
     public func handleStreams(handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit
 
-	/**
+    /**
      * 发送给定流的头元数据。不能对所有流调用WriteHeader。
      * 参数 s - Stream 数据结构
      * 参数 md - HashMap 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      */
-	public func writeHeader(s: Stream, md: HashMap<String, Array<String>>): GrpcError
+    public func writeHeader(s: Stream, md: HashMap<String, Array<String>>): GrpcError
 
-	/**
+    /**
      * 发送给定流的数据。不能对所有流调用Write。
      * 参数 s - Stream 数据结构
      * 参数 hdr - Array<UInt8> 数据结构
      * 参数 data - Array<UInt8> 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      */
-	public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError
+    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError
 
-	/**
+    /**
      * 将流的状态发送给客户端。WriteStatus是对流进行的最后一个调用，并且总是发生。
      * 参数 s - Stream 数据结构
      * 参数 st - GrpcError 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      */
-	public func writeStatus(s: Stream, st: GrpcError): GrpcError
+    public func writeStatus(s: Stream, st: GrpcError): GrpcError
 
-	/**
+    /**
      * 关闭会撕裂传输线。一旦调用，就不应再访问传输。所有挂起的流及其处理程序将异步终止。
      */
-	public func close(): Unit
+    public func close(): Unit
 
-	/**
+    /**
      * 返回远程网络地址。
      * 返回值 SocketAddress - SocketAddress 数据结构，返回远程网络地址。
      */
-	public func getRemoteAddr(): SocketAddress
+    public func getRemoteAddr(): SocketAddress
 
-	/**
+    /**
      * 通知客户端此ServerTransport停止接受新的RPC。
      */
-	public func drain(): Unit
+    public func drain(): Unit
 
-	/**
+    /**
      * 增加通过此传输发送的消息数。
      */
-	public func incrMsgSent(): Unit
+    public func incrMsgSent(): Unit
 
-	/**
+    /**
      * 增加通过此传输接收的消息数。
      */
-	public func incrMsgRecv(): Unit
+    public func incrMsgRecv(): Unit
 }
 ```
 
@@ -727,32 +727,32 @@ public abstract class ServerTransport <: Hashable & Equatable<ServerTransport> {
 ```cangjie
 public interface GrpcHandler {
 
-	/**
+    /**
      * 传入参数info，执行函数。
      * 参数 info - RPCTagInfo 数据结构，定义 RPC 上下文标记器所需的相关信息
      */
-	func tagRPC(info: RPCTagInfo): Unit
+    func tagRPC(info: RPCTagInfo): Unit
 
-	/**
+    /**
      * 处理RPC统计数据。
      * 参数 stats - RPCStats 数据结构，包含关于RPC的统计信息。
      */
-	func handleRPC(stats: RPCStats): Unit
+    func handleRPC(stats: RPCStats): Unit
 
-	/**
+    /**
      * 可以将一些信息附加到给定的上下文中。返回的上下文将用于统计处理。对于conn stats处理，HandleConn中用于此连接的上下文将从返回的上下文派生。
-	 * 对于RPC状态处理，
-	 *   -在服务器端，HandleRPC中用于此连接上所有RPC的上下文将从返回的上下文派生。
-	 *   -在客户端，上下文不是从返回的上下文派生的。
+     * 对于RPC状态处理，
+     *   -在服务器端，HandleRPC中用于此连接上所有RPC的上下文将从返回的上下文派生。
+     *   -在客户端，上下文不是从返回的上下文派生的。
      * 参数 ctInfo - ConnTagInfo 数据结构
      */
-	func tagConn(ctInfo: ConnTagInfo): Unit
+    func tagConn(ctInfo: ConnTagInfo): Unit
 
-	/**
+    /**
      * 处理Conn统计数据。
      * 参数 cs - ConnStats 数据结构
      */
-	func handleConn(cs: ConnStats): Unit
+    func handleConn(cs: ConnStats): Unit
 }
 ```
 
@@ -794,11 +794,11 @@ public class RPCTagInfo {
 
 ```cangjie
 public interface RPCStats {
-	/**
+    /**
      * 如果此RPCStats来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
      */
-	func isClient(): Bool
+    func isClient(): Bool
 }
 ```
 
@@ -823,11 +823,11 @@ public class Begin <: RPCStats {
                 isServerStream!: Bool = false,
                 isTransparentRetryAttempt!: Bool = false)
 
-	/**
+    /**
      * 如果此RPCStats来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 
@@ -852,11 +852,11 @@ public class InPayload <: RPCStats {
                 wireLength!: Int64 = 0,
                 recvTime!: Time = Time.now())
 
-	/**
+    /**
      * 如果此RPCStats来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 
@@ -880,11 +880,11 @@ public class InHeader <: RPCStats {
             fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
             localAddr!: SocketAddress = EMPTY_ADDR)
 
-	/**
+    /**
      * 如果此RPCStats来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 
@@ -902,11 +902,11 @@ public class InTrailer <: RPCStats {
     public init(client!: Bool = false, wireLength!: Int64 = 0,
             trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>())
 
-	/**
+    /**
      * 如果此RPCStats来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 
@@ -942,11 +942,11 @@ public class OutPayload <: RPCStats {
      */
     public static func getOutPayload(client: Bool, msg: Any, data: Array<UInt8>, payload: Array<UInt8>, t: Time): OutPayload
 
-	/**
+    /**
      * 如果此RPCStats来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 
@@ -969,11 +969,11 @@ public class OutHeader <: RPCStats {
             fullMethod!: String = "", remoteAddr!: SocketAddress = EMPTY_ADDR,
             localAddr!: SocketAddress = EMPTY_ADDR)
 
-	/**
+    /**
      * 如果此RPCStats来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 
@@ -991,11 +991,11 @@ public class OutTrailer <: RPCStats {
     public init(client!: Bool = false, wireLength!: Int64 = 0,
             trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>())
 
-	/**
+    /**
      * 如果此RPCStats来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 
@@ -1018,11 +1018,11 @@ public class End <: RPCStats {
                 trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
                 error!: GrpcError = NULL_ERR)
 
-	/**
+    /**
      * 如果此RPCStats来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果此RPCStats来自客户端，则返回true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 
@@ -1031,11 +1031,11 @@ public class End <: RPCStats {
 
 ```cangjie
 public interface ConnStats {
-	/**
+    /**
      * 如果来自客户端，则返回true。
      * 返回值 Bool - Bool 数据结构，如果来自客户端，则返回true。
      */
-	func isClient(): Bool
+    func isClient(): Bool
 }
 ```
 
@@ -1054,7 +1054,7 @@ public class ConnBegin <: ConnStats {
      * 是否来自客户端.
      * 返回值 Bool - Bool 数据结构，如果来自客户端，则返回true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 
@@ -1073,7 +1073,7 @@ public class ConnEnd <: ConnStats {
      * 是否来自客户端.
      * 返回值 Bool - Bool 数据结构，如果来自客户端，则返回 true
      */
-	public func isClient(): Bool
+    public func isClient(): Bool
 }
 ```
 

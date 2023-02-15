@@ -8,7 +8,7 @@ main (){
 
     let hy: HelloReply = HelloReply()
     hy.message = "server-20220929......123456789！"
-    let (data, data2, data3, err): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError) = prepareMsg(hy, BaseCodec())
+    let (data, data2, data3, err): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError) = prepareMsg(hy, BaseCodec(), false)
 
     return 0
 }

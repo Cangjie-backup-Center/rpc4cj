@@ -13,7 +13,7 @@ from std import io.*
 
 main (){
     let inbuf: Array<Byte> = Array<Byte>()
-    let (arr, err): (Array<Byte>, GrpcError) = compress(inbuf)
+    let (arr, err): (Array<Byte>, GrpcError) = compressGRPC(inbuf)
 
     if (!err.isNull()) {
         println(-1)
@@ -25,7 +25,7 @@ main (){
 
 
     var bf: Array<Byte> = Array<Byte>(1024 * 4, {i => UInt8(i % 256)})
-    let (res, err2): (Array<Byte>, GrpcError) = compress(bf)
+    let (res, err2): (Array<Byte>, GrpcError) = compressGRPC(bf)
     println(res.size)
     if (res.size == 0) {
         println(-2)

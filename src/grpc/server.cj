@@ -529,7 +529,19 @@ public class Server {
             return err
         }
 
-        let compData: Array<Byte> = EMPTY_ARRAY
+        let compress: String = stream.getRecvCompress()
+        var compData: Array<Byte> = EMPTY_ARRAY
+
+        if (compress == "gzip") {
+            let (dataCompress, errCom): (Array<Byte>, GrpcError) = compressGRPC(data)
+
+            if (!errCom.isNull()) {
+                let strError: String = "grpc: server failed to compress response: " + errCom.msg
+                errCom.msg = strError
+                return errCom
+            }
+            compData = dataCompress
+        }
 
         let (hdr, payload): (Array<Byte>, Array<Byte>) = msgHeader(data, compData)
         if (payload.size > this.opts.maxSendMessageSize) {

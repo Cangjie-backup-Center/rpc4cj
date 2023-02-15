@@ -85,7 +85,7 @@ public class Parser {
 }
 
 //Use the passed compressor or use the passed prepareMsg to return the hdr, payload, and data。
-public func prepareMsg(m: Message, codec: BaseCodec): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError) {
+public func prepareMsg(m: Message, codec: BaseCodec, flagCompress: Bool): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError) {
 
     //The input interface is not a prepared msg. Marshaling and compressing data at this time.
     let (data, err): (Array<Byte>, GrpcError) = encodeGrpc(codec, m)
@@ -93,7 +93,16 @@ public func prepareMsg(m: Message, codec: BaseCodec): (Array<Byte>, Array<Byte>,
         return (EMPTY_ARRAY, EMPTY_ARRAY, EMPTY_ARRAY, err)
     }
 
-    let compData: Array<Byte> = EMPTY_ARRAY
+    var compData: Array<Byte> = EMPTY_ARRAY
+
+    if (flagCompress) {
+        let (dataCompress, errCom): (Array<Byte>, GrpcError) = compressGRPC(data)
+
+        if (!errCom.isNull()) {
+            return (EMPTY_ARRAY, EMPTY_ARRAY, EMPTY_ARRAY, errCom)
+        }
+        compData = dataCompress
+    }
 
     let (hdr, payload): (Array<Byte>, Array<Byte>) = msgHeader(data, compData)
     return (hdr, payload, data, NULL_ERR)
@@ -126,7 +135,7 @@ public func encodeGrpc(c: BaseCodec, msg: Message): (Array<Byte>, GrpcError) {
  * Compress with CompressOutputStream of zlib library.
  * Unlike go, go uses a compressor that specifies the incoming.
  */
-public func compress(inbuf: Array<Byte>): (Array<Byte>, GrpcError) {
+public func compressGRPC(inbuf: Array<Byte>): (Array<Byte>, GrpcError) {
     if(inbuf.size < 2) {
         return (inbuf, NULL_ERR)
     }

@@ -148,8 +148,14 @@ public class ServerStream <: Stream {
             }
         }
 
+        let compress: String = stream.getRecvCompress()
+        var flagCompress: Bool = false
+        if (compress == "gzip") {
+            flagCompress = true
+        }
+
         //We only have one compression of zlib library, which is not applicable to cp/dc or comp/dcomp
-        let (hdr, payload, data, errPM): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError)= prepareMsg(m, this.codec)
+        let (hdr, payload, data, errPM): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError)= prepareMsg(m, this.codec, flagCompress)
         if (!errPM.isNull()) {
             sendMsgInside()
             return errPM

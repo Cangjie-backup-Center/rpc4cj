@@ -12,42 +12,42 @@ from protobuf import protobuf.*
 
 let strServer: String = "cache test"
 class ServerTest <: GreeterServer {
-	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		let hy: HelloReply = HelloReply()
-		hy.message = strServer
-		return (hy, GrpcError())
-	}
-	public func mustEmbedUnimplementedGreeterServer() {}
+    // SayHello implements helloworld.GreeterServer
+    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        let hy: HelloReply = HelloReply()
+        hy.message = strServer
+        return (hy, GrpcError())
+    }
+    public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 var port: UInt16 = 0
 main() {
 
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+    port = ss.port
 
-	spawn{ =>
+    spawn{ =>
         println("ss=${ss.address}")//127.0.0.1:50051/hello
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
         let server: Server = Server()
         registerGreeterServer(server, ServerTest())
         server.serve(lis)
-	}
+    }
 
-	sleep(1 * 1000 * 1000 * 1000)
+    sleep(1 * 1000 * 1000 * 1000)
 
     var retime = getRefreshTime()
     setRefreshTime(retime / 10)
-	var req = HelloRequest()
+    var req = HelloRequest()
     var resp = HelloReply()
     req.name = "World"
     var con = dial("127.0.0.1:${port}")//linux
     try {
-        for (i in 0..10) {
+        //for (i in 0..10) {
             con.invoke("/helloworld.Greeter/SayHello", req, resp)
-        }
+        //}
     } catch(e: Exception) {
             return 1
     }

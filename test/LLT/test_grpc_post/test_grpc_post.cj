@@ -11,7 +11,7 @@ from protobuf import protobuf.*
 from protobuf import grpc.*
 from std import time.*
 
-var port: UInt16 = 50051
+var port: UInt16 = 0
 main (){
     var req = HelloRequest()
     var resp = HelloReply()

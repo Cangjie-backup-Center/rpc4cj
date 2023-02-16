@@ -3,7 +3,7 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.5-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v0.0.6-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v0.36.4-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-89.0%25-brightgreen" style="display: inline-block;" />
@@ -45,10 +45,8 @@
 ├── doc
 │   ├── assets
 │   ├── cjcov
-│   ├── api.md
-│   ├── design.md
-│   ├── proposal.md
-│   └── xxx_lib.md
+│   ├── feature_api.md
+│   └── design.md
 ├── protobuf
 ├── src
 │   └── attributes
@@ -69,14 +67,14 @@
     └── UT
 ```
 
-- `doc`是库的设计文档、提案、库的使用文档、LLT 用例覆盖报告
+- `doc`存放库的设计文档、提案、库的使用文档、LLT 用例覆盖报告
 - `protobuf`是存放所依赖的protobuf静态库
 - `src`是库源码目录
-- `test`是存放测试用例，包括HLT用例、LLT 用例和UT用例
+- `test`存放测试用例，包括HLT用例、LLT 用例和UT用例
 
 ### 接口说明
 
-主要是核心类和成员函数说明，详情见 [API](./doc/api.md)
+主要是核心类和成员函数说明，详情见 [API](./doc/feature_api.md)
 
 ## <img alt="" src="./doc/assets/readme-icon-compile.png" style="display: inline-block;" width=3%/> 使用说明
 

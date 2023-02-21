@@ -61,10 +61,10 @@ public class ItemList<T> <: Collection<T> {
     }
 
     public func dequeueAll(): ?ItemNode<T> {
-        mySize = 0
-        let h: ?ItemNode<T> = first
-        first = None
-        last = None
+        this.mySize = 0
+        let h: ?ItemNode<T> = this.first
+        this.first = None
+        this.last = None
         return h
     }
 
@@ -75,7 +75,7 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func isEmpty(): Bool {
-        mySize == 0
+        return this.mySize == 0
     }
 
     /**
@@ -85,7 +85,7 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func iterator(): Iterator<T> {
-        LinkedListIterator(first)
+        LinkedListIterator(this.first)
     }
 
     /**
@@ -95,8 +95,8 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func getFirst(): T {
-        match (first) {
-            case Some(v) => v.value
+        match (this.first) {
+            case Some(vul) => vul.value
             case _ => throw IndexOutOfBoundsException()
         }
     }
@@ -112,8 +112,8 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func getLast(): T {
-        match (last) {
-            case Some(v) => v.value
+        match (this.last) {
+            case Some(val) => val.value
             case _ => throw IndexOutOfBoundsException()
         }
     }
@@ -121,17 +121,17 @@ public class ItemList<T> <: Collection<T> {
     /**
      * Gets the value of the specified index
      *
-     * @param index ItemList index
+     * @param indexNum ItemList index
      *
      * @return T Return value
      * @since 0.28.4
      */
-    public func get(index: Int64): T {
-        if (index < 0 || index >= mySize) {
+    public func get(indexNum: Int64): T {
+        if (indexNum < 0 || indexNum >= this.mySize) {
             throw IndexOutOfBoundsException()
         }
-        match (at(index)) {
-            case Some(v) => v.value
+        match (at(indexNum)) {
+            case Some(val) => val.value
             case _ => throw IndexOutOfBoundsException()
         }
     }
@@ -146,13 +146,13 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func set(index: Int64, element: T): T {
-        if (index < 0 || index >= mySize) {
+        if (index < 0 || index >= this.mySize) {
             throw IndexOutOfBoundsException()
         }
         match (at(index)) {
-            case Some(v) =>
-                let oldValue = v.value
-                v.value = element
+            case Some(val) =>
+                let oldValue = val.value
+                val.value = element
                 oldValue
             case _ => throw IndexOutOfBoundsException()
         }
@@ -166,7 +166,7 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func prepend(element: T): Unit {
-        linkFirst(element)
+        this.linkFirst(element)
     }
 
     /**
@@ -177,7 +177,7 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func append(element: T): Unit {
-        linkLast(element)
+        this.linkLast(element)
     }
 
     public func enqueue(element: T): Unit {
@@ -193,13 +193,13 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func insert(index: Int64, element: T): Unit {
-        if (index < 0 || index > mySize) {
+        if (index < 0 || index > this.mySize) {
             throw IndexOutOfBoundsException()
         }
         if (index == 0) {
-            linkFirst(element)
+            this.linkFirst(element)
         } else {
-            linkBefore(element, at(index))
+            this.linkBefore(element, at(index))
         }
     }
 
@@ -212,11 +212,11 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func remove(index: Int64): T {
-        if (index < 0 || index >= mySize) {
+        if (index < 0 || index >= this.mySize) {
             throw IndexOutOfBoundsException()
         }
         match (at(index)) {
-            case Some(v) => unlink(v)
+            case Some(val) => unlink(val)
             case _ => throw IndexOutOfBoundsException()
         }
     }
@@ -228,8 +228,8 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func removeFirst(): T {
-        match (first) {
-            case Some(v) => unlinkFirst(v)
+        match (this.first) {
+            case Some(val) => this.unlinkFirst(val)
             case _ => throw IndexOutOfBoundsException()
         }
     }
@@ -246,8 +246,8 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func removeLast(): T {
-        match (last) {
-            case Some(v) => unlinkLast(v)
+        match (this.last) {
+            case Some(val) => unlinkLast(val)
             case _ => throw IndexOutOfBoundsException()
         }
     }
@@ -261,21 +261,21 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     private func at(index: Int64): ?ItemNode<T> {
-        if (index < (mySize >> 1)) {
-            var x = first
+        if (index < (this.mySize >> 1)) {
+            var x = this.first
             for (i in 0..index) {
                 match (x) {
-                    case Some(v) => x = v.next
+                    case Some(val) => x = val.next
                     case _ => ()
                 }
             }
             x
         } else {
-            var x = last
-            var i = mySize - 1
+            var x = this.last
+            var i = this.mySize - 1
             while (i > index) {
                 match (x) {
-                    case Some(v) => x = v.prev
+                    case Some(val) => x = val.prev
                     case _ => ()
                 }
                 i--
@@ -296,11 +296,11 @@ public class ItemList<T> <: Collection<T> {
         let first = this.first
         let newNode = ItemNode(prev: None<ItemNode<T>>, value: element, next: first)
         this.first = newNode
-        match (first) {
-            case Some(v) => v.prev = newNode
+        match (this.first) {
+            case Some(val) => val.prev = newNode
             case _ => last = newNode
         }
-        mySize++
+        this.mySize++
     }
 
     /*
@@ -316,10 +316,10 @@ public class ItemList<T> <: Collection<T> {
         let newNode = ItemNode(prev: last, value: element, next: None<ItemNode<T>>)
         this.last = newNode
         match (last) {
-            case Some(v) => v.next = newNode
+            case Some(val) => val.next = newNode
             case _ => first = newNode
         }
-        mySize++
+        this.mySize++
     }
 
     /*
@@ -333,15 +333,15 @@ public class ItemList<T> <: Collection<T> {
      */
     private func linkBefore(element: T, succ: ?ItemNode<T>): Unit {
         match (succ) {
-            case Some(v) =>
-                let pred = v.prev
+            case Some(val) =>
+                let pred = val.prev
                 let newNode = ItemNode(prev: pred, value: element, next: succ)
-                v.prev = newNode
+                val.prev = newNode
                 match (pred) {
                     case Some(v2) => v2.next = newNode
-                    case _ => first = newNode
+                    case _ => this.first = newNode
                 }
-                mySize++
+                this.mySize++
             case _ => ()
         }
     }
@@ -360,10 +360,10 @@ public class ItemList<T> <: Collection<T> {
         x.next = None
         this.first = next
         match (next) {
-            case Some(v) => v.prev = None
-            case _ => last = None
+            case Some(val) => val.prev = None
+            case _ => this.last = None
         }
-        mySize--
+        this.mySize--
         element
     }
 
@@ -381,10 +381,10 @@ public class ItemList<T> <: Collection<T> {
         x.prev = None
         this.last = prev
         match (prev) {
-            case Some(v) => v.next = None
-            case _ => first = None
+            case Some(val) => val.next = None
+            case _ => this.first = None
         }
-        mySize--
+        this.mySize--
         element
     }
 
@@ -401,20 +401,18 @@ public class ItemList<T> <: Collection<T> {
         let next = x.next
         let prev = x.prev
         match (prev) {
-            case Some(v) =>
-                v.next = next
+            case Some(val) =>
+                val.next = next
                 x.prev = None
-            case _ =>
-                first = next
+            case _ => this.first = next
         }
         match (next) {
-            case Some(v) =>
-                v.prev = prev
+            case Some(val) =>
+                val.prev = prev
                 x.next = None
-            case _ =>
-                last = prev
+            case _ => this.last = prev
         }
-        mySize--
+        this.mySize--
         element
     }
 }
@@ -425,6 +423,7 @@ public class ItemList<T> <: Collection<T> {
  * @since 0.28.4
  */
 public class LinkedListIterator<T> <: Iterator<T> {
+
     LinkedListIterator(var current: ?ItemNode<T>) {}
 
     /**
@@ -436,9 +435,9 @@ public class LinkedListIterator<T> <: Iterator<T> {
      */
     public func next(): ?T {
         match (current) {
-            case Some(v) =>
-                let element = v.value
-                current = v.next
+            case Some(val) =>
+                let element = val.value
+                current = val.next
                 element
             case _ => None
         }
@@ -452,6 +451,6 @@ public class LinkedListIterator<T> <: Iterator<T> {
      * @since 0.28.4
      */
     public func iterator(): Iterator<T> {
-        this
+        return this
     }
 }

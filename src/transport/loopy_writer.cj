@@ -626,64 +626,62 @@ let SMALLS_STRING: Array<Char> = SMALLS_STR.toCharArray()
 let a: Array<UInt8> = Array<UInt8>(64 + 1, item: 0) // +1 for sign of 64bit value in base 2
 
 
-func itoa(num: Int64): String {
-    return formatInt(num, 10)
+func itoa(nums: Int64): String {
+    return formatInt(nums, 10)
 }
 
 // FormatInt returns the string representation of i in the given base,
 // for 2 <= base <= 36. The result uses the lower-case letters 'a' to 'z'
 // for digit values >= 10.
-func formatInt(num: Int64, base: Int64): String {
-    if (0 <= num && num < NSMALLS && base == 10) {
-        return small(num)
+func formatInt(nums: Int64, base: Int64): String {
+    if (0 <= nums && nums < NSMALLS && base == 10) {
+        return small(nums)
     }
-    return formatBits(UInt64(num), base, num < 0, false)
+    return formatBits(UInt64(nums), base, nums < 0, false)
 }
 
 // small returns the string for an i with 0 <= i < nSmalls.
-func small(num: Int64): String {
-    if (num < 10) {
-        return digits.substring(num, 1)
+func small(nums: Int64): String {
+    if (nums < 10) {
+        return digits.substring(nums, 1)
     }
-    return SMALLS_STR.substring(num * 2, 2)
+    return SMALLS_STR.substring(nums * 2, 2)
 }
 
-func formatBits(num: UInt64, base: Int64, neg: Bool, append_: Bool): String {
-    if (base < 2 || base > digits.size) {
-        throw Exception("strconv: illegal AppendInt/FormatInt base")
-    }
+func formatBits(nums: UInt64, base: Int64, neg: Bool, append_: Bool): String {
+    if (base < 2 || base > digits.size) { throw Exception("strconv: illegal AppendInt/FormatInt base") }
     // 2 <= base && base <= digits.size()
-    var i: Int64 = a.size
-    var u: UInt64 = num
+    var index: Int64 = a.size
+    var num: UInt64 = nums
     if (neg) {
-        u = -u
+        num = -num
     }
     if (base == 10) {
-        var us: UInt64 = u
+        var us: UInt64 = num
         while (us >= 100) {
             let isu: Int64 = Int64(us % 100 * 2)
             us /= 100
-            i -= 2
-            a[i + 1] = UInt8(UInt32(SMALLS_STRING[isu + 1]))
-            a[i] = UInt8(UInt32(SMALLS_STRING[isu]))
+            index -= 2
+            a[index + 1] = UInt8(UInt32(SMALLS_STRING[isu + 1]))
+            a[index] = UInt8(UInt32(SMALLS_STRING[isu]))
         }
 
         // us < 100
         let ius: Int64 = Int64(us * 2)
-        i--
-        a[i] = UInt8(UInt32(SMALLS_STRING[ius + 1]))
+        index--
+        a[index] = UInt8(UInt32(SMALLS_STRING[ius + 1]))
         if (us >= 10) {
-            i--
-            a[i] = UInt8(UInt32(SMALLS_STRING[ius]))
+            index--
+            a[index] = UInt8(UInt32(SMALLS_STRING[ius]))
         }
     }
     // add sign, if any
     if (neg) {
-        i--
-        a[i] = UInt8(UInt32('-'))
+        index--
+        a[index] = UInt8(UInt32('-'))
     }
     if (append_) {
         return ""
     }
-    return String.fromUtf8(a[i .. a.size])
+    return String.fromUtf8(a[index .. a.size])
 }

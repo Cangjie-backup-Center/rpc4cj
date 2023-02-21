@@ -423,9 +423,7 @@ public class Http2Server <: ServerTransport {
     protected func handleData(frame: GrpcDataFrame): Unit {
         let size: UInt32 = frame.length
         var sendBDPPing: Bool = false
-        if (!this.bdpEst.isNull()) {
-            sendBDPPing = this.bdpEst.add(size)
-        }
+        if (!this.bdpEst.isNull()) { sendBDPPing = this.bdpEst.add(size) }
 
         let wnum: UInt32 = this.fc.onData(size)
         if (wnum > 0) {
@@ -436,10 +434,7 @@ public class Http2Server <: ServerTransport {
         if (sendBDPPing) {
             let w: UInt32 = this.fc.reset()
             if (w > 0) {
-                this.controlBuf.put(OutgoingWindowUpdate(
-                    streamID:  0,
-                    increment: w,
-                ))
+                this.controlBuf.put(OutgoingWindowUpdate( streamID:  0, increment: w))
             }
             this.controlBuf.put(bdpPing)
         }
@@ -465,9 +460,7 @@ public class Http2Server <: ServerTransport {
             }
             if (frame.length > 0) {
                 let arr: Array<UInt8> = frame.payload
-                if (arr.size > 0) {
-                    s.write(arr)
-                }
+                if (arr.size > 0) { s.write(arr) }
             }
         }
         if (streamEnded(frame.flags)) {
@@ -813,9 +806,7 @@ public class Http2Server <: ServerTransport {
     //Sends the flow state to the client and terminates the flow.
     //There are no other I/O operations that can be performed on this stream.
     public func writeStatus(s: Stream, st: GrpcError): GrpcError {
-        if (s.getState() == streamDone) {
-            return NULL_ERR
-        }
+        if (s.getState() == streamDone) { return NULL_ERR }
         var trailingHeader: HeaderFrame = HeaderFrame()
         let flag: Bool = s.updateHeaderSent()
 
@@ -826,45 +817,30 @@ public class Http2Server <: ServerTransport {
 
         let compress: String = s.getRecvCompress()
         let flagCompress: Bool = compress.equals("gzip")
-        if (flagCompress) {
-            len++
-        }
+        if (flagCompress) { len++ }
 
         var headerFields: Array<HeaderField> = Array<HeaderField>(len, item: EMPTY_HEADER_FIELD)
         if (!flag) {
             if (s.header.size > 0) {
                 let err: GrpcError = this.writeHeaderLocked(s)
-                if (!err.isNull()) {
-                    return err
-                }
+                if (!err.isNull()) { return err }
             } else {
                 headerFields[0] = HeaderField(":status", "200")
                 let ctValue: String = contentType(s.contentSubtype)
                 headerFields[1] = HeaderField("content-type", ctValue)
             }
         }
-        if (flagCompress) {
-            headerFields[len-3] = HeaderField("grpc-encoding", compress)
-        }
+        if (flagCompress) { headerFields[len-3] = HeaderField("grpc-encoding", compress) }
         headerFields[len-2] = HeaderField("grpc-status", st.code.toString())
         headerFields[len-1] = HeaderField("grpc-message", st.message())
 
-        if (s.trailer.size > 0) {
-            headerFields = appendHeaderFieldsFromMD(headerFields, s.trailer)
-        }
+        if (s.trailer.size > 0) { headerFields = appendHeaderFieldsFromMD(headerFields, s.trailer) }
 
-        trailingHeader = HeaderFrame(
-            streamID:  s.id,
-            hf:        headerFields,
-            endStream: true,
-            onWrite:   this.setResetPingStrikes
-        )
+        trailingHeader = HeaderFrame(streamID: s.id, hf: headerFields, endStream: true, onWrite: this.setResetPingStrikes)
 
         let (success, err): (Bool, GrpcError) = this.controlBuf.execute(this.checkForHeaderListSize, trailingHeader)
         if (!success) {
-            if (!err.isNull()) {
-                return err
-            }
+            if (!err.isNull()) { return err }
             this.closeStream(s, true, ErrCodeInternal, false)
             return ErrHeaderListSizeLimitViolation
         }

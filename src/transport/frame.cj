@@ -61,7 +61,7 @@ public open class Frame <: ToString {
 
     public open func toString(): String {
         let sb = StringBuilder()
-        let typ: String = match (this.myType) {
+        let types: String = match (this.myType) {
             case 0x0 => "DATA"
             case 0x1 => "HEADERS"
             case 0x2 => "PRIORITY"
@@ -77,13 +77,10 @@ public open class Frame <: ToString {
             case 0xc => "ORIGIN"
             case _ => "unknown"
         }
-        sb.append(typ)
-            .append(": length = ")
-            .append(this.myLength)
-            .append(": flags = ")
-            .append(this.myFlags)
-            .append(", streamID = ")
-            .append(this.myStreamID)
+        sb.append(types)
+            .append(": length = ").append(this.myLength)
+            .append(": flags = ").append(this.myFlags)
+            .append(", streamID = ").append(this.myStreamID)
         return sb.toString()
     }
 }
@@ -266,8 +263,8 @@ public class GrpcSettingsFrame <: Frame {
         return sb.toString()
     }
 
-    private func name(i: Int64): String {
-        return match (i + 1) {
+    private func name(num: Int64): String {
+        return match (num + 1) {
             case 1 => "HEADER_TABLE_SIZE"
             case 2 => "ENABLE_PUSH"
             case 3 => "MAX_CONCURRENT_STREAMS"

@@ -117,7 +117,7 @@ public func appendHashMapValue(map: HashMap<String, Array<String>>, name: String
     }
 }
 
-var isTokenTable: Array<Bool> = [
+var isTokenTables: Array<Bool> = Array<Bool>([
     false,
     false, false, false, false, false, false, false, false, false, false,
     false, false, false, false, false, false, false, false, false, false,
@@ -131,9 +131,10 @@ var isTokenTable: Array<Bool> = [
     false, false, false, true, true, true,
     true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
     false, true, false, true, false
-]
+])
+
 let IS_TOKEN_TABLE_SIZE: Int64 = 127
 
 func isTokenRune(r: Int64): Bool {
-    return r < isTokenTable.size && isTokenTable[r]
+    return r < isTokenTables.size && isTokenTables[r]
 }

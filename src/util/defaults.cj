@@ -26,12 +26,9 @@ public func defaultServerInHandle(info: String): GrpcError {
 }
 
 public class DEFAULT_MESSAGELITE <: Message {
-    public prop let size: Int64 {
-        get(){ 0 }
-    }
-    public func clone() { this }
-    public func clear(): Unit {}
-    public func isEmpty(): Bool { false }
+    protected func m_size(): Int64 { return 0 }
+    protected func m_isEmpty(): Bool { return false }
+    protected func m_clear(): Unit {}
     public func unpacki(src: BytesReader): Unit {}
     public func packi(out: BytesWriter): Unit {}
     public func toString(): String { return "" }

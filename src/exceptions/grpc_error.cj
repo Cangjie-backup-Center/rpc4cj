@@ -158,74 +158,65 @@ public class ConnectionError <: GrpcError {
     }
 }
 
-public class GrpcErrorMessage <: Message & TypedMessage<GrpcErrorMessage> {
+public class GrpcErrorMessage <: Message {
 
-    public var code: UInt32 = 0
-    public var msg: String = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_code = UInt32(0)
+    private var p_msg = Pb3String()
 
-    public init() {}
+    public init() {
+        m_innerInit()
+    }
     public init(code: UInt32, msg: String) {
-        this.code = code
-        this.msg = msg
+        this.p_code = code
+        this.p_msg.set(msg)
     }
 
-    public prop let size: Int64 { get() {
+    public prop var code: UInt32 { get() { p_code } set(i_vtmp) { p_code = i_vtmp; markDirty() } }
+
+    public prop var msg: String { get() { p_msg.get() } set(i_vtmp) { p_msg.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
         var i_tmp = 0
-        if (code != 0) { i_tmp += 1 + varintSize(code) }
-        if (!msg.isEmpty()) { i_tmp += 1 + binSize(msg) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
+        if (p_code != 0) { i_tmp += 1 + varintSize(p_code) }
+        if (!p_msg.isEmpty()) { i_tmp += 1 + binSize(p_msg.data) }
         return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        code == 0 && msg.isEmpty() &&
-        unknownFields.isEmpty()
     }
 
-    public func clear(): Unit {
-        code = 0
-        msg = ""
-        unknownFields.clear()
+    protected func m_isEmpty(): Bool {
+        p_code == 0 && p_msg.isEmpty()
     }
 
-    public func clone(): GrpcErrorMessage {
-        let i_tmp = GrpcErrorMessage()
-        i_tmp.code = code
-        i_tmp.msg = msg
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+    protected func m_clear(): Unit {
+        p_code = 0
+        p_msg.clear()
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => code = src.parseUInt32()
-                case 2 => msg = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_code = src.parseUInt32()
+                case 2 => p_msg.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (code != 0) { out.append(8); out.packVarint(code) }
-        if (!msg.isEmpty()) { out.append(18); out.packBin(msg) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (p_code != 0) { out.append(8); out.packVarint(p_code) }
+        if (!p_msg.isEmpty()) { out.append(18); out.packBin(p_msg.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (code != 0) { i_tmp.append("code", code) }
-        if (!msg.isEmpty()) { i_tmp.append("msg", msg) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (p_code != 0) { i_tmp.append("code", p_code) }
+        if (!p_msg.isEmpty()) { i_tmp.append("msg", p_msg.get()) }
         return i_tmp.done().toString()
     }
 
     public func packi(out: BytesWriter) { match (out) { case i_tmp: SimpleWriter => pack(i_tmp) case _ => pack(out) } }
     public func unpacki(src: BytesReader) { match (src) { case i_stmp: SimpleReader => unpack(i_stmp) case _ => unpack(src) } }
 
-    public static func empty() { GrpcErrorMessage() }
-    public static func fromBytes(src: Collection<Byte>) { let i_tmp = GrpcErrorMessage(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = GrpcErrorMessage(); i_tmp.unpacki(src); i_tmp }
 }

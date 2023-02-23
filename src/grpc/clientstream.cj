@@ -29,7 +29,7 @@ public class ClientStream <: GrpcStream {
      * @param method of String
      * @param sd of StreamDesc
      */
-    init(cc: ClientConn, method: String, sd: StreamDesc) {
+    init(cc: ClientConn, method: String) {
         this.cc = cc
         this.method = method
     }
@@ -46,7 +46,7 @@ public class ClientStream <: GrpcStream {
     public func sendMsg(m: Message): Array<UInt8> {
         let (hdr, payload, data): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt(this)
-        return csAttemp.sendMsg(cc.getTarget(), cc.h2conn.getOrThrow(), method, hdr, payload, data)
+        return csAttemp.sendMsg(cc.getTarget(), cc.h2conn.getOrThrow(), method, hdr, data)
     }
 
     /*
@@ -222,7 +222,7 @@ class ClientStreamAttempt {
      *
      * @return Type of Array<UInt8>
      */
-    func sendMsg(target: String, h2conn: H2ClientConn, method: String, hdr: Array<Byte>, payload: Array<Byte>, data: Array<Byte>): Array<UInt8>{
+    func sendMsg(target: String, h2conn: H2ClientConn, method: String, hdr: Array<Byte>, data: Array<Byte>): Array<UInt8>{
         return t.write(target + method, h2conn, hdr, data)
     }
 }

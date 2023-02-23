@@ -198,7 +198,7 @@ public class LoopyWriter {
         } else if (any is EarlyAbortStream) {
             return this.earlyAbortStreamHandler((any as EarlyAbortStream).getOrThrow())
         } else if (any is IncomingGoAway) {
-            return this.incomingGoAwayHandler((any as IncomingGoAway).getOrThrow())
+            return this.incomingGoAwayHandler()
         } else if (any is DataFrameCbItem) {
             return this.preprocessData((any as DataFrameCbItem).getOrThrow())
         } else if (any is Ping) {
@@ -352,7 +352,7 @@ public class LoopyWriter {
         return NULL_ERR
     }
 
-    func incomingGoAwayHandler(ig: IncomingGoAway): GrpcError {
+    func incomingGoAwayHandler(): GrpcError {
         if (this.side == clientSide) {
             this.draining = true
             if (this.estdStreams.size == 0) {

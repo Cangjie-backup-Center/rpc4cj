@@ -135,13 +135,7 @@ public class Http2Client {
             if(data.size < 5) {
                 continue
             }
-            var size: Int64 = Int64(data[1]) << 24
-            size += Int64(data[2]) << 16
-            size += Int64(data[3]) << 8
-            size += Int64(data[4])
-            if (size + 5 > data.size) {
-                throw Exception("data size error, data size should be ${size} but receive ${data.size}")
-            }
+            let size: Int64 = getSize(data)
             if (size == 0) {
                 continue
             }
@@ -162,6 +156,17 @@ public class Http2Client {
             res.append(data[5..5+size])
         }
         return res
+    }
+
+    func getSize(data: Array<Byte>): Int64 {
+        var size: Int64 = Int64(data[1]) << 24
+        size += Int64(data[2]) << 16
+        size += Int64(data[3]) << 8
+        size += Int64(data[4])
+        if (size + 5 > data.size) {
+            throw Exception("data size error, data size should be ${size} but receive ${data.size}")
+        }
+        return size
     }
     
     /*

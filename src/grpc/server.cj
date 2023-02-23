@@ -347,9 +347,7 @@ public class Server {
             for (i in 0..num) {
                 let sh: GrpcHandler = shs[i]
                 let end: End = End(beginTime: statsBegin.beginTime, endTime: Time.now())
-                if (!err.isNull() && !(err is EOFError)) {
-                    end.error = toRPCErr(err)
-                }
+                if (!err.isNull() && !(err is EOFError)) { end.error = toRPCErr(err) }
                 sh.handleRPC(end)
             }
             if (isOn()) {
@@ -367,9 +365,7 @@ public class Server {
             if (hasLastStep) { lastStep() }
             return errd
         }
-        if (isOn()) {
-            t.incrMsgRecv()
-        }
+        if (isOn()) { t.incrMsgRecv() }
         let ddf: Array<UInt8> = d
         let errdf: GrpcError = err
         let payInfodf: PayloadInfo = payInfo
@@ -377,9 +373,7 @@ public class Server {
         let getCodecStr: String = stream.getContentSubtype()
         func df(v: Message): GrpcError {
             getCodec(getCodecStr).unmarshal(ArrayList<UInt8>(ddf), v)
-            if (!errdf.isNull()) {
-                return GrpcError(insideInternal, "grpc: error unmarshalling request: ${errdf.msg}")
-            }
+            if (!errdf.isNull()) { return GrpcError(insideInternal, "grpc: error unmarshalling request: ${errdf.msg}") }
             let num: Int64 = shs.size
             for (i in 0..num) {
                 let sh: GrpcHandler = shs[i]

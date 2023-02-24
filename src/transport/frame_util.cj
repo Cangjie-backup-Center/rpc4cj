@@ -99,6 +99,7 @@ func typeFrameParser(t: UInt8): FrameParser {
 func parseUnknownFrame(fh: FrameHeader, countError: (String) -> Unit,
                         payload: Array<UInt8>, hasCountError: Bool): (Frame, GrpcError) {
     let frame: Frame = UnknownFrame(fh.length, fh.flags, fh.streamID, payload)
+    if (hasCountError) {countError("countError")}
     return (frame, NULL_ERR)
 }
 

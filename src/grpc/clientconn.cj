@@ -78,7 +78,7 @@ public class ClientConn {
         if (method.isEmpty()) { 
             throw Exception("call method is method")
         }
-        var cs = ClientStream(this, method, StreamDesc(false,false))
+        var cs = ClientStream(this, method)
         let result: Array<UInt8> = cs.sendMsg(input)
         cs.recvMsg(output, result)
         match (dopts.unaryInt) {
@@ -218,7 +218,7 @@ public class ClientConn {
         if (this.csMgr.getState() == ConState.SHUTDOWN) {
             throw Exception("connect is isClosed")
         }
-        return ClientStream(this, "", StreamDesc(false,false))        
+        return ClientStream(this, "")
     }
 
     /**

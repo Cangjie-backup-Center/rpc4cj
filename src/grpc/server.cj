@@ -372,7 +372,7 @@ public class Server {
         let hasLastStepdf: Bool = hasLastStep
         let getCodecStr: String = stream.getContentSubtype()
         func df(v: Message): GrpcError {
-            getCodec(getCodecStr).unmarshal(ArrayList<UInt8>(ddf), v)
+            getCodec().unmarshal(ArrayList<UInt8>(ddf), v)
             if (!errdf.isNull()) { return GrpcError(insideInternal, "grpc: error unmarshalling request: ${errdf.msg}") }
             let num: Int64 = shs.size
             for (i in 0..num) {
@@ -508,7 +508,7 @@ public class Server {
             stss:                  t,
             stream:                stream,
             parser:                Parser(r: stream),
-            codec:                 this.getCodec(stream.getContentSubtype()),
+            codec:                 this.getCodec(),
             maxReceiveMessageSize: this.opts.maxReceiveMessageSize,
             maxSendMessageSize:    this.opts.maxSendMessageSize,
             statsHandler:          shs
@@ -518,7 +518,7 @@ public class Server {
 
 
     func sendResponse(t: ServerTransport, stream: Stream, msg: Message): GrpcError {
-        var (data, err): (Array<Byte>, GrpcError) = encodeGrpc(this.getCodec(stream.getContentSubtype()), msg)
+        var (data, err): (Array<Byte>, GrpcError) = encodeGrpc(this.getCodec(), msg)
         if (!err.isNull()) {
             return err
         }
@@ -551,7 +551,7 @@ public class Server {
     }
 
     //ContentSubtype must be lowercase and cannot return nil
-    func getCodec(contentSubtype: String): BaseCodec {
+    func getCodec(): BaseCodec {
         return this.opts.codec
     }
 

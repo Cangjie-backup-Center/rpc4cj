@@ -561,6 +561,7 @@ public class Http2Server <: ServerTransport {
     protected func operateHeaders(frame: MetaHeadersFrame, handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Bool {
         synchronized(this.maxStreamMu){
             let streamID: UInt32 = frame.headersFrame.streamID
+            traceCtx("traceCtx")
             if (frame.truncated) {
                 let cs: CleanupStream = CleanupStream(
                     streamID: streamID,

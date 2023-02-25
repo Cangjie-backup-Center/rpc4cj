@@ -3,11 +3,11 @@
   "organization": "cangjie",
   "name": "grpc",
   "description": "nothing here",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "requires": {
     "http2": {
       "organization": "cangjie",
-      "version": "0.0.4",
+      "version": "0.0.8",
       "path": "./http2"
     }
   },

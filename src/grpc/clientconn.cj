@@ -237,18 +237,18 @@ public class ClientConn {
  *
  * @return Type of ClientConn
  */
-public func dial(target: String): ClientConn {
+public func dial(target: String, cfg!: TlsClientConfig = TlsClientConfig("")): ClientConn {
     if (target.isEmpty()) {
         throw Exception("empty address")
     }
-    return dialContext(target, ArrayList<DialOption>())
+    return dialContext(target, ArrayList<DialOption>(), cfg)
 }
 
-public func dial(target: String, opts: ArrayList<DialOption>): ClientConn {
+public func dial(target: String, opts: ArrayList<DialOption>, cfg!: TlsClientConfig = TlsClientConfig("")): ClientConn {
     if (target.isEmpty()) {
         throw Exception("empty address")
     }
-    return dialContext(target,opts)
+    return dialContext(target,opts, cfg)
 }
 
 /*
@@ -258,7 +258,7 @@ public func dial(target: String, opts: ArrayList<DialOption>): ClientConn {
  *
  * @return Type of ClientConn
  */
-func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
+func dialContext(target: String, opts: ArrayList<DialOption>, cfg: TlsClientConfig): ClientConn {
     initPassThrough()
     var con = ClientConn()
     con.target = target
@@ -273,15 +273,29 @@ func dialContext(target: String, opts: ArrayList<DialOption>): ClientConn {
     var resolved = res.getTarget()
     res.close()
     let (ip, port) = handleTarget(resolved)
+
+    let noneTls: Bool = cfg.caFile.isEmpty()
+
     let socket: Socket = Socket(TCP, ip, port)
+    let tlsSocket: TlsSocket = TlsSocket(TCP, ip, port, cfg)
+
     try {
-        socket.connect()
+        if (noneTls) {
+            socket.connect()
+        } else {
+            tlsSocket.connect()
+        }
     } catch(e: Exception) {
         throw Exception("connect failed")
     }
     con.target = resolved
-    con.socket = socket
-    con.h2conn = H2ClientConn.createClientConn(H2Transport(), SyncSockClient.build(socket))
+    if (noneTls) {
+        con.socket = socket
+        con.h2conn = H2ClientConn.createClientConn(H2Transport(), SyncSockClient.build(socket))
+    } else {
+        con.h2conn = H2ClientConn.createClientConn(H2Transport(), SyncSockClient.build(tlsSocket))
+    }
+
     for (opt in opts) {
         opt.apply(con.dopts)
     }

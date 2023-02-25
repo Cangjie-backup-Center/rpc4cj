@@ -51,6 +51,7 @@ public enum GRPCConn {
     public func read(buf: Array<Byte>, timeout: Duration): Int64 {
         return match(this) {
             case SocketConn(conn) => conn.read(buf, timeout)
+            case TlsConn(conn) => conn.read(buf)
             case _ => throw Exception("There is no matching Conn value type that can call the read function with a timeout limit.")
         }
     }
@@ -67,6 +68,7 @@ public enum GRPCConn {
     public func write(buf: Array<Byte>, timeout: Duration): Unit {
         return match(this) {
             case SocketConn(conn) => conn.write(buf, timeout)
+            case TlsConn(conn) => conn.write(buf)
             case _ => throw Exception("There is no matching Conn value type that can call the write function with a timeout limit.")
         }
     }
@@ -112,7 +114,7 @@ public enum GRPCServer {
     public func accept(timeout: Duration): GRPCConn {
         return match(this) {
             case GrpcSocketS(server) => SocketConn(server.accept(timeout))
-            case GrpcTlsS(server) => throw Exception("TlsSocketServer has not accept(timeout: Duration) function.")
+            case GrpcTlsS(server) => TlsConn(server.accept())
         }
     }
 
@@ -284,4 +286,3 @@ public func decodeBinHeader(str: String): (Array<UInt8>, GrpcError) {
         case None => return (EMPTY_ARRAY_UINT8, GrpcError(GrpcUnknown, "decoding of Base64 encoded string failed."))
     }
 }
-

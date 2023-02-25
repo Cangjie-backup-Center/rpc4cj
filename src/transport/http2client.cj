@@ -58,10 +58,10 @@ public class Http2Client {
      */
     public func handleResponse(resp: H2Response): Array<UInt8> {
         var compress: String = ""
-        if (resp.status != "200 Ok") {
+        if (resp.resp.status != "200 Ok") {
             throw Exception("receive errer")
         }
-        for ((k,v) in resp.header){
+        for ((k,v) in resp.resp.header){
             let strKey: String = k.trim()
             if (strKey == "grpc-status" || strKey =="Grpc-Status") {
                 handleError(v[0].trim())
@@ -69,8 +69,8 @@ public class Http2Client {
                 compress = v[0].trim()
             }
         }
-        if (!resp.datas.isEmpty()) {
-            var ss = resp.body as ByteArrayStream
+        if (!resp.data.isEmpty()) {
+            var ss = resp.resp.body as ByteArrayStream
             var data: Array<UInt8> = ss.getOrThrow().readToEnd()
             var dataSize: Int64 = Int64(data[1]) << 24
             dataSize += Int64(data[2]) << 16
@@ -111,10 +111,10 @@ public class Http2Client {
      */
     public func handleStreamResponse(resp: H2Response): ArrayList<Array<UInt8>> {
         var compress: String = ""
-        if (resp.status != "200 Ok") {
+        if (resp.resp.status != "200 Ok") {
             throw Exception("receive errer")
         }
-        for ((k,v) in resp.header){
+        for ((k,v) in resp.resp.header){
             let strKey: String = k.trim()
             if (strKey == "grpc-status" || strKey =="Grpc-Status") {
                 handleError(v[0].trim())
@@ -123,7 +123,7 @@ public class Http2Client {
             }
         }
         var res: ArrayList<Array<UInt8>> = ArrayList<Array<UInt8>>()
-        let dataframes: Array<DataFrame> = resp.datas
+        let dataframes: Array<DataFrame> = resp.data
         let len: Int64 = dataframes.size
         let byteArray: ByteArrayStream = ByteArrayStream()
         for (i in 0..len) {

@@ -47,7 +47,6 @@
 │   ├── cjcov
 │   ├── feature_api.md
 │   └── design.md
-├── protobuf
 ├── src
 │   └── attributes
 │   └── buffer
@@ -56,9 +55,9 @@
 │   └── internal
 │   └── net
 │   └── resolver
-│       └── dns
-│       └── manual
-│       └── passthrough
+│   │   └── dns
+│   │   └── manual
+│   │   └── passthrough
 │   └── transport
 │   └── util     
 └── test
@@ -68,7 +67,6 @@
 ```
 
 - `doc`存放库的设计文档、提案、库的使用文档、LLT 用例覆盖报告
-- `protobuf`是存放所依赖的protobuf静态库
 - `src`是库源码目录
 - `test`存放测试用例，包括HLT用例、LLT 用例和UT用例
 
@@ -82,12 +80,40 @@
 
 编译描述和具体 shell 命令
 
+#### linux x86 编译：
 ```shell
 git clone https://gitee.com/HW-PLLab/grpc.git;
 git clone https://gitee.com/HW-PLLab/testJekins.git;
 cd grpc;
 cp -r ../testJekins/src/ci_test .;
 python3 ci_test/main.py build;
+```
+
+#### windows x86 编译：
+前提：使用 openssl version 查看环境下有无 openssl, 版本为 OpenSSL 1.1.1t,若无，可参考 https://github.com/openssl/openssl 官网的 Build and Install。
+
+##### 1.拉取 grpc 代码：
+
+```shell
+git clone https://gitee.com/HW-PLLab/grpc.git
+cd grpc
+```
+
+##### 2.拉取 cryptocj 代码并进行编译：
+
+###### 2.1 拉取 cryptocj 代码
+```shell
+https://gitee.com/HW-PLLab/cryptocj.git
+cd cryptocj
+```
+
+###### 2.2 根据 cryptocj 库编译操作步骤进行编译
+
+根据 cryptocj 库 （https://gitee.com/HW-PLLab/cryptocj），的 README.md 文档的编译操作（使用说明->编译->2.windows x64 编译）对 cryptocj 进行编译。
+
+##### 3.执行脚本进行编译：
+```shell
+build_windows.bat
 ```
 
 ### 功能示例

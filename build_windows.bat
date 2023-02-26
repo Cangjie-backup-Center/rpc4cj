@@ -30,6 +30,6 @@ cpm build
 cd ..
 xcopy /y .\json\build\json\ .\ci_lib\json
 
-xcopy /y .\cryptocj\build\cryptocj* .\ci_lib\cryptocj
+xcopy /y .\cryptocj\build\cryptocj\ .\ci_lib\cryptocj
 
 cpm build

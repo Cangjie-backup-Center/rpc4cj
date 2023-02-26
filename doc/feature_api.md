@@ -1222,52 +1222,57 @@ main() {
 }
 
 public class HelloRequest <: Message & TypedMessage<HelloRequest> {
-    public var name = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_name = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!name.isEmpty()) { i_tmp += 1 + binSize(name) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        name.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        name = ""
-        unknownFields.clear()
+    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_name.isEmpty()) { i_tmp += 1 + binSize(p_name.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_name.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_name.clear()
+    }
+
+    public func copyFrom(src: HelloRequest): HelloRequest {
+        p_name = src.p_name
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloRequest {
-        let i_tmp = HelloRequest()
-        i_tmp.name = name
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloRequest().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => name = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_name.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!name.isEmpty()) { out.append(10); out.packBin(name) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!name.isEmpty()) { i_tmp.append("name", name) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_name.isEmpty()) { i_tmp.append("name", p_name.get()) }
         return i_tmp.done().toString()
     }
 
@@ -1276,56 +1281,61 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
 
     public static func empty() { HelloRequest() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
 }
 
 public class HelloReply <: Message & TypedMessage<HelloReply> {
-    public var message = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_message = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!message.isEmpty()) { i_tmp += 1 + binSize(message) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        message.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        message = ""
-        unknownFields.clear()
+    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_message.isEmpty()) { i_tmp += 1 + binSize(p_message.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_message.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_message.clear()
+    }
+
+    public func copyFrom(src: HelloReply): HelloReply {
+        p_message = src.p_message
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloReply {
-        let i_tmp = HelloReply()
-        i_tmp.message = message
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloReply().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => message = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_message.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!message.isEmpty()) { out.append(10); out.packBin(message) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_message.isEmpty()) { out.append(10); out.packBin(p_message.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!message.isEmpty()) { i_tmp.append("message", message) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_message.isEmpty()) { i_tmp.append("message", p_message.get()) }
         return i_tmp.done().toString()
     }
 
@@ -1334,26 +1344,20 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
     public static func empty() { HelloReply() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
 }
 
-
-//server端
+//server 端
 public abstract class GreeterServer <: Message {
     func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
     func mustEmbedUnimplementedGreeterServer(): Unit
 
-    public prop let size: Int64 {
-        get(){ 0 }
-    }
-    public func clone() { this }
-    public func clear(): Unit {}
-    public func isEmpty(): Bool { false }
+    protected func m_size(): Int64 { return 0 }
+    protected func m_isEmpty(): Bool { return false }
+    protected func m_clear(): Unit {}
     public func unpacki(src: BytesReader): Unit {}
     public func packi(out: BytesWriter): Unit {}
-
     public func toString(): String { return "" }
-
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
@@ -1705,52 +1709,57 @@ class ServerTest <: GreeterServer {
 }
 
 public class HelloRequest <: Message & TypedMessage<HelloRequest> {
-    public var name = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_name = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!name.isEmpty()) { i_tmp += 1 + binSize(name) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        name.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        name = ""
-        unknownFields.clear()
+    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_name.isEmpty()) { i_tmp += 1 + binSize(p_name.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_name.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_name.clear()
+    }
+
+    public func copyFrom(src: HelloRequest): HelloRequest {
+        p_name = src.p_name
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloRequest {
-        let i_tmp = HelloRequest()
-        i_tmp.name = name
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloRequest().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => name = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_name.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!name.isEmpty()) { out.append(10); out.packBin(name) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!name.isEmpty()) { i_tmp.append("name", name) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_name.isEmpty()) { i_tmp.append("name", p_name.get()) }
         return i_tmp.done().toString()
     }
 
@@ -1759,56 +1768,61 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
 
     public static func empty() { HelloRequest() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
 }
 
 public class HelloReply <: Message & TypedMessage<HelloReply> {
-    public var message = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_message = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!message.isEmpty()) { i_tmp += 1 + binSize(message) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        message.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        message = ""
-        unknownFields.clear()
+    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_message.isEmpty()) { i_tmp += 1 + binSize(p_message.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_message.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_message.clear()
+    }
+
+    public func copyFrom(src: HelloReply): HelloReply {
+        p_message = src.p_message
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloReply {
-        let i_tmp = HelloReply()
-        i_tmp.message = message
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloReply().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => message = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_message.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!message.isEmpty()) { out.append(10); out.packBin(message) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_message.isEmpty()) { out.append(10); out.packBin(p_message.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!message.isEmpty()) { i_tmp.append("message", message) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_message.isEmpty()) { i_tmp.append("message", p_message.get()) }
         return i_tmp.done().toString()
     }
 
@@ -1817,26 +1831,20 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
     public static func empty() { HelloReply() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
 }
 
-
-//server端
+//server 端
 public abstract class GreeterServer <: Message {
     func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
     func mustEmbedUnimplementedGreeterServer(): Unit
 
-    public prop let size: Int64 {
-        get(){ 0 }
-    }
-    public func clone() { this }
-    public func clear(): Unit {}
-    public func isEmpty(): Bool { false }
+    protected func m_size(): Int64 { return 0 }
+    protected func m_isEmpty(): Bool { return false }
+    protected func m_clear(): Unit {}
     public func unpacki(src: BytesReader): Unit {}
     public func packi(out: BytesWriter): Unit {}
-
     public func toString(): String { return "" }
-
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
@@ -1998,52 +2006,57 @@ main() {
 }
 
 public class HelloRequest <: Message & TypedMessage<HelloRequest> {
-    public var name = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_name = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!name.isEmpty()) { i_tmp += 1 + binSize(name) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        name.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        name = ""
-        unknownFields.clear()
+    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_name.isEmpty()) { i_tmp += 1 + binSize(p_name.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_name.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_name.clear()
+    }
+
+    public func copyFrom(src: HelloRequest): HelloRequest {
+        p_name = src.p_name
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloRequest {
-        let i_tmp = HelloRequest()
-        i_tmp.name = name
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloRequest().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => name = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_name.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!name.isEmpty()) { out.append(10); out.packBin(name) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!name.isEmpty()) { i_tmp.append("name", name) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_name.isEmpty()) { i_tmp.append("name", p_name.get()) }
         return i_tmp.done().toString()
     }
 
@@ -2052,56 +2065,61 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
 
     public static func empty() { HelloRequest() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
 }
 
 public class HelloReply <: Message & TypedMessage<HelloReply> {
-    public var message = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_message = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!message.isEmpty()) { i_tmp += 1 + binSize(message) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        message.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        message = ""
-        unknownFields.clear()
+    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_message.isEmpty()) { i_tmp += 1 + binSize(p_message.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_message.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_message.clear()
+    }
+
+    public func copyFrom(src: HelloReply): HelloReply {
+        p_message = src.p_message
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloReply {
-        let i_tmp = HelloReply()
-        i_tmp.message = message
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloReply().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => message = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_message.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!message.isEmpty()) { out.append(10); out.packBin(message) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_message.isEmpty()) { out.append(10); out.packBin(p_message.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!message.isEmpty()) { i_tmp.append("message", message) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_message.isEmpty()) { i_tmp.append("message", p_message.get()) }
         return i_tmp.done().toString()
     }
 
@@ -2110,26 +2128,20 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
     public static func empty() { HelloReply() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
 }
 
-
-//server端
+//server 端
 public abstract class GreeterServer <: Message {
     func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
     func mustEmbedUnimplementedGreeterServer(): Unit
 
-    public prop let size: Int64 {
-        get(){ 0 }
-    }
-    public func clone() { this }
-    public func clear(): Unit {}
-    public func isEmpty(): Bool { false }
+    protected func m_size(): Int64 { return 0 }
+    protected func m_isEmpty(): Bool { return false }
+    protected func m_clear(): Unit {}
     public func unpacki(src: BytesReader): Unit {}
     public func packi(out: BytesWriter): Unit {}
-
     public func toString(): String { return "" }
-
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
@@ -2532,54 +2544,58 @@ class unary <: UnaryInvoker {
     }
 }
 
-
 public class HelloRequest <: Message & TypedMessage<HelloRequest> {
-    public var name = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_name = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!name.isEmpty()) { i_tmp += 1 + binSize(name) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        name.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        name = ""
-        unknownFields.clear()
+    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_name.isEmpty()) { i_tmp += 1 + binSize(p_name.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_name.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_name.clear()
+    }
+
+    public func copyFrom(src: HelloRequest): HelloRequest {
+        p_name = src.p_name
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloRequest {
-        let i_tmp = HelloRequest()
-        i_tmp.name = name
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloRequest().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => name = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_name.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!name.isEmpty()) { out.append(10); out.packBin(name) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!name.isEmpty()) { i_tmp.append("name", name) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_name.isEmpty()) { i_tmp.append("name", p_name.get()) }
         return i_tmp.done().toString()
     }
 
@@ -2588,56 +2604,61 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
 
     public static func empty() { HelloRequest() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
 }
 
 public class HelloReply <: Message & TypedMessage<HelloReply> {
-    public var message = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_message = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!message.isEmpty()) { i_tmp += 1 + binSize(message) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        message.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        message = ""
-        unknownFields.clear()
+    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_message.isEmpty()) { i_tmp += 1 + binSize(p_message.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_message.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_message.clear()
+    }
+
+    public func copyFrom(src: HelloReply): HelloReply {
+        p_message = src.p_message
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloReply {
-        let i_tmp = HelloReply()
-        i_tmp.message = message
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloReply().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => message = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_message.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!message.isEmpty()) { out.append(10); out.packBin(message) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_message.isEmpty()) { out.append(10); out.packBin(p_message.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!message.isEmpty()) { i_tmp.append("message", message) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_message.isEmpty()) { i_tmp.append("message", p_message.get()) }
         return i_tmp.done().toString()
     }
 
@@ -2646,26 +2667,20 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
     public static func empty() { HelloReply() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
 }
 
-
-//server端
+//server 端
 public abstract class GreeterServer <: Message {
     func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
     func mustEmbedUnimplementedGreeterServer(): Unit
 
-    public prop let size: Int64 {
-        get(){ 0 }
-    }
-    public func clone() { this }
-    public func clear(): Unit {}
-    public func isEmpty(): Bool { false }
+    protected func m_size(): Int64 { return 0 }
+    protected func m_isEmpty(): Bool { return false }
+    protected func m_clear(): Unit {}
     public func unpacki(src: BytesReader): Unit {}
     public func packi(out: BytesWriter): Unit {}
-
     public func toString(): String { return "" }
-
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
@@ -3058,56 +3073,58 @@ main(): Int64 {
 }
 
 
-
-
-
 public class HelloRequest <: Message & TypedMessage<HelloRequest> {
-    public var name = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_name = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!name.isEmpty()) { i_tmp += 1 + binSize(name) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        name.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        name = ""
-        unknownFields.clear()
+    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_name.isEmpty()) { i_tmp += 1 + binSize(p_name.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_name.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_name.clear()
+    }
+
+    public func copyFrom(src: HelloRequest): HelloRequest {
+        p_name = src.p_name
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloRequest {
-        let i_tmp = HelloRequest()
-        i_tmp.name = name
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloRequest().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => name = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_name.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!name.isEmpty()) { out.append(10); out.packBin(name) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!name.isEmpty()) { i_tmp.append("name", name) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_name.isEmpty()) { i_tmp.append("name", p_name.get()) }
         return i_tmp.done().toString()
     }
 
@@ -3116,56 +3133,63 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
 
     public static func empty() { HelloRequest() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
 }
 
+
+
 public class HelloReply <: Message & TypedMessage<HelloReply> {
-    public var message = ""
-    public var unknownFields = ArrayList<MessageUnknownField>()
+    private var p_message = Pb3String()
 
-    public prop let size: Int64 { get() {
-        var i_tmp = 0
-        if (!message.isEmpty()) { i_tmp += 1 + binSize(message) }
-        for (i_itmp in unknownFields) { i_tmp += i_itmp.packSize() }
-        return i_tmp
-    } }
-
-    public func isEmpty(): Bool {
-        message.isEmpty() &&
-        unknownFields.isEmpty()
+    public init() {
+        m_innerInit()
     }
 
-    public func clear(): Unit {
-        message = ""
-        unknownFields.clear()
+    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_message.isEmpty()) { i_tmp += 1 + binSize(p_message.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_message.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_message.clear()
+    }
+
+    public func copyFrom(src: HelloReply): HelloReply {
+        p_message = src.p_message
+        m_innerCopyFrom(src)
+        return this
     }
 
     public func clone(): HelloReply {
-        let i_tmp = HelloReply()
-        i_tmp.message = message
-        i_tmp.unknownFields = ArrayList(unknownFields.size) { i => unknownFields[i].clone() }
-        return i_tmp
+        return HelloReply().copyFrom(this)
     }
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
             let i_tmp = src.parseTag()
             match (i_tmp[0]) {
-                case 1 => message = src.parseString()
-                case _ => unknownFields.append(MessageUnknownField.unpack(i_tmp[0], i_tmp[1], src))
+                case 1 => p_message.unpack(src)
+                case _ => m_unknown(src, i_tmp)
             }
         }
+        markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!message.isEmpty()) { out.append(10); out.packBin(message) }
-        if (!unknownFields.isEmpty()) { for (i_itmp in unknownFields) { i_itmp.pack(out) } }
+        if (!p_message.isEmpty()) { out.append(10); out.packBin(p_message.data) }
+        m_unknown(out)
     }
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (!message.isEmpty()) { i_tmp.append("message", message) }
-        if (!unknownFields.isEmpty()) { i_tmp.append("unknownFields", unknownFields) }
+        if (!p_message.isEmpty()) { i_tmp.append("message", p_message.get()) }
         return i_tmp.done().toString()
     }
 
@@ -3174,7 +3198,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
     public static func empty() { HelloReply() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpacki(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
 }
 
 
@@ -3183,15 +3207,11 @@ public abstract class GreeterServer <: Message {
 	func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
 	func mustEmbedUnimplementedGreeterServer(): Unit
 
-    public prop let size: Int64 {
-        get(){ 0 }
-    }
-    public func clone() { this }
-    public func clear(): Unit {}
-    public func isEmpty(): Bool { false }
+    protected func m_size(): Int64 { return 0 }
+    protected func m_isEmpty(): Bool { return false }
+    protected func m_clear(): Unit {}
     public func unpacki(src: BytesReader): Unit {}
     public func packi(out: BytesWriter): Unit {}
-
     public func toString(): String { return "" }
 
 }

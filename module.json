@@ -14,8 +14,14 @@
   "package_requires": {
     "path_option": "./protobuf",
     "package_option": {
-      "protobuf-cj": "./protobuf/protobuf/protobuf.cjo",
+      "protobuf-cj": "./protobuf/protobuf.cjo",
       "json": "./protobuf/json/json.cjo"
+    }
+  },
+  "foreign_requires": {
+    "dns": {
+      "path": "./lib/",
+      "export": []
     }
   },
   "output_type": "dynamic",

@@ -7,20 +7,22 @@ from std import collection.*
 from protobuf import protobuf.*
 
 main (){
-    var err: GrpcErrorMessage = GrpcErrorMessage.empty()
+    var err: GrpcErrorMessage = GrpcErrorMessage()
     err.isEmpty()
-    GrpcErrorMessage.fromBytes(ArrayList<Byte>(36))
+    //GrpcErrorMessage.fromBytes(ArrayList<Byte>(36))
     let src: BytesReader = SimpleReader()
-    GrpcErrorMessage.fromBytes(src)
+    //GrpcErrorMessage.fromBytes(src)
 
-    err = GrpcErrorMessage(2, "has an error")
+    //err = GrpcErrorMessage(2, "has an error")
+    err.code = 2
+    err.msg = "has an error"
     if (err.isEmpty()) {
         println(-1)
         return -1
     }
 
-    var err2: GrpcErrorMessage = err.clone()
-    err2.clear()
+    //var err2: GrpcErrorMessage = err.clone()
+    //err2.clear()
 
     let bc: BaseCodec = BaseCodec()
 

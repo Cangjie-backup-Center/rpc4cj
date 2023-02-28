@@ -1,7 +1,5 @@
 
-package util
-
-from compress import zlib.*
+package transport
 
 /* let member COMPRESSION_NONE type is UInt8 */
 let COMPRESSION_NONE: UInt8 = 0 // no compression
@@ -9,42 +7,6 @@ let COMPRESSION_NONE: UInt8 = 0 // no compression
 let COMPRESSION_MADE: UInt8 = 1 // compressed
 
 let EMPTY_ARRAY: Array<Byte> = Array<Byte>()
-
-/*
- * The Function is handleTarget
- *
- * @param target of String
- *
- * @return Type of (String, UInt16)
- */
-public func handleTarget(target: String): (String, UInt16) {
-    var ipaddress = target.split('/')[0]
-    var address = ipaddress.split(':')
-    return (address[0].toString(), UInt16.parse(address[1].toString()))
-}
-
-/*
- * The Function is handleData
- *
- * @param hdr of Array<Byte>
- * @param data of Array<Byte>
- *
- * @return Type of StringStream
- */
-public func handleData(hdr: Array<Byte>, data: Array<Byte>): ByteArrayStream {
-    if(hdr[0] == 1) {
-        let compdata: Array<Byte> = compress(data)
-        let header: Array<Byte> = newmsgHeader(compdata)
-        var ss: ByteArrayStream = ByteArrayStream()
-        ss.write(header)
-        ss.write(compdata)
-        return ss
-    }
-    var ss: ByteArrayStream = ByteArrayStream()
-    ss.write(hdr)
-    ss.write(data)
-    return ss
-}
 
 func compress(inbuf: Array<Byte>): Array<Byte> {
     if(inbuf.size < 2) {

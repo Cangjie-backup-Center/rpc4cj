@@ -340,41 +340,6 @@ public func setRefreshTime(ns: Int64): Unit
  * 返回值 Int64 - 当前 grpc 响应的缓存有效期，单位纳秒
  */
 public func getRefreshTime(): Int64
-
-/**
- * grpc 客户端内部请求发送处理类
- */
-public class Http2Client {
-    /*
-    * 通过 H2ClientConn 发起 grpc 请求，内部接口
-    * 参数 target - 目标服务器地址
-    * 参数 h2conn - HTTP2 客户端
-    * 参数 hdr - grpc 请求头
-    * 参数 data - grpc 请求体
-    * 返回值 Array<UInt8> - 收到的原始响应数据
-    */
-    public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>): Array<UInt8>
-
-    /*
-    * 从服务器响应中获取原始响应数据，内部接口
-    * 参数 resp - HTTP2 服务器响应的 H2Response 对象
-    * 返回值 ArrayList<Array<UInt8>> - 收到的原始响应数据
-    */
-    public func handleResponse(resp: H2Response): Array<UInt8>
-
-    /*
-    * 从服务器流式响应中获取原始响应数据，内部接口
-    * 参数 resp - HTTP2 服务器响应的流式 H2Response 对象
-    * 返回值 ArrayList<Array<UInt8>> - 收到的原始响应数据
-    */
-    public func handleStreamResponse(resp: H2Response): ArrayList<Array<UInt8>>
-
-    /*
-    * 处理 grpc 错误代码，根据错误码抛出响应异常，内部接口
-    * 参数 errCode - grpc 标准错误代码字符串
-    */
-    public func handleError(errCode: String): Unit
-}
 ```
 
 #### 1.2 服务端一元请求处理
@@ -3314,5 +3279,358 @@ received: hr.name = World
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~3
 result: {message: "测试server端-20230224......哈哈哈哈，测试通了！"}
 result: {"message": "Hello World"}
+```
+
+## 其他接口
+
+### 介绍
+
+    这些接口在内部流程中使用, 无需调用者操作, 也有可能随迭代修改其实现，请按需谨慎使用。
+
+### 接口
+
+#### Http2Client
+
+```cangjie
+/**
+ * grpc 客户端内部请求发送处理类
+ */
+public class Http2Client {
+    /*
+    * 通过 H2ClientConn 发起 grpc 请求，内部接口
+    * 参数 target - 目标服务器地址
+    * 参数 h2conn - HTTP2 客户端
+    * 参数 hdr - grpc 请求头
+    * 参数 data - grpc 请求体
+    * 返回值 Array<UInt8> - 收到的原始响应数据
+    */
+    public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>): Array<UInt8>
+
+    /*
+    * 从服务器响应中获取原始响应数据，内部接口
+    * 参数 resp - HTTP2 服务器响应的 H2Response 对象
+    * 返回值 ArrayList<Array<UInt8>> - 收到的原始响应数据
+    */
+    public func handleResponse(resp: H2Response): Array<UInt8>
+
+    /*
+    * 从服务器流式响应中获取原始响应数据，内部接口
+    * 参数 resp - HTTP2 服务器响应的流式 H2Response 对象
+    * 返回值 ArrayList<Array<UInt8>> - 收到的原始响应数据
+    */
+    public func handleStreamResponse(resp: H2Response): ArrayList<Array<UInt8>>
+
+    /*
+    * 处理 grpc 错误代码，根据错误码抛出响应异常，内部接口
+    * 参数 errCode - grpc 标准错误代码字符串
+    */
+    public func handleError(errCode: String): Unit
+}
+```
+
+#### class Attributes
+
+```cangjie
+/**
+ * grpc 客户端内部键值对存储类型
+ */
+public class Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<V> {
+    /*
+    * 判断是否和当前 Attributes 相等
+    * 参数 o - 要对比的 Attributes
+    * 返回值 Bool - 是否相等
+    */
+    public func Equal(o: Attributes<K,V>): Bool
+}
+
+/*
+    * 根据键和值创建一个 Attributes 对象
+    * 参数 key - 要传入的键
+    * 参数 value - 要传入的值
+    * 返回值 Attributes<K,V> - 返回一个 Attributes 对象
+    */
+public func new<K,V>(key: K, value: V): Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<V>
+```
+
+#### class GrpcError
+
+```cangjie
+/**
+ * grpc 错误处理类
+ */
+public open class GrpcError {
+   /*
+    * 空构造函数
+    */
+    public init()
+
+   /*
+    * 构造函数
+    * 参数 code - 错误代码
+    * 参数 msg - 错误信息
+    */
+    public init(code: UInt32, msg: String)
+
+    /*
+    * 判断是否是否有错误信息
+    * 返回值 Bool - 是否是空
+    */
+    public func isNull(): Bool
+
+    /*
+    * 获取保存的错误信息
+    * 返回值 String - 错误信息
+    */
+    public func message(): String
+
+    /*
+    * 获取格式化错误信息
+    * 返回值 String - 错误信息
+    */
+    public open func getError(): String
+
+    /*
+    * 获取保存的错误代码
+    * 返回值 UInt32 - 代码
+    */
+    public func getCode(): UInt32
+}
+```
+
+#### class GrpcError
+
+```cangjie
+/**
+ * grpc 错误处理实现类
+ */
+public class ConnectionError <: GrpcError {
+   /*
+    * 空构造函数
+    */
+    public init() {}
+
+   /*
+    * 构造函数
+    * 参数 code - 错误代码
+    */
+    public init(code: UInt32)
+
+   /*
+    * 构造函数
+    * 参数 code - 错误信息
+    * 参数 temp - 缓存信息
+    * 参数 err - 错误对象
+    */
+    public init(desc: String, temp: Bool, err: GrpcError)
+
+    /*
+    * 返回错误信息
+    * 参数 String - 错误信息
+    */
+    public func error(): String 
+
+    /*
+    * 返回错误缓存信息
+    * 参数 Bool - 错误缓存信息
+    */
+    public func temporary(): Bool
+
+    /*
+    * 返回原始错误对象
+    * 参数 GrpcError - 返回错误对象
+    */
+    public func origin(): GrpcError
+
+    /*
+    * 返回原始错误对象
+    * 参数 GrpcError - 返回错误对象
+    */
+    public func unwrap(): GrpcError
+}
+```
+
+####  class GrpcErrorMessage
+
+```cangjie
+/**
+ * grpc 错误处理实现类
+ */
+public class GrpcErrorMessage <: Message {
+   /*
+    * 空构造函数
+    */
+    public init() {}
+
+   /*
+    * 构造函数
+    * 参数 code - 错误代码
+    * 参数 msg - 错误信息
+    */
+    public init(code: UInt32, msg: String)
+
+   /*
+    * 解码
+    * 参数 src - 源数据
+    */
+    public func unpack<T>(src: T): Unit where T <: BytesReader
+
+   /*
+    * 编码
+    * 参数 out - 输出数据
+    */
+    public func pack<T>(out: T): Unit where T <: BytesWriter
+
+   /*
+    * 转字符串
+    * 返回值 String - 转换的字符串
+    */
+    public func toString(): String
+
+   /*
+    * 编码
+    * 参数 out - 输出数据
+    */
+    public func packi(out: BytesWriter) { match (out) { case i_tmp: SimpleWriter => pack(i_tmp) case _ => pack(out) } }
+
+    /*
+    * 解码
+    * 参数 src - 源数据
+    */
+    public func unpacki(src: BytesReader) { match (src) { case i_stmp: SimpleReader => unpack(i_stmp) case _ => unpack(src) } }
+}
+```
+
+####  class Exponential
+
+```cangjie
+public class Exponential <: Strategy {
+   /*
+    * 空构造函数
+    */
+    public init() {}
+
+   /*
+    * 构造函数
+    * 参数 config - 配置文件
+    */
+    public init (config: Config)
+
+   /*
+    * 解码
+    * 参数 retries - 整数时间
+    * 参数 Duration - 返回时间
+    */
+    public func Backoff(retries: Int64): Duration
+}
+```
+
+####  class Exponential
+
+```cangjie
+public class Exponential <: Strategy {
+   /*
+    * 空构造函数
+    */
+    public init() {}
+
+   /*
+    * 构造函数
+    * 参数 config - 配置文件
+    */
+    public init (config: Config)
+
+   /*
+    * 解码
+    * 参数 retries - 整数时间
+    * 参数 Duration - 返回时间
+    */
+    public func Backoff(retries: Int64): Duration
+}
+```
+
+####  struct InsecureTC
+
+```cangjie
+public struct InsecureTC <: TransportCredentials {
+   public func clientHandshake(s: String, socket: Socket): (Socket, AuthInfo)
+   public func serverHandshake(socket: Socket): (Socket, AuthInfo)
+   public func info(): ProtocolInfo
+   public func  clone(): TransportCredentials
+   public func  overrideServerName(s: String):Unit
+}
+```
+
+#### class MetaData 
+
+```cangjie
+/*
+ * 初始化 MetaData
+ * 参数 m - 初始化的 HashMap
+ */
+public init(m: HashMap<String,ArrayList<String>>)
+
+/*
+ * 按 key, value, key2, value2 顺序解析存入 MetaData, 该 api 为 MetaData 的核心 api
+ * 参数 kv - 要存入该 MetaData 的 ArrayList
+ * 返回值 mataData - 返回当前 MetaData
+ */
+public func pairs(kv: ArrayList<String>): MetaData
+
+/*
+ * 返回该 MetaData 的大小
+ * 参数 kv - 要存入该 MetaData 的 ArrayList
+ * 返回值 Int64 - MetaData 的大小
+ */
+public func len(): Int64
+
+/*
+ * 复制当前 MetaData
+ * 返回值 MetaData - 复制的新 MetaData 对象
+ */
+public func copy(): MetaData
+
+/*
+ * 根据 key 取值
+ * 参数 k - key 值
+ * 返回值 ArrayList<String> - 返回对应的 value
+ */
+public func get(k: String): ArrayList<String>
+
+/*
+ * 添加键值对
+ * 参数 k - key 值
+ * 参数 v - value 值
+ */
+public func set(k: String, v: ArrayList<String>): Unit
+
+/*
+ * 添加键值对
+ * 参数 k - key 值
+ * 参数 v - value 值，已有值则叠加
+ */
+public func append(k: String, v: ArrayList<String>): Unit 
+
+/*
+ * 根据 key 值删除键值对
+ * 参数 k - key 值
+ */
+public func delete(k: String) 
+```
+
+```
+/*
+ * 两个 String 转一个元组
+ * 参数 k - key 值
+ * 参数 v - value 值
+ * 参数 (String, String) - 返回两个 String 的元组
+ */
+public func DecodeKeyValue(k: String, v: String): (String, String)
+
+/*
+ * ArrayList 内多个 MetaData 合并存入一个 MetaData
+ * 参数 k - 要合并的 ArrayList<MetaData>
+ * 参数 MetaData - 合并完的 MetaData
+ */
+public func join(mds: ArrayList<MetaData>): MetaData
 ```
 

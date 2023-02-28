@@ -4,7 +4,7 @@ from std import convert.*
 
 var DEFAULT_PORT = "443"
 
-public func parseTarget(target: String, defaultPort!: String = DEFAULT_PORT): (String, UInt16) {
+func parseTarget(target: String, defaultPort!: String = DEFAULT_PORT): (String, UInt16) {
     var (host, port) = splitHostPort(target)
     if (host == "") {
         host = "localhost"

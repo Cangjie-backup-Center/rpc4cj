@@ -106,6 +106,15 @@ public func dial(target: String, opts: ArrayList<DialOption>, cfg!: TlsClientCon
 public func failOnNonTempDialError(bol: Bool): DialOption
 
 /*
+ * 根据指定函数创建 FuncDialOption
+ * 参数 f -  (DialOptions) -> Unit 类型函数
+ * 返回值 FuncDialOption - 返回的 FuncDialOption
+ */
+public func newFuncDialOption(f: (DialOptions) -> Unit ): FuncDialOption {
+    return FuncDialOption(f)
+}
+
+/*
  * 指定要用作 authority 伪标头的值，并在身份验证握手中用作服务器名称
  * 参数 str - 设置的值
  * 返回值 DialOption - 返回的 DialOption
@@ -2899,6 +2908,17 @@ public open class ManualResolver <: resolver.Builder & resolver.Resolver {
      */
      public func reportError(err: GrpcError): Unit
 }
+
+/**
+ * 设置 passthrough 解析器为默认解析器
+ */
+public func initPassThrough()
+
+/**
+ * 获取一个默认 Builder 解析器
+ * 返回值 resolver.Builder - 返回一个 Builder 解析器
+ */
+public func NewBuilder(): resolver.Builder
 ```
 
 #### 5.2 示例
@@ -3552,10 +3572,28 @@ public class Exponential <: Strategy {
 
 ```cangjie
 public struct InsecureTC <: TransportCredentials {
+    /*
+    * 参数 s - 字符串
+    * 参数 socket - 一个 socket
+    * 返回值 (Socket, AuthInfo) - (Socket, AuthInfo)元组
+    */
    public func clientHandshake(s: String, socket: Socket): (Socket, AuthInfo)
+   /*
+    * 参数 socket - 一个 socket 
+    * 返回值 (Socket, AuthInfo) - (Socket, AuthInfo)元组
+    */
    public func serverHandshake(socket: Socket): (Socket, AuthInfo)
+   /*
+    * 返回值 ProtocolInfo - 返回一个 ProtocolInfo
+    */
    public func info(): ProtocolInfo
+   /*
+    * 返回值 TransportCredentials - 返回一个 TransportCredentials
+    */
    public func  clone(): TransportCredentials
+   /*
+    * 参数 s - 字符串
+    */
    public func  overrideServerName(s: String):Unit
 }
 ```
@@ -3634,3 +3672,1638 @@ public func DecodeKeyValue(k: String, v: String): (String, String)
 public func join(mds: ArrayList<MetaData>): MetaData
 ```
 
+```
+//Use the passed compressor or use the passed prepareMsg to return the hdr, payload, and data。
+/*
+ * 准备数据
+ * 参数 k -数据
+ * 参数 codec - 编码
+ * 参数 flagCompress - 是否压缩
+ */
+public func prepareMsg(m: Message, codec: BaseCodec, flagCompress: Bool): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError)
+/*
+ * 准备数据
+ * 参数 k -数据
+ * 参数 codec - 编码
+ * 参数 flagCompress - 是否压缩
+ */
+public func encodeGrpc(c: BaseCodec, msg: Message): (Array<Byte>, GrpcError) 
+/*
+ * 准备数据
+ * 参数 k -数据
+ * 参数 codec - 编码
+ * 参数 flagCompress - 是否压缩
+ */
+public func compressGRPC(inbuf: Array<Byte>): (Array<Byte>, GrpcError)
+/*
+ * 准备数据
+ * 参数 k -数据
+ * 参数 codec - 编码
+ * 参数 flagCompress - 是否压缩
+ */
+public func msgHeader(buf: Array<Byte>, compData: Array<Byte>): (Array<Byte>, Array<Byte>)
+/*
+ * 准备数据
+ * 参数 k -数据
+ * 参数 codec - 编码
+ * 参数 flagCompress - 是否压缩
+ */
+public func recvAndDecompress(p: Parser, s: Stream, maxReceiveMessageSize: Int64, payInfo: PayloadInfo): (Array<UInt8>, GrpcError)
+/*
+ * 准备数据
+ * 参数 k -数据
+ * 参数 codec - 编码
+ * 参数 flagCompress - 是否压缩
+ */
+public func decompress(dcbuf: Array<UInt8>, maxReceiveMessageSize: Int64): (Array<Byte>, Int64, GrpcError)
+/*
+ * 准备数据
+ * 参数 k -数据
+ * 参数 codec - 编码
+ * 参数 flagCompress - 是否压缩
+ */
+public func recv(p: Parser, c: BaseCodec, s: Stream, m: Message, maxReceiveMessageSize: Int64, payInfo: PayloadInfo): GrpcError
+/*
+ * 准备数据
+ * 参数 k -数据
+ * 参数 codec - 编码
+ * 参数 flagCompress - 是否压缩
+ */
+public func toRPCErr(err: GrpcError): GrpcError
+/*
+ * 准备数据
+ * 参数 k -数据
+ * 参数 codec - 编码
+ * 返回值 GrpcError - 错误
+ */
+public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError
+```
+
+#### class ServerWorkerData 
+
+```cangjie
+public class ServerWorkerData{
+    /*
+    * 初始化
+    * 参数 st -数据
+    * 参数 stream - 编码
+    */
+     public init(st: ServerTransport, stream: Stream)
+    /*
+     * 关闭
+     */
+    public func close(): Unit
+}
+```
+
+```cangjie
+public func validate(md: HashMap<String, Array<String>>): String
+```
+
+#### class StreamDesc 
+
+```cangjie
+public class StreamDesc {
+    /*
+    * 判空
+    * 参数 Bool -是否为空
+    */
+    public func isNull(): Bool {
+}
+```
+
+#### interface CallOption 
+
+```cangjie
+public interface CallOption {
+    /*
+    * 执行前
+    * 参数 c -CallInfo
+    */
+    func before(c: CallInfo): Unit
+    /*
+    * 执行后
+    * 参数 attempt -ClientStream
+    */
+    func after(attempt: ClientStream): Unit
+}
+```
+
+#### class BdpEstimator 
+
+```cangjie
+public class BdpEstimator {
+    /*
+    * 判空
+    * 返回值 Bool -布尔值
+    */
+    public func isNull(): Bool
+    /*
+    * 时间
+    * 参数 d - Array<UInt8> 值
+    */
+    public func timesnap(d: Array<UInt8>): Unit
+    /*
+    * 添加
+    * 参数 n -UInt32值
+    */
+    public func add(n: UInt32): Bool
+}
+```
+#### class DefaultCbItem 
+```cangjie
+public class DefaultCbItem <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class RegisterStream 
+```cangjie
+public class RegisterStream <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class HeaderFrame 
+```cangjie
+public class HeaderFrame <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class DataFrameCbItem 
+```cangjie
+public class DataFrameCbItem <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class IncomingWindowUpdate 
+```cangjie
+public class IncomingWindowUpdate <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class OutgoingWindowUpdate 
+```cangjie
+public class OutgoingWindowUpdate <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class IncomingSettings 
+```cangjie
+public class IncomingSettings <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class OutgoingSettings 
+```cangjie
+public class OutgoingSettings <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class IncomingGoAway 
+```cangjie
+public class IncomingGoAway <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class GoAway 
+```cangjie
+public class GoAway <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class Ping 
+```cangjie
+public class Ping <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class CleanupStream 
+```cangjie
+public class CleanupStream <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isNull(): Bool {
+}
+```
+
+#### class EarlyAbortStream 
+```cangjie
+public class EarlyAbortStream <: CbItem {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func isTransportResponseFrame(): Bool
+}
+```
+
+#### class ControlBuffer 
+```cangjie
+public class ControlBuffer {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func finish(): Unit
+}
+```
+#### class ItemList 
+```cangjie
+public class ItemList<T> <: Collection<T> {
+    /*
+    * 清空 list
+    */
+    public func clear(): Unit
+
+    /*
+    * 返回节点
+    * 返回值 ItemNode<T> - 返回节点
+    */
+    public func dequeueAll(): ?ItemNode<T>
+
+    /*
+    * 判空
+    * 返回值 Bool - 布尔值
+    */
+    public func isEmpty(): Bool
+
+    /*
+    * 返回迭代器
+    * 返回值 Iterator - 迭代器
+    */
+    public func iterator(): Iterator<T>
+
+    /*
+    * 获取第一个值
+    * 返回值 T - 第一个值
+    */
+    public func getFirst(): T
+
+    /*
+    * 获取第一个值
+    * 返回值 T - 第一个值
+    */
+    public func peek(): T
+
+    /*
+    * 获取最后一个值
+    * 返回值 T - 最后一个值
+    */
+    public func getLast(): T 
+
+    /*
+    * 根据索引获取对应的值
+    * 参数 indexNum - 索引值
+    * 返回值 T - 获取的值
+    */
+    public func get(indexNum: Int64): T
+
+    /*
+    * 根据索引设置值
+    * 参数 indexNum - 索引值
+    * 参数 element - 设置的值
+    * 返回值 T - 设置的值
+    */
+    public func set(index: Int64, element: T): T
+
+    /*
+    * 预设值
+    * 参数 element - 设置的值
+    */
+    public func prepend(element: T): Unit
+
+    /*
+    * 添加值
+    * 参数 element - 添加的值
+    */
+    public func append(element: T): Unit
+
+    /*
+    * 排序
+    * 参数 element - 排序的值
+    */
+    public func enqueue(element: T): Unit
+
+    /*
+    * 插入值
+    * 参数 indexNum - 插入的位置
+    * 参数 element - 设置的值
+    */
+    public func insert(index: Int64, element: T): Unit
+
+    /*
+    * 移除值
+    * 参数 index - 移除的位置
+    * 返回值 T - 移除的值
+    */
+    public func remove(index: Int64): T
+
+    /*
+    * 清空值
+    */
+    public func removeFirst(): T 
+
+    /*
+    * 队列化
+    */
+    public func dequeue(): T
+}
+```
+
+
+#### class LinkedListIterator
+```cangjie
+public class LinkedListIterator<T> <: Iterator<T> {
+    /*
+    * 获取下一个值
+    * 返回值 T - 下一个值
+    */
+    public func next(): ?T
+
+    /*
+    * 获取迭代器
+    * 参数 Iterator<T> - 返回当前迭代器
+    */
+    public func iterator(): Iterator<T>
+}
+```
+
+
+```cangjie
+/*
+ * 参数 flags -UInt8
+ * 返回值 Bool -布尔值
+ */
+public func hasPadded(flags: UInt8): Bool
+/*
+ * 参数 flags -UInt8
+ * 返回值 Bool -布尔值
+ */
+public func hasPriority(flags: UInt8): Bool
+/*
+ * 参数 flags -UInt8
+ * 返回值 Bool -布尔值
+ */
+public func isAck(flags: UInt8): Bool
+/*
+ * 参数 flags -UInt8
+ * 返回值 Bool -布尔值
+ */
+public func headersEnded(flags: UInt8): Bool
+/*
+ * 参数 flags -UInt8
+ * 返回值 Bool -布尔值
+ */
+public func streamEnded(flags: UInt8): Bool
+/*
+ * 参数 hf -HeaderField
+ * 返回值 Bool -布尔值
+ */
+public func isPseudo(hf: HeaderField): Bool
+```
+
+```cangjie
+public class GrpcDataFrame <: Frame {
+    /*
+    * 返回值 Bool -布尔值
+    */
+    public func streamEnded(): Bool
+}
+```
+
+#### class GrpcHeadersFrame
+```cangjie
+public class GrpcHeadersFrame <: Frame {
+    /*
+     * 参数 hf -HeaderField
+    * 返回值 Bool -布尔值
+    */
+    public func setPriority(streamDependency: Int64, exclusive: Bool, weight: Int64)
+
+    /*
+     * 流结束
+    * 返回值 Bool -布尔值
+    */
+    public func streamEnded(): Bool 
+
+    /*
+    *流结束
+    * 返回值 Bool -布尔值
+    */
+    public func headersEnded(): Bool
+
+    /*
+    * 存在私有值
+    * 返回值 Bool -布尔值
+    */
+    public func hasPriority(): Bool
+}
+```
+
+#### class GrpcSettingsFrame
+```cangjie
+public class GrpcSettingsFrame <: Frame{
+    /*
+    * 存在私有值
+    * 返回值 Bool -布尔值
+    */
+    public func isAck(): Bool
+
+    /*
+    * 存在私有值
+    * 返回值 Bool -布尔值
+    */
+    public func toString()
+
+    /*
+    * 存在私有值
+    * 返回值 Bool -布尔值
+    */
+    public func setParameter(paramID: Int64, value: UInt32)
+
+    /*
+    * 存在私有值
+    * 返回值 UInt32 - UInt32
+    */
+    public func getParameter(paramID: Int64): UInt32
+}
+```
+
+#### class MetaHeadersFrame
+```cangjie
+public class MetaHeadersFrame <: Frame {
+    /*
+    * 判空
+    * 返回值 Bool -布尔值
+    */
+    public func isNull(): Bool
+
+    /*
+    * 检查
+    * 返回值 GrpcError -GrpcError
+    */
+    public func checkPseudos(): GrpcError
+
+    /*
+    * 变量检查
+    * 返回值 Array<HeaderField> -Array<HeaderField>值
+    */
+    public func pseudoFields(): Array<HeaderField>
+}
+
+public func defaultStringToUnit(str: String): Unit
+```
+
+#### class Framer
+```cangjie
+public class Framer{
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func writeSettings(settings: HashMap<UInt16, UInt32>): (Array<UInt8>, GrpcError)
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func writeSettingsAck(): (Array<UInt8>, GrpcError)
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func writePing(ack: Bool, data: Array<UInt8>): (Array<UInt8>, GrpcError)
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func writeWindowUpdate(streamID: UInt32, incr: UInt32): (Array<UInt8>, GrpcError)
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func writeHeaders(streamID: UInt32, chunk: Array<UInt8>, endStream: Bool,
+                            endHeaders: Bool, padLength: Int64): (Array<UInt8>, GrpcError)
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */                        
+    public func writeRSTStream(streamID: UInt32, code: UInt32): (Array<UInt8>, GrpcError)
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func writeContinuation(streamID: UInt32, endHeaders: Bool, headerBlockFragment: Array<UInt8>): (Array<UInt8>, GrpcError)
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func writeGoAway(maxStreamID: UInt32, code: UInt32, debugData: Array<UInt8>): (Array<UInt8>, GrpcError) 
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func writeData(streamID: UInt32, endStream: Bool, data: Array<UInt8>): (Array<UInt8>, GrpcError) 
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func writeDataPadded(streamID: UInt32, endStream: Bool, data: Array<UInt8>, pad: Array<UInt8>): (Array<UInt8>, GrpcError) 
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func readFrame(): (Frame, Bool, GrpcError)
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func checkFrameOrder(frame: Frame): GrpcError 
+
+    /*
+    * 写帧
+    * 参数 settings -HashMap<UInt16, UInt32>值
+    * 返回值 (Array<UInt8>, GrpcError) - (Array<UInt8>, GrpcError)值
+    */
+    public func readMetaFrame(hf: GrpcHeadersFrame): (MetaHeadersFrame, Bool, GrpcError)                            
+}
+
+public func mapRecvMsgError(err: GrpcError): GrpcError
+public func splitHostPort(strHostPort: String): (String, String, String)
+```
+
+#### class ServerHandlerTransport
+```cangjie
+public class ServerHandlerTransport <: ServerTransport{
+    /*
+    * 判空
+    * 返回值 Bool - Bool值
+    */
+    public func isNull(): Bool
+
+     /*
+    * 创建新newServerHandlerTransport
+    * 返回值 (ServerTransport, GrpcError) - (ServerTransport, GrpcError) 值
+    */
+    public static func newServerHandlerTransport(w: ResponseWriteStream, r: Request, stats: Array<GrpcHandler>): (ServerTransport, GrpcError)
+
+     /*
+    * 处理流
+    * 返回值 , GrpcError) -  GrpcError 值
+    */
+    public func handleStreams(startStream: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit 
+
+     /*
+    * 写header
+    * 返回值 , GrpcError) -  GrpcError 值
+    */
+    public func writeHeader(s: Stream, md: HashMap<String, Array<String>>): GrpcError
+
+     /*
+    * 写stream
+    * 返回值 , GrpcError) -  GrpcError 值
+    */
+    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError
+
+     /*
+    * 写status
+    * 返回值 , GrpcError) -  GrpcError 值
+    */
+    public func writeStatus(s: Stream, st: GrpcError): GrpcError
+
+     /*
+    * 编码
+    * 参数 stream - stream值
+    */
+    public func handleMarshal(err: GrpcError): (Array<UInt8>, GrpcError)
+
+     /*
+    * 写header
+    * 参数 stream - stream值
+    */
+    public func writePendingHeaders(stream: Stream): Unit
+
+     /*
+    * 写commheader
+    * 参数 stream - stream值
+    */
+    public func writeCommonHeaders(stream: Stream): Unit
+
+     /*
+    * 写customheader
+    * 参数 stream - stream值
+    */
+    public func writeCustomHeaders(stream: Stream): Unit
+
+     /*
+    * 关闭
+    */
+    public func close(): Unit
+
+     /*
+    * 获取值
+    * 返回值 SocketAddress - SocketAddress值
+    */
+    public func getRemoteAddr(): SocketAddress 
+
+     /*
+    * 获取值
+    */
+    public func incrMsgSent(): Unit
+
+     /*
+    * 获取值
+    */
+    public func incrMsgRecv(): Unit
+
+     /*
+    * 获取值
+    */
+    public func drain(): Unit
+}
+
+```
+
+#### class GRPCConn
+```cangjie
+public enum GRPCConn {
+    /*
+    * 获取值
+    */
+    public func read(buf: Array<Byte>): Int64
+
+    /*
+    * 获取值
+    */
+    public func read(buf: Array<Byte>, timeout: Duration): Int64
+
+    /*
+    * 写值
+    */
+    public func write(buf: Array<Byte>): Unit
+
+    /*
+    * 写值
+    */
+    public func write(buf: Array<Byte>, timeout: Duration): Unit 
+
+    /*
+    * 关闭
+    */
+    public func close(): Unit
+
+    /*
+    * 获取地址
+    */
+    public func getLocalAddr(): SocketAddress
+
+    /*
+    * 获取地址
+    */
+    public func getRemoteAddr(): SocketAddress
+}
+```
+
+#### class GRPCServer
+```cangjie
+public enum GRPCServer{
+    /*
+    * 获取地址
+    * 返回值 GRPCConn - GRPCConn 值
+    */
+    public func accept(): GRPCConn
+
+    /*
+    * 获取地址
+    * 返回值 GRPCConn - GRPCConn 值
+    */
+    public func accept(timeout: Duration): GRPCConn
+
+    /*
+    * 获取地址
+    * 返回值 String - String 值
+    */
+    public func toString(): String
+
+    /*
+    * 获取地址
+    * 返回值 SocketAddress - SocketAddress 值
+    */
+    public func getAddr(): SocketAddress
+
+    /*
+    * 关闭
+    */
+    public func close(): Unit
+
+    /*
+    * 判断是否关闭
+    * 返回值 Bool - Bool 值
+    */
+    public func isClosed(): Bool
+}
+```
+
+#### class BufWriter
+```cangjie
+public class BufWriter {
+    /*
+    * 写值
+    * 返回值 Bool - Bool 值
+    * 返回值 (Int64, GrpcError) - (Int64, GrpcError) 值
+    */
+    public func write(src: Array<UInt8>): (Int64, GrpcError)
+
+    /*
+    * 刷新流
+    * 返回值 GrpcError - GrpcError 值
+    */
+    public func flush(): GrpcError
+
+    /*
+    * 读取值
+    * 返回值 (Int64, GrpcError)  - (Int64, GrpcError)  值
+    */
+    public func read(srcRead: Array<UInt8>): (Int64, GrpcError) 
+}
+
+/*
+ * 超时时间设置
+ * 返回值 (Duration, Bool)  - (Duration, Bool) 值
+ */
+public func timeoutUnitToDuration(char: Char): (Duration, Bool)
+
+/*
+ * 超时时间设置
+ * 返回值 (Duration, GrpcError)   - (Duration, GrpcError)   值
+ */
+public func decodeTimeout(s: String): (Duration, GrpcError) 
+
+/*
+ * 头数据设置
+ * 返回值 Bool  - Bool)  值
+ */
+public func isWhitelistedHeader(hdr: String): Bool
+
+/*
+ * 头编码
+ * 返回值 (String, GrpcError)  - (String, GrpcError)  值
+ */
+public func decodeMetadataHeader(k: String, v: String): (String, GrpcError)
+
+/*
+ * 二进制编码
+ * 返回值 (Array<UInt8>, GrpcError)  - (Array<UInt8>, GrpcError)  值
+ */
+public func decodeBinHeader(str: String): (Array<UInt8>, GrpcError)
+
+```
+
+#### class GRPCConnSocket
+```cangjie
+public class GRPCConnSocket {
+    /*
+    * 设置超时时间
+    * 返回值 SocketAddress -SocketAddress  值
+    */
+    public func setDeadline(time: Duration): Unit
+
+    /*
+    * socket地址获取
+    * 参数 SocketAddress -SocketAddress  值
+    */
+    public func read(buffer: Array<Byte>): Int64
+
+   /*
+    * 写值
+    * 参数 buffer -Array<Byte>  值
+    */
+    public func write(buffer: Array<Byte>): Unit
+
+    /*
+    * 关闭
+    */
+    public func close(): Unit 
+
+    /*
+    * 获取远程地址
+    * 返回值 SocketAddress -SocketAddress  值
+    */
+    public func getLocalAddr(): SocketAddress
+
+    /*
+    * 获取远程地址
+    * 返回值 SocketAddress -SocketAddress  值
+    */
+    public func getRemoteAddr(): SocketAddress
+}
+```
+
+#### class GRPCServerSocket
+```cangjie
+public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
+    /*
+    * 获取哈希值
+    * 返回值 Int64 -Int64  值
+    */
+    public func hashCode(): Int64
+
+    /*
+    * 获取远程地址
+    * 参数 time -Duration  值
+    */
+    public func setDeadline(time: Duration): Unit
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func accept(): GRPCConn
+
+    /*
+    * 获取远程地址
+    * 返回值 SocketAddress -SocketAddress  值
+    */
+    public func getAddr(): SocketAddress
+
+    /*
+    * 判断是否关闭
+    */
+    public func isClosed(): Unit
+
+    /*
+    * 关闭
+    */
+    public func close(): Unit
+}
+```
+
+#### class Http2Server
+```cangjie
+public class Http2Server <: ServerTransport {
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func outgoingGoAwayHandler(g: GoAway): (Bool, GrpcError)
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func handleStreams(handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func writeHeader(s: Stream, md: HashMap<String, Array<String>>): GrpcError
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func writeStatus(s: Stream, st: GrpcError): GrpcError
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func checkForHeaderListSize(it: Any): Bool
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func close(): Unit
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func getRemoteAddr(): SocketAddress
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func drain(): Unit
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func incrMsgSent(): Unit
+
+    /*
+    * 获取远程地址
+    * 返回值 GRPCConn -GRPCConn  值
+    */
+    public func incrMsgRecv(): Unit
+}
+
+```
+
+#### class LoopyWriter
+```cangjie
+public class LoopyWriter {
+    public func handle(any: CbItem): GrpcError
+    public func run(): GrpcError
+}
+
+```
+
+#### class OutStream
+```cangjie
+public class OutStream{
+    /*
+    * 判空
+    * 返回值 Bool -Bool  值
+    */
+    public func isNull(): Bool
+
+    /*
+    * 删除自身
+    */
+    public func deleteSelf(): Unit
+}
+
+```
+
+#### class OutStreamList
+```cangjie
+public class OutStreamList {
+    public func enqueue(s: OutStream): Unit
+    public func dequeue(): OutStream
+}
+
+```
+
+#### class ServerInHandle
+```cangjie
+public class ServerInHandle {
+    public func isNull(): Bool
+}
+
+public interface RPCStats {
+    func isRPCStats(): Unit
+    func isClient(): Bool
+}
+
+```
+
+#### class RecvBuffer
+```cangjie
+public class RecvBuffer {
+    public func put(rMsg: RecvMsg): Unit
+}
+
+```
+
+#### class RecvBufferReader
+```cangjie
+public class RecvBufferReader <: InputStream {
+    public func read(buffer: Array<Byte>): Int64
+}
+
+```
+
+#### class TransportReader
+```cangjie
+public class TransportReader <: InputStream {
+    public func read(buffer: Array<Byte>): Int64
+}
+
+```
+
+#### class Stream
+```cangjie
+public open class Stream <: InputStream {
+    /*
+    * 转CommonAuthInfo
+    * 参数 Bool - Bool
+    */
+    public func isNull(): Bool
+
+    /*
+    * 转CommonAuthInfo
+    * 参数 Int64 - Int64
+    */
+    public func read(data: Array<Byte>): Int64
+
+    /*
+    * 转CommonAuthInfo
+    * 参数 data - Array<Byte>
+    */
+    public func write(data: Array<Byte>): Unit
+
+    /*
+    * 转CommonAuthInfo
+    * 参数 rMsg - RecvMsg
+    */
+    public func write(rMsg: RecvMsg): Unit
+
+    /*
+    * 获取getTrailer
+    * 参数 CommonAuthInfo - CommonAuthInfo
+    */
+    public func getTrailer(): HashMap<String, Array<String>>
+
+    /*
+    * 获取ContentSubtype
+    * 参数 String - String
+    */
+    public func getContentSubtype(): String 
+
+    /*
+    * 获取方法
+    * 参数 String - String
+    */
+    public func getMethod(): String
+
+    /*
+    * 获取状态
+    * 返回值 GrpcError - GrpcError
+    */
+    public func getStatus(): GrpcError
+
+    /*
+    * 获取返回值
+    * 返回值 String - String
+    */
+    public func getRecvCompress(): String 
+
+    /*
+    * 转CommonAuthInfo
+    * 参数 st - UInt32
+    */
+    public func swapState(st: UInt32): UInt32
+
+    /*
+    * 转CommonAuthInfo
+    * 参数 md - HashMap<String
+    */
+    public func headerAddMD(md: HashMap<String, Array<String>>): Unit 
+}
+```
+
+#### class ServerTransport
+```cangjie
+public abstract class ServerTransport <: Hashable & Equatable<ServerTransport>{
+    public func handleStreams(handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit
+    public func writeHeader(s: Stream, md: HashMap<String, Array<String>>): GrpcError
+    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError
+    public func writeStatus(s: Stream, st: GrpcError): GrpcError
+    public func close(): Unit
+    public func getRemoteAddr(): SocketAddress
+    public func drain(): Unit
+    public func incrMsgSent(): Unit
+    public func incrMsgRecv(): Unit
+    public func hashCode(): Int64
+}
+
+public struct CommonAuthInfo {
+   /*
+    * 转CommonAuthInfo
+    * 参数 CommonAuthInfo - CommonAuthInfo
+    */
+    public func getCommonAuthInfo(): CommonAuthInfo 
+}
+
+public enum SecurityLevel {
+    /*
+    * 转字符串
+    * 参数 String - String
+    */
+    public func toString(): String
+}
+
+public class Info <: AuthInfo {
+    /*
+    * any转unit
+    * 参数 any - any
+    */
+    public func authType(): String
+}
+
+public class BaseCodec {
+    /*
+    * 编码
+    * 参数 m - 数据
+    */
+    public func marshal(m: Message): Array<Byte>
+
+    /*
+    * 解码
+    * 参数 data - 数据
+    */
+    public func unmarshal(data: ArrayList<Byte>, m: Message): Unit
+}
+```
+
+```cangjie
+/*
+ * any转unit
+ * 参数 any - any
+ */
+public func defaultAnyToUnit(any: Any): Unit {}
+
+/*
+ * error转any
+ * 参数 any - any
+ */
+public func defaultErrorToUnit(any: Any): Unit
+
+/*
+ * uint32转unit
+ * 参数 num - UInt32
+ */
+public func defaultUInt32ToUnit(num: UInt32): Unit
+
+/*
+ *  UInt64转unit
+ * 参数 num - UInt64
+ */
+public func defaultUInt64ToUnit(num: UInt64): Unit
+
+/*
+ * 解压
+ * 参数 num - Int64
+ */
+public func defaultInt64ToUnit(num: Int64): Unit
+
+/*
+ * 解压
+ * 参数 it - Any
+ */
+public func defaultAnyToBool(it: Any): Bool 
+
+/*
+ * unit转unit
+ */
+public func defaultUnitToUnit(): Unit
+
+/*
+ * any转grpcerr
+ * 参数 Any - 原始值
+ */
+public func defaultAnyToGrpcError(it: Any): GrpcError 
+
+/*
+ * unit32转error
+ * 参数 it - 原始值
+ * 返回值 GrpcError - 错误值
+ */
+public func defaultUInt32ToGrpcError(it: UInt32): GrpcError 
+
+/*
+ * bytearra转unit
+ * 参数 src - 原始值
+ */
+public func defaultByteArrayStreamToUnit(buf: ByteArrayStream): Unit 
+
+/*
+ * string转error
+ * 参数 src - 原始值
+ */
+public func defaultServerInHandle(info: String): GrpcError
+```
+
+#### class DEFAULT_MESSAGELITE
+```cangjie
+public class DEFAULT_MESSAGELITE <: Message{
+    /*
+    * 解压
+    * 参数 src - 原始值
+    */
+    public func unpacki(src: BytesReader)
+
+    /*
+    * 压缩
+    * 参数 out - 解码值
+    */
+    public func packi(out: BytesWriter)
+
+    /*
+    * 转字符串
+    * 返回值 String - 字符串
+    */
+    public func toString(): String
+}
+
+public func defaultAnyToAnyAndGrpcError(any: Any): (Message, GrpcError)
+
+public func contentType(contentSubtype: String): String
+
+```
+
+#### class EmptyResponseWriteStream
+```cangjie
+public class EmptyResponseWriteStream <: ResponseWriteStream {
+    /*
+    * 获取header值
+    * 返回值 Header - 获取值
+    */
+    public func header(): Header
+
+    /*
+    * 写值
+    * 参数 buf - 原始值
+    */
+    public func write(buf: Array<UInt8>): Unit
+
+    /*
+    * 写状态码
+    * 参数 statusCode - 原始值
+    */
+    public func writeStatusCode(statusCode: Int64): Unit
+
+    /*
+    * 刷新流
+    */
+    public func flush(): Unit
+}
+```
+
+```cangjie
+
+/*
+ * 转换
+ * 参数 data - 原始值
+ * 返回值 UInt32 - 转换值
+ */
+public func getUInt32(data: Array<UInt8>): UInt32
+
+/*
+ * 转换
+ * 参数 data - 原始值
+ */
+public func putUInt16(buf: Array<Byte>, num: UInt16, index: Int64): Unit
+
+/*
+ * 转换
+ * 参数 data - 原始值
+ */
+public func putByte3(buf: Array<Byte>, num: UInt32, index: Int64): Unit
+
+/*
+ * 转换
+ * 参数 data - 原始值
+ */
+public func putUInt32(buf: Array<Byte>, num: UInt32, index: Int64): Unit
+
+/*
+ * 转换
+ * 参数 data - 原始值
+ */
+public func putByteArray(buf: Array<Byte>, src: Array<Byte>, index: Int64): Unit
+
+/*
+ * 转换
+ * 参数 data - 原始值
+ * 返回值 Bool - 是否成功
+ */
+public func isReservedHeader(hdr: String): Bool
+
+/*
+ * 开启选项
+ * 返回值 Bool - 是否开启
+ */
+public func isOn(): Bool
+
+/*
+ * 编码值
+ * 参数 arr - 原始值
+ * 返回值 String - 编码值
+ */
+public func parseUInt8ToHexadecimal(num: UInt8): String
+
+/*
+ * 编码值
+ * 参数 arr - 原始值
+ * 返回值 String - 编码值
+ */
+public func encodeGrpcMessage(msg: String): String
+
+/*
+ * 编码值
+ * 参数 arr - 原始值
+ * 返回值 String - 编码值
+ */
+public func encodeGrpcMessageUnchecked(str: String): String
+
+/*
+ * 编码值
+ * 参数 arr - 原始值
+ * 返回值 String - 编码值
+ */
+public func join(mds: HashMap<String, Array<String>>, md: HashMap<String, Array<String>>): Unit
+
+/*
+ * 编码值
+ * 参数 arr - 原始值
+ * 返回值 String - 编码值
+ */
+public func appendHeaderFieldsFromMD(headerFields: Array<HeaderField>, md: HashMap<String, Array<String>>): Array<HeaderField>
+
+/*
+ * 编码值
+ * 参数 arr - 原始值
+ * 返回值 String - 编码值
+ */
+public func encodeMetadataHeader(k: String, v: String): String
+
+/*
+ * 编码值
+ * 参数 arr - 原始值
+ * 返回值 String - 编码值
+ */
+public func encodeBinHeader(arr: Array<UInt8>): String
+
+/*
+ * 返回纳秒
+ * 返回值 Int64 - 当前纳秒
+ */
+public func unixNano(): Int64
+
+/*
+ * streamid 检查
+ * 参数 streamID - streamid 值
+ * 返回值 Bool - 是否正常
+ */
+public func validStreamID(streamID: UInt32): Bool
+
+/*
+ * 头数据检查
+ * 参数 v - 头数据
+ * 返回值 Bool - 是否正常
+ */
+public func validWireHeaderFieldName(v: String): Bool
+
+/*
+ * contenttype检查
+ * 参数 contentType - 数据
+ * 返回值 (String, Bool) - 返回元组
+ */
+public func handleContentSubtype(contentType: String): (String, Bool)
+
+/*
+ * 清空heafer数据
+ * 参数 contentType - 数据
+ * 返回值 String - 清空
+ */
+public func clearHeadAndTailControlCharacters(contentType: String): String
+
+/*
+ * 检查时候能打印
+ * 参数 msg - 数据
+ * 返回值 Bool - 是否能打印
+ */
+public func hasNotPrintable(msg: String): Bool
+
+/*
+ * 添加 hashmap 值
+ * 参数 str - 数据
+ */
+public func appendHashMapValue(map: HashMap<String, Array<String>>, name: String, value: String): Unit
+
+/*
+ * 数据编码
+ * 参数 str - 数据
+ * 返回值 (Int32, Int64) - 编码后的值
+ */
+public func decodeRuneInString(str: String): (Int32, Int64)
+
+```
+
+#### class Proto
+```cangjie
+class Proto {
+    /*
+    * 数据编码
+    * 参数 m - 数据
+    * 返回值 Array<Byte> - 编码后的值
+    */
+    public static func marshal(m: Message): Array<Byte>
+
+    /*
+    * 数据解码
+    * 参数 b - 加密数据
+    * 参数 m - 解码后的值
+    */
+    public static func unmarshal(b: ArrayList<Byte>, m: Message): Unit
+}
+```
+
+#### class BlockByteQueue
+```cangjie
+public class BlockByteQueue {
+    /*
+    * 初始化队列
+    * 参数 size -初始化大小
+    */
+    public init(size: Int64)
+
+    /*
+    * 添加所有值
+    * 参数 buf -要添加的值
+    */
+    public func appendAll(buf: Array<UInt8>): Unit
+
+    /*
+    * 获取值
+    * 参数 buf - 获取的 Array<UInt8>
+    * 返回值 Int64 - 获取的大小
+    */
+    public func get(buf: Array<UInt8>): Int64
+
+    /*
+    * 获取所有值
+    * 返回值 Array<UInt8> - 获取到的值
+    */
+    public func getAll(): Array<UInt8>
+
+    /*
+    * 清空所有值
+    */
+    public func clear()
+}
+```
+
+#### class WriteQuota
+
+```cangjie
+public class WriteQuota {
+    /*
+    * 判空
+    * 返回值 Bool - 是否为空
+    */
+    public func isNull(): Bool {
+
+   /*
+    * 获取值
+    * 参数 sz - 索引值
+    * 返回值 GrpcError - 错误
+    */
+    public func get(sz: Int32): GrpcError {
+
+   /*
+    * 补充值
+    * 参数 n - Int64 值
+    */
+    public func realReplenish(n: Int64): Unit {
+}
+```
+
+#### class TrInFlow
+
+内部 dns 解析器
+
+```cangjie
+class TrInFlow {
+   /*
+    * 添加新行
+    * 参数 n - UInt32 值
+    * 返回值 UInt32 -添加的值
+    */
+    public func newLimit(n: UInt32): UInt32
+
+   /*
+    * 重置 TrInFlow
+    * 参数 UInt32 - 重置数量
+    */
+    public func reset(): UInt32
+
+   /*
+    * 更新windowssize
+    */
+    public func updateEffectiveWindowSize(): Unit
+}
+```
+
+#### class dnsBuilder
+
+内部 dns 解析器
+
+```cangjie
+public open class dnsBuilder <: resolver.Builder & resolver.Resolver {
+    /**
+     * 初始化状态
+     * 参数 scheme - 解析头字符串
+     */
+     public func initialState(s: resolver.State)
+
+    /**
+     * 传入解析的目标，构造解析器
+     * 参数 target - 解析目标
+     * 返回值 resolver.Resolver - 返回对应的解析器
+     * 返回值 GrpcError - 返回错误信息
+     */
+     public func build(target: resolver.Target): (resolver.Resolver, GrpcError)
+
+    /**
+     * 返回当前解析器的头
+     * 参数 String - 返回解析头字符串
+     */
+     public func scheme(): String
+
+    /**
+     * 用户传入自定义参数做自定义解析
+     * 参数 o - ResolveNowOptions 类型的自定义参数
+     */
+     public func resolveNow(o: resolver.ResolveNowOptions): Unit
+
+    /**
+     * 调用用户自定义的 ClientConn 的 close
+     */
+     public func close(): Unit
+
+    /**
+     * 调用用户自定义的 ClientConn 的 updateState
+     * 参数 resolver.State - 要处理的 State
+     * 返回值 GrpcError - 返回一个 GrpcError
+     */
+     public func updateState(s: resolver.State): GrpcError
+
+    /**
+     * 处理 grpc 错误，调用用户自定义的 ClientConn 的 reportError
+     * 参数 err - 要处理的 GrpcError
+     */
+     public func reportError(err: GrpcError): Unit
+}
+```

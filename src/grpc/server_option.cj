@@ -414,36 +414,6 @@ public func numStreamWorkers(num: UInt32): ServerOption {
     })
 }
 
-/*
- * Returns a ServerOption that sets the compressor for outbound messages.
- * For backward compatibility, all outbound messages will be sent using this compressor,
- * regardless of incoming message compression.
- * By default, server messages are sent using the same compressor as sending request messages.
- * Deprecated: Use coded register compressor instead. Will be in the entire 1. x.
- *  ？ - Use gzip compressor instead
- */
-/*
-public func rpcCompressor(cp: CompressInputStream): ServerOption {
-    return newFuncServerOption({so: ServerOptions =>
-        so.cp = cp
-    })
-}
-*/
-
-/*
- * Returns a ServerOption that sets the decompressor for inbound messages.
- * It takes precedence over decompressors registered through encoding. RegisterCompressor.
- * Deprecated: Use coded register compressor instead. Will be in the entire 1. x.
- *  ？- Use gzip decompressor instead
- */
-/*
-public func rpcDecompressor(dc: Decompressor): ServerOption {
-    return newFuncServerOption({so: ServerOptions =>
-        so.dc = dc
-    })
-}
-*/
-
 /**
  * Allows you to set the size of the read buffer, which determines how much data can be read at most in a read system call.
  * The default value for this buffer is 32KB.

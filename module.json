@@ -18,6 +18,12 @@
       "json": "./protobuf/json/json.cjo"
     }
   },
+  "foreign_requires": {
+    "dns": {
+      "path": "./lib/",
+      "export": []
+    }
+  },
   "output_type": "dynamic",
   "command_option": "-O2"
 }

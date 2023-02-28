@@ -3,7 +3,7 @@
 //3rd_party_lib:grpc/ci_lib/json
 //3rd_party_lib:grpc/ci_lib/cryptocj
 //3rd_party_lib:grpc/protobuf
-//dependence:../utils_test/server_test_base.cj     ../utils_test/build_data_common.cj
+//dependence:../../utils_test/server_test_base.cj     ../../utils_test/build_data_common.cj
 
 from std import io.*
 from std import socket.*

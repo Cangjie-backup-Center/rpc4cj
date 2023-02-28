@@ -34,8 +34,12 @@ main() {
     var cla = Cla_1()
     var cla_Instance = Cla_Instance()
     var ss: ServerStream = cla_Instance.getInstanceCla_ServerStream()[0]
-    ss.recvMsg(cla)
+    try {
+        ss.recvMsg(cla)
+    } catch (e: Exception) {
+        return 0
+    }
 
-	return 0
+	return 1
 }
 

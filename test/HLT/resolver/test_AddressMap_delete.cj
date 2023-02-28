@@ -16,10 +16,13 @@ from http2 import hpack.*
 from http2 import buffer.*
 from std import sync.*
 from std import time.*
-from protobuf import protobuf.*
+
 from std import collection.*
 from grpc import resolver.*
 from grpc import attributes.*
+
+from protobuf import protobuf.*
+from json import json.*
 
 /* 
 public func newAddressMap(): AddressMap

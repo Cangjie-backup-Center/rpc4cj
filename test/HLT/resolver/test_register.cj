@@ -1,5 +1,6 @@
 //3rd_party_lib:grpc/build/grpc
 //3rd_party_lib:grpc/ci_lib/http2
+//3rd_party_lib:grpc/lib
 //3rd_party_lib:grpc/ci_lib/json
 //3rd_party_lib:grpc/ci_lib/cryptocj
 //3rd_party_lib:grpc/protobuf
@@ -18,6 +19,7 @@ from http2 import buffer.*
 from std import sync.*
 from std import time.*
 from protobuf import protobuf.*
+from json import json.*
 from std import collection.*
 from grpc import resolver.*
 from grpc import resolver.manual.*

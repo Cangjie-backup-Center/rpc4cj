@@ -1,17 +1,67 @@
 
-public  class Cla_1 <: Message {
-    public func mustEmbedUnimplementedGreeterServer() {}
+public class Cla_1 <: Message & TypedMessage<Cla_1> {
+    private var p_name = Pb3String()
 
-	public prop let size: Int64 {
-        get(){ 0 }
+    public init() {
+        m_innerInit()
     }
-    public func clone() { this }
-    public func clear(): Unit {}
-    public func isEmpty(): Bool { false }
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
-    public func toString(): String { return "" }
+
+    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+
+    protected func m_size(): Int64 {
+        var i_tmp = 0
+        if (!p_name.isEmpty()) { i_tmp += 1 + binSize(p_name.data) }
+        return i_tmp
+    }
+
+    protected func m_isEmpty(): Bool {
+        p_name.isEmpty()
+    }
+
+    protected func m_clear(): Unit {
+        p_name.clear()
+    }
+
+    public func copyFrom(src: Cla_1): Cla_1 {
+        p_name = src.p_name
+        m_innerCopyFrom(src)
+        return this
+    }
+
+    public func clone(): Cla_1 {
+        return Cla_1().copyFrom(this)
+    }
+
+    public func unpack<T>(src: T): Unit where T <: BytesReader {
+        while (!src.isEmpty()) {
+            let i_tmp = src.parseTag()
+            match (i_tmp[0]) {
+                case 1 => p_name.unpack(src)
+                case _ => m_unknown(src, i_tmp)
+            }
+        }
+        markDirty()
+    }
+
+    public func pack<T>(out: T): Unit where T <: BytesWriter {
+        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name.data) }
+        m_unknown(out)
+    }
+
+    public func toString(): String {
+        var i_tmp = StructPrinter()
+        if (!p_name.isEmpty()) { i_tmp.append("name", p_name.get()) }
+        return i_tmp.done().toString()
+    }
+
+    public func packi(out: BytesWriter) { match (out) { case i_tmp: SimpleWriter => pack(i_tmp) case _ => pack(out) } }
+    public func unpacki(src: BytesReader) { match (src) { case i_stmp: SimpleReader => unpack(i_stmp) case _ => unpack(src) } }
+
+    public static func empty() { Cla_1() }
+    public static func fromBytes(src: Collection<Byte>) { let i_tmp = Cla_1(); i_tmp.unpack(src); i_tmp }
+    public static func fromBytes(src: BytesReader) { let i_tmp = Cla_1(); i_tmp.unpack(src); i_tmp }
 }
+
 
 public class  SubGrpcHandler<:GrpcHandler{
     public func tagRPC(info: RPCTagInfo): Unit{}
@@ -119,7 +169,6 @@ public class Cla_Instance{
 
         return cal_Ins_ServerOptions
     }
-
 
     //FFFFFFFF
     public func getInstanceCla_GRPCServerSocket():(GRPCServerSocket,GRPCServer){
@@ -288,6 +337,28 @@ public class Cla_Instance{
         return ConnTagInfo(remoteAddr:SocketAddress("192.168.0.1",UInt16(5001)),localAddr:SocketAddress("192.168.0.1",UInt16(5001)))
     }
 
+    public func getInstanceCla_MetaData():MetaData{
+        return MetaData(HashMap<String,ArrayList<String>>([("cla_MetaData",ArrayList<String>(["str_data","come on"]))]))
+    }
 
 
 }
+
+
+public class SubPerRPCCredentials <: PerRPCCredentials {
+    public func getRequestMetadata(uri: ArrayList<String>): (HashMap<String, String>) {
+        return HashMap<String, String>()
+    }
+
+    public func requireTransportSecurity(): Bool {
+        false
+    }
+
+}
+
+public class SubDialOption <: DialOption {
+    var f={a:DialOptions => return ()}
+    public func apply(dos: DialOptions) {
+        f(dos)
+    }
+}   

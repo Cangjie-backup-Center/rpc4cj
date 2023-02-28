@@ -3,7 +3,7 @@
 //3rd_party_lib:grpc/ci_lib/json
 //3rd_party_lib:grpc/ci_lib/cryptocj
 //3rd_party_lib:grpc/protobuf
-//dependence:../utils_test/server_test_base.cj   ../utils_test/parsestringdata.cj  ../utils_test/build_data_common.cj
+//dependence:../../utils_test/server_test_base.cj   ../../utils_test/parsestringdata.cj  ../../utils_test/build_data_common.cj
 
 from std import io.*
 from std import socket.*
@@ -78,21 +78,18 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			registerGreeterServer(serverIns, ServerTest())
+
 			var bas: ByteArrayStream = ByteArrayStream()
 			let str: String = "测试--serveHTTP--通啦"
 			// bas.write(str.toUtf8Array())
 			// init(method: RequestMethod, urlStr: String)
-			let request: Request = Request(RequestMethod.PUT, "http://127.0.0.1:${port}/helloworld.Greeter/SayHello",bas)  //请求体为空
-			request.proto = "HTTP/2.0"  // HTPP协议版本非2.0族系，不会抛出异常但是程序会忽略相关的http配置，不执行serveHTTP
+			let request: Request = Request(RequestMethod.GET, "http://127.0.0.1:${port}/helloworld.Greeter/Sayjkjkjkjk") // 请求的地址urlStr不存在
+			request.proto = "HTTP/2.0"
 			request.protoMajor = 2
-			request.protoMinor = 0
+			request.protoMinor = 2  // protoMinor不做逻辑强校验
 
 			request.header.add("Content-Type", "application/grpc")
 			let rsp: ResponseWriteStream = claIns_ResponseWriteStream
-			claIns_ResponseWriteStream.header()
-			var buf: Array<UInt8> = Array<UInt8>([12,24,36,19])
-			claIns_ResponseWriteStream.write(buf)
-			claIns_ResponseWriteStream.flush()
 			// public func serveHTTP(w: ResponseWriteStream, r: Request): Unit
 			serverIns.serveHTTP(rsp, request)
 			var aa :GrpcError = serverIns.serve(lis)  
@@ -101,13 +98,14 @@ public class GRPCServerTest {
 
 		sleep(1 * 1000 * 1000 * 1000)
 		var req = HelloRequest()
-		req.name = "serveHTTP"
+		req.name = "World"
 		var resp = HelloReply()
 		var con:ClientConn = dial("127.0.0.1:${port}")// 与服务端创建连接
 		var state:ConState = con.getState()
 		@Assert(state.toString(),"IDLE")
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) //通过网络发送 RPC 请求并在收到响应后返回
-		println("resp::> ${resp}")
+		// println("resp:> ${resp}")
+		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
 
     }
 }

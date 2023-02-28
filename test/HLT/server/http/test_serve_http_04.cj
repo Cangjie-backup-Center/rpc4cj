@@ -3,7 +3,7 @@
 //3rd_party_lib:grpc/ci_lib/json
 //3rd_party_lib:grpc/ci_lib/cryptocj
 //3rd_party_lib:grpc/protobuf
-//dependence:../utils_test/server_test_base.cj   ../utils_test/parsestringdata.cj  ../utils_test/build_data_common.cj
+//dependence:../../utils_test/server_test_base.cj   ../../utils_test/parsestringdata.cj  ../../utils_test/build_data_common.cj
 
 from std import io.*
 from std import socket.*
@@ -77,21 +77,17 @@ public class GRPCServerTest {
 		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
-			var bas: ByteArrayStream = ByteArrayStream()
-			let str: String = "测试--serveHTTP--通啦"
-			// bas.write(str.toUtf8Array())
-			// init(method: RequestMethod, urlStr: String, body: InputStream)
-			let request: Request = Request(RequestMethod.POST, "http://127.0.0.1:${port}", bas)  // bas 为空
+			registerGreeterServer(serverIns, ServerTest())
+			// init(method: RequestMethod, urlStr: String)
+			let request: Request = Request(RequestMethod.GET, "http://127.0.0.1:${port}/helloworld.Greeter/Sayjk_不存在") // 请求的地址urlStr不存在
 			request.proto = "HTTP/2.0"
 			request.protoMajor = 2
 			request.protoMinor = 0
+
 			request.header.add("Content-Type", "application/grpc")
-			request.header.add("Accept-Language", "zh-CN")  // 设置多个header键值对时默认只生效第一个Content-Type
 			let rsp: ResponseWriteStream = claIns_ResponseWriteStream
 			// public func serveHTTP(w: ResponseWriteStream, r: Request): Unit
 			serverIns.serveHTTP(rsp, request)
-
-			registerGreeterServer(serverIns, ServerTest())
 			var aa :GrpcError = serverIns.serve(lis)  
 			
 		}
@@ -106,5 +102,6 @@ public class GRPCServerTest {
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) //通过网络发送 RPC 请求并在收到响应后返回
 		// println("resp:> ${resp}")
 		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
+
     }
 }

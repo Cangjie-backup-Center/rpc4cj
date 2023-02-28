@@ -390,8 +390,9 @@ public class Server {
     private func processUnaryRPCStart(shs: Array<GrpcHandler>): (Bool, Begin) {
         var hasLastStep: Bool = false
         var statsBegin: Begin = Begin()
-        if (shs.size != 0 || isOn()) {
-            if (isOn()) {
+        let flagIsOn: Bool = isOn()
+        if (shs.size != 0 || flagIsOn) {
+            if (flagIsOn) {
                 this.incrCallsStarted()
             }
             let num: Int64 = shs.size
@@ -438,7 +439,9 @@ public class Server {
 
         var err: GrpcError = NULL_ERR
         var hasLastStep: Bool = false
-        if (shs.size != 0 || isOn()) {
+        if (shs.size != 0) {
+            hasLastStep = true
+        } else if (isOn()) {
             hasLastStep = true
         }
 
@@ -466,11 +469,7 @@ public class Server {
         let server: Any = 0
         match(this.opts.streamInt){
             case Some(v) =>
-                    let info: StreamServerInfo = StreamServerInfo(
-                        fullMethod:     stream.getMethod(),
-                        isClientStream: sd.clientStreams,
-                        isServerStream: sd.serverStreams
-                    )
+                    let info: StreamServerInfo = StreamServerInfo(fullMethod: stream.getMethod(), isClientStream: sd.clientStreams, isServerStream: sd.serverStreams)
                     appErr = this.opts.streamInt.getOrThrow().f(server, ss, info, sd.handler)
             case None => err = sd.handler.f(server, ss)
         }

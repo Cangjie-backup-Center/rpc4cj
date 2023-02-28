@@ -11,3 +11,5 @@ http2/
 okio/
 module-resolve.json
 .idea
+lib/
+protobuf/

@@ -388,8 +388,8 @@ class AddrConn {
     }
 }
 
-public func parseTarget(target: String): (resolver.Target, GrpcError) {
-    var u = net.url.Parse(target)
+func parseTarget(target: String): (resolver.Target, GrpcError) {
+    var u = Parse(target)
     // For targets of the form "[scheme]://[authority]/endpoint, the endpoint
     // value returned from url.Parse() contains a leading "/". Although this is
     // in accordance with RFC 3986, we do not want to break existing resolver
@@ -427,4 +427,17 @@ func trimPrefix(s: String, prefix: String): String {
  */
 func hasPrefix(s: String, prefix: String): Bool {
     return s.size >= prefix.size && s[0..prefix.size] == prefix
+}
+
+/*
+ * The Function is handleTarget
+ *
+ * @param target of String
+ *
+ * @return Type of (String, UInt16)
+ */
+func handleTarget(target: String): (String, UInt16) {
+    var ipaddress = target.split('/')[0]
+    var address = ipaddress.split(':')
+    return (address[0].toString(), UInt16.parse(address[1].toString()))
 }

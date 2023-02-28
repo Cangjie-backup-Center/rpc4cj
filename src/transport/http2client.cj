@@ -242,3 +242,26 @@ public func setRefreshTime(ns: Int64): Unit {
 public func getRefreshTime(): Int64 {
     return REFRESH_TIME
 }
+
+/*
+ * The Function is handleData
+ *
+ * @param hdr of Array<Byte>
+ * @param data of Array<Byte>
+ *
+ * @return Type of StringStream
+ */
+func handleData(hdr: Array<Byte>, data: Array<Byte>): ByteArrayStream {
+    if(hdr[0] == 1) {
+        let compdata: Array<Byte> = compress(data)
+        let header: Array<Byte> = newmsgHeader(compdata)
+        var ss: ByteArrayStream = ByteArrayStream()
+        ss.write(header)
+        ss.write(compdata)
+        return ss
+    }
+    var ss: ByteArrayStream = ByteArrayStream()
+    ss.write(hdr)
+    ss.write(data)
+    return ss
+}

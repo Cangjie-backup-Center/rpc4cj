@@ -7,6 +7,7 @@ from std import collection.*
 from protobuf import protobuf.*
 
 main (){
+
     var err: GrpcErrorMessage = GrpcErrorMessage()
     err.isEmpty()
     //GrpcErrorMessage.fromBytes(ArrayList<Byte>(36))

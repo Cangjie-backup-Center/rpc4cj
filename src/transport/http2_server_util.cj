@@ -76,6 +76,16 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
 
     public init(ss: GRPCServer) {
         this.ss = ss
+        this.setTCP()
+    }
+
+    func setTCP(): Unit {
+        match(this.ss) {
+            case GrpcSocketS(server) =>
+                server.noDelay = true
+                server.quickAck = true
+            case GrpcTlsS(server) => ()
+        }
     }
 
     public func hashCode(): Int64 {

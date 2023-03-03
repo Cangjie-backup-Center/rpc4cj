@@ -282,6 +282,8 @@ func dialContext(target: String, opts: ArrayList<DialOption>, cfg: TlsClientConf
     try {
         if (noneTls) {
             socket.connect()
+            socket.noDelay = true
+            socket.quickAck = true
         } else {
             tlsSocket.connect()
         }

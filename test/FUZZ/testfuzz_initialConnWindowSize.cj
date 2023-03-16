@@ -29,12 +29,13 @@ func call_fuzz(num:Int32){
     var f1={a:ServerOptions => return ()}
     var serverOptions:ServerOption = FuncServerOption(f1) // class FuncServerOption <: ServerOption
     serverOptions = initialConnWindowSize(num)
+    return
 }
 
 func unboundTest():Unit{
     var case_name = CString("Fuzz_initialConnWindowSize")
     unsafe{
-        DT_FUZZ_Int32(0,100000,case_name,0,call_fuzz)
+        DT_FUZZ_Int32(0,30000000,case_name,0,call_fuzz)
         case_name.free()
     }
 }

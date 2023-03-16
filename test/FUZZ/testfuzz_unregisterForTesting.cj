@@ -31,12 +31,13 @@ from grpc import resolver.dns.*
 func call_fuzz(scheme:String){
    register(newBuilderWithScheme(scheme))  
    unregisterForTesting(scheme) //取消注册
+   return
 }
 
 func unboundTest():Unit{
     var case_name = CString("Fuzz_unregisterForTesting")
     unsafe{
-        DT_FUZZ_String(0,100000,case_name,0,call_fuzz)
+        DT_FUZZ_String(0,30000000,case_name,0,call_fuzz)
         case_name.free()
     }
 }

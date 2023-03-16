@@ -28,12 +28,13 @@ from std import collection.*
 func call_fuzz(str1:String){
     var dialOption:DialOption  = SubDialOption()  // class SubDialOption <: DialOption
     dialOption = withAuthority(str1)
+    return
 }
 
 func unboundTest():Unit{
     var case_name = CString("Fuzz_DialOption.withAuthority")
     unsafe{
-        DT_FUZZ_String(0,100000,case_name,0,call_fuzz)
+        DT_FUZZ_String(0,30000000,case_name,0,call_fuzz)
         case_name.free()
     }
 }

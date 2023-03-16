@@ -28,12 +28,13 @@ from std import collection.*
 func call_fuzz(num:Int64){
     var dialOption:DialOption  = SubDialOption()  // class SubDialOption <: DialOption
     dialOption = withWriteBufferSize(num)
+    return
 }
 
 func unboundTest():Unit{
     var case_name = CString("Fuzz_withWriteBufferSize")
     unsafe{
-        DT_FUZZ_Int64(0,100000,case_name,0,call_fuzz)
+        DT_FUZZ_Int64(0,30000000,case_name,0,call_fuzz)
         case_name.free()
     }
 }

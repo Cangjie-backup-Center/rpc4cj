@@ -3,10 +3,10 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.7-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v0.0.6-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v0.37.2-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov-89.0%25-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-89.2%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -92,28 +92,12 @@ python3 ci_test/main.py build;
 #### windows x86 编译：
 前提：使用 openssl version 查看环境下有无 openssl, 版本为 OpenSSL 1.1.1t,若无，可参考 https://github.com/openssl/openssl 官网的 Build and Install。
 
-##### 1.拉取 grpc 代码：
-
 ```shell
-git clone https://gitee.com/HW-PLLab/grpc.git
-cd grpc
-```
-
-##### 2.拉取 cryptocj 代码并进行编译：
-
-###### 2.1 拉取 cryptocj 代码
-```shell
-https://gitee.com/HW-PLLab/cryptocj.git
-cd cryptocj
-```
-
-###### 2.2 根据 cryptocj 库编译操作步骤进行编译
-
-根据 cryptocj 库 （https://gitee.com/HW-PLLab/cryptocj），的 README.md 文档的编译操作（使用说明->编译->2.windows x64 编译）对 cryptocj 进行编译。
-
-##### 3.执行脚本进行编译：
-```shell
-build_windows.bat
+git clone https://gitee.com/HW-PLLab/grpc.git;
+git clone https://gitee.com/HW-PLLab/testJekins.git;
+cd grpc;
+cp -r ../testJekins/src/ci_test .;
+python3 ci_test/main.py build;
 ```
 
 ### 功能示例

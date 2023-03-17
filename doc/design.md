@@ -175,14 +175,6 @@ public func inTapHandle(handle: ServerInHandle): ServerOption
 public func initialConnWindowSize(s: Int32): ServerOption
 
 /**
- * 返回一个 ServerOption，用于设置流的窗口大小。
- * 窗口大小的下限为64K，任何小于该值的值都将被忽略。
- * 参数 s - Int32 数据类型
- * 返回值 ServerOption - 接口类型，返回为服务器连接设置凭据的ServerOption。
- */
-public func initialWindowSize(s: Int32): ServerOption
-
-/**
  * 返回为服务器设置keepalive强制策略的ServerOption。
  * 参数 ep - EnforcementPolicy 数据类型
  * 返回值 ServerOption - 接口类型，返回为服务器连接设置凭据的ServerOption。

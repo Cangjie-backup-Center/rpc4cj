@@ -65,7 +65,11 @@ public func encodeGrpcMessageUnchecked(str: String): String {
 public func join(mds: HashMap<String, Array<String>>, md: HashMap<String, Array<String>>): Unit {
     for ((k, vv) in md) {
         if (mds.contains(k)) {
-            var arr: Array<String> = mds.get(k) ?? Array<String>()
+            var arr: Array<String> = Array<String>()
+            match (mds.get(k)) {
+                case Some(v) => arr = v
+                case None => ()
+            }
             let vals: Array<String> = Array<String>(arr.size + vv.size, item: "")
             vv.copyTo(vals, 0, 0, vv.size)
             arr.copyTo(vals, 0, vv.size, arr.size)

@@ -138,8 +138,8 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 //server端
 public abstract class GreeterServer <: Message {
-	func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
-	func mustEmbedUnimplementedGreeterServer(): Unit
+	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
+	public func mustEmbedUnimplementedGreeterServer(): Unit
 
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
@@ -159,7 +159,7 @@ class UnimplementedGreeterServer <: GreeterServer {
 }
 
 interface UnsafeGreeterServer {
-	func mustEmbedUnimplementedGreeterServer(): Unit
+	 func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
 /*

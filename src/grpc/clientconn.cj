@@ -29,6 +29,8 @@ public class ClientConn {
     protected var target: String = ""
     /* var member socket type is Socket */
     protected var socket: Option<Socket> = Option<Socket>.None
+    /* var member socket type is Socket */
+    protected var tlsSocket: Option<TlsSocket> = Option<TlsSocket>.None
     /* var member csMgr type is connectivityStateManager */
     private var csMgr: connectivityStateManager
     /* var member conns type is ArrayList<AddrConn> */
@@ -212,7 +214,11 @@ public class ClientConn {
      */
     public func newStreamClient(): ClientStream {
         match (this.socket) {
-            case None => throw Exception("socket is not connected")
+            case None => 
+                match (this.tlsSocket) {
+                    case None => throw Exception("socket is not connected")
+                    case Some(v) => ()
+                }
             case Some(v) => ()
         }
         if (this.csMgr.getState() == ConState.SHUTDOWN) {
@@ -295,6 +301,7 @@ func dialContext(target: String, opts: ArrayList<DialOption>, cfg: TlsClientConf
         con.socket = socket
         con.h2conn = H2ClientConn.createClientConn(H2Transport(), SyncSockClient.build(socket))
     } else {
+        con.tlsSocket = tlsSocket
         con.h2conn = H2ClientConn.createClientConn(H2Transport(), SyncSockClient.build(tlsSocket))
     }
 

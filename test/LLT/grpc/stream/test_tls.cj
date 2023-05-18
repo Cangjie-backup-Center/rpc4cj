@@ -17,7 +17,7 @@ from grpc import util.*
 from protobuf import protobuf.*
 
 let strServer: String = "test"
-var port: UInt16 = 51222
+var port: UInt16 = 0
 let num: Int64 = 5
 
 main() {

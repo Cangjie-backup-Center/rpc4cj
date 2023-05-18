@@ -22,6 +22,9 @@ public class ClientStream <: GrpcStream {
     /* var member codec type is BaseCodec */
     private var codec: BaseCodec = BaseCodec()
 
+    private var streamData: SyncQueue<Option<Array<Byte>>> = SyncQueue<Option<Array<Byte>>>()
+    private var streamResp: Option<H2Response>  = Option<H2Response>.None
+
     /*
      * The Function is init constructor
      *
@@ -101,7 +104,9 @@ public class ClientStream <: GrpcStream {
         var body = ByteArrayStream()
         body.write(data)
         req.body = body
+        this.cc.h2conn.getOrThrow().isStream = true
         this.cc.h2conn.getOrThrow().doStreamRequest(req)
+        getResp()
     }
 
     /**
@@ -153,8 +158,75 @@ public class ClientStream <: GrpcStream {
             let res = this.cc.h2conn.getOrThrow().closeAndRecv()
             return ReadStream(Http2Client().handleStreamResponse(res),this.cc.dopts.streamInt)
         } catch (e: Exception) {
+            e.printStackTrace()
             throw Exception("stream close failed")
         }
+    }
+
+    public func closeSend(): Unit {
+        try {
+            this.cc.h2conn.getOrThrow().closeSend()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw Exception("send close failed")
+        }
+    }
+
+    private func getResp(): Unit {
+        try {
+            let res = this.cc.h2conn.getOrThrow().recv()
+            this.streamData = res.streamQueue
+            this.streamResp = res
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw Exception("recv  failed")
+        }
+    }
+
+    public func recv(output: Message): Bool {
+        let fut: Future<Bool> = spawn { =>
+        match(streamData.poll()) {
+            case None => 
+                let h1resp = streamResp.getOrThrow().getResponse()
+                //Http2Client().handleErr(h1resp)
+                this.cc.h2conn.getOrThrow().finish()
+                return false
+            case Some(a)  => 
+                if (a.size<5 || getSize(a)+5 != a.size) {
+                    match(streamData.poll()) {
+                    case None =>  return false
+                    case Some(b)  => 
+                        var tempdata: Array<Byte> = Array<Byte>(a.size+b.size, item: 0)
+                        a.copyTo(tempdata,0,0,a.size)
+                        b.copyTo(tempdata,0,a.size,b.size)
+                        let data: ArrayList<UInt8> =ArrayList<UInt8>(Http2Client().handleStreamResponse(tempdata))
+                        BaseCodec().unmarshal(data, output)
+                        match (this.cc.dopts.streamInt) {
+                            case Some(v) => v.orderStreamClientInterceptorResp(output)
+                            case None => ()
+                        }
+                        return true
+                    }
+                }
+                let data: ArrayList<UInt8> =ArrayList<UInt8>(Http2Client().handleStreamResponse(a))
+                BaseCodec().unmarshal(data, output)
+                return true
+        }
+        }
+        let res: Option<Bool> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+    match (res) {
+        case Some(v) => return v
+        case None => throw Exception("gprc request timeout")
+    }
+        return false
+    }
+
+    func getSize(data: Array<Byte>): Int64 {
+        var size: Int64 = Int64(data[1]) << 24
+        size += Int64(data[2]) << 16
+        size += Int64(data[3]) << 8
+        size += Int64(data[4])
+        return size
     }
 }
 

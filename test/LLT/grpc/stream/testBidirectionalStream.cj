@@ -47,7 +47,7 @@ main() {
     var stream = con.newStreamClient()
 
     stream.doStreamRequest("/helloworld.Greeter/SayHello")
-    for (i in 0..30) {
+    for (i in 0..5) {
         stream.sendStreamMsg(req)
     }
     var readstream = stream.closeAndRecv()

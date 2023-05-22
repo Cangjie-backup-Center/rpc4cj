@@ -63,15 +63,27 @@ public class GRPCTest {
         opts.append(withStreamInterceptor(unary()))
         var con = dial("127.0.0.1:${port}",opts)
 
-        var stream = con.newStreamClient()
+        let stream = con.newStreamClient()
         stream.doStreamRequest("/helloworld.Greeter/SayHello")
+
+        let fut: Future<HelloReply> = spawn { =>
+            var res = HelloReply()
+            while(stream.recv(res)) {
+                println(res.message)
+            }
+            return res
+        }
+
         for (i in 0..3) {
             req.name = "World${i}"
             stream.sendStreamMsg(req)
         }
-        var readstream:ReadStream = stream.closeAndRecv()
-        while (readstream.recv(resp)) {
-            println("resp:>> ${resp}")
+        stream.closeSend()
+
+        let res: Option<HelloReply> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+        match (res) {
+            case Some(v) => resp = v
+            case None => throw Exception("gprc request timeout")
         }
         @Assert((resp.toString().contains("Hello World")),true)
 
@@ -102,16 +114,25 @@ public class GRPCTest {
         opts.append(withStreamInterceptor(unary()))
         var con = dial("127.0.0.1:${port}",opts)
 
-        var stream = con.newStreamClient()
+        let stream = con.newStreamClient()
          try{
             stream.doStreamRequest("/helloworld.Greeter/SayHello")
+            let fut: Future<HelloReply> = spawn { =>
+                var res = HelloReply()
+                while(stream.recv(res)) {
+                    println(res.message)
+                }
+                return res
+            }
             for (i in 0..3) {
                 req.name = reqBody
                 stream.sendStreamMsg(req)
             }
-            var readstream:ReadStream = stream.closeAndRecv()
-            while (readstream.recv(resp)) {
-                println("resp:>> ${resp}")
+            stream.closeSend()
+            let res: Option<HelloReply> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+            match (res) {
+                case Some(v) => resp = v
+                case None => throw Exception("gprc request timeout")
             }
           }catch(e:Exception){
             returnFlag = 1

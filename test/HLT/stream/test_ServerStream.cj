@@ -42,7 +42,7 @@ class ServerTest <: GreeterServer {
 public class GRPCTest {
     var port: UInt16 = 50051
 
-    @TestCase   
+    @TestCase
     func testServerStream01():Unit{
         let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
         port = ss.port
@@ -60,18 +60,28 @@ public class GRPCTest {
         req.name = "passed"
         var con = dial("127.0.0.1:${port}")//linux
 
-        var stream = con.newStreamClient()
+        let stream = con.newStreamClient()
         stream.doStreamRequest("/helloworld.Greeter/SayHello")
+        let fut: Future<HelloReply> = spawn { =>
+            var res = HelloReply()
+            while(stream.recv(res)) {
+                println(res.message)
+            }
+            return res
+        }
+
         stream.sendStreamMsg(req)
-        var readstream = stream.closeAndRecv()
-        while (readstream.recv(resp)) {
-            println(resp)
+        stream.closeSend()
+
+        let res: Option<HelloReply> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+        match (res) {
+            case Some(v) => resp = v
+            case None => throw Exception("gprc request timeout")
         }
         @Assert((resp.toString().contains("ceshi-stream-")),true)
         @Assert((resp.toString().contains("passed")),true)
     }
 }
-
 
 public class HelloRequest <: Message & TypedMessage<HelloRequest> {
     private var p_name = Pb3String()

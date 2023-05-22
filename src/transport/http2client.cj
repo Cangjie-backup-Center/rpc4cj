@@ -9,6 +9,7 @@
 package transport
 
 from http2 import utils.*
+from http2 import frame.*
 from compress import zlib.*
 
 var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour
@@ -70,8 +71,8 @@ public class Http2Client {
             }
         }
         if (!resp.data.isEmpty()) {
-            var ss = resp.resp.body as ByteArrayStream
-            var data: Array<UInt8> = ss.getOrThrow().readToEnd()
+            var ss = resp.resp.body as SyncByteArrayStream
+            var data: Array<UInt8> = ss.getOrThrow().bytes()
             var dataSize: Int64 = Int64(data[1]) << 24
             dataSize += Int64(data[2]) << 16
             dataSize += Int64(data[3]) << 8
@@ -156,6 +157,44 @@ public class Http2Client {
             res.append(data[5..5+size])
         }
         return res
+    }
+
+    public func handleErr(resp: H1Response): Unit {
+        let head = resp.header
+        var compress: String = ""
+        for ((k,v) in head){
+            let strKey: String = k.trim()
+            if (strKey == "grpc-status" || strKey =="Grpc-Status") {
+                handleError(v[0].trim())
+            } else if (strKey == "grpc-encoding" || strKey == "Grpc-Encoding") {
+                compress = v[0].trim()
+            }
+        }
+        if (!compress.isEmpty() && compress != "gzip") {
+            throw Exception("unknow compress method")
+        }
+    }
+
+    public func handleStreamResponse(dataframe: Array<Byte>): Array<UInt8> {
+            let data: Array<Byte> = dataframe
+            if(data.size < 5) {
+                return Array<UInt8>()
+            }
+            let size: Int64 = getSize(data)
+            if (size == 0) {
+                 return Array<UInt8>()
+            }
+            if (data[0] == 1) {
+                var buf: ByteArrayStream = ByteArrayStream(0)
+                var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
+                var temp: Array<Byte> = data[5..5+size]
+                dc.write(temp)
+                dc.flush()
+                dc.close()
+                var uncompressdata = buf.readToEnd()
+                return (uncompressdata)
+            }
+            return (data[5..5+size])
     }
 
     func getSize(data: Array<Byte>): Int64 {

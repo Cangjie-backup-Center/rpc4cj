@@ -184,41 +184,32 @@ public class ClientStream <: GrpcStream {
     }
 
     public func recv(output: Message): Bool {
-        let fut: Future<Bool> = spawn { =>
         match(streamData.poll()) {
             case None => 
                 let h1resp = streamResp.getOrThrow().getResponse()
-                //Http2Client().handleErr(h1resp)
                 this.cc.h2conn.getOrThrow().finish()
                 return false
             case Some(a)  => 
-                if (a.size<5 || getSize(a)+5 != a.size) {
+                var res = a
+                while (res.size<5 || getSize(res)+5 != res.size) {
                     match(streamData.poll()) {
                     case None =>  return false
                     case Some(b)  => 
-                        var tempdata: Array<Byte> = Array<Byte>(a.size+b.size, item: 0)
-                        a.copyTo(tempdata,0,0,a.size)
-                        b.copyTo(tempdata,0,a.size,b.size)
-                        let data: ArrayList<UInt8> =ArrayList<UInt8>(Http2Client().handleStreamResponse(tempdata))
-                        BaseCodec().unmarshal(data, output)
-                        match (this.cc.dopts.streamInt) {
-                            case Some(v) => v.orderStreamClientInterceptorResp(output)
-                            case None => ()
-                        }
-                        return true
+                        var tempdata: Array<Byte> = Array<Byte>(res.size+b.size, item: 0)
+                        res.copyTo(tempdata,0,0,res.size)
+                        b.copyTo(tempdata,0,res.size,b.size)
+                        res = tempdata
                     }
                 }
-                let data: ArrayList<UInt8> =ArrayList<UInt8>(Http2Client().handleStreamResponse(a))
+                println(res.size)
+                let data: ArrayList<UInt8> =ArrayList<UInt8>(Http2Client().handleStreamResponse(res))
                 BaseCodec().unmarshal(data, output)
+                match (this.cc.dopts.streamInt) {
+                    case Some(v) => v.orderStreamClientInterceptorResp(output)
+                    case None => ()
+                }
                 return true
-        }
-        }
-        let res: Option<Bool> = fut.getResult(1000 * 1000 * 1000 * 1000 )
-    match (res) {
-        case Some(v) => return v
-        case None => throw Exception("gprc request timeout")
-    }
-        return false
+            }
     }
 
     func getSize(data: Array<Byte>): Int64 {

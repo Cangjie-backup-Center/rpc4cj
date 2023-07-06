@@ -14,9 +14,9 @@ from grpc import grpc.*
 from grpc import transport.*
 from grpc import exceptions.*
 from grpc import util.*
-from http2 import frame.*
-from http2 import hpack.*
-from http2 import buffer.*
+from grpc import http2.frame.*
+from grpc import http2.hpack.*
+from grpc import http2.buffer.*
 from std import sync.*
 from std import time.*
 from protobuf import protobuf.*

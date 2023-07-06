@@ -8,8 +8,6 @@
  */
 package transport
 
-from http2 import utils.*
-from http2 import frame.*
 from compress import zlib.*
 
 var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour

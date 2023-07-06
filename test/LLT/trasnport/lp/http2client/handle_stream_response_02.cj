@@ -7,11 +7,11 @@ from grpc import exceptions.*
 from grpc import util.*
 from std import collection.*
 
-from http2 import buffer.*
-from http2 import hpack.*
-from http2 import http.*
-from http2 import frame.*
-from http2 import proto.*
+from grpc import http2.buffer.*
+from grpc import http2.hpack.*
+from grpc import http2.http.*
+from grpc import http2.frame.*
+from grpc import http2.proto.*
 
 from compress import zlib.*
 from net import http.*

@@ -7,7 +7,6 @@ ci_test/
 bin/
 json/
 cryptocj/
-http2/
 okio/
 module-resolve.json
 .idea

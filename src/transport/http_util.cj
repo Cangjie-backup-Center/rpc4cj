@@ -11,11 +11,16 @@ from net import tls.*
 from net import http.*
 from encoding import base64.*
 
-from http2 import buffer.*
-from http2 import hpack.*
-from http2 import http.*
-from http2 import frame.*
-from http2 import proto.*
+import http2.hpack.HeaderField
+import http2.hpack.Decoder
+import http2.hpack.Encoder
+import http2.http.H2Response
+import http2.http.H1Response
+import http2.http.H2Request
+import http2.http.SyncByteArrayStream
+import http2.utils.ByteBufferToArray
+import http2.frame.DataFrame
+import http2.proto.H2ClientConn
 
 from protobuf import protobuf.*
 

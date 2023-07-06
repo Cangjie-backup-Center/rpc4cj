@@ -22,10 +22,12 @@ from encoding import base64.*
 
 from protobuf import protobuf.*
 
-from http2 import buffer.*
-from http2 import hpack.*
-from http2 import http.*
-from http2 import proto.*
+import http2.buffer.SyncQueue
+import http2.http.H2Response
+import http2.http.H2Request
+import http2.proto.H2ClientConn
+import http2.proto.H2Transport
+import http2.tcp.SyncSockClient
 
 import exceptions.*
 import util.*

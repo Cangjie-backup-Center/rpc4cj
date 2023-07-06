@@ -8,8 +8,6 @@
  */
 package grpc
 
-from std import time.Duration
-
 
 /**
  * The class is MethodConfig

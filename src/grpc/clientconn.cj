@@ -11,8 +11,6 @@ package grpc
 import net.url.*
 import resolver.passthrough.*
 
-from http2 import tcp.*
-
 
 let DEFAULT_CLIENT_MAX_RECEIVE_MESSAGE_SIZE = 1024 * 1024 * 4
 let DEFAULT_CLIENT_MAX_SEND_MESSAGE_SIZE   = Int32.Max

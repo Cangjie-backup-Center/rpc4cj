@@ -41,16 +41,31 @@ main() {
      var cfg = TlsClientConfig("./example-cert.pem")
     cfg.alpnList = ["h2"]
     cfg.verifyMode = VerifyNone
-    var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
-    var stream = con.newStreamClient()
+    let con = dial("127.0.0.1:${port}", cfg: cfg)//linux
+    let stream = con.newStreamClient()
+
+
 
     stream.doStreamRequest("/helloworld.Greeter/SayHello")
+
+    let fut: Future<String> = spawn { =>
+        var recv = HelloReply()
+        while(stream.recv(recv)) {
+            println(recv.message)
+        }
+        return "finish"
+    }
+    
     for (i in 0..num) {
         stream.sendStreamMsg(req)
-   }
-    var readstream = stream.closeAndRecv()
-    while (readstream.recv(resp)) {
-        println(resp)
+    }
+
+    stream.closeSend()
+
+    let res: Option<String> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+    match (res) {
+        case Some(v) => println(v)
+        case None => throw Exception("gprc request timeout")
     }
     return 0
 }

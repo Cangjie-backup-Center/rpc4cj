@@ -7,8 +7,8 @@ from grpc import exceptions.*
 from grpc import util.*
 from std import collection.*
 
-from http2 import hpack.*
-from http2 import http.*
+from grpc import http2.hpack.*
+from grpc import http2.http.*
 
 main (){
 

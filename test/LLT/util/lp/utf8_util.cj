@@ -2,7 +2,7 @@
 // EXEC: ./main
 
 from grpc import util.*
-from http2 import frame.*
+from grpc import http2.frame.*
 
 main (){
     let (num, len): (Int32, Int64) = decodeRuneInString("")

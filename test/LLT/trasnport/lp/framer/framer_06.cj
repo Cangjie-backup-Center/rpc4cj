@@ -8,7 +8,7 @@ from grpc import util.*
 from std import collection.*
 from std import io.*
 from std import socket.*
-from http2 import frame.*
+from grpc import http2.frame.*
 
 main (){
 

@@ -10,9 +10,7 @@ from net import http.*
 from encoding import base64.*
 from std import format.*
 
-from http2 import buffer.*
-from http2 import hpack.*
-from http2 import proto.*
+import http2.hpack.HeaderField
 
 import exceptions.*
 import buffer.*

@@ -4,13 +4,7 @@
   "name": "grpc",
   "description": "nothing here",
   "version": "0.0.6",
-  "requires": {
-    "http2": {
-      "organization": "cangjie",
-      "version": "0.0.8",
-      "path": "./http2"
-    }
-  },
+  "requires": {},
   "package_requires": {
     "path_option": "./protobuf",
     "package_option": {
@@ -20,5 +14,5 @@
   },
   "foreign_requires": {},
   "output_type": "dynamic",
-  "command_option": "-O2"
+  "command_option": ""
 }

@@ -9,7 +9,7 @@ from std import collection.*
 
 from std import socket.*
 from std import io.*
-from http2 import frame.*
+from grpc import http2.frame.*
 
 main (){
 

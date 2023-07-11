@@ -7,7 +7,7 @@ from grpc import transport.*
 from grpc import exceptions.*
 from grpc import util.*
 
-from http2 import hpack.*
+from grpc import http2.hpack.*
 
 from std import io.*
 from std import socket.*

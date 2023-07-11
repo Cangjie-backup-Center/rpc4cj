@@ -20,7 +20,7 @@ from std import collection.*
 
 public let respStr="Server端正常响应"
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr
 		return (hy, GrpcError())
@@ -35,16 +35,16 @@ public class ClientConnTest {
     func testGetState01():Unit{
         var port: UInt16 = 0
         let server: Server = Server()
-        var req = HelloRequest()
-        var resp = HelloReply()
+        HelloRequest()
+        HelloReply()
         let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
         port = ss.port
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         registerGreeterServer(server, ServerTest())
 		spawn{ =>
-			var aa :GrpcError = server.serve(lis)
+			server.serve(lis)
 		}
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 		var con:ClientConn = dial("127.0.0.1:${port}")
 		@Assert((con.getState()==ConState.IDLE),true)
     }

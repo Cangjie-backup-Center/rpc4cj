@@ -138,7 +138,7 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
             return HashMap<K,V>(this.map).iterator()
         }
     }
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get () {
             synchronized(lock) {
                 return this.map.size

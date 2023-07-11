@@ -31,7 +31,7 @@ public class ServerOptions {
     protected var initialConnWindowSize :Int32 = 0
     protected var writeBufferSize       :Int64 = 0
     protected var readBufferSize        :Int64 = 0
-    protected var connectionTimeout     :Duration = Duration.second()
+    protected var connectionTimeout     :Duration = Duration.second
     protected var maxHeaderListSize     :UInt32 = 0
     protected var headerTableSize       :UInt32 = 0
     protected var numServerWorkers      :UInt32 = 0
@@ -81,7 +81,7 @@ public class ServerOptions {
         initialConnWindowSize !:Int32 = 0,
         writeBufferSize       !:Int64 = defaultWriteBufSize,
         readBufferSize        !:Int64 = defaultReadBufSize,
-        connectionTimeout     !:Duration = Duration.second(120),
+        connectionTimeout     !:Duration = Duration.second*(120),
         maxHeaderListSize     !:UInt32 = 0,
         headerTableSize       !:UInt32 = 0,
         numServerWorkers      !:UInt32 = 0
@@ -113,7 +113,7 @@ public class ServerOptions {
 var defaultServerOptions: ServerOptions = ServerOptions(
     maxReceiveMessageSize: defaultServerMaxReceiveMessageSize,
     maxSendMessageSize:    defaultServerMaxSendMessageSize,
-    connectionTimeout:     Duration.second(120),
+    connectionTimeout:     Duration.second*(120),
     writeBufferSize:       defaultWriteBufSize,
     readBufferSize:        defaultReadBufSize
 )
@@ -319,8 +319,8 @@ public func keepaliveEnforcementPolicy(ep: EnforcementPolicy): ServerOption {
  * @since 0.32.5
  */
 public func keepaliveParams(kp: ServerParameters): ServerOption {
-    if (kp.time > EMPTY_TIME && kp.time < Duration.second(1)) {
-        kp.time = Duration.second(1)
+    if (kp.time > EMPTY_TIME && kp.time < Duration.second*(1)) {
+        kp.time = Duration.second*(1)
     }
     return newFuncServerOption({so: ServerOptions =>
         so.keepaliveParams = kp
@@ -456,7 +456,7 @@ public func statsHandler(h: GrpcHandler): ServerOption {
 public func streamInterceptor(si: StreamServerInterceptor): ServerOption {
     return newFuncServerOption({so: ServerOptions =>
         match(so.streamInt){
-            case Some(v) => throw Exception("The stream server interceptor was already set and may not be reset.")
+            case Some(_) => throw Exception("The stream server interceptor was already set and may not be reset.")
             case None => so.streamInt = si
         }
     })
@@ -475,7 +475,7 @@ public func streamInterceptor(si: StreamServerInterceptor): ServerOption {
 public func unaryInterceptor(usi: UnaryServerInterceptor): ServerOption {
     return newFuncServerOption({so: ServerOptions =>
         match(so.unaryInt){
-            case Some(v) => throw Exception("The unary server interceptor was already set and may not be reset.")
+            case Some(_) => throw Exception("The unary server interceptor was already set and may not be reset.")
             case None => so.unaryInt = usi
         }
     })

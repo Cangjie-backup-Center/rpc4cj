@@ -6,7 +6,7 @@ public class Cla_1 <: Message & TypedMessage<Cla_1> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -164,7 +164,7 @@ public class Cla_Instance{
             keepaliveParams:getInstanceCla_ServerParameters(),
             keepalivePolicy:getInstanceCla_EnforcementPolicy(),
             initialWindowSize:100 , initialConnWindowSize: 100, writeBufferSize:256,readBufferSize:256,
-            connectionTimeout:Duration.second(10),
+            connectionTimeout:Duration.second*(10),
             maxHeaderListSize:256,headerTableSize:256, numServerWorkers:256 )
 
         return cal_Ins_ServerOptions
@@ -200,18 +200,18 @@ public class Cla_Instance{
         return grpcerror
     }
     public func getInstanceCla_ServerParameters():ServerParameters{
-        var maxConnectionIdleValue=Duration.microsecond(234)
-        var maxConnectionAgeValue=Duration.microsecond(235)
-        var maxConnectionAgeGraceValue=Duration.microsecond(236)
-        var timeValue=Duration.hour(2)
-        var timeoutValue=Duration.microsecond(2380000)
+        var maxConnectionIdleValue=Duration.microsecond*(234)
+        var maxConnectionAgeValue=Duration.microsecond*(235)
+        var maxConnectionAgeGraceValue=Duration.microsecond*(236)
+        var timeValue=Duration.hour*(2)
+        var timeoutValue=Duration.microsecond*(2380000)
         var serverParameters=ServerParameters(maxConnectionIdle:maxConnectionIdleValue,
         maxConnectionAge:maxConnectionAgeValue,maxConnectionAgeGrace:maxConnectionAgeGraceValue,
         time:timeValue,timeout:timeoutValue)
         return serverParameters
     }
     public func getInstanceCla_EnforcementPolicy():EnforcementPolicy{
-        var minTimeValue=Duration.minute(55)
+        var minTimeValue=Duration.minute*(55)
         var permitWithoutStreamValue=true
         var enforcementPolicy=EnforcementPolicy(minTime:minTimeValue,permitWithoutStream:permitWithoutStreamValue)
         return enforcementPolicy
@@ -224,7 +224,7 @@ public class Cla_Instance{
 
     public func getInstanceCla_ServerConfig():ServerConfig{
         var serverConfig=ServerConfig(maxStreams:UInt32(1),
-                                    connectionTimeout:Duration.second(60),
+                                    connectionTimeout:Duration.second*(60),
                                     inTapHandle:getInstanceCla_ServerInHandle(),
                                     statsHandlers:ArrayList<GrpcHandler>([SubGrpcHandler(),SubGrpcHandler()]),
                                     keepaliveParams:getInstanceCla_ServerParameters(),
@@ -310,7 +310,7 @@ public class Cla_Instance{
     }
 
     public func getInstanceCla_OutPayload():OutPayload{
-        return OutPayload(client:true,payload:"1000",data:Array<UInt8>([1,2,3,4]),length:5,wireLength:10,sentTime:Time.now())
+        return OutPayload(client:true,payload:"1000",data:Array<UInt8>([1,2,3,4]),length:5,wireLength:10,sentTime:DateTime.now())
     }
 
     public func getInstanceCla_InTrailer():InTrailer{
@@ -322,7 +322,7 @@ public class Cla_Instance{
     }
 
     public func getInstanceCla_InPayload():InPayload{
-        return InPayload(client:true,payload:"1000",data:Array<UInt8>([1,2,3,4]),length:5,wireLength:10,recvTime:Time.now())
+        return InPayload(client:true,payload:"1000",data:Array<UInt8>([1,2,3,4]),length:5,wireLength:10,recvTime:DateTime.now())
     }
 
     public func getInstanceCla_Begin():Begin{

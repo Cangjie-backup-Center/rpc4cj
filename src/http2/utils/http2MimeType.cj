@@ -13,6 +13,7 @@ package http2.utils
 //  application/javascript:这个属性亲测在IE8以下的浏览器中无法被识别。
 public class MimeType {
     public static func getMimeType(str: String): String {
+        str
         return "application/octet-stream"
     }
 }
@@ -24,7 +25,7 @@ public func isFilePathValid(filePath: String): (String,String) {
        case Some(v) => lastSlash = v
        case None => throw Exception("Invalid filepath")
     }
-    let directoryName: String = filePath.substring(0, lastSlash)
+    // let directoryName: String = filePath.substring(0, lastSlash)
     let fileName: String = filePath.substring(lastSlash + 1)
     let confield: Option<Int64> = fileName.lastIndexOf(".")
     var len: Int64 = 0

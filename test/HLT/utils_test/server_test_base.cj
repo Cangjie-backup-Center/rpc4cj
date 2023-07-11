@@ -5,7 +5,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -70,7 +70,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -136,14 +136,15 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
 	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+        hr
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
 	}
 	public func mustEmbedUnimplementedGreeterServer() {}
@@ -191,7 +192,7 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
 		let hy: HelloReply = (any as HelloReply).getOrThrow()
-		println("hy.message = hy.message")
+		println("hy.message = ${hy.message}")
 	}
 
 	let hr: HelloRequest = HelloRequest()

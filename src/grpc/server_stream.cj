@@ -171,7 +171,7 @@ public class ServerStream <: Stream {
             return toRPCErr(err)
         }
         if (this.statsHandler.size != 0) {
-            let nowTime: Time = Time.now()
+            let nowTime: DateTime = DateTime.now()
             let num: Int64 = this.statsHandler.size
             for (i in 0..num) {
                 let sh: GrpcHandler = this.statsHandler[i]
@@ -236,7 +236,7 @@ public class ServerStream <: Stream {
                     data:       payInfo.uncompressedBytes,
                     length:     payInfo.uncompressedBytes.size,
                     wireLength: payInfo.wireLength + headerLen,
-                    recvTime:   Time.now()
+                    recvTime:   DateTime.now()
                 ))
             }
         }

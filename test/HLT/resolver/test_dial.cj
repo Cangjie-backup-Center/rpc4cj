@@ -56,14 +56,13 @@ public class GRPCResolverTest {
         port = ss.port
         registerGreeterServer(server, SubGreeterServer())
 		spawn{ =>
-			var aa :GrpcError = server.serve(lis)
+			server.serve(lis)
 		}
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
         req.name = "World"
 
         var r:ManualResolver = newBuilderWithScheme("test")
         register(r)  // public func register(b: Builder): Unit
-        var schemeName:String = r.scheme()
         // println("schemeName::> ${schemeName}")
         setDefaultScheme("test")//设置自定义解析器
         var list = ArrayList<Address>()
@@ -97,14 +96,13 @@ public class GRPCResolverTest {
         port = ss.port
         registerGreeterServer(server, SubGreeterServer())
 		spawn{ =>
-			var aa :GrpcError = server.serve(lis)
+			server.serve(lis)
 		}
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
         req.name = "World"
 
         var r:ManualResolver = newBuilderWithScheme("passthrough")
         register(r)  // public func register(b: Builder): Unit
-        var schemeName:String = r.scheme()
         // println("schemeName::> ${schemeName}")
         setDefaultScheme("passthrough")//设置自定义解析器
         var list = ArrayList<Address>()
@@ -137,14 +135,13 @@ public class GRPCResolverTest {
         port = ss.port
         registerGreeterServer(server, SubGreeterServer())
 		spawn{ =>
-			var aa :GrpcError = server.serve(lis)
+			server.serve(lis)
 		}
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
         req.name = "World"
 
         var r:ManualResolver = newBuilderWithScheme("dns")
         register(r)  // public func register(b: Builder): Unit
-        var schemeName:String = r.scheme()
         // println("schemeName::> ${schemeName}")
         setDefaultScheme("dns")//设置自定义解析器
         var list = ArrayList<Address>()

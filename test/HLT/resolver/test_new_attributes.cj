@@ -31,13 +31,13 @@ public class GRPCResolverTest {
     @TestCase
     func testResolver01():Unit{
         try{
-            var attributes_1:Attributes<Int64,String> = new<Int64,String>(123,"asdas")
-            var attributes_2:Attributes<Int16,UInt32> = new<Int16,UInt32>(-123,3265)
-            var attributes_3:Attributes<Float16,Bool> = new<Float16,Bool>(23.125,3265 > 12)
-            var attributes_4:Attributes<Char,Cla_1> = new<Char,Cla_1>('J',Cla_1(-69))
-            var attributes_5:Attributes<Cla_1,String> = new<Cla_1,String>(Cla_1(-69),"Cla_1(-69)")
-            var attributes_6:Attributes<Struct_1,Char> = new<Struct_1,Char>(Struct_1(-69),'\u{20BB7}')
-            var attributes_7:Attributes<Enum_1,Char> = new<Enum_1,Char>(Enum_1.Week(-69),'\u{20BB7}')
+            var _:Attributes<Int64,String> = new<Int64,String>(123,"asdas")
+            var _:Attributes<Int16,UInt32> = new<Int16,UInt32>(-123,3265)
+            var _:Attributes<Float16,Bool> = new<Float16,Bool>(23.125,3265 > 12)
+            var _:Attributes<Char,Cla_1> = new<Char,Cla_1>('J',Cla_1(-69))
+            var _:Attributes<Cla_1,String> = new<Cla_1,String>(Cla_1(-69),"Cla_1(-69)")
+            var _:Attributes<Struct_1,Char> = new<Struct_1,Char>(Struct_1(-69),'\u{20BB7}')
+            var _:Attributes<Enum_1,Char> = new<Enum_1,Char>(Enum_1.Week(-69),'\u{20BB7}')
         }catch(e1:Exception){
             returnCode = 1
         }
@@ -52,10 +52,10 @@ public class GRPCResolverTest {
         var str_2 :String = ##"你好::>仓颉
                             "##
         try{
-            var attributes_1:Attributes<String,String> = new<String,String>(str_1 , str_2)
-            var attributes_2:Attributes<Cla_1,Struct_1> = new<Cla_1,Struct_1>(Cla_1(-69),Struct_1(-69))
-            var attributes_3:Attributes<String,Enum_1> = new<String,Enum_1>("${str_1}${str_2}" , Enum_1.Year)
-            var attributes_4:Attributes<Enum_1,Cla_1> = new<Enum_1,Cla_1>(Enum_1.Week(-69),Cla_1(32))
+            var _:Attributes<String,String> = new<String,String>(str_1 , str_2)
+            var _:Attributes<Cla_1,Struct_1> = new<Cla_1,Struct_1>(Cla_1(-69),Struct_1(-69))
+            var _:Attributes<String,Enum_1> = new<String,Enum_1>("${str_1}${str_2}" , Enum_1.Year)
+            var _:Attributes<Enum_1,Cla_1> = new<Enum_1,Cla_1>(Enum_1.Week(-69),Cla_1(32))
         }catch(e2:Exception){
             returnCode = 2
         }
@@ -76,7 +76,7 @@ public class Cla_1 <:Hashable & Equatable<Cla_1>{
     public operator func ==(right:Cla_1):Bool{
         return this.x == right.x
     }
-    public operator func !=(right:Cla_1):Bool{
+    public operator func !=(_:Cla_1):Bool{
         return false
     }
 }
@@ -92,7 +92,7 @@ public struct Struct_1 <:Hashable & Equatable<Struct_1>{
     public operator func ==(right:Struct_1):Bool{
         return this.x == right.x
     }
-    public operator func !=(right:Struct_1):Bool{
+    public operator func !=(_:Struct_1):Bool{
         return false
     }
 }
@@ -103,10 +103,10 @@ public enum Enum_1 <:Hashable & Equatable<Enum_1>{
     public func hashCode():Int64{
         return Int64(64)
     }
-    public operator func ==(right:Enum_1):Bool{
+    public operator func ==(_:Enum_1):Bool{
         return true
     }
-    public operator func !=(right:Enum_1):Bool{
+    public operator func !=(_:Enum_1):Bool{
         return false
     }
 }

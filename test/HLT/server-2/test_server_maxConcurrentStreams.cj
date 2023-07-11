@@ -65,7 +65,7 @@ public class GRPCServerTest {
 
 		}
 
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 		var req = HelloRequest()
 		req.name = "World"
 		var resp = HelloReply()
@@ -78,7 +78,7 @@ public class GRPCServerTest {
 		@Assert(dialOption is DialOption,true)
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) 
 		// println("result: ${resp}")
-		dialOption = withTimeout(Duration.second(123)) 
+		dialOption = withTimeout(Duration.second*(123)) 
 		@Assert(dialOption is DialOption,true)
 		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
 

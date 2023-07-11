@@ -44,7 +44,6 @@ func cut(s: String, sep: String): (String, String, Bool) {
  * If viaRequest is falsetring, all forms of relative URLs are allowed.
  */
 func parse(rawURL: String, viaRequest: Bool): URL {
-    var err: GrpcError
     if (stringContainsCTLByte(rawURL)) {
         throw Exception("net/url: invalid control character in URL")
     }

@@ -15,12 +15,15 @@ import http2.hpack.HeaderField
 import exceptions.*
 import buffer.*
 
-public let TIME_UTC_ZONE: Time = Time(1, Month.January, 1, loc: Location.UTC)
+//public let TIME_UTC_ZONE: DateTime = DateTime.of(month: Month.January, timeZone: Location.UTC)
+public let TIME_UTC_ZONE: DateTime = DateTime.of(year: 1,month: Month.January,dayOfMonth: 1,timeZone: TimeZone.UTC)
+
+
 
 //Nanoseconds elapsed since UTC on January 1, 1970(1970.01.01)
 public func unixNano(): Int64 {
-    let oldTime: Time = Time(1970, Month.January, 1, loc: Location.UTC)
-    return Time.since(oldTime).nanoseconds()
+    let oldTime: DateTime = DateTime.of(year: 1970,month: Month.January,dayOfMonth: 1,timeZone: TimeZone.UTC)
+    return Duration.since(oldTime).toNanoseconds()
 }
 
 public func validStreamID(streamID: UInt32): Bool {

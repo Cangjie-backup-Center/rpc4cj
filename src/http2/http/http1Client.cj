@@ -54,15 +54,15 @@ public open class H1Client {
      */
     public init() {
         spawn {
-            var sleepTime: Int64 = TIMEOUT_100ms.nanoseconds()
-            var allSleepTime: Int64 = TIMEOUT_100ms.nanoseconds() * 100
+            var sleepTime: Int64 = TIMEOUT_100ms.toNanoseconds()
+            var allSleepTime: Int64 = TIMEOUT_100ms.toNanoseconds() * 100
             while (true) {
                 var j: Int64 = 0
                 while (j < allSleepTime) {
                     if (httpClientSuspend.load()) {
                         return
                     }
-                    sleep(sleepTime)
+                    sleep(Duration.nanosecond * sleepTime)
                     j += sleepTime
                 }
                 synchronized(clientReaderListLock) {
@@ -77,13 +77,13 @@ public open class H1Client {
     public init(cfg: TlsClientConfig) {
         this.tlsCfg = Option<TlsClientConfig>.Some(cfg)
         spawn {
-            var sleepTime2: Int64 = TIMEOUT_100ms.nanoseconds()
-            var allSleepTime2: Int64 = TIMEOUT_100ms.nanoseconds() * 100
+            var sleepTime2: Int64 = TIMEOUT_100ms.toNanoseconds()
+            var allSleepTime2: Int64 = TIMEOUT_100ms.toNanoseconds() * 100
             while (true) {
                 var n: Int64 = 0
                 while (n < allSleepTime2) {
                     if (this.httpClientSuspend.load()) { return }
-                    sleep(sleepTime2)
+                    sleep(Duration.nanosecond * sleepTime2)
                     n += sleepTime2
                 }
                 synchronized(clientReaderListLock) {
@@ -144,11 +144,11 @@ public open class H1Client {
             case None => throw HttpResponseException("response missing Location header, status code: ${resp.statusCode}")
         }
         let url = URL.parse(loc)
-        let refUrl = ireq.url.resolveReference(url)
-        var host = ""
-        if (ireq.host != "" && ireq.host != ireq.url.host && !url.isAbs()) {
-            host = ireq.host
-        }
+        let refUrl = ireq.url.resolveURL(url)
+        // var host = ""
+        // if (ireq.host != "" && ireq.host != ireq.url.host && !url.isAbs()) {
+        //     host = ireq.host
+        // }
         ireq = reqs[0]
         let redReq = Request(getRequestMethod(redirectMethod), refUrl.toString())
         // redReq.response = resp
@@ -234,18 +234,19 @@ public open class H1Client {
     }
 
     private func createSocket(request: Request): SyncSockClient {
-        var host:String = request.url.hostname()
+        var host:String = request.url.hostName
         var port:UInt16 = 80
-        match(UInt16.tryParse(request.url.port())) {
+        match(UInt16.tryParse(request.url.port)) {
             case Some(v) => port = v
             case None =>
-                if (request.url.rawurl.startsWith("https")) {
+                if (request.url.rawPath.startsWith("https")) {
                     port = 443
                 } else {
                     port = 80
                 }
         }
-        if (request.url.rawurl.startsWith("https")) {
+        //if (request.url.rawurl.startsWith("https")) {
+        if (request.url.rawPath.startsWith("https")) {
             match (this.tlsCfg) {
                 case Some(v) =>
                     var vv = v
@@ -267,8 +268,8 @@ public open class H1Client {
             return ""
         }
         var referer = lastReq.toString()
-        if ( lastReq.user.username() != "" ) {
-            var auth = lastReq.user.toString() + "@"
+        if ( lastReq.userInfo.username() != "" ) {
+            var auth = lastReq.userInfo.toString() + "@"
             referer = referer.replace(auth, "")
         }
         return referer
@@ -398,12 +399,12 @@ public open class H1Client {
     }
 
     private func canonicalAddr(url: URL): String {
-        var ihost = url.hostname()
+        var ihost = url.hostName
         // TODO
         // if (parseIPv6(ihost)[1]) {
         //     ihost = "[" + url.hostname() + "]"
         // }
-        let port = url.port()
+        let port = url.port
         if (port == "") {
             ihost = ihost + DEFAULT_PROTOCOL_PORT[url.scheme]
         }
@@ -463,13 +464,13 @@ public open class H1Client {
         }
     }
 
-    private func stripPassword(u: URL): String {
-        var passSet = u.user.password()
-        match (passSet) {
-            case Some(x) => u.toString().replace(u.user.toString(), u.user.username()+":***@")
-            case None => u.toString()
-        }
-    }
+    // private func stripPassword(u: URL): String {
+    //     var passSet = u.user.password()
+    //     match (passSet) {
+    //         case Some(x) => u.toString().replace(u.user.toString(), u.user.username()+":***@")
+    //         case None => u.toString()
+    //     }
+    // }
 
     /**
      * The Function is send
@@ -534,14 +535,14 @@ public open class H1Client {
      * @return Type of Option<H1Response>
      * @since 0.29.3
      */
-    public func postForm(url: String, data: Form): H1Response {
-        var formData = data.encode()
-        var input = ByteArrayStream()
-        input.write(formData.toUtf8Array())
-        let req = Request(RequestMethod.POST, url.replace("0.0.0.0", "127.0.0.1"), input)
-        req.header.set("Content-Type", "application/x-www-form-urlencoded")
-        return this.doRequest(req)
-    }
+    // public func postForm(url: String, data: Form): H1Response {
+    //     var formData = data.encode()
+    //     var input = ByteArrayStream()
+    //     input.write(formData.toUtf8Array())
+    //     let req = Request(RequestMethod.POST, url.replace("0.0.0.0", "127.0.0.1"), input)
+    //     req.header.set("Content-Type", "application/x-www-form-urlencoded")
+    //     return this.doRequest(req)
+    // }
 
     public func postJson(url: String, json: JsonValue): H1Response{
         var jsonString = json.toString()
@@ -577,23 +578,23 @@ public open class H1Client {
      * @return Type of Option<H1Response>
      * @since 0.29.3
      */
-    public func putForm(url: String, data: Form): H1Response {
-        var formData = data.encode()
-        var input = ByteArrayStream()
-        input.write(formData.toUtf8Array())
-        let req = Request(RequestMethod.PUT, url.replace("0.0.0.0", "127.0.0.1"), input)
-        req.header.set("Content-Type", "application/x-www-form-urlencoded")
-        return this.doRequest(req)
-    }
+    // public func putForm(url: String, data: Form): H1Response {
+    //     var formData = data.encode()
+    //     var input = ByteArrayStream()
+    //     input.write(formData.toUtf8Array())
+    //     let req = Request(RequestMethod.PUT, url.replace("0.0.0.0", "127.0.0.1"), input)
+    //     req.header.set("Content-Type", "application/x-www-form-urlencoded")
+    //     return this.doRequest(req)
+    // }
 
-    public func putJson(url: String, json: JsonValue): H1Response{
-        var jsonString = json.toString()
-        var input = ByteArrayStream()
-        input.write(jsonString.toUtf8Array())
-        let req = Request(RequestMethod.PUT, url.replace("0.0.0.0", "127.0.0.1"), input)
-        req.header.set("Content-Type", "application/json; charset=UTF-8")
-        return this.doRequest(req)
-    }
+    // public func putJson(url: String, json: JsonValue): H1Response{
+    //     var jsonString = json.toString()
+    //     var input = ByteArrayStream()
+    //     input.write(jsonString.toUtf8Array())
+    //     let req = Request(RequestMethod.PUT, url.replace("0.0.0.0", "127.0.0.1"), input)
+    //     req.header.set("Content-Type", "application/json; charset=UTF-8")
+    //     return this.doRequest(req)
+    // }
 
     /**
      * The Function is deleteForm
@@ -604,23 +605,23 @@ public open class H1Client {
      * @return Type of Option<H1Response>
      * @since 0.29.3
      */
-    public func deleteForm(url: String, data: Form): H1Response {
-        var formData = data.encode()
-        var input = ByteArrayStream()
-        input.write(formData.toUtf8Array())
-        let req = Request(RequestMethod.DELETE, url.replace("0.0.0.0", "127.0.0.1"), input)
-        req.header.set("Content-Type", "application/x-www-form-urlencoded")
-        return this.doRequest(req)
-    }
+    // public func deleteForm(url: String, data: Form): H1Response {
+    //     var formData = data.encode()
+    //     var input = ByteArrayStream()
+    //     input.write(formData.toUtf8Array())
+    //     let req = Request(RequestMethod.DELETE, url.replace("0.0.0.0", "127.0.0.1"), input)
+    //     req.header.set("Content-Type", "application/x-www-form-urlencoded")
+    //     return this.doRequest(req)
+    // }
 
-    public func deleteJson(url: String, json: JsonValue): H1Response{
-        var jsonString = json.toString()
-        var input = ByteArrayStream()
-        input.read(jsonString.toUtf8Array())
-        let req = Request(RequestMethod.DELETE, url.replace("0.0.0.0", "127.0.0.1"), input)
-        req.header.set("Content-Type", "application/json; charset=UTF-8")
-        return this.doRequest(req)
-    }
+    // public func deleteJson(url: String, json: JsonValue): H1Response{
+    //     var jsonString = json.toString()
+    //     var input = ByteArrayStream()
+    //     input.read(jsonString.toUtf8Array())
+    //     let req = Request(RequestMethod.DELETE, url.replace("0.0.0.0", "127.0.0.1"), input)
+    //     req.header.set("Content-Type", "application/json; charset=UTF-8")
+    //     return this.doRequest(req)
+    // }
 
     /**
      * The Function is delete
@@ -651,13 +652,13 @@ public open class H1Client {
         }
     }
 
-    public func resume(): Unit {
-        if (this.tlsEnabled()) {
-            throw Exception("https client does not support suspension")
-        }
-        this.httpClientSuspend.store(false)
-        this.startScheduledTask()
-    }
+    // public func resume(): Unit {
+    //     if (this.tlsEnabled()) {
+    //         throw Exception("https client does not support suspension")
+    //     }
+    //     this.httpClientSuspend.store(false)
+    //     this.startScheduledTask()
+    // }
 
     public func isSuspended(): Bool {
         if (this.tlsEnabled()) {
@@ -673,27 +674,27 @@ public open class H1Client {
         }
     }
 
-    public open func startScheduledTask() {
-        spawn {
-            var sleepTime = TIMEOUT_100ms.nanoseconds()
-            var allSleepTime = TIMEOUT_100ms.nanoseconds() * 100
-            while (true) {
-                var i: Int64 = 0
-                while (i < allSleepTime) {
-                    if (this.httpClientSuspend.load()) {
-                        return
-                    }
-                    sleep(sleepTime)
-                    i += sleepTime
-                }
-                synchronized(clientReaderListLock) {
-                    if (!this.clientReaderList.isEmpty()) {
-                        this.clientReaderList.removeIf({r: HttpReader => r.isClosed()})
-                    }
-                }
-            }
-        }
-    }
+    // public open func startScheduledTask() {
+    //     spawn {
+    //         var sleepTime = TIMEOUT_100ms.nanoseconds()
+    //         var allSleepTime = TIMEOUT_100ms.nanoseconds() * 100
+    //         while (true) {
+    //             var i: Int64 = 0
+    //             while (i < allSleepTime) {
+    //                 if (this.httpClientSuspend.load()) {
+    //                     return
+    //                 }
+    //                 sleep(sleepTime)
+    //                 i += sleepTime
+    //             }
+    //             synchronized(clientReaderListLock) {
+    //                 if (!this.clientReaderList.isEmpty()) {
+    //                     this.clientReaderList.removeIf({r: HttpReader => r.isClosed()})
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
 
 }
 

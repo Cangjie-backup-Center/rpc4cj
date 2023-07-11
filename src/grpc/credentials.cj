@@ -84,6 +84,7 @@ public struct InsecureTC <: TransportCredentials{
      * @return Type of (Socket, AuthInfo)
      */
     public func clientHandshake(s: String, socket: Socket): (Socket, AuthInfo) {
+        s
         var commonAuthInfo = CommonAuthInfo()
         commonAuthInfo.securityLevel = SecurityLevel.NoSecurity
         return (socket, Info(commonAuthInfo))
@@ -129,5 +130,5 @@ public struct InsecureTC <: TransportCredentials{
      *
      * @return Type of Unit
      */
-    public func  overrideServerName(s: String):Unit {}
+    public func  overrideServerName(s: String):Unit {s}
 }

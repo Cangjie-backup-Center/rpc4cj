@@ -22,7 +22,7 @@ public class SyncByteArrayStream <: InputStream & OutputStream {
     public init(size: Int64) {
         this.stream =ByteArrayStream(size)
     }
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return this.stream.length
         }
@@ -70,7 +70,7 @@ public class H1Response {
     public var header: Header = Header()
     public var trailer: Header = Header()
     protected var body_: SyncByteArrayStream = SyncByteArrayStream(1024)
-    public prop let body: InputStream {
+    public prop body: InputStream {
         get() { this.body_ }
     }
     public var allData: ByteArrayStream = ByteArrayStream(0)
@@ -80,7 +80,7 @@ public class H1Response {
     public var transferEncoding: Array<String> = Array<String>()
 
     private var req: ?Request = None
-    public prop var request: Request {
+    public mut prop request: Request {
         get() { 
             return this.req.getOrThrow()
         }
@@ -260,10 +260,11 @@ func doCookieSplit (parts: Array<String>, c: Cookie) {
                 continue
             case "expires" => c.rawExpires = val
                 try {
-                    c.expires = Time.parse(val, FormatStyle.RFC1123.value())
+                    c.expires = DateTime.parse(val, FormatStyle.RFC1123.value())
                     continue
                 } catch(e: Exception) {
-                    c.expires = Time(0,0)
+                    c.expires = DateTime.of(year: 0,month: Month.January,dayOfMonth: 0,timeZone: TimeZone.UTC)
+                    //DateTime.of(year: 1,month: Month.January,dayOfMonth: 1,timeZone: TimeZone.UTC)
                     break
                 }
             case "path" => c.path = val

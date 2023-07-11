@@ -257,19 +257,19 @@ public open class H2Response {
         return byteas.readToEnd()
     }
 
-    public prop let resp: H1Response {
+    public prop resp: H1Response {
         get() {
             return this.respOpt.getOrThrow()
         }
     }
 
-    public prop let endStream: Bool {
+    public prop endStream: Bool {
         get() {
             return this.isEndStream
         }
     }
 
-    public prop let data: Array<DataFrame> {
+    public prop data: Array<DataFrame> {
         get() {
             return unsafe {this.mydatas.getRawArray()[0..this.mydatas.size]}
         }

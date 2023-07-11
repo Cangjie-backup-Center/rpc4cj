@@ -1180,7 +1180,7 @@ main() {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var req = HelloRequest()
     var resp = HelloReply()
@@ -1648,7 +1648,7 @@ main() {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var req = HelloRequest()
     var resp = HelloReply()
@@ -1966,7 +1966,7 @@ main() {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var req = HelloRequest()
     var resp = HelloReply()
@@ -2469,7 +2469,7 @@ main() {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var req = HelloRequest()
     var resp = HelloReply()
@@ -3021,7 +3021,7 @@ main(): Int64 {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var req = HelloRequest()
     var resp = HelloReply()

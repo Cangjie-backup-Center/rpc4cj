@@ -43,7 +43,7 @@ main (){
     if (flag) {
         return -1
     }
-    stats = OutPayload.getOutPayload(false, 0, Array<UInt8>(), Array<UInt8>(), Time.now())
+    stats = OutPayload.getOutPayload(false, 0, Array<UInt8>(), Array<UInt8>(), DateTime.now())
     flag = stats.isClient()
     stats.isRPCStats()
     if (flag) {

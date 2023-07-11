@@ -54,7 +54,7 @@ public class GRPCTest {
             registerGreeterServer(server, ServerTest())
             server.serve(lis)
         }
-        sleep(1 * 1000 * 1000 * 1000)
+        sleep(Duration.second)
 
         var req = HelloRequest()
         var resp = HelloReply()
@@ -80,7 +80,7 @@ public class GRPCTest {
         }
         stream.closeSend()
 
-        let res: Option<HelloReply> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+        let res: Option<HelloReply> = fut.get(1000 * 1000 * 1000 * 1000 )
         match (res) {
             case Some(v) => resp = v
             case None => throw Exception("gprc request timeout")
@@ -101,7 +101,7 @@ public class GRPCTest {
             registerGreeterServer(server, ServerTest())
             server.serve(lis)
         }
-        sleep(1 * 1000 * 1000 * 1000)
+        sleep(Duration.second)
 
         var req = HelloRequest()
         var resp = HelloReply()
@@ -129,7 +129,7 @@ public class GRPCTest {
                 stream.sendStreamMsg(req)
             }
             stream.closeSend()
-            let res: Option<HelloReply> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+            let res: Option<HelloReply> = fut.get(1000 * 1000 * 1000 * 1000 )
             match (res) {
                 case Some(v) => resp = v
                 case None => throw Exception("gprc request timeout")

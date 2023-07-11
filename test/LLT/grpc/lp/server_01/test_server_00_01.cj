@@ -8,6 +8,8 @@ from grpc import exceptions.*
 from grpc import util.*
 from std import collection.*
 from protobuf import protobuf.*
+from std import sync.*
+from std import time.*
 
 let strServer: String = "测试processStreamingRPC--20221008！仓颉666"
 
@@ -26,7 +28,7 @@ main() {
         server.serve(lis)
 	}
 
-	sleep(1 * 1000 * 1000 * 1000)
+	sleep(Duration.second)
 
     try {
         var req = HelloRequest()
@@ -72,7 +74,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -137,7 +139,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0

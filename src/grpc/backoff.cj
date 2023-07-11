@@ -16,7 +16,7 @@ package grpc
  */
 public class BackoffConfig {
     /** var member maxDelay type is Duration */
-    public var maxDelay: Duration = Duration.nanosecond(0)
+    public var maxDelay: Duration = Duration.nanosecond*(0)
 }
 
 /**
@@ -26,13 +26,13 @@ public class BackoffConfig {
  */
 public class Config {
     /** var member baseDelay type is Duration */
-    public var baseDelay: Duration = Duration.nanosecond(0)
+    public var baseDelay: Duration = Duration.nanosecond*(0)
     /** var member multiplier type is Float64 */
     public var multiplier: Float64 = 0.0
     /** var member jitter type is Float64 */
     public var jitter: Float64 = 0.0
     /** var member maxDelay type is Duration */
-    public var maxDelay: Duration = Duration.nanosecond(0)
+    public var maxDelay: Duration = Duration.nanosecond*(0)
 
     /*
      * The Function is init constructor
@@ -51,7 +51,7 @@ public class Config {
 }
 
 /** var member DEFAULT_CONFIG */
-public var DEFAULT_CONFIG = Config(Duration.second(1), 1.6, 0.2, Duration.second(120))
+public var DEFAULT_CONFIG = Config(Duration.second*(1), 1.6, 0.2, Duration.second*(120))
 
 /**
  * The interface is Strategy
@@ -103,9 +103,9 @@ public class Exponential <: Strategy {
         if (retries == 0) {
             return config.baseDelay
         }
-        var parservalue = Float64(config.baseDelay.seconds())
+        var parservalue = Float64(config.baseDelay.toSeconds())
         var backoff: Float64 = parservalue
-        parservalue = Float64(config.maxDelay.seconds())
+        parservalue = Float64(config.maxDelay.toSeconds())
         var max: Float64 = parservalue
         var val = retries
         while (backoff < max && val > 0) {
@@ -118,9 +118,9 @@ public class Exponential <: Strategy {
         var ramnum = Float64(randInt64())+Float64(randInt32())+Float64(randInt16()) + Float64(randUInt64())
         backoff *= 1.0 + config.jitter*(ramnum + randFloat64()*2.0-1.0)
         if (backoff < 0.0) {
-            return Duration.nanosecond(0)
+            return Duration.nanosecond*(0)
         }
-        return Duration.second(retries)
+        return Duration.second*(retries)
     }
 }
 

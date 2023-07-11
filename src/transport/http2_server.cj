@@ -37,7 +37,7 @@ public class Http2Server <: ServerTransport {
     protected var kep: EnforcementPolicy = EnforcementPolicy()
 
     //The time when the instance was last pinged.
-    protected var lastPingAt: Time = Time.now()
+    protected var lastPingAt: DateTime = DateTime.now()
     //So far, the number of times the client violated the keepalive ping policy.
     protected var pingStrikes: UInt8 = 0
 
@@ -61,7 +61,7 @@ public class Http2Server <: ServerTransport {
      * This may be the beginning of the connection, or when the number of RPCs drops to 0.
      * This value is set to 0 when the connection is busy.
      */
-    protected var idle: Time = Time.now()
+    protected var idle: DateTime = DateTime.now()
 
     var czData: ChannelzData = ChannelzData()
 
@@ -84,12 +84,12 @@ public class Http2Server <: ServerTransport {
         stats!: Array<GrpcHandler> = Array<GrpcHandler>(),
         kp!: ServerParameters = ServerParameters(),
         kep!: EnforcementPolicy = EnforcementPolicy(),
-        lastPingAt!: Time = Time.now(), pingStrikes!: UInt8 = 0,
+        lastPingAt!: DateTime = DateTime.now(), pingStrikes!: UInt8 = 0,
         resetPingStrikes!: UInt32 = 0,
         initialWindowSize!: Int32 = 0,
         maxSendHeaderListSize!: UInt32 = 0, state!: Int64 = 0,
         activeStreams!: HashMap<UInt32, Stream> = HashMap<UInt32, Stream>(),
-        idle!: Time = Time.now(),
+        idle!: DateTime = DateTime.now(),
         czData!: ChannelzData = ChannelzData(),
         maxStreamID!: UInt32 = 0,
         idleTimeout!: Duration = EMPTY_TIME
@@ -231,7 +231,7 @@ public class Http2Server <: ServerTransport {
             conn: conn, remoteAddr: conn.getRemoteAddr(), localAddr: conn.getLocalAddr(),
             authInfo: authInfo, framer: framer, loopy: loopy, maxStreams: maxStreams,
             inTapHandle: config.inTapHandle, fc: TrInFlow(UInt32(icwz)), state: reachable,
-            stats: Array<GrpcHandler>(config.statsHandlers), kp: kp, idle: Time.now(), kep: kep, initialWindowSize: iwz
+            stats: Array<GrpcHandler>(config.statsHandlers), kp: kp, idle: DateTime.now(), kep: kep, initialWindowSize: iwz
         )
         newServerTransportH2Server(h2Server, dynamicWindow)
         return(framer, loopy, h2Server, NULL_ERR)
@@ -515,7 +515,7 @@ public class Http2Server <: ServerTransport {
         }
         let pingAck: Ping = Ping(ack: true, data: frame.payload)
         this.controlBuf.put(pingAck)
-        let now: Time = Time.now()
+        let now: DateTime = DateTime.now()
         if (this.resetPingStrikes == 1) {
             this.resetPingStrikes = 0
             this.pingStrikes = 0
@@ -603,7 +603,7 @@ public class Http2Server <: ServerTransport {
         var headerError: Bool = false
 
         var timeoutSet: Bool = false
-        var timeout: Duration = Duration.nanosecond()
+        var timeout: Duration = Duration.nanosecond
         let fields: Array<HeaderField> = frame.fields
         let num: Int64 = fields.size
         for (i in 0..num) {
@@ -987,7 +987,7 @@ public class Http2Server <: ServerTransport {
                 case Some(v) =>
                     this.activeStreams.remove(s.id)
                     if (this.activeStreams.size == 0) {
-                        this.idle = Time.now()
+                        this.idle = DateTime.now()
                     }
                 case _ => ()
             }

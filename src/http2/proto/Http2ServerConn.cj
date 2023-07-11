@@ -48,7 +48,7 @@ open class H2ServerConn {
         return serConn
     }
 
-    protected prop let nextStreamPushID: UInt32 {
+    protected prop nextStreamPushID: UInt32 {
         get() {
             let next = myNextStreamPushID.load()
             if (Int64(next) > (server.globalCfg.maxConcurrentStreams)) {
@@ -61,7 +61,7 @@ open class H2ServerConn {
 
     protected open func doReadAndHandle(): Unit {
         let readLoop = H2ServerConnReadLoop(this, this.conn)
-        Timer(Duration.second(2), { =>
+        Timer(start: Duration.second*(2), task:{ =>
             if(this.isEmptySetting.load()){
                 if (this.server.isOpenLog){
                     this.server.logger.warn("The client sets the frame sending timeout")

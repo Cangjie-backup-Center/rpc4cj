@@ -5,6 +5,8 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
+from std import sync.*
+from std import time.*
 from std import socket.*
 from std import io.*
 from std import collection.*
@@ -15,7 +17,7 @@ from grpc import exceptions.*
 from grpc import util.*
 from protobuf import protobuf.*
 let strServer: String = "test"
-var port: UInt16 = 0
+var port: UInt16 = 51234
 let num: Int64 = 5
 class ServerTest <: GreeterServer {
     // SayHello implements helloworld.GreeterServer
@@ -37,13 +39,13 @@ main(): Int64 {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var req = HelloRequest()
     req.name = "World"
     var con = dial("127.0.0.1:${port}")
     let stream = con.newStreamClient()
-    stream.doStreamRequest("/helloworld.Greeter/SayHello")
+    stream.doStreamRequest("/helloworld.Greeter/SayHello2")
 
     let fut: Future<String> = spawn { =>
         var resp = HelloReply()
@@ -53,12 +55,12 @@ main(): Int64 {
         return "finish"
     }
 
-    for (i in 0..num) {
+    for (_ in 0..num) {
         stream.sendStreamMsg(req)
     }
     stream.closeSend()
 
-    let res: Option<String> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+    let res: Option<String> = fut.get(1000  * 1000 * 1000 *1000)
     
     match (res) {
         case Some(v) => println(v)
@@ -75,7 +77,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -140,7 +142,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -211,13 +213,13 @@ public abstract class GreeterServer <: Message {
 
 }
 
-class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
-	}
-	//public func clone() { this }
-	public func mustEmbedUnimplementedGreeterServer() {}
-}
+// class UnimplementedGreeterServer <: GreeterServer {
+// 	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+// 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
+// 	}
+// 	//public func clone() { this }
+// 	public func mustEmbedUnimplementedGreeterServer() {}
+// }
 
 interface UnsafeGreeterServer {
 	func mustEmbedUnimplementedGreeterServer(): Unit
@@ -276,7 +278,7 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         arr.append(req.name)
         let hr: HelloReply = HelloReply()
         hr.message = "ceshi-stream-" + i.toString() + ": "+arr[i]
-        sleep(1*1000*1000*1000)
+        sleep(Duration.second)
         ss.sendMsg(hr)
 	}
 	return NULL_ERR

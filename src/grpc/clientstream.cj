@@ -47,7 +47,7 @@ public class ClientStream <: GrpcStream {
      * @return Type of Array<UInt8>
      */
     public func sendMsg(m: Message): Array<UInt8> {
-        let (hdr, payload, data): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(m, codec)
+        let (hdr, _, data): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt(this)
         return csAttemp.sendMsg(cc.getTarget(), cc.h2conn.getOrThrow(), method, hdr, data)
     }
@@ -121,7 +121,7 @@ public class ClientStream <: GrpcStream {
             case Some(v) => v.orderStreamClientInterceptorReq(message)
             case None => ()
         }
-        let (hdr, payload, body): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(message, codec)
+        let (hdr, _, body): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(message, codec)
         let data: ByteArrayStream = handleStreamData(hdr, body)
         try {
             this.cc.h2conn.getOrThrow().sendStreamMsg(data.readToEnd())
@@ -186,7 +186,7 @@ public class ClientStream <: GrpcStream {
     public func recv(output: Message): Bool {
         match(streamData.poll()) {
             case None => 
-                let h1resp = streamResp.getOrThrow().getResponse()
+                streamResp.getOrThrow().getResponse()
                 this.cc.h2conn.getOrThrow().finish()
                 return false
             case Some(a)  => 

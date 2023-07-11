@@ -14,7 +14,7 @@ from std import time.*
 import http2.exceptions.*
 
 func send(req: Request, rt: H1RoundTripper): H1Response {
-    let u = req.url.user
+    let u = req.url.userInfo
     let s: Option<String> = req.header.get("Authorization")
     let str = s ?? ""
 

@@ -4,6 +4,8 @@
 from std import socket.*
 from grpc import grpc.*
 from grpc import transport.*
+from std import sync.*
+from std import time.*
 
 main (){
     let ss: SocketServer = SocketServer(TCP, "127.0.0.1", 50055)
@@ -17,7 +19,7 @@ main (){
         server2.serve(lis2)
 	}
 
-    sleep(3 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var con = dial("127.0.0.1:50055")
     con.newAddrConn("127.0.0.1:50056")

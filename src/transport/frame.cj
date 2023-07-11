@@ -28,25 +28,25 @@ public open class Frame <: ToString {
     var myFlags: UInt8
     var myStreamID: UInt32
 
-    public prop let length: UInt32 {
+    public prop length: UInt32 {
         get() {
             return this.myLength
         }
     }
 
-    public prop let types: UInt8 {
+    public prop types: UInt8 {
         get() {
             return this.myType
         }
     }
 
-    public prop let flags: UInt8 {
+    public prop flags: UInt8 {
         get() {
             return this.myFlags
         }
     }
 
-    public prop let streamID: UInt32 {
+    public prop streamID: UInt32 {
         get() {
             return this.myStreamID
         }
@@ -90,7 +90,7 @@ public class GrpcDataFrame <: Frame {
     private var myData: Array<UInt8>
     private var myPadLength: Int64 = 0
 
-    public prop let payload: Array<UInt8> {
+    public prop payload: Array<UInt8> {
         get() {
             return this.myData
         }
@@ -119,23 +119,23 @@ public class GrpcHeadersFrame <: Frame {
 
     private var headerBlocks: Array<UInt8>
 
-    public prop let payload: Array<UInt8> {
+    public prop payload: Array<UInt8> {
         get() {
             return this.headerBlocks
         }
     }
 
-    public prop let streamDependency: Int64 {
+    public prop streamDependency: Int64 {
         get() {
             return this.myStreamDependency
         }
     }
-    public prop let weight: Int64 {
+    public prop weight: Int64 {
         get() {
             return this.myWeight
         }
     }
-    public prop let exclusive: Bool {
+    public prop exclusive: Bool {
         get() {
             return this.myExclusive
         }
@@ -171,17 +171,17 @@ public class GrpcPriorityFrame <: Frame {
     private var myWeight: Int64 = 0
     private var myExclusive: Bool = false
 
-    public prop let streamDependency: Int64 {
+    public prop streamDependency: Int64 {
         get() {
             return this.myStreamDependency
         }
     }
-    public prop let weight: Int64 {
+    public prop weight: Int64 {
         get() {
             return this.myWeight
         }
     }
-    public prop let exclusive: Bool {
+    public prop exclusive: Bool {
         get() {
             return this.myExclusive
         }
@@ -198,7 +198,7 @@ public class GrpcPriorityFrame <: Frame {
 public class GrpcRSTStreamFrame <: Frame {
     private var myErrCode: UInt32
 
-    public prop let errCode: UInt32 {
+    public prop errCode: UInt32 {
         get() {
             return this.myErrCode
         }
@@ -217,12 +217,12 @@ public class GrpcSettingsFrame <: Frame {
 
     public static let MAX_PARAM: Int64 = 0x6
 
-    public prop let payload: Array<UInt8> {
+    public prop payload: Array<UInt8> {
         get() {
             return this.headerBlocks
         }
     }
-    public prop let parameters: Array<UInt32> {
+    public prop parameters: Array<UInt32> {
         get() {
             return this.myParameters
         }
@@ -296,13 +296,13 @@ public class GrpcPushPromiseFrame <: Frame {
     private var myPromiseID: Int64 = 0
     private var headerBlocks: Array<UInt8>
 
-    public prop let promiseID: Int64 {
+    public prop promiseID: Int64 {
         get() {
             return this.myPromiseID
         }
     }
 
-    public prop let payload: Array<UInt8> {
+    public prop payload: Array<UInt8> {
         get() {
             return this.headerBlocks
         }
@@ -325,7 +325,7 @@ public class GrpcPingFrame <: Frame {
 
     private let myData: Array<UInt8>
 
-    public prop let payload: Array<UInt8> {
+    public prop payload: Array<UInt8> {
         get() {
             return this.myData
         }
@@ -352,17 +352,17 @@ public class GrpcGoAwayFrame <: Frame {
     private var myErrCode: UInt32
     private var myDebugData: Array<Byte>
 
-    public prop let errCode: UInt32 {
+    public prop errCode: UInt32 {
         get() {
             return this.myErrCode
         }
     }
-    public prop let lastStreamID: UInt32 {
+    public prop lastStreamID: UInt32 {
         get() {
             return myLastStreamID
         }
     }
-    public prop let payload: Array<Byte> {
+    public prop payload: Array<Byte> {
         get() {
             return this.myDebugData
         }
@@ -383,7 +383,7 @@ public class GrpcGoAwayFrame <: Frame {
 public class GrpcWindowUpdateFrame <: Frame {
     private let myIncrement: UInt32
 
-    public prop let increment: UInt32 {
+    public prop increment: UInt32 {
         get() {
             return myIncrement
         }
@@ -398,7 +398,7 @@ public class GrpcWindowUpdateFrame <: Frame {
 public class GrpcContinuationFrame <: Frame {
     private var headerBlocks: Array<UInt8>
 
-    public prop let payload: Array<UInt8> {
+    public prop payload: Array<UInt8> {
         get() {
             return this.headerBlocks
         }
@@ -417,7 +417,7 @@ public class GrpcContinuationFrame <: Frame {
 public class UnknownFrame <: Frame {
     private var headerBlocks: Array<UInt8>
 
-    public prop let payload: Array<UInt8> {
+    public prop payload: Array<UInt8> {
         get() {
             return this.headerBlocks
         }

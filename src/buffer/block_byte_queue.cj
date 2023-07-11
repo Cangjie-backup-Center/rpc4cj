@@ -35,11 +35,11 @@ public class BlockByteQueue {
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get(){return this.length_}
     }
 
-    public prop let dataSize: Int64 {
+    public prop dataSize: Int64 {
         get(){return this.myData.size}
     }
 

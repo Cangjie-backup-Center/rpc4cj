@@ -20,12 +20,12 @@ main (){
         succ++
     }
     try {
-        con.read(buf,Duration.second())
+        con.read(buf,Duration.second)
     } catch (e: Exception) {
         succ++
     }
     try {
-        con.write(buf,Duration.second())
+        con.write(buf,Duration.second)
     } catch (e: Exception) {
         succ++
     }

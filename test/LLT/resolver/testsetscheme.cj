@@ -9,7 +9,8 @@ from grpc import util.*
 from std import collection.*
 from grpc import resolver.*
 from grpc import resolver.dns.*
-
+from std import sync.*
+from std import time.*
 
 var port: UInt16 = 0
 main() {
@@ -20,7 +21,7 @@ main() {
         let server: Server = Server()
         server.serve(lis)
     }
-    sleep(3 * 1000 * 1000 * 1000)
+    sleep(Duration.second * 3)
     register(newDnsBuilder())
     resloverGet("dns")
     println(getDefaultScheme())

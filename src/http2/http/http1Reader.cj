@@ -64,7 +64,7 @@ public class HttpReader {
                 case Some(timeout) => lenNum = this.socket.read(this.readBuf, timeout)
                 case None =>
                     try {
-                        lenNum = this.socket.read(this.readBuf, Duration.millisecond(100))
+                        lenNum = this.socket.read(this.readBuf, Duration.millisecond*(100))
                     } catch (e: SocketTimeoutException) {
                         if (this.httpReaderSuspend) {
                             return

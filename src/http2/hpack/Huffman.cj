@@ -30,7 +30,7 @@ public func huff_encode_count(src: Array<UInt8>): Int64 {
  *
  * @return the func
  */
-@overflowWrapping
+@OverflowWrapping
 public func huff_encode(bufs: ArrayList<UInt8>, src: Array<UInt8>) {
     var code: UInt64 = 0
     var nbits: Int64 = 0

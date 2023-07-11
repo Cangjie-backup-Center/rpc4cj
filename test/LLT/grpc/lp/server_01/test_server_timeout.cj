@@ -9,6 +9,8 @@ from grpc import exceptions.*
 from grpc import util.*
 from std import collection.*
 from protobuf import protobuf.*
+from std import sync.*
+from std import time.*
 
 let strServer: String = "timeout test,this server will sleep 3s"
 class ServerTest <: GreeterServer {
@@ -16,7 +18,7 @@ class ServerTest <: GreeterServer {
 	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = strServer
-		sleep(1000 * 1000 * 3000)
+		sleep(Duration.second * 3)
 		return (hy, GrpcError())
 	}
 	public func mustEmbedUnimplementedGreeterServer() {}
@@ -37,7 +39,7 @@ main() {
         server.serve(lis)
 	}
 
-	sleep(1 * 1000 * 1000 * 1000)
+	sleep(Duration.second)
 
     setGrpcTimeout(1000 * 1000 * 1000)
 	var req = HelloRequest()

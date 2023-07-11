@@ -549,7 +549,8 @@ extend DynamicTables <: ToString {
         var index = 62
         for (i in this.head..=this.tail:-1 ) {
             match ( dynamicArr[i]) {
-                case Some(v) => 
+                case Some(v) =>
+                    v 
                     str += "${index}=[${dynamicArr[i].toString()}]\r\n"
                     index ++
                 case None => ()

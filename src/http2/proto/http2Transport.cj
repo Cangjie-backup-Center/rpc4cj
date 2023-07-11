@@ -32,10 +32,11 @@ public open class H2Transport <: H1RoundTripper {
         } catch(e: Exception) {
             return H1Response()
         }
-        if (req.url.host.isEmpty()) {
+        if (req.url.hostName.isEmpty()) {
             throw HttpException("http: no Host in request URL")
         }
-        let url = authorityAddr(h1req.url.scheme, h1req.url.host)
+        let url = authorityAddr(h1req.url.scheme, h1req.url.hostName+":"+h1req.url.port)
+        //let url = authorityAddr(h1req.url.scheme, h1req.url.host)
         return match (this.connPool.get(url)) {
             case Some(v) => v.doRequest(req).resp
             case None => 
@@ -47,15 +48,16 @@ public open class H2Transport <: H1RoundTripper {
 
     /* Createsocket is in the dorequest function of the client */
     protected func createClient(request: H2Request): SyncSockClient {
-        var host: String = request.url.hostname()
+        var host: String = request.url.hostName+":"+request.url.port
         var port: UInt16 = 80
-        let isTls = if (request.url.rawurl.startsWith("https")) {
+        //let isTls = if (request.url.rawurl.startsWith("https")) {
+        let isTls = if (request.url.toString().startsWith("https")) {
             port = 443
             true
         } else {
             false
         }
-        match(UInt16.tryParse(request.url.port())){
+        match(UInt16.tryParse(request.url.port)){
             case Some(v) => port = v
             case None => ()
         }

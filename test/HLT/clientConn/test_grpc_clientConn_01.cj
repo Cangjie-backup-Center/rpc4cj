@@ -20,7 +20,7 @@ from std import collection.*
 
 public let respStr="测试server端-..哈哈哈哈，测试通了！"
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr
 		return (hy, GrpcError())
@@ -40,9 +40,9 @@ public class ClientConnTest {
 		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			registerGreeterServer(server, ServerTest())
-			var aa :GrpcError = server.serve(lis)
+			server.serve(lis)
 		}
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
     }
 
     @TestCase
@@ -55,7 +55,7 @@ public class ClientConnTest {
     @Skip
     @TestCase
     func testGetTarget02():Unit{
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 		var con:ClientConn = dial("localhost:${port}")
 		var target:String = con.getTarget()
 		@Assert(target,"localhost:${port}")

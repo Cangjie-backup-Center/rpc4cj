@@ -333,7 +333,7 @@ public class Decoder <: ToString {
             let arr = Array<UInt8>((length - idx) * 2, item: 0)
             let (arrSize, str) = huff_decode(src[idx..length], arr)
             match (str) {
-                case Some(v) => throw InvalidHuffmanCodeException()
+                case Some(v) => throw InvalidHuffmanCodeException(v)
                 case None => ()
             }
             arr[0..arrSize]
@@ -381,7 +381,7 @@ public class Decoder <: ToString {
      *    | 0 |    Value-(2^N-1) MSB      |
      *    +---+---------------------------+
      */
-    @overflowWrapping
+    @OverflowWrapping
     protected func readVarInt(src: Array<UInt8>, index: Int64, N: Int64): (Int64, Int64) {
         var indexVar: Int64 = index
         if (src.size <= indexVar || N <= 0 || N > HpkConf.BYTE_SIZE) {

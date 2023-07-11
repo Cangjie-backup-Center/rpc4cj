@@ -25,7 +25,7 @@ let draining: Int64 = 2
  */
 public class ServerConfig {
     public var maxStreams            : UInt32 = 0
-    public var connectionTimeout     : Duration = Duration.second()
+    public var connectionTimeout     : Duration = Duration.second
 
     public var inTapHandle           : ServerInHandle = ServerInHandle()
     public var statsHandlers         : ArrayList<GrpcHandler> = ArrayList<GrpcHandler>()
@@ -57,7 +57,7 @@ public class ServerConfig {
      */
     public init(
                 maxStreams            !: UInt32 = 0,
-                connectionTimeout     !: Duration = Duration.second(),
+                connectionTimeout     !: Duration = Duration.second,
                 inTapHandle           !: ServerInHandle = ServerInHandle(),
                 statsHandlers         !: ArrayList<GrpcHandler> = ArrayList<GrpcHandler>(),
                 keepaliveParams       !: ServerParameters = ServerParameters(),
@@ -146,7 +146,7 @@ public class RecvBufferReader <: InputStream {
         return -1
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get(){ return -1 }
     }
 
@@ -178,7 +178,7 @@ public class TransportReader <: InputStream {
         return num
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get(){ return -1 }
     }
 }
@@ -314,7 +314,7 @@ public open class Stream <: InputStream {
         this.buf.put(rMsg)
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get(){ return -1 }
     }
 

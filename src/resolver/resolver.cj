@@ -42,7 +42,7 @@ public struct Target {
 }
 
 public func resloverGet(scheme: String): Option<Builder> {
-    var b = reslover_m.get(scheme)
+    // var b = reslover_m.get(scheme)
     if (reslover_m.contains(scheme)) {
         return reslover_m.get(scheme).getOrThrow()
     }
@@ -110,7 +110,7 @@ public func register(b: Builder): Unit {
  */
 public func unregisterForTesting(scheme: String): Unit {
     match(reslover_m.remove(scheme)) {
-        case Some(V) => ()
+        case Some(_) => ()
         case None => throw Exception("the scheme ${scheme} is not registered")
     }
 }

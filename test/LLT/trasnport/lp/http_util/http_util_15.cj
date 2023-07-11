@@ -19,7 +19,7 @@ main (){
         port = ss.port
         println(1)
 
-        let timeout: Duration = Duration.second(1)
+        let timeout: Duration = Duration.second*(1)
         GrpcTlsS(ss).accept(timeout)
         println(2)
     } catch (e: Exception) {

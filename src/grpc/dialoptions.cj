@@ -44,7 +44,7 @@ public class DialOptions{
     var callOptions: ArrayList<CallOption> = ArrayList<CallOption>()
     var block: Bool = false
     var returnLastError: Bool = false
-    var timeout: Duration = Duration.nanosecond(0)
+    var timeout: Duration = Duration.nanosecond*(0)
     var disableServiceConfig: Bool = false
     var disableRetry: Bool = false
     var disableHealthCheck: Bool = false

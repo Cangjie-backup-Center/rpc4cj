@@ -137,17 +137,17 @@ public class MetaData  {
     public func delete(k: String) {
         var key = k.toAsciiLower()
         match(md.remove(key)) {
-            case Some(V) => ()
+            case Some(_) => ()
             case None => throw Exception("${key} not exist in the metadata")
         }
     }
     
-    @fastCall
+    @FastCall
     public operator func[](key: String): ArrayList<String> {
         return this.get(key)
     }
 
-    @fastCall
+    @FastCall
     public operator func[](key: String, value!: ArrayList<String>): Unit {
         return this.set(key, value)
     }

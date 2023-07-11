@@ -175,7 +175,7 @@ class MaxRecvMsgSizeCallOption <: CallOption{
      *
      * @return Type of Unit
      */
-    public func after(attempt: ClientStream): Unit {}
+    public func after(attempt: ClientStream): Unit {attempt}
 }
 
 /*
@@ -225,7 +225,7 @@ class CustomCodecCallOption <: CallOption {
      *
      * @return Type of Unit
      */
-    public func after(attempt: ClientStream): Unit {}
+    public func after(attempt: ClientStream): Unit {attempt}
 }
 
 /**
@@ -313,7 +313,7 @@ class FailFastCallOption <: CallOption {
      *
      * @return Type of Unit
      */
-    public func after(attempt: ClientStream): Unit {}
+    public func after(attempt: ClientStream): Unit {attempt}
 }
 
 /**
@@ -357,7 +357,7 @@ class ForceCodecCallOption <: CallOption {
      *
      * @return Type of Unit
      */
-    public func after(attempt: ClientStream): Unit {}
+    public func after(attempt: ClientStream): Unit {attempt}
 }
 
 /**
@@ -547,5 +547,5 @@ class PerRPCCredsCallOption <: CallOption  {
      *
      * @return Type of Unit
      */
-    public func after(attempt: ClientStream): Unit {}
+    public func after(attempt: ClientStream): Unit {attempt}
 }

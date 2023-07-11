@@ -43,7 +43,7 @@ public class ItemList<T> <: Collection<T> {
      * @return Int64 Return size value
      * @since 0.28.4
      */
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get(){return mySize}
     }
 

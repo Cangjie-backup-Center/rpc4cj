@@ -97,7 +97,7 @@ public class GRPCServerTest {
 			
 		}
 
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 		var req = HelloRequest()
 		req.name = "serveHTTP"
 		var resp = HelloReply()

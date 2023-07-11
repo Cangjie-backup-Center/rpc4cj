@@ -63,13 +63,13 @@ public open class H2ClientConn {
     protected var conf:   H2Config
     protected var encode: Encoder = Encoder.newEncoder()
     protected var decode: Decoder = Decoder.newDecode()
-    protected var timeout_: ?Time = None
+    protected var timeout_: ?DateTime = None
     protected let isPong: AtomicBool = AtomicBool(false)
     protected var isFirst: Bool = true
     public var isStream: Bool = false
 
 
-    prop var timeout: Time {
+    mut prop timeout: DateTime {
         get() {
             return timeout_.getOrThrow()
         }
@@ -107,7 +107,7 @@ public open class H2ClientConn {
         let wrote2 = hcc.conn.write(defaultRequestBytes)
         hcc.conn.write(CLIENT_SETTING_FRAME_ARRAY)
         hcc.conn.write(CLIENT_WINDOWS_UPDATE_ARRAY)
-        hcc.timeout = Time.now()
+        hcc.timeout = DateTime.now()
         hcc.conn.write(PING)
         hcc.conn.flush()
         hcc.readLoop(H2ClientConnReadLoop(hcc, conn, cfg.MAX_CONCURRENT_STREAMS))
@@ -133,7 +133,7 @@ public open class H2ClientConn {
      * @since 0.29.3
      */
     func readLoop(loop: H2ClientConnReadLoop) {
-        Ticker(Duration.second(15), { =>
+        Timer(start: Duration.second *(15),period:Duration.second *(15), task:{ =>
             if(!isPong.load()){
                 try {
                     for ((id, stream) in this.streamMap) {
@@ -152,7 +152,7 @@ public open class H2ClientConn {
             }
             this.conn.writeAndFlush(PING)
             if (!this.isFirst) {
-                this.timeout = Time.now()
+                this.timeout = DateTime.now()
             }
             this.isFirst = false
         })
@@ -335,7 +335,7 @@ open class H2ClientConnReadLoop {
     private static let CRLF_SIZE = CRLF.size
     private let lock = ReentrantMutex()
     private var errCode: ?ErrorCodes = None
-    public prop var errorCode: ?ErrorCodes {
+    public mut prop errorCode: ?ErrorCodes {
         get() {
             synchronized(lock) {
                 return this.errCode
@@ -351,7 +351,7 @@ open class H2ClientConnReadLoop {
         }
     }
 
-    prop let isNoError: Bool {
+    prop isNoError: Bool {
         get() {
             match (this.errCode) {
                 case Some(v) => false
@@ -549,9 +549,9 @@ open class H2ClientConnReadLoop {
                     ping.flags = 1
                     this.cc.conn.write(ping)
                 } else {
-                    let timeDifference = Time.since(this.cc.timeout)
-                    this.cc.timeout = Time.now()
-                    if(timeDifference.seconds() > 15) {// timeout
+                    let timeDifference = Duration.since(this.cc.timeout)
+                    this.cc.timeout = DateTime.now()
+                    if(timeDifference.toSeconds() > 15) {// timeout
                         this.errCode = CONNECT_ERROR
                         return
                     }

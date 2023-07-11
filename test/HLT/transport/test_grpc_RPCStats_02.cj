@@ -33,13 +33,13 @@ public class OutPayloadTest {
     @TestCase
     func testgetOutPayloadAndIsClient01():Unit{
         //public static func getOutPayload(client: Bool, msg: Any, data: Array<UInt8>, payload: Array<UInt8>, t: Time): OutPayload
-        var outPayload=OutPayload.getOutPayload(true,"this is outPayload",Array<UInt8>([1,2,3,4,5,6,7,8]),Array<UInt8>([1,2,3,4,5,6,7,8]),Time.now())
+        var outPayload=OutPayload.getOutPayload(true,"this is outPayload",Array<UInt8>([1,2,3,4,5,6,7,8]),Array<UInt8>([1,2,3,4,5,6,7,8]),DateTime.now())
         @Assert(outPayload.isClient(),true)
     }
     @TestCase
     func testgetOutPayloadAndIsClient02():Unit{
         //public static func getOutPayload(client: Bool, msg: Any, data: Array<UInt8>, payload: Array<UInt8>, t: Time): OutPayload
-        var outPayload=OutPayload.getOutPayload(false,"this is outPayload",Array<UInt8>([1,2,3,4,5,6,7,8]),Array<UInt8>([1,2,3,4,5,6,7,8]),Time.now())
+        var outPayload=OutPayload.getOutPayload(false,"this is outPayload",Array<UInt8>([1,2,3,4,5,6,7,8]),Array<UInt8>([1,2,3,4,5,6,7,8]),DateTime.now())
         @Assert(outPayload.isClient(),false)
     }
 }

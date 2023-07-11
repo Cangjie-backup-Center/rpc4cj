@@ -75,7 +75,7 @@ public class H2Config {
     private var maxFrameSize: Int64
     private var maxHeaderListSize: Int64
 
-    public prop var HEADER_TABLE_SIZE: Int64 {
+    public mut prop HEADER_TABLE_SIZE: Int64 {
         get() {
             return headerTableSize
         }
@@ -88,7 +88,7 @@ public class H2Config {
         }
     }
 
-    public prop var ENABLE_PUSH: Int64 {
+    public mut prop ENABLE_PUSH: Int64 {
         get () {
             return enablePush
         }
@@ -102,7 +102,7 @@ public class H2Config {
     }
     
     // The value of 0 is prohibit the creation of new streams
-    public prop var MAX_CONCURRENT_STREAMS: Int64 {
+    public mut prop MAX_CONCURRENT_STREAMS: Int64 {
         get () {
             return maxConcurrentStreams
         }
@@ -115,7 +115,7 @@ public class H2Config {
         }
     }
 
-    public prop var INITIAL_WINDOW_SIZE: Int64 {
+    public mut prop INITIAL_WINDOW_SIZE: Int64 {
         get () {
             return initialWindowSize
         }
@@ -128,7 +128,7 @@ public class H2Config {
         }
     }
 
-    public prop var MAX_FRAME_SIZE: Int64 {
+    public mut prop MAX_FRAME_SIZE: Int64 {
         get () {
             return maxFrameSize
         }
@@ -140,7 +140,7 @@ public class H2Config {
         }
     }
 
-    public prop var MAX_HEADER_LIST_SIZE: Int64 {
+    public mut prop MAX_HEADER_LIST_SIZE: Int64 {
         get () {
             return maxHeaderListSize
         }

@@ -12,7 +12,7 @@ main () {
     if (bg.isClient()) {
         return 1
     }
-    var pl = OutPayload.getOutPayload(false,"",Array<UInt8>(),Array<UInt8>(),Time.now())
+    var pl = OutPayload.getOutPayload(false,"",Array<UInt8>(),Array<UInt8>(),DateTime.now())
     pl.isRPCStats()
     if (pl.isClient()) {
         return 1

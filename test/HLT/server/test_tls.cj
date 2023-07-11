@@ -15,6 +15,8 @@ from grpc import transport.*
 from grpc import exceptions.*
 from grpc import util.*
 from protobuf import protobuf.*
+from std import sync.*
+from std import time.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
@@ -46,7 +48,7 @@ public class TlsTest {
             registerGreeterServer(server, ServerTest())
             server.serve(lis)
         }
-        sleep(1 * 1000 * 1000 * 1000)
+        sleep(Duration.second)
         var req = HelloRequest()
         var resp = HelloReply()
         req.name = "World"
@@ -55,7 +57,7 @@ public class TlsTest {
         cfg.verifyMode = VerifyNone
         try {
             var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
-            sleep(1 * 1000 * 1000 * 1000)
+            sleep(Duration.second)
             con.invoke("/helloworld.Greeter/SayHello", req, resp)
         } catch(e: Exception) {
             returnFlag = 1
@@ -98,7 +100,7 @@ public class TlsTest {
         }catch(e2:Exception){
             @Assert(e2.toString() ,"TlsException: Failed to set the certificate chain file(../utils_test/example-cert_e.pem).")
         }
-        sleep(1 * 1000 * 1000 * 1000)
+        sleep(Duration.second)
         var req = HelloRequest()
         var resp = HelloReply()
         req.name = "World"
@@ -107,7 +109,7 @@ public class TlsTest {
         cfg.verifyMode = VerifyNone
         try {
             var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
-            sleep(1 * 1000 * 1000 * 1000)
+            sleep(Duration.second)
             con.invoke("/helloworld.Greeter/SayHello", req, resp)
         } catch(e3: Exception) {
             // println("e:>>>>>> ${e3}")
@@ -133,7 +135,7 @@ public class TlsTest {
             registerGreeterServer(server, ServerTest())
             server.serve(lis)
         }
-        sleep(1 * 1000 * 1000 * 1000)
+        sleep(Duration.second)
         var req = HelloRequest()
         var resp = HelloReply()
         req.name = "World"
@@ -142,7 +144,7 @@ public class TlsTest {
         cfg.alpnList = ["h2", "http/2.0"]
         cfg.verifyMode = VerifyNone  // 客户端不校验
             var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
-            sleep(1 * 1000 * 1000 * 1000)
+            sleep(Duration.second)
             con.invoke("/helloworld.Greeter/SayHello", req, resp)
         } catch(e2: Exception) {
             println("e2: ${e2}")
@@ -163,7 +165,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -228,7 +230,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0

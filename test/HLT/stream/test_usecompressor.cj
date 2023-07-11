@@ -51,7 +51,7 @@ public class GRPCTest {
             server.serve(lis)
         }
 
-        sleep(1 * 1000 * 1000 * 1000)
+        sleep(Duration.second)
 
         var req = HelloRequest()
         var resp = HelloReply()
@@ -77,7 +77,7 @@ public class GRPCTest {
             server.serve(lis)
         }
 
-        sleep(1 * 1000 * 1000 * 1000)
+        sleep(Duration.second)
 
         var req = HelloRequest()
         var resp = HelloReply()

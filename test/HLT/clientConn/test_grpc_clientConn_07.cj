@@ -49,7 +49,7 @@ public class ClientConnTest {
 		spawn{ =>
 			var aa :GrpcError = server.serve(lis)
 		}
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 		var con:ClientConn = dial("127.0.0.1:${port}")
 		var flag=1
 		try{

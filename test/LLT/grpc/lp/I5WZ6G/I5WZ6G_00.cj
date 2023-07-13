@@ -11,6 +11,7 @@ from std import collection.*
 from std import time.*
 from std import io.*
 from protobuf import protobuf.*
+from std import sync.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
@@ -56,7 +57,7 @@ main() {
         server.serve(lis)
 	}
 
-	sleep(2 * 1000 * 1000 * 1000)
+	sleep(Duration.second * 2)
 
 
 	var req = HelloRequest()

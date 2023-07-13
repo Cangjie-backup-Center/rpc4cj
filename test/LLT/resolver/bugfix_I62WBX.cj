@@ -10,6 +10,8 @@ from grpc import grpc.*
 from grpc import resolver.*
 from grpc import resolver.manual.*
 from protobuf import protobuf.*
+from std import sync.*
+from std import time.*
 
 from std import collection.*
 
@@ -37,7 +39,7 @@ main() {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
 
     var r: ManualResolver = newBuilderWithScheme("test")

@@ -237,7 +237,7 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @return Type of ByteBuffer
      * @since 0.33.3
      */
-    @overflowWrapping
+    @OverflowWrapping
     public override func putLong(value: Int64): ByteBuffer {
         this.putUInt64(UInt64(value))
     }
@@ -250,7 +250,7 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @return Type of ByteBuffer
      * @since 0.33.3
      */
-    @overflowWrapping
+    @OverflowWrapping
     public override func putInt(value: Int32): ByteBuffer {
         this.putUInt32(UInt32(value))
     }
@@ -263,7 +263,7 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @return Type of ByteBuffer
      * @since 0.33.3
      */
-    @overflowWrapping
+    @OverflowWrapping
     public override func putShort(value: Int16): ByteBuffer {
         this.putUInt16(UInt16(value))
     }
@@ -274,7 +274,7 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @return Type of Int64
      * @since 0.33.3
      */
-    @overflowWrapping
+    @OverflowWrapping
     public override func getLong(): Int64 {
         return Int64(this.getUInt64())
     }
@@ -285,7 +285,7 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @return Type of Int32
      * @since 0.33.3
      */
-    @overflowWrapping
+    @OverflowWrapping
     public override func getInt(): Int32 {
         return Int32(this.getUInt32())
     }
@@ -296,12 +296,12 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @return Type of Int16
      * @since 0.33.3
      */
-    @overflowWrapping
+    @OverflowWrapping
     public override func getShort(): Int16 {
         return Int16(this.getUInt16())
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func putUInt64(value: UInt64): ByteBuffer {
         return this.put(UInt8((value >> 56) & 0xff))
         .put(UInt8((value >> 48) & 0xff))
@@ -313,7 +313,7 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
         .put(UInt8(value & 0xff))
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func putUInt32(value: UInt32): ByteBuffer {
         return this.put(UInt8((value >> 24) & 0xff))
         .put(UInt8((value >> 16) & 0xff))
@@ -321,23 +321,23 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
         .put(UInt8(value & 0xff))
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func putUInt16(value: UInt16): ByteBuffer {
         return this.put(UInt8((value >> 8) & 0xff))
         .put(UInt8(value & 0xff))
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func getUInt64(): UInt64 {
         return UInt64(this.get()) << 56 | UInt64(this.get()) << 48 | UInt64(this.get()) << 40 | UInt64(this.get()) << 32 | UInt64(this.get()) << 24 | UInt64(this.get()) << 16 | UInt64(this.get()) << 8 | UInt64(this.get());
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func getUInt32(): UInt32 {
         return UInt32(this.get()) << 24 | UInt32(this.get()) << 16 | UInt32(this.get()) << 8 | UInt32(this.get())
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func getUInt16(): UInt16 {
         return UInt16(this.get()) << 8 | UInt16(this.get())
     }

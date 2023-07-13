@@ -14,6 +14,8 @@ from net import http.ResponseWriteStream
 from net import http.Header
 from net import http.Request
 from net import http.RequestMethod
+from std import sync.*
+from std import time.*
 
 let strServer: String = "测试server端-20221013......哈哈哈哈，测试通了！"
 class ServerTest <: GreeterServer {
@@ -71,7 +73,7 @@ main() {
         server.serve(lis)
 	}
 
-	sleep(1 * 1000 * 1000 * 1000)
+	sleep(Duration.second)
 
 	var req = HelloRequest()
     var resp = HelloReply()
@@ -103,7 +105,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -168,7 +170,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0

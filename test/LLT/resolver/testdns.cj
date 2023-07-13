@@ -9,6 +9,8 @@ from grpc import util.*
 from std import collection.*
 from grpc import resolver.*
 from grpc import resolver.dns.*
+from std import sync.*
+from std import time.*
 
 
 var port: UInt16 = 0
@@ -20,7 +22,7 @@ main() {
         let server: Server = Server()
         server.serve(lis)
     }
-    sleep(3 * 1000 * 1000 * 1000)
+    sleep(Duration.second * 3)
     try{
         var con = dial("passthrough:///127.0.0.1:${port}")//reslove localhost with
     } catch (e: Exception) {

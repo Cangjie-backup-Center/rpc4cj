@@ -101,12 +101,12 @@ public class H2ClientStream {
 
     /* Array<UInt8>, error => (Array<UInt8>, String) */
     func encodeHeaders(req: H2Request, addGzipHeader: Bool, trailers: String, contentLength: Int64, encode: Encoder): (Array<UInt8>, String) {
-        if (req.url.rawurl.isEmpty()) {
+        if (req.url.toString().isEmpty()) {
             return (EMPTY_ARRAY, errNilRequestURL)
         }
-        var host: String = req.host
+        var host: String = req.url.hostName+":"+req.url.port
         if (host.isEmpty()) {
-            host = req.url.host
+           host = req.url.hostName+":"+req.url.port
         }
         var (hostp, err): (String, String) = punycodeHostPort(host)
         host = hostp
@@ -137,12 +137,12 @@ public class H2ClientStream {
 
     /* Array<UInt8>, error => (Array<UInt8>, String) */
     func encodeStreamHeaders(streamreq: H2Request, addGzipHeader: Bool, trailers: String, encode: Encoder): (Array<UInt8>, String) {
-        if (streamreq.url.rawurl.isEmpty()) {
+        if (streamreq.url.toString().isEmpty()) {
             return (EMPTY_ARRAY, errNilRequestURL)
         }
-        var host: String = streamreq.host
+        var host: String = streamreq.url.hostName+":"+streamreq.url.port
         if (host.isEmpty()) {
-            host = streamreq.url.host
+            host = streamreq.url.hostName+":"+streamreq.url.port
         }
         var (hostp, err): (String, String) = punycodeHostPort(host)
         host = hostp
@@ -150,7 +150,7 @@ public class H2ClientStream {
             return (EMPTY_ARRAY, err)
         }
 
-        var path: String = streamreq.url.requestURI()
+        var path: String = streamreq.requestURI
         if (!validPseudoPath(path)) {
             let orig: String = path
             path = path.trimLeft(streamreq.url.scheme+"://"+host)

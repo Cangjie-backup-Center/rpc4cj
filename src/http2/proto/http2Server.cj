@@ -38,12 +38,12 @@ let SwitchingArr: Array<Byte> = [0x48, 0x54, 0x54, 0x50, 0x2f, 0x31, 0x2e, 0x31,
                                 0x0d, 0x0a, 0x43, 0x6f, 0x6e, 0x6e, 0x65, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x3a, 0x20, 0x55, 0x70,
                                 0x67, 0x72, 0x61, 0x64, 0x65, 0x0d, 0x0a, 0x55, 0x70, 0x67, 0x72, 0x61, 0x64, 0x65, 0x3a, 0x20,
                                 0x68, 0x32, 0x63, 0x0d, 0x0a, 0x0d, 0x0a]
-@when[os == "linux"]
+@When[os == "linux"]
 func GetLocalIP(): String {
     return "0.0.0.0"
 }
 
-@when[os == "windows"]
+@When[os == "windows"]
 func GetLocalIP(): String {
     return "127.0.0.1"
 }
@@ -111,7 +111,7 @@ public open class H2Server <: H1Server {
     protected var connectConfig: H2Config
     protected var myServerOpen: AtomicBool = AtomicBool(true)
     let conns:        LinkedList<H2ServerConn> = LinkedList<H2ServerConn>()
-    public prop let serverOpen: Bool { get() { return this.myServerOpen.load() } }
+    public prop serverOpen: Bool { get() { return this.myServerOpen.load() } }
 
     init(handler: Handler, h2cfg: Http2Cfg) {
         super(handler)
@@ -284,7 +284,7 @@ public open class H2Server <: H1Server {
     }
 
     /* Child thread function of function serve */
-    @overflowWrapping
+    @OverflowWrapping
     protected open func spawnServe(listener: SockServer, socket: SyncSockClient) {
         if (this.isClosed()) { 
             return
@@ -388,7 +388,7 @@ open class H2ServerConnReadLoop {
     protected var socket: SyncSockClient
     private let lock = ReentrantMutex()
     private var errCode: ?ErrorCodes = None
-    public prop var errorCode: ?ErrorCodes {
+    public mut prop errorCode: ?ErrorCodes {
         get() {
             synchronized(lock) {
                 return this.errCode
@@ -401,7 +401,7 @@ open class H2ServerConnReadLoop {
         }
     }
 
-    prop let isNoError: Bool {
+    prop isNoError: Bool {
         get() {
             match (this.errCode) {
                 case Some(v) => false

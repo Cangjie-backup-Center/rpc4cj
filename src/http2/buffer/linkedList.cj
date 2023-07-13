@@ -20,7 +20,7 @@ public class LinkedList<T> <: Collection<T> {
 
     public init() {}
 
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return this.mySize
         }
@@ -76,12 +76,12 @@ public class LinkedList<T> <: Collection<T> {
         }
     }
 
-    @fastCall
+    @FastCall
     public func prepend(element: T): Unit {
         this.linkFirst(element)
     }
 
-    @fastCall
+    @FastCall
     public func append(element: T): Unit {
         this.linkLast(element)
     }
@@ -132,7 +132,7 @@ public class LinkedList<T> <: Collection<T> {
     private func at(index: Int64): ?Node<T> {
         if (index < (this.mySize >> 1)) {
             var x: ?Node<T> = first
-            for (i in 0..index) {
+            for (_ in 0..index) {
                 match (x) {
                     case Some(v) => x = v.next
                     case _ => ()

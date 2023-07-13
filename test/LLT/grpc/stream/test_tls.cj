@@ -15,6 +15,8 @@ from grpc import transport.*
 from grpc import exceptions.*
 from grpc import util.*
 from protobuf import protobuf.*
+from std import sync.*
+from std import time.*
 
 let strServer: String = "test"
 var port: UInt16 = 0
@@ -33,7 +35,7 @@ main() {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var req = HelloRequest()
     var resp = HelloReply()
@@ -62,7 +64,7 @@ main() {
 
     stream.closeSend()
 
-    let res: Option<String> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+    let res: Option<String> = fut.get(1000 * 1000 * 1000 * 10 )
     match (res) {
         case Some(v) => println(v)
         case None => throw Exception("gprc request timeout")

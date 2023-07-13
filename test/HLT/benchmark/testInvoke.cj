@@ -49,7 +49,7 @@ public class GRPCServerTest {
 			registerGreeterServer(serverIns, ServerTest())
 			serverIns.serve(lis)
 		}
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 		req.name = "world"
     }
 

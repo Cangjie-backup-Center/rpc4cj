@@ -8,6 +8,8 @@ from grpc import util.*
 from std import io.*
 from std import socket.*
 from net import tls.*
+from std import sync.*
+from std import time.*
 
 var port: UInt16 = 0
 main (){
@@ -25,7 +27,7 @@ main (){
         spawn{ =>
             GRPCServer.GrpcTlsS(ss).accept()
         }
-        sleep(1000 * 1000 * 1000)
+        sleep(Duration.second)
     } catch (e: Exception) {
         e.printStackTrace()
         return 0

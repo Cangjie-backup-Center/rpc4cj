@@ -13,7 +13,7 @@ from std import time.*
 
 main (){
     try {
-        let timeout: Duration = Duration.second()
+        let timeout: Duration = Duration.second
         let arr: Array<Byte> = Array<Byte>(1024, item: 0)
         let num: Int64 = InputStreamConn(ByteArrayStream()).read(arr, timeout)
     } catch (e: Exception) {

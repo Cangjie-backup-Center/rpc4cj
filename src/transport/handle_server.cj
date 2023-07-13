@@ -84,8 +84,8 @@ public class ServerHandlerTransport <: ServerTransport {
         }
         var metakv: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
         metakv.put("content-type", [cType])
-        if (!r.host.isEmpty()) {
-            appendHashMapValue(metakv, ":authority", r.host)
+        if (!r.url.hostName.isEmpty()) {
+            appendHashMapValue(metakv, ":authority", r.url.hostName+":"+r.url.port)
         }
         for ((kk, vv) in r.header) {
             let k: String = kk.toAsciiLower()
@@ -297,9 +297,8 @@ public class ServerHandlerTransport <: ServerTransport {
 
     //like: “IP:port”
     public func getRemoteAddr(): SocketAddress {
-        //let remoteAddr: String = this.req.remoteAddr
-        let remoteAddr: String = this.req.url.host
-        if (remoteAddr.isEmpty()) {
+        let remoteAddr: String = this.req.url.hostName+":"+this.req.url.port
+        if (this.req.url.hostName.isEmpty()) {
             return SocketAddress("0.0.0.0", 0)
         }
         let (host, port, err): (String, String, String) = splitHostPort(remoteAddr)

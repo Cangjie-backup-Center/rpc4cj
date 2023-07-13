@@ -15,7 +15,7 @@ main (){
     so.apply(sos)
     let so1 = chainUnaryInterceptor(Array<UnaryServerInterceptor>())
     so1.apply(sos)
-    let so2 = connectionTimeout(Duration.second(120))
+    let so2 = connectionTimeout(Duration.second*(120))
     so2.apply(sos)
     let so3 = customCodec(BaseCodec())
     so3.apply(sos)
@@ -33,7 +33,7 @@ main (){
     let so9 = keepaliveParams(ServerParameters())
     so9.apply(sos)
 
-    let time: Duration = Duration.nanosecond(10)
+    let time: Duration = Duration.nanosecond*(10)
     let so9_1 = keepaliveParams(ServerParameters(time: time))
     so9_1.apply(sos)
 

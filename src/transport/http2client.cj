@@ -41,7 +41,7 @@ public class Http2Client {
             return h2conn.doRequest(req)
         }
         //process Timeout
-        let res: Option<H2Response> = fut.getResult(DEFAULT_TIME_OUT)
+        let res: Option<H2Response> = fut.get(DEFAULT_TIME_OUT)
         match (res) {
             case Some(v) => return handleResponse(v)
             case None => throw Exception("gprc request timeout")

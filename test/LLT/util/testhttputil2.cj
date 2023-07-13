@@ -13,7 +13,7 @@ main () {
         return 1
     }
     try {
-        serverenum.accept(Duration.second())
+        serverenum.accept(Duration.second)
     } catch (e: Exception) {
         return 0
     }

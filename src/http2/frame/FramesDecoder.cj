@@ -389,14 +389,14 @@ public class FramesDecoder {
         }
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func getByte(): Int32 {
         let res = currentBuffer.getOrThrow().get() & 0xff
         nextBuffer()
         return Int32(res)
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     func getUInt32(): UInt32 {
         let res = currentBuffer.getOrThrow().get() & 0xff
         nextBuffer()

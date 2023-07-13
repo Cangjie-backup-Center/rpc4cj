@@ -25,7 +25,7 @@ main (){
             return -1
         }
 
-        let timeout: Duration = Duration.second(1)
+        let timeout: Duration = Duration.second*(1)
         gs.accept(timeout)
     } catch (e: Exception) {
         return 0

@@ -28,17 +28,17 @@ public interface H1RoundTripper {
 public open class Transport <: H1RoundTripper {
     protected var proxy: Option<(Request) -> URL> = Option<(Request) -> URL>.None
 
-    public var tlsHandshakeTimeout: Duration = Duration.second()
+    public var tlsHandshakeTimeout: Duration = Duration.second
 
     protected var maxIdleConns: Int64 = 0
 
-    protected var idleConnTimeout: Duration = Duration.second()
+    protected var idleConnTimeout: Duration = Duration.second
 
-    protected var expectContinueTimeout: Duration = Duration.second()
+    protected var expectContinueTimeout: Duration = Duration.second
 
     protected var forceAttemptHTTP2: Bool = false
 
-    protected var overtime: Time = Time.now()
+    protected var overtime: DateTime = DateTime.now()
 
     protected var clientOverTimeDur: Option<Duration> = None
 
@@ -59,9 +59,9 @@ public open class Transport <: H1RoundTripper {
         defaultTransport.proxy = Option<(Request) -> URL>.None
         defaultTransport.forceAttemptHTTP2 = true
         defaultTransport.maxIdleConns = 100
-        defaultTransport.idleConnTimeout = Duration.second(90)
-        defaultTransport.tlsHandshakeTimeout = Duration.second(10)
-        defaultTransport.expectContinueTimeout = Duration.second(1)
+        defaultTransport.idleConnTimeout = Duration.second*(90)
+        defaultTransport.tlsHandshakeTimeout = Duration.second*(10)
+        defaultTransport.expectContinueTimeout = Duration.second*(1)
         return defaultTransport
     }
 
@@ -89,7 +89,7 @@ public open class Transport <: H1RoundTripper {
         if (!validMethod(req.method.toString())) {
             throw HttpException("net/http: invalid method ${req.method.toString()}")
         }
-        if (req.url.host == "") {
+        if (req.url.hostName == "") {
             throw HttpException("http: no Host in request URL")
         }
         try {
@@ -131,12 +131,12 @@ public open class Transport <: H1RoundTripper {
     }
 
     private func canonicalAddrs(url: URL): String {
-        var addr: String = url.hostname()
+        var addr: String = url.hostName+":"+url.port
         var vRes: (String, String) = idnaASCII(addr)
         if (vRes[1] == "") {
             addr = vRes[0]
         }
-        var port: String = url.port()
+        var port: String = url.port
         if (port == "") {
             port = DEFAULT_PROTOCOL_PORT[url.scheme]
         }

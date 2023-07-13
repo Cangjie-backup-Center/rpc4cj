@@ -38,7 +38,7 @@ public class Begin <: RPCStats {
     public var client: Bool = false
 
     //Is the time the RPC attempt started.
-    public var beginTime: Time = Time.now()
+    public var beginTime: DateTime = DateTime.now()
 
     public var failFast: Bool = false
 
@@ -63,7 +63,7 @@ public class Begin <: RPCStats {
      * @since 0.32.5
      */
     public init(client!: Bool = false,
-                beginTime!: Time = Time.now(),
+                beginTime!: DateTime = DateTime.now(),
                 failFast!: Bool = false,
                 isClientStream!: Bool = false,
                 isServerStream!: Bool = false,
@@ -106,7 +106,7 @@ public class InPayload <: RPCStats {
     public var wireLength: Int64 = 0
 
     //The time the payload was received.
-    public var recvTime: Time = Time.now()
+    public var recvTime: DateTime = DateTime.now()
 
     /**
      * The Function is init constructor
@@ -124,7 +124,7 @@ public class InPayload <: RPCStats {
                 data!: Array<UInt8> = EMPTY_ARRAY_UINT8,
                 length!: Int64 = 0,
                 wireLength!: Int64 = 0,
-                recvTime!: Time = Time.now()){
+                recvTime!: DateTime = DateTime.now()){
         this.client = client
         this.payload = payload
         this.data = data
@@ -265,14 +265,14 @@ public class OutPayload <: RPCStats {
     public var data: Array<UInt8>
     public var length: Int64 = 0
     public var wireLength: Int64 = 0
-    public var sentTime: Time = Time.now()
+    public var sentTime: DateTime = DateTime.now()
 
     public init(client!: Bool = false,
                 payload!: Any,
                 data!: Array<UInt8> = EMPTY_ARRAY_UINT8,
                 length!: Int64 = 0,
                 wireLength!: Int64 = 0,
-                sentTime!: Time = Time.now()
+                sentTime!: DateTime = DateTime.now()
     ) {
         this.client = client
         this.payload = payload
@@ -294,7 +294,7 @@ public class OutPayload <: RPCStats {
      * @return Type of OutPayload
      * @since 0.32.5
      */
-    public static func getOutPayload(client: Bool, msg: Any, data: Array<UInt8>, payload: Array<UInt8>, t: Time): OutPayload {
+    public static func getOutPayload(client: Bool, msg: Any, data: Array<UInt8>, payload: Array<UInt8>, t: DateTime): OutPayload {
         return OutPayload(
             client:     client,
             payload:    msg,
@@ -413,8 +413,8 @@ public class OutTrailer <: RPCStats {
 public class End <: RPCStats {
 
     public var client: Bool = false
-    public var beginTime: Time = Time.now()
-    public var endTime: Time = Time.now()
+    public var beginTime: DateTime = DateTime.now()
+    public var endTime: DateTime = DateTime.now()
     public var trailer: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
 
     public var error: GrpcError = NULL_ERR
@@ -430,8 +430,8 @@ public class End <: RPCStats {
      * @since 0.32.5
      */
     public init(client!: Bool = false,
-                beginTime!: Time = Time.now(),
-                endTime!: Time = Time.now(),
+                beginTime!: DateTime = DateTime.now(),
+                endTime!: DateTime = DateTime.now(),
                 trailer!: HashMap<String, Array<String>> = HashMap<String, Array<String>>(),
                 error!: GrpcError = NULL_ERR){
         this.client = client

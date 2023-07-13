@@ -31,7 +31,7 @@ public class ServerTest {
 		spawn{ =>
 			serverIns.serve(lis)
 		}
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 		var req = HelloRequest()
 		req.name = "World"
 		var resp = HelloReply()

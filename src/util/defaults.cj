@@ -13,15 +13,18 @@ public func defaultAnyToBool(it: Any): Bool {
 }
 public func defaultUnitToUnit(): Unit {}
 public func defaultAnyToGrpcError(it: Any): GrpcError {
+    it
     return NULL_ERR
 }
 public func defaultUInt32ToGrpcError(it: UInt32): GrpcError {
+    it
     return NULL_ERR
 }
 
 public func defaultByteArrayStreamToUnit(buf: ByteArrayStream): Unit {}
 
 public func defaultServerInHandle(info: String): GrpcError {
+    info
     return NULL_ERR
 }
 
@@ -29,8 +32,8 @@ public class DEFAULT_MESSAGELITE <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(src: BytesReader): Unit {src}
+    public func packi(out: BytesWriter): Unit {out}
     public func toString(): String { return "" }
 }
 
@@ -55,7 +58,7 @@ public let percentByte: Char = '%'
 
 public let minBatchSize: Int64 = 1000
 
-public let EMPTY_TIME: Duration = Duration.nanosecond(0)
+public let EMPTY_TIME: Duration = Duration.nanosecond * 0
 
 public let payloadLen: Int64 = 1
 public let sizeLen: Int64    = 4
@@ -67,16 +70,16 @@ public let defaultWindowSize: Int32 = 65535
 
 public let initialWindowSizeLen: Int32             = defaultWindowSize // for an RPC
 public let initialWindowSize: Int32                = defaultWindowSize // for an RPC
-public let infinity: Duration                      = Duration.nanosecond(Int64.Max)
+public let infinity: Duration                      = Duration.nanosecond * (Int64.Max)
 public let defaultClientKeepaliveTime: Duration    = infinity
-public let defaultClientKeepaliveTimeout: Duration = Duration.second(20)
+public let defaultClientKeepaliveTimeout: Duration = Duration.second * (20)
 public let defaultMaxStreamsClient: Int64          = 100
 public let defaultMaxConnectionIdle: Duration      = infinity
 public let defaultMaxConnectionAge: Duration       = infinity
 public let defaultMaxConnectionAgeGrace: Duration  = infinity
-public let defaultServerKeepaliveTime: Duration    = Duration.hour(2)
-public let defaultServerKeepaliveTimeout: Duration = Duration.second(20)
-public let defaultKeepalivePolicyMinTime: Duration = Duration.minute(5)
+public let defaultServerKeepaliveTime: Duration    = Duration.hour * (2)
+public let defaultServerKeepaliveTimeout: Duration = Duration.second* (20)
+public let defaultKeepalivePolicyMinTime: Duration = Duration.minute*(5)
 //The maximum window limit set by the HTTP2 specification.
 public let maxWindowSize: Int32 = Int32.Max
 
@@ -156,7 +159,7 @@ public func contentType(contentSubtype: String): String {
 
 public class EmptyResponseWriteStream <: ResponseWriteStream {
     public func header(): Header{ return Header() }
-    public func write(buf: Array<UInt8>): Unit {}
-    public func writeStatusCode(statusCode: Int64): Unit {}
+    public func write(buf: Array<UInt8>): Unit {buf}
+    public func writeStatusCode(statusCode: Int64): Unit {statusCode}
     public func flush(): Unit {}
 }

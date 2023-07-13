@@ -3,13 +3,13 @@ package transport
 var goAwayPing: Ping = Ping(data: [1, 6, 1, 8, 0, 3, 3, 9])
 
 let maxPingStrikes: Int64 = 2
-let defaultPingTimeout: Duration = Duration.hour(2)
+let defaultPingTimeout: Duration = Duration.hour * (2)
 
 public class GRPCConnSocket {
 
-    protected var idleConnTimeout: Duration = Duration.second()
-    protected var idleReadTimeout: Duration = Duration.second()
-    protected var idleWriteTimeout: Duration = Duration.second()
+    protected var idleConnTimeout: Duration = Duration.second
+    protected var idleReadTimeout: Duration = Duration.second
+    protected var idleWriteTimeout: Duration = Duration.second
     protected var hasTimeOut: Bool = false
 
     protected var conn: GRPCConn
@@ -23,7 +23,7 @@ public class GRPCConnSocket {
      * This is equivalent to calling SetReadDeadline and SetWriteDeadline.
      */
     public func setDeadline(time: Duration): Unit {
-        if(time < Duration.nanosecond(1)) {
+        if(time < Duration.nanosecond*(1)) {
             this.hasTimeOut = false
         } else {
             this.hasTimeOut = true
@@ -65,9 +65,9 @@ public class GRPCConnSocket {
 
 public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
 
-    protected var idleConnTimeout: Duration = Duration.second()
-    protected var idleReadTimeout: Duration = Duration.second()
-    protected var idleWriteTimeout: Duration = Duration.second()
+    protected var idleConnTimeout: Duration = Duration.second
+    protected var idleReadTimeout: Duration = Duration.second
+    protected var idleWriteTimeout: Duration = Duration.second
     protected var hasTimeOut: Bool = false
 
     protected var acceptSockets: ArrayList<GRPCConn> = ArrayList<GRPCConn>(512)
@@ -101,7 +101,7 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
     }
 
     public func setDeadline(time: Duration): Unit {
-        if(time < Duration.nanosecond(1)) {
+        if(time < Duration.nanosecond*(1)) {
             this.hasTimeOut = false
         } else {
             this.hasTimeOut = true

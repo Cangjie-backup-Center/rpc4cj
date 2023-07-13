@@ -31,7 +31,7 @@ main (){
             return -1
         }
 
-        let timeout: Duration = Duration.second(1)
+        let timeout: Duration = Duration.second*(1)
         lis.setDeadline(timeout)
 
         lis.accept()

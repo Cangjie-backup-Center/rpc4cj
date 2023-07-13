@@ -137,7 +137,7 @@ public class Server {
             let capacity: Int64 = srv.methods.size + srv.streams.size
             let methods: Array<MethodInfo> = Array<MethodInfo>(capacity, item: mif)
             var index: Int64 = 0
-            for ((m, v) in srv.methods) {
+            for ((m, _) in srv.methods) {
                 methods[index] = MethodInfo(name: m, isClientStream: false, isServerStream: false)
                 index++
             }
@@ -182,7 +182,6 @@ public class Server {
         }
 
         var err: GrpcError = NULL_ERR
-        let tempDelay: Duration = EMPTY_TIME
         while(true) {
             try {
                 let rawConn: GRPCConnSocket = GRPCConnSocket(ss.accept())
@@ -205,7 +204,6 @@ public class Server {
         rawConn.setDeadline(EMPTY_TIME)
         match(st){
             case Some(v) =>
-                    let st: ServerTransport = v
                     if (!this.addConn(lisAddr, v)) {
                         return
                     }
@@ -249,7 +247,7 @@ public class Server {
     func serveStreams(st: ServerTransport): Unit {
         func insideHS1(stream: Stream): Unit {
             if (this.opts.numServerWorkers > 0) {
-                let data: ServerWorkerData = ServerWorkerData(st, stream)
+                ServerWorkerData(st, stream)
                 spawn { =>
                     this.handleStream(st, stream)
                 }
@@ -261,6 +259,7 @@ public class Server {
         }
 
         func insideHS2(method: String): Unit {
+            method
         }
 
         st.handleStreams(insideHS1, insideHS2)
@@ -346,7 +345,7 @@ public class Server {
             let num: Int64 = shs.size
             for (i in 0..num) {
                 let sh: GrpcHandler = shs[i]
-                let end: End = End(beginTime: statsBegin.beginTime, endTime: Time.now())
+                let end: End = End(beginTime: statsBegin.beginTime, endTime: DateTime.now())
                 if (!err.isNull() && !(err is EOFError)) { end.error = toRPCErr(err) }
                 sh.handleRPC(end)
             }
@@ -369,15 +368,14 @@ public class Server {
         let ddf: Array<UInt8> = d
         let errdf: GrpcError = err
         let payInfodf: PayloadInfo = payInfo
-        let hasLastStepdf: Bool = hasLastStep
-        let getCodecStr: String = stream.getContentSubtype()
+        stream.getContentSubtype()
         func df(v: Message): GrpcError {
             getCodec().unmarshal(ArrayList<UInt8>(ddf), v)
             if (!errdf.isNull()) { return GrpcError(insideInternal, "grpc: error unmarshalling request: ${errdf.msg}") }
             let num: Int64 = shs.size
             for (i in 0..num) {
                 let sh: GrpcHandler = shs[i]
-                sh.handleRPC(InPayload(recvTime: Time.now(), payload: v, wireLength: payInfodf.wireLength + headerLen, data: ddf, length: ddf.size))
+                sh.handleRPC(InPayload(recvTime: DateTime.now(), payload: v, wireLength: payInfodf.wireLength + headerLen, data: ddf, length: ddf.size))
             }
             return NULL_ERR
         }
@@ -398,7 +396,7 @@ public class Server {
             let num: Int64 = shs.size
             for (i in 0..num) {
                 let sh: GrpcHandler = shs[i]
-                let beginTime: Time = Time.now()
+                let beginTime: DateTime = DateTime.now()
                 statsBegin = Begin(
                     beginTime:      beginTime,
                     isClientStream: false,
@@ -433,6 +431,7 @@ public class Server {
 
 
     func processStreamingRPC(t: ServerTransport, stream: Stream, info: ServiceInfoInside, sd: StreamDesc): GrpcError {
+        info
         let shs: Array<GrpcHandler> = Array<GrpcHandler>(this.opts.statsHandlers)
 
         let (statsBegin, ss): (Begin, ServerStream) = this. processStreamingRPCStart(shs, t, stream, sd)
@@ -447,7 +446,7 @@ public class Server {
 
         func lastStep() {
             if (shs.size != 0) {
-                let end: End = End(beginTime: statsBegin.beginTime, endTime: Time.now())
+                let end: End = End(beginTime: statsBegin.beginTime, endTime: DateTime.now())
                 if (!err.isNull() && !(err is EOFError)) {
                     end.error = toRPCErr(err)
                 }
@@ -468,7 +467,7 @@ public class Server {
         var appErr: GrpcError = NULL_ERR
         let server: Any = 0
         match(this.opts.streamInt){
-            case Some(v) =>
+            case Some(_) =>
                     let info: StreamServerInfo = StreamServerInfo(fullMethod: stream.getMethod(), isClientStream: sd.clientStreams, isServerStream: sd.serverStreams)
                     appErr = this.opts.streamInt.getOrThrow().f(server, ss, info, sd.handler)
             case None => err = sd.handler.f(server, ss)
@@ -490,7 +489,7 @@ public class Server {
         }
         var statsBegin: Begin = Begin()
         if (shs.size != 0) {
-            let beginTime: Time = Time.now()
+            let beginTime: DateTime = DateTime.now()
             statsBegin = Begin(
                 beginTime:      beginTime,
                 isClientStream: sd.clientStreams,
@@ -543,7 +542,7 @@ public class Server {
         err = t.write(stream, hdr, payload)
         if (!err.isNull()) {
             for (sh in this.opts.statsHandlers) {
-                sh.handleRPC(OutPayload.getOutPayload(false, msg, data, payload, Time.now()))
+                sh.handleRPC(OutPayload.getOutPayload(false, msg, data, payload, DateTime.now()))
             }
         }
         return err
@@ -610,11 +609,11 @@ public class Server {
             let conns: HashMap<String, HashMap<ServerTransport, Bool>> = this.conns
             this.conns = HashMap<String, HashMap<ServerTransport, Bool>>()
 
-            for ((listener, v) in listeners) {
+            for ((listener, _) in listeners) {
                 listener.close()
             }
-            for ((k, cs) in conns) {
-                for ((st, v) in cs) {
+            for ((_, cs) in conns) {
+                for ((st, _) in cs) {
                     st.close()
                 }
             }
@@ -634,13 +633,13 @@ public class Server {
                 return
             }
 
-            for ((k, v) in this.lis) {
+            for ((k, _) in this.lis) {
                 k.close()
             }
             this.lis.clear()
             if (!this.drain) {
                 for ((k, cs) in conns) {
-                    for ((st, v) in cs) {
+                    for ((st, _) in cs) {
                         st.drain()
                     }
                 }

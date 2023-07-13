@@ -50,11 +50,18 @@ func DetectContentType1(data: Array<UInt8>): String {
 let days: Array<String> = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 let months: Array<String> = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 func appendTime(sb: StringBuilder): Unit {
-    let t = Time.now()
-    let (yy, mm, dd) = t.date()
-    let (hh, mi, ss) = t.clock()
-    let (zone, _) = t.zone()
-    let day: String = days[t.weekDay().value()]
+    let t = DateTime.now()
+    let yy= t.year
+    let mm = t.month
+    let dd = t.dayOfMonth
+    let hh = t.hour
+    let mi = t.minute
+    let ss = t.second
+    let zone = t.zone
+    // let (yy, mm, dd) = t.date()
+    // let (hh, mi, ss) = t.clock()
+    //let (zone, _) = t.zone()
+    let day: String = days[t.dayOfWeek.value()]
     sb.append(day).append(", ")
         .append(dd).append(' ')
         .append(months[mm.value()]).append(' ')
@@ -76,11 +83,15 @@ func appendTime(sb: StringBuilder): Unit {
 
 public func appendTime(): String {
     let sb = StringBuilder()
-    let t = Time.now()
-    let (yy, mm, dd) = t.date()
-    let (hh, min, ss) = t.clock()
-    let (zone, _) = t.zone()
-    let day: String = days[t.weekDay().value()]
+    let t = DateTime.now()
+    let yy= t.year
+    let mm = t.month
+    let dd = t.dayOfMonth
+    let hh = t.hour
+    let min = t.minute
+    let ss = t.second
+    let zone = t.zone
+    let day: String = days[t.dayOfWeek.value()]
     sb.append(day).append(", ")
         .append(dd).append(' ')
         .append(months[mm.value()]).append(' ')
@@ -100,12 +111,16 @@ public func appendTime(): String {
     return sb.toString()
 }
 
-public func appendTime(t: Time): String {
+public func appendTime(t: DateTime): String {
     let sb = StringBuilder()
-    let (yy, mm, dd) = t.date()
-    let (hh, mn, ss) = t.clock()
-    let (zone, _) = t.zone()
-    let day: String = days[t.weekDay().value()]
+    let yy= t.year
+    let mm = t.month
+    let dd = t.dayOfMonth
+    let hh = t.hour
+    let min = t.minute
+    let ss = t.second
+    let zone = t.zone
+    let day: String = days[t.dayOfWeek.value()]
     sb.append(day).append(", ")
         .append(dd).append(' ')
         .append(months[mm.value()]).append(' ')
@@ -114,10 +129,10 @@ public func appendTime(t: Time): String {
         sb.append(0)
     }
     sb.append(hh).append(':')
-    if (mn < 10) {
+    if (min < 10) {
         sb.append(0)
     }
-    sb.append(mn).append(':')
+    sb.append(min).append(':')
     if (ss < 10) {
         sb.append(0)
     }

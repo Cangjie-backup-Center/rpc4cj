@@ -16,9 +16,9 @@ package util
  */
 public class ClientParameters {
     /* var member Time type is Duration */
-    public var Time: Duration = Duration.nanosecond(0)
+    public var Time: Duration = Duration.nanosecond*(0)
     /* var member Timeout type is Duration */
-    public var Timeout: Duration = Duration.nanosecond(0)
+    public var Timeout: Duration = Duration.nanosecond*(0)
     /* var member PermitWithoutStream type is Bool */
     public var PermitWithoutStream: Bool = false
 }
@@ -56,14 +56,14 @@ public class ServerParameters {
      * If it is set to less than 1s, the minimum value of 1s will be used.
      * The current default is 2 hours.
      */
-    public var time: Duration = Duration.hour(2)
+    public var time: Duration = Duration.hour*(2)
 
     /*
      * After pinging for keepalive check, the server will wait for a timeout period.
      * If no activity is seen after that, the connection will be closed.
      * The current default is 20 seconds.
      */
-    public var timeout: Duration = Duration.second(20)
+    public var timeout: Duration = Duration.second*(20)
 
     /**
      * The Function is init constructor
@@ -78,8 +78,8 @@ public class ServerParameters {
     public init(maxConnectionIdle!: Duration = EMPTY_TIME,
                 maxConnectionAge!: Duration = EMPTY_TIME,
                 maxConnectionAgeGrace!: Duration = EMPTY_TIME,
-                time!: Duration = Duration.hour(2),
-                timeout!: Duration = Duration.second(20)) {
+                time!: Duration = Duration.hour*(2),
+                timeout!: Duration = Duration.second*(20)) {
         this.maxConnectionIdle = maxConnectionIdle
         this.maxConnectionAge = maxConnectionAge
         this.maxConnectionAgeGrace = maxConnectionAgeGrace
@@ -97,7 +97,7 @@ public class ServerParameters {
 public class EnforcementPolicy {
 
     //It is the shortest time that the client should wait before sending a live ping. The current default is 5 minutes.
-    public var minTime: Duration = Duration.minute(5)
+    public var minTime: Duration = Duration.minute*(5)
 
     /*
      * If true, the server allows active pings to be maintained even when there is no active flow (RPC).
@@ -113,7 +113,7 @@ public class EnforcementPolicy {
      * @param permitWithoutStream of Bool, and the Default value is false
      * @since 0.32.5
      */
-    public init(minTime!: Duration = Duration.minute(5), permitWithoutStream!: Bool = false) {
+    public init(minTime!: Duration = Duration.minute*(5), permitWithoutStream!: Bool = false) {
         this.minTime = minTime
         this.permitWithoutStream = permitWithoutStream
     }

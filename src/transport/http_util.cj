@@ -232,17 +232,17 @@ public class BufWriter {
 
 public func timeoutUnitToDuration(char: Char): (Duration, Bool) {
     if (char == 'H') {
-        return (Duration.hour(), true)
+        return (Duration.hour, true)
     } else if (char == 'M') {
-        return (Duration.minute(), true)
+        return (Duration.minute, true)
     } else if (char == 'S') {
-        return (Duration.second(), true)
+        return (Duration.second, true)
     } else if (char == 'm') {
-        return (Duration.millisecond(), true)
+        return (Duration.millisecond, true)
     } else if (char == 'u') {
-        return (Duration.microsecond(), true)
+        return (Duration.microsecond, true)
     } else if (char == 'n') {
-        return (Duration.nanosecond(), true)
+        return (Duration.nanosecond, true)
     }
     return (EMPTY_TIME, false)
 }
@@ -264,8 +264,8 @@ public func decodeTimeout(s: String): (Duration, GrpcError) {
     let t: Int64 = Int64.parse(s[0..(size-1)])
 
     let maxHours: Int64 = Int64.Max / Int64(60 * 60 * 1000 * 1000 * 1000)
-    if (d == Duration.hour() && t > maxHours) {
-        return (Duration.nanosecond(Int64.Max), NULL_ERR)
+    if (d == Duration.hour && t > maxHours) {
+        return (Duration.nanosecond * (Int64.Max), NULL_ERR)
     }
     return (d * t, NULL_ERR)
 }

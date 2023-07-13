@@ -16,7 +16,7 @@ main (){
         let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
         port = ss.port
 
-        let timeout: Duration = Duration.second(1)
+        let timeout: Duration = Duration.second*(1)
         let gs = GrpcSocketS(ss)
         gs.accept(timeout)
     } catch (e: Exception) {

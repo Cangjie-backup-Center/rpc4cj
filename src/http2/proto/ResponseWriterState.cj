@@ -105,7 +105,7 @@ class ResponseWriterState <: Http2Pusher {
             return
         }
         let HeaderFields: LinkedList<HeaderField> = LinkedList<HeaderField>()
-        HeaderFields.append(HeaderField(":authority", req.host, true))
+        HeaderFields.append(HeaderField(":authority", req.url.hostName+":"+req.url.port, true))
         match (this.stream.sc.conn.sockClient) {
             case SocketC(v) => HeaderFields.append(HeaderField(":scheme", "http"))
             case TlsC(v)    => HeaderFields.append(HeaderField(":scheme", "https"))

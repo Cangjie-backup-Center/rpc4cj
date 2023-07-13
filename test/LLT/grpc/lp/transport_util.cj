@@ -11,7 +11,7 @@ from std import time.*
 main (){
     let sc: ServerConfig = ServerConfig(
                     maxStreams            : 0,
-                    connectionTimeout     : Duration.second(),
+                    connectionTimeout     : Duration.second,
                     inTapHandle           : ServerInHandle(),
                     statsHandlers         : ArrayList<GrpcHandler>(),
                     keepaliveParams       : ServerParameters(),

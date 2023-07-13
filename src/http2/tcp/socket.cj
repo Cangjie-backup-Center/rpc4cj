@@ -14,7 +14,7 @@ public enum SockServer <: Hashable & Equatable<SockServer> {
     | SocketS(SocketServer)
     | TlsS(TlsSocketServer)
 
-    public prop let socketServer: SocketServer {
+    public prop socketServer: SocketServer {
         get() {
             match (this) {
                 case SocketS(s) => s
@@ -104,7 +104,7 @@ public class SyncSockClient <: OutputStream {
         this.writeBuff = BufferedOutputStream(sock, 1024)
     }
 
-    public prop let socket: Socket {
+    public prop socket: Socket {
         get() {
             match (socketConn) {
                 case SocketC(s) => s
@@ -113,13 +113,13 @@ public class SyncSockClient <: OutputStream {
         }
     }
 
-    public prop let sockClient: SockClient {
+    public prop sockClient: SockClient {
         get() {
             return this.socketConn
         }
     }
 
-    public prop let remoteAddress: SocketAddress {
+    public prop remoteAddress: SocketAddress {
         get() {
             match (socketConn) {
                 case SocketC(s) => s.remoteAddress
@@ -136,7 +136,7 @@ public class SyncSockClient <: OutputStream {
         return SyncSockClient(t)
     }
 
-    @fastCall
+    @FastCall
     public func read(buffer: Array<Byte>): Int64 {
         synchronized(readLock) {
             return match (socketConn) {
@@ -146,7 +146,7 @@ public class SyncSockClient <: OutputStream {
         }
     }
 
-    @fastCall
+    @FastCall
     public func read(buffer: Array<Byte>, timeout: Duration): Int64 {
         synchronized(readLock) {
             return match (socketConn) {

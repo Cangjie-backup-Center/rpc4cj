@@ -11,6 +11,7 @@ from std import collection.*
 from std import time.*
 from std import io.*
 from protobuf import protobuf.*
+from std import sync.*
 
 let strServer: String = "测试server端-20220928......哈哈哈哈，测试通了！"
 class ServerTest <: GreeterServer {
@@ -54,7 +55,7 @@ main() {
         server.serve(lis)
 	}
 
-	sleep(1 * 1000 * 1000 * 1000)
+	sleep(Duration.second)
 
     var req = HelloRequest()
     var resp = HelloReply()

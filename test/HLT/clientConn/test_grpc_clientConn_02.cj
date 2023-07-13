@@ -20,7 +20,7 @@ from std import collection.*
 
 public let respStr="测试server端-..哈哈哈哈，测试通了！"
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr
 		return (hy, GrpcError())
@@ -40,9 +40,9 @@ public class ClientConnTest {
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         registerGreeterServer(server, ServerTest())
 		spawn{ =>
-			var aa :GrpcError = server.serve(lis)
+			server.serve(lis)
 		}
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
     }
     //close之后状态改变，获取客户端状态
     @TestCase
@@ -66,7 +66,7 @@ public class ClientConnTest {
 		var con:ClientConn = dial("127.0.0.1:${port}")
 		req.name = "World"
 		con.close()
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 		var flag=1
 		try{
 		    con.invoke("/helloworld.Greeter/SayHello", req, resp)

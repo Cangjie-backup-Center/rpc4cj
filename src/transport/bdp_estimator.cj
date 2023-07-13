@@ -12,7 +12,7 @@ let gamma: UInt32 = 2
 public class BdpEstimator {
 
     //Time of sending ping.
-    protected var sentAt: Time = Time.now()
+    protected var sentAt: DateTime = DateTime.now()
     protected let mu: ReentrantMutex = ReentrantMutex()
     protected var bdp: UInt32 = 0
 
@@ -37,7 +37,7 @@ public class BdpEstimator {
         this.isNone = true
     }
 
-    public init(sentAt!: Time = Time.now(),
+    public init(sentAt!: DateTime = DateTime.now(),
                 bdp!: UInt32 = 0,
                 sample!: UInt32 = 0,
                 bwMax!: Float64 = 0.0,
@@ -72,7 +72,7 @@ public class BdpEstimator {
         if (bdpPing.data != d) {
             return
         }
-        this.sentAt = Time.now()
+        this.sentAt = DateTime.now()
     }
 
     public func add(n: UInt32): Bool {
@@ -82,7 +82,7 @@ public class BdpEstimator {
         if (!this.isSent) {
             this.isSent = true
             this.sample = n
-            this.sentAt = Time.now()
+            this.sentAt = DateTime.now()
             this.sampleCount++
             return true
         }
@@ -95,7 +95,7 @@ public class BdpEstimator {
             return
         }
         synchronized(this.mu) {
-            let rttSample: Float64 = Float64(Time.since(this.sentAt).seconds())
+            let rttSample: Float64 = Float64(Duration.since(this.sentAt).toSeconds())
             if (this.sampleCount < 10) {
                 this.rtt += (rttSample - this.rtt) / Float64(this.sampleCount)
             } else {

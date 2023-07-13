@@ -59,9 +59,9 @@ func remaining(datas: Collection<ByteBuffer>, max: Int64): Int64 {
 public abstract class Http2Frame <: ToString {
     var myStreamid: Int64
     var myFlags: Int64
-    public prop let TYPE: Int64
-    public prop let length: Int64
-    public prop var streamid: Int64 {
+    public prop TYPE: Int64
+    public prop length: Int64
+    public mut prop streamid: Int64 {
         get() {
             return this.myStreamid
         }
@@ -70,7 +70,7 @@ public abstract class Http2Frame <: ToString {
         }
     }
 
-    public prop var flags: Int64 {
+    public mut prop flags: Int64 {
         get() {
             return this.myFlags
         }
@@ -122,13 +122,13 @@ public class DataFrame <: Http2Frame {
     private var myDataLength: Int64 = -1
     public static let END_STREAM: Int64 = 0x1
     public static let PADDED: Int64 = 0x8
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x0
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return if ((flags & PADDED) != 0) {
                 this.myDataLength + this.myPadLength + 1 
@@ -138,19 +138,19 @@ public class DataFrame <: Http2Frame {
         }
     }
 
-    public prop let data: Collection<ByteBuffer> {
+    public prop data: Collection<ByteBuffer> {
         get() {
             return myData
         }
     }
 
-    public prop let padLength: Int64 {
+    public prop padLength: Int64 {
         get() {
             return myPadLength
         }
     }
 
-    public prop let padloadLength: Int64 {
+    public prop padloadLength: Int64 {
         get() {
             return if ((flags & PADDED) != 0) {
                 myDataLength + (1 + padLength)
@@ -187,13 +187,13 @@ public abstract class HeaderFrame <: Http2Frame {
     public static let END_STREAM: Int64 = 0x1
     public static let END_HEADERS: Int64 = 0x4
 
-    public prop let headerBlocks: Collection<ByteBuffer>{
+    public prop headerBlocks: Collection<ByteBuffer>{
         get() {
             return myHeaderBlocks
         }
     }
 
-    public prop let headerLength: Int64 {
+    public prop headerLength: Int64 {
         get() {
             return myHeaderLength
         }
@@ -218,24 +218,24 @@ public class HeadersFrame <: HeaderFrame {
     private var myweight: Int64 = 0
     private var myexclusive: Bool = false
 
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x1
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return match(((flags & PADDED) != 0, (flags & PRIORITY) != 0)) {
                 case (true, true) => myHeaderLength + myPadLength + 1 + 5
-                case (true, flse) => myHeaderLength + myPadLength + 1
-                case (flse, true) => myHeaderLength + 5
+                case (true, false) => myHeaderLength + myPadLength + 1
+                case (false, true) => myHeaderLength + 5
                 case _ => myHeaderLength
             }
         }
     }
 
-    public prop var padLength: Int64 {
+    public mut prop padLength: Int64 {
         set(v) {
             this.myPadLength = v
             this.flags = PADDED
@@ -245,17 +245,17 @@ public class HeadersFrame <: HeaderFrame {
         }
     }
 
-    public prop let streamDependency: Int64 {
+    public prop streamDependency: Int64 {
         get() {
             return mystreamDependency
         }
     }
-    public prop let weight: Int64 {
+    public prop weight: Int64 {
         get() {
             return myweight
         }
     }
-    public prop let exclusive: Bool {
+    public prop exclusive: Bool {
         get() {
             return myexclusive
         }
@@ -291,29 +291,29 @@ public class PriorityFrame <: Http2Frame {
     private var myexclusive: Bool = false
     private var myweight: Int64 = 0
 
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x2
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return 5
         }
     }
 
-    public prop let streamDependency: Int64 {
+    public prop streamDependency: Int64 {
         get() {
             return mystreamDependency
         }
     }
-    public prop let weight: Int64 {
+    public prop weight: Int64 {
         get() {
             return myweight
         }
     }
-    public prop let exclusive: Bool {
+    public prop exclusive: Bool {
         get() {
             return myexclusive
         }
@@ -329,13 +329,13 @@ public class PriorityFrame <: Http2Frame {
 
 // Reset
 public class ResetFrame <: ErrorFrame {
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x3
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return 4
         }
@@ -352,13 +352,13 @@ public class SettingsFrame <: Http2Frame {
     public static let ACK = 0x1
     public static let MAX_PARAM: Int32 = 0x6
 
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x4
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             var len = 0
             for (i in parameters where i != None) {
@@ -431,7 +431,7 @@ public class PushPromiseFrame <: HeaderFrame {
     private var mypromisedStream: Int64 = 0 
     private var mypadLength: Int64 = 0
     
-    public prop var padLength: Int64 {
+    public mut prop padLength: Int64 {
         set(v) {
             this.mypadLength = v
             this.flags = PADDED
@@ -441,23 +441,23 @@ public class PushPromiseFrame <: HeaderFrame {
         }
     }
 
-    public prop let promisedStream: Int64 {
+    public prop promisedStream: Int64 {
         get() {
             return this.mypromisedStream
         }
     }
 
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x5
         }
     }
-    public prop let PADDED: Int64 {
+    public prop PADDED: Int64 {
         get() {
             return 0x8
         }
     }
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return if ((flags & PADDED) != 0) {
                 headerLength + 5
@@ -481,19 +481,19 @@ public class PingFrame <: Http2Frame {
 
     private let mydata: Array<Byte>
 
-    public prop let data: Array<Byte> {
+    public prop data: Array<Byte> {
         get() {
             return this.mydata.clone()
         }
     }
 
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x6
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return 8
         }
@@ -515,25 +515,25 @@ public class GoAwayFrame <: ErrorFrame {
     private var mylastStream: Int64 = 0
     private var mydebugData: Array<Byte>
 
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x7
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return 8 + debugData.size
         }
     }
 
-    public prop let lastStream: Int64 {
+    public prop lastStream: Int64 {
         get() {
             return mylastStream
         }
     }
 
-    public prop let debugData: Array<Byte> {
+    public prop debugData: Array<Byte> {
         get() {
             return mydebugData.clone()
         }
@@ -552,19 +552,19 @@ public class GoAwayFrame <: ErrorFrame {
 
 public class WindowUpdateFrame <: Http2Frame {
     private let mywindowUpdate: Int64
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x8
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return 4
         }
     }
 
-    public prop let update: Int64 {
+    public prop update: Int64 {
         get() {
             return mywindowUpdate
         }
@@ -577,13 +577,13 @@ public class WindowUpdateFrame <: Http2Frame {
 }
 
 public class ContinuationFrame <: HeaderFrame {
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return 0x9
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return this.headerLength
         }
@@ -603,25 +603,25 @@ public class MalformedFrame <: Http2Frame {
     private var myerrorCode: Int64
     private var msg: String
 
-    public prop let TYPE: Int64 {
+    public prop TYPE: Int64 {
         get() {
             return -1
         }
     }
 
-    public prop let length: Int64 {
+    public prop length: Int64 {
         get() {
             return -1
         }
     }
 
-    public prop let errorCode: Int64 {
+    public prop errorCode: Int64 {
         get() {
             return myerrorCode
         }
     }
 
-    public prop let message: String {
+    public prop message: String {
         get() {
             return msg
         }
@@ -678,7 +678,7 @@ public abstract class ErrorFrame <: Http2Frame {
 
     private var myErrorCode: Int64 = -1
 
-    public prop let errorCode: Int64 {
+    public prop errorCode: Int64 {
         get() {
             return myErrorCode
         }

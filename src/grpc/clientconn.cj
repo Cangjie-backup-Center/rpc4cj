@@ -217,7 +217,7 @@ public class ClientConn {
                     case None => throw Exception("socket is not connected")
                     case Some(v) => ()
                 }
-            case Some(v) => ()
+            case Some(_) => ()
         }
         if (this.csMgr.getState() == ConState.SHUTDOWN) {
             throw Exception("connect is isClosed")
@@ -272,7 +272,7 @@ func dialContext(target: String, opts: ArrayList<DialOption>, cfg: TlsClientConf
     }
     // Determine the resolver to use.
     var resolverBuilder = con.parseTargetAndFindResolver()
-    var (res,err) = resolverBuilder.build(con.parsedTarget)
+    var (res,_) = resolverBuilder.build(con.parsedTarget)
     res.resolveNow(resolver.ResolveNowOptions())
     var resolved = res.getTarget()
     res.close()

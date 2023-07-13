@@ -14,6 +14,8 @@ from grpc import transport.*
 from grpc import exceptions.*
 from grpc import util.*
 from protobuf import protobuf.*
+from std import sync.*
+from std import time.*
 let strServer: String = "test"
 var port: UInt16 = 0
 let num: Int64 = 5
@@ -39,7 +41,7 @@ main(): Int64 {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var req = HelloRequest()
     var resp = HelloReply()
@@ -69,7 +71,7 @@ main(): Int64 {
     }
     stream.closeSend()//结束流
 
-    let res: Option<String> = fut.getResult(1000 * 1000 * 1000 * 1000 )
+    let res: Option<String> = fut.get(1000 * 1000 * 1000 * 1000 )
     match (res) {
         case Some(v) => println(v)
         case None => throw Exception("gprc request timeout")
@@ -88,7 +90,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -153,7 +155,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0

@@ -8,6 +8,8 @@ from grpc import util.*
 from grpc import grpc.*
 from grpc import resolver.*
 from grpc import resolver.manual.*
+from std import sync.*
+from std import time.*
 
 from std import collection.*
 
@@ -20,7 +22,7 @@ main() {
         let server: Server = Server()
         server.serve(lis)
     }
-    sleep(3 * 1000 * 1000 * 1000)
+    sleep(Duration.second * 3)
 
     var r = newBuilderWithScheme("test")
     var list = ArrayList<Address>()

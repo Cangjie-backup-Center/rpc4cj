@@ -1,7 +1,8 @@
 // DEPENDENCE: ./helloworld.pb.cj
 // EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
-
+from std import sync.*
+from std import time.*
 from std import socket.*
 from grpc import grpc.*
 from grpc import transport.*
@@ -42,7 +43,7 @@ main() {
         server.serve(lis)
 	}
 
-	sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 
 	var req = HelloRequest()
     var resp = HelloReply()

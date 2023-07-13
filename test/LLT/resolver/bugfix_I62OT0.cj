@@ -9,6 +9,8 @@ from grpc import exceptions.*
 from grpc import util.*
 from std import collection.*
 from protobuf import protobuf.*
+from std import sync.*
+from std import time.*
 
 let strServer: String = "pass"
 class ServerTest <: GreeterServer {
@@ -34,7 +36,7 @@ main() {
         server.serve(lis)
     }
 
-    sleep(1 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
 
     var req = HelloRequest()
     var resp = HelloReply()

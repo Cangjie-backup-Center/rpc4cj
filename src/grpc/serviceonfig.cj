@@ -18,7 +18,7 @@ public class MethodConfig {
     /* var member WaitForReady type is Bool */
     protected var WaitForReady: Bool = false
     /* var member Timeout type is Duration */
-    protected var Timeout: Duration = Duration.nanosecond(0)
+    protected var Timeout: Duration = Duration.nanosecond*(0)
     /* var member MaxReqSize type is Int64 */
     protected var MaxReqSize: Int64 = 0
     /* var member MaxRespSize type is Int64 */
@@ -36,9 +36,9 @@ public class RetryPolicy {
     /* var member MaxAttempts type is Int64 */
     protected var MaxAttempts: Int64 = 0
     /* var member InitialBackoff type is Duration */
-    protected var InitialBackoff: Duration = Duration.nanosecond(0)
+    protected var InitialBackoff: Duration = Duration.nanosecond*(0)
     /* var member MaxBackoff type is Duration */
-    protected var MaxBackoff: Duration = Duration.nanosecond(0)
+    protected var MaxBackoff: Duration = Duration.nanosecond*(0)
     /* var member BackoffMultiplier type is Float64 */
     protected var BackoffMultiplier: Float64 = 0.0
     /* var member RetryableStatusCodes type is HashMap<UInt32, Bool> */

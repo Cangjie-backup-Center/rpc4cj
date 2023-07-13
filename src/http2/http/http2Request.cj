@@ -29,65 +29,67 @@ public open class H2Request {
     protected var mydatas:      LinkedList<DataFrame>
     // protected var myheaders:    LinkedList<HeaderFrame>
     private let muLock:         ReentrantMutex     = ReentrantMutex()
-    public prop let req:        Request     { get() { return hReq.getOrThrow() }}
-    public prop let endStream:  Bool        { get() { return this.isEndStream && this.isEndHeader}}
+    public prop req:        Request     { get() { return hReq.getOrThrow() }}
+    public prop endStream:  Bool        { get() { return this.isEndStream && this.isEndHeader}}
     var blocksArr = ArrayList<Byte>()
     var headersCount = 0
     var isContinueation = false
     /* http1 request */
-    public prop var method: RequestMethod {
+    public mut prop method: RequestMethod {
             get() {return this.req.method}
             set(value) {this.req.method = value}
         }
-    public prop var url: URL {
+    public mut prop url: URL {
             get() {return this.req.url}
             set(value) {this.req.url = value}
         }
-    public prop var proto: String {
+    public mut prop proto: String {
             get() {return this.req.proto}
             set(value) {this.req.proto = value}
         }
-    public prop var protoMajor: Int64 {
+    public mut prop protoMajor: Int64 {
             get() {return this.req.protoMajor}
             set(value) {this.req.protoMajor = value}
         }
-    public prop var protoMinor: Int64 {
+    public mut prop protoMinor: Int64 {
             get() {return this.req.protoMinor}
             set(value) {this.req.protoMinor = value}
         }
-    public prop var header: Header {
+    public mut prop header: Header {
             get() {return this.req.header}
             set(value) {this.req.header = value}
         }
-    public prop var body: InputStream {
+    public mut prop body: InputStream {
             get() {return this.req.body}
             set(value) {this.req.body = value}
         }
-    public prop var transferEncoding: ArrayList<String> {
+    public mut prop transferEncoding: ArrayList<String> {
             get() {return this.req.transferEncoding}
             set(value) {this.req.transferEncoding = value}
         }
-    public prop var host: String {
-            get() {return this.req.host}
-            set(value) {this.req.host = value}
-        }
-    public prop var form: Form {
+    // public mut prop host: String {
+    //         //get() {return this.req.host}
+    //         get() {return this.req.url.hostName}
+    //         //set(value) {this.req.host = value}
+    //         set(value) {this.req.url.hostName = value}
+    //     }
+    public mut prop form: Form {
             get() {return this.req.form}
             set(value) {this.req.form = value}
         }
-    public prop var postForm: Form {
-            get() {return this.req.postForm}
-            set(value) {this.req.postForm = value}
-        }
-    public prop var trailer: Header {
+    // public mut prop postForm: Form {
+    //         get() {return this.req.postForm}
+    //         set(value) {this.req.postForm = value}
+    //     }
+    public mut prop trailer: Header {
             get() {return this.req.trailer}
             set(value) {this.req.trailer = value}
         }
-    public prop var requestURI: String {
+    public mut prop requestURI: String {
             get() {return this.req.requestURI}
             set(value) {this.req.requestURI = value}
         }
-    public prop let contentLength: Int64 {
+    public prop contentLength: Int64 {
             get() {return this.req.contentLength}
         }
 

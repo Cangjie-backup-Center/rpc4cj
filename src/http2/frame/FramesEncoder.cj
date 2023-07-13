@@ -7,7 +7,7 @@ public class FramesEncoder {
 
     public init(){}
 
-    var callback: (ByteBuffer) -> Unit = {bb => return ()}
+    var callback: (ByteBuffer) -> Unit = {_ => return ()}
     
     public func encodeFrames(frames: Collection<Http2Frame>): Collection<ByteBuffer> {
        let bufs = LinkedList<ByteBuffer>()
@@ -408,7 +408,7 @@ public class FramesEncoder {
         }
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func putHeader(buf: ByteBuffer, length: Int64, types: Int64, flags: Int64, streamId: Int64): Unit {
         let num: Int64 = (length << 8) + types
         buf.putInt(Int32(num))

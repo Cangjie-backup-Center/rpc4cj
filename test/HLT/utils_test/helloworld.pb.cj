@@ -12,13 +12,13 @@ public class Person_Teacher <: Message & TypedMessage<Person_Teacher> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
-    public prop var age: Int32 { get() { p_age } set(i_vtmp) { p_age = i_vtmp; markDirty() } }
+    public mut prop age: Int32 { get() { p_age } set(i_vtmp) { p_age = i_vtmp; markDirty() } }
 
-    public prop var gender: Person_Gender { get() { p_gender } set(i_vtmp) { p_gender = i_vtmp; markDirty() } }
+    public mut prop gender: Person_Gender { get() { p_gender } set(i_vtmp) { p_gender = i_vtmp; markDirty() } }
 
-    public prop var subject: Person_Subject { get() { p_subject } set(i_vtmp) { p_subject = i_vtmp; markDirty() } }
+    public mut prop subject: Person_Subject { get() { p_subject } set(i_vtmp) { p_subject = i_vtmp; markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -100,9 +100,9 @@ public class Person_Student_TestRecord <: Message & TypedMessage<Person_Student_
         m_innerInit()
     }
 
-    public prop var subject: Person_Subject { get() { p_subject } set(i_vtmp) { p_subject = i_vtmp; markDirty() } }
+    public mut prop subject: Person_Subject { get() { p_subject } set(i_vtmp) { p_subject = i_vtmp; markDirty() } }
 
-    public prop var score: Int32 { get() { p_score } set(i_vtmp) { p_score = i_vtmp; markDirty() } }
+    public mut prop score: Int32 { get() { p_score } set(i_vtmp) { p_score = i_vtmp; markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -175,11 +175,11 @@ public class Person_Student <: Message & TypedMessage<Person_Student> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
-    public prop var age: Int32 { get() { p_age } set(i_vtmp) { p_age = i_vtmp; markDirty() } }
+    public mut prop age: Int32 { get() { p_age } set(i_vtmp) { p_age = i_vtmp; markDirty() } }
 
-    public prop var gender: Person_Gender { get() { p_gender } set(i_vtmp) { p_gender = i_vtmp; markDirty() } }
+    public mut prop gender: Person_Gender { get() { p_gender } set(i_vtmp) { p_gender = i_vtmp; markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -381,16 +381,16 @@ public class School <: Message & TypedMessage<School> {
         m_innerInit()
     }
 
-    public prop var testOneof: School_Oneof_TestOneof { get() { p_testOneof } set(i_vtmp) { m_assign(p_testOneof, i_vtmp); p_testOneof = i_vtmp; markDirty() } }
+    public mut prop testOneof: School_Oneof_TestOneof { get() { p_testOneof } set(i_vtmp) { m_assign(p_testOneof, i_vtmp); p_testOneof = i_vtmp; markDirty() } }
 
-    public prop let hasId: Bool { get() { match(p_testOneof) { case Id(_) => true case _ => false } } }
-    public prop var id: String { get() { match (p_testOneof) { case Id(i_vtmp) => i_vtmp case _ => throw UnexpectedOneofException() } } set(i_vtmp) { m_assign(p_testOneof); p_testOneof = School_Oneof_TestOneof.Id(i_vtmp); markDirty() } }
+    public prop hasId: Bool { get() { match(p_testOneof) { case Id(_) => true case _ => false } } }
+    public mut prop id: String { get() { match (p_testOneof) { case Id(i_vtmp) => i_vtmp case _ => throw UnexpectedOneofException() } } set(i_vtmp) { m_assign(p_testOneof); p_testOneof = School_Oneof_TestOneof.Id(i_vtmp); markDirty() } }
 
-    public prop let hasNumber: Bool { get() { match(p_testOneof) { case Number(_) => true case _ => false } } }
-    public prop var number: String { get() { match (p_testOneof) { case Number(i_vtmp) => i_vtmp case _ => throw UnexpectedOneofException() } } set(i_vtmp) { m_assign(p_testOneof); p_testOneof = School_Oneof_TestOneof.Number(i_vtmp); markDirty() } }
+    public prop hasNumber: Bool { get() { match(p_testOneof) { case Number(_) => true case _ => false } } }
+    public mut prop number: String { get() { match (p_testOneof) { case Number(i_vtmp) => i_vtmp case _ => throw UnexpectedOneofException() } } set(i_vtmp) { m_assign(p_testOneof); p_testOneof = School_Oneof_TestOneof.Number(i_vtmp); markDirty() } }
 
-    public prop let hasNikename: Bool { get() { match(p_testOneof) { case Nikename(_) => true case _ => false } } }
-    public prop var nikename: String { get() { match (p_testOneof) { case Nikename(i_vtmp) => i_vtmp case _ => throw UnexpectedOneofException() } } set(i_vtmp) { m_assign(p_testOneof); p_testOneof = School_Oneof_TestOneof.Nikename(i_vtmp); markDirty() } }
+    public prop hasNikename: Bool { get() { match(p_testOneof) { case Nikename(_) => true case _ => false } } }
+    public mut prop nikename: String { get() { match (p_testOneof) { case Nikename(i_vtmp) => i_vtmp case _ => throw UnexpectedOneofException() } } set(i_vtmp) { m_assign(p_testOneof); p_testOneof = School_Oneof_TestOneof.Nikename(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0

@@ -171,9 +171,9 @@ public class GrpcErrorMessage <: Message {
         this.p_msg.set(msg)
     }
 
-    public prop var code: UInt32 { get() { p_code } set(i_vtmp) { p_code = i_vtmp; markDirty() } }
+    public mut prop code: UInt32 { get() { p_code } set(i_vtmp) { p_code = i_vtmp; markDirty() } }
 
-    public prop var msg: String { get() { p_msg.get() } set(i_vtmp) { p_msg.set(i_vtmp); markDirty() } }
+    public mut prop msg: String { get() { p_msg.get() } set(i_vtmp) { p_msg.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0

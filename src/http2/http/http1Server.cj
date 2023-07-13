@@ -15,16 +15,16 @@ from std import unicode.*
 from std import socket.*
 
 
-public let TIMEOUT_100ms = Duration.millisecond(100)
+public let TIMEOUT_100ms = Duration.millisecond*(100)
 
 public open class H1Server {
     public var port: UInt16 = 0
     public var handler: Handler
     protected var tlsCfg: Option<TlsServerConfig> = None
-    public var readTimeout: Duration = Duration.nanosecond(0)
-    public var readHeaderTimeout: Duration = Duration.nanosecond(0)
-    public var writeTimeout: Duration = Duration.nanosecond(0)
-    public var idleTimeout: Duration = Duration.nanosecond(0)
+    public var readTimeout: Duration = Duration.nanosecond * (0)
+    public var readHeaderTimeout: Duration = Duration.nanosecond*(0)
+    public var writeTimeout: Duration = Duration.nanosecond*(0)
+    public var idleTimeout: Duration = Duration.nanosecond*(0)
 
     private var status: AtomicUInt8 = AtomicUInt8(H1Server.IS_CLOSED)
     private static let IS_CLOSED: UInt8 = 0
@@ -32,7 +32,7 @@ public open class H1Server {
     private static let CLOSING: UInt8 = 2
 
     protected var disableKeepAlives: Int32 = 0
-    public var httpKeepAliveTimeout: Duration = Duration.second(10)
+    public var httpKeepAliveTimeout: Duration = Duration.second*(10)
     protected var onStart: ArrayList<(SocketServer)->Unit> = ArrayList<(SocketServer)->Unit>()
     protected var afterAccept: ArrayList<(SocketServer, Socket)-> Unit> = ArrayList<(SocketServer, Socket)-> Unit> ()
     protected var onShutdown: ArrayList<()-> Unit> = ArrayList<()-> Unit> ()
@@ -47,15 +47,15 @@ public open class H1Server {
     public init(handler: Handler) {
         this.handler = handler
         spawn {
-            var sleepTime = Duration.millisecond(100).nanoseconds()
-            var allSleepTime = Duration.millisecond(1000).nanoseconds() * 10
+            var sleepTime = (Duration.millisecond*100).toNanoseconds()
+            var allSleepTime = (Duration.millisecond *1000).toNanoseconds() * 10
             while(true) {
                 var i: Int64 = 0
                 while(i < allSleepTime) {
                     if (this.httpServerSuspend.load() || this.status.load() == 2 || this.status.load() == 1) {
                         return
                     }
-                    sleep(sleepTime)
+                    sleep(Duration.nanosecond*sleepTime)
                     i += sleepTime
                 }
                 synchronized(this.socketServerListLock) {
@@ -77,15 +77,15 @@ public open class H1Server {
         this.handler = handler
         this.tlsCfg = Option<TlsServerConfig>.Some(cfg)
         spawn {
-            var sleepTime = Duration.millisecond(100).nanoseconds()
-            var allSleepTime = Duration.millisecond(1000).nanoseconds() * 10
+            var sleepTime = (Duration.millisecond*100).toNanoseconds()
+            var allSleepTime = (Duration.millisecond * 1000).toNanoseconds() * 10
             while(true) {
                 var i: Int64 = 0
                 while(i < allSleepTime) {
                     if (this.httpServerSuspend.load() || this.status.load() == 2 || this.status.load() == 1) {
                         return
                     }
-                    sleep(sleepTime)
+                    sleep(Duration.nanosecond*sleepTime)
                     i += sleepTime
                 }
                 synchronized(this.socketServerListLock) {
@@ -104,14 +104,14 @@ public open class H1Server {
     }
 
     public func idleTimeoutFunc(): Duration {
-        if (idleTimeout.nanoseconds() != 0) {
+        if (idleTimeout.toNanoseconds() != 0) {
             return idleTimeout
         }
         return readTimeout
     }
 
     public func readHeaderTimeoutFunc(): Duration {
-        if (readHeaderTimeout.nanoseconds() != 0) {
+        if (readHeaderTimeout.toNanoseconds() != 0) {
             return readHeaderTimeout
         }
         return readTimeout
@@ -158,7 +158,7 @@ public open class H1Server {
                 r.suspend()
             }
         }
-        sleep(TIMEOUT_100ms.nanoseconds())
+        sleep(TIMEOUT_100ms)
         this.isAddingSocketServerList.store(false)
     }
 
@@ -252,7 +252,7 @@ public open class H1Server {
             if (this.isClosing() || this.isClosed()) { 
                 break
             }
-            sleep(100)
+            sleep(Duration.nanosecond*100)
             var socket: Socket = try {
                 listener.accept(TIMEOUT_100ms)
             } catch (e: SocketTimeoutException) {
@@ -378,15 +378,15 @@ public open class H1Server {
 
     protected func startScheduledTask() {
         spawn {
-            var sleepTime = Duration.millisecond(100).nanoseconds()
-            var allSleepTime = Duration.millisecond(1000).nanoseconds() * 10
+            var sleepTime = (Duration.millisecond*100).toNanoseconds()
+            var allSleepTime = (Duration.millisecond *1000).toNanoseconds() * 10
             while(true) {
                 var i: Int64 = 0
                 while(i < allSleepTime) {
                     if (this.httpServerSuspend.load() || this.isClosing() || this.isClosed()) {
                         return
                     }
-                    sleep(sleepTime)
+                    sleep(Duration.nanosecond*sleepTime)
                     i += sleepTime
                 }
                 synchronized(this.socketServerListLock) {
@@ -417,7 +417,7 @@ public open class H1Conn {
     protected var socket: SyncSockClient
     protected var httpVs: String = ""
     protected var connection: String = ""
-    protected var timer: Timer = Timer(Duration.second(10), { =>})
+    protected var timer: Timer = Timer(start: Duration.second* (10), task: { =>})
 
     public init(server: H1Server, socket: SyncSockClient) {
         this.server = server
@@ -439,7 +439,8 @@ public open class H1Conn {
             case Some(value) => connection = value.trim()
             case _ => ()
         }
-        timer.reset(server.httpKeepAliveTimeout, { => this.socket.close() })
+        //timer.reset(server.httpKeepAliveTimeout, { => this.socket.close() })
+        timer = Timer(start: server.httpKeepAliveTimeout, task: { => this.socket.close() })
         return
     }
 
@@ -469,12 +470,12 @@ public open class H1Conn {
         }
         req.url = URL.parse(rawurl)
         if (justAuthority) {
-            req.url.scheme = ""
+            //req.url.scheme = ""
         }
-        req.host = req.url.host
-        if (req.host.isEmpty()) {
-            req.host = req.header.get("Host").getOrThrow()
-        }
+        // req.host = req.url.hostName+":"+req.url.port
+        // if (req.host.isEmpty()) {
+        //     req.host = req.header.get("Host").getOrThrow()
+        // }
         fixPragmaCacheControl(req.header)
     }
 

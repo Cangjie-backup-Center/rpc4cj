@@ -12,7 +12,7 @@ from protobuf import protobuf.*
 main (){
     chainStreamInterceptor(Array<StreamServerInterceptor>())
     chainUnaryInterceptor(Array<UnaryServerInterceptor>())
-    connectionTimeout(Duration.second(120))
+    connectionTimeout(Duration.second*(120))
     customCodec(BaseCodec())
     headerTableSize(60)
     inTapHandle(ServerInHandle())

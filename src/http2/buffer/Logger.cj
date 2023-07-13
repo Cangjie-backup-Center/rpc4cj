@@ -81,8 +81,8 @@ public class Http2Logger <: Logger {
         spawn {
             while (opening.load()) {
                 let (thatLevel, msg) = queue.poll()
-                let time = Time.now()
-                let msg1 = "${time} ${time.nanosecond()}"
+                let time = DateTime.now()
+                let msg1 = "${time} ${time.nanosecond}"
                 match (h2level) {
                     case OFF => ()
                     case ERROR  => printERROR(thatLevel, "${msg1} [${thatLevel}] ${msg}\n")
@@ -96,7 +96,7 @@ public class Http2Logger <: Logger {
         }
     }
 
-    public prop var level: LogLevel {
+    public mut prop level: LogLevel {
         get() {
             return this.h2level
         }

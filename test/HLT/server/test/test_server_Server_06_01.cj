@@ -44,17 +44,17 @@ public class ServerTest {
 		spawn{ =>
 			var aa :GrpcError = serverIns.serve(lis)
 		}
-        sleep(1 * 1000 * 1000 * 1000)
+        sleep(Duration.second)
         var con:ClientConn = dial("127.0.0.1:${port}")
 		var req = HelloRequest()
 		req.name = "World"
 		var resp = HelloReply()
         serverIns.stop()
-        sleep(1 * 1000 * 1000 * 1000)
+        sleep(Duration.second)
         var flag=1
         try{
             con.invoke("/helloworld.Greeter/SayHello", req, resp)
-            sleep(1 * 1000 * 1000 * 1000)
+            sleep(Duration.second)
         }catch(e:Exception){
             println("Exception: ${e}")
             if(e.toString().contains("SocketException")){

@@ -55,12 +55,12 @@ public class GRPCServerTest {
 			registerGreeterServer(serverIns, ServerTest())
 			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 			// public func connectionTimeout(d: Duration): ServerOption
-			serverOptions = connectionTimeout(Duration.second(10))
+			serverOptions = connectionTimeout(Duration.second*(10))
 			@Assert(serverOptions is ServerOption,true)
 
 		}
 
-		sleep(1 * 1000 * 1000 * 1000)
+		sleep(Duration.second)
 		var req = HelloRequest()
 		req.name = "World"
 		var resp = HelloReply()

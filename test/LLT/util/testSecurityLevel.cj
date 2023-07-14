@@ -1,8 +1,8 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from grpc import grpc.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import util.*
 
 main(): Int64 {
     var level1: SecurityLevel = SecurityLevel.InvalidSecurityLevel

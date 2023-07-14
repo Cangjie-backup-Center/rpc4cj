@@ -2,8 +2,8 @@
 // EXEC: ./main
 
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
 from std import sync.*
 from std import time.*
 

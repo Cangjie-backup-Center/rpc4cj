@@ -1,12 +1,12 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from grpc import http2.hpack.*
-from grpc import http2.frame.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import http2.hpack.*
+from rpc4cj import http2.frame.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import io.*
 from std import socket.*
 from net import tls.*

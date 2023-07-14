@@ -1,25 +1,24 @@
-//3rd_party_lib:grpc/build/grpc
+//3rd_party_lib:grpc/build/rpc4cj
 //3rd_party_lib:grpc/lib
-//3rd_party_lib:grpc/ci_lib/http2
 //3rd_party_lib:grpc/protobuf
 
 from std import io.*
 from std import socket.*
-from grpc import buffer.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
-from grpc import http2.frame.*
-from grpc import http2.hpack.*
-from grpc import http2.buffer.*
+from rpc4cj import buffer.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
+from rpc4cj import http2.frame.*
+from rpc4cj import http2.hpack.*
+from rpc4cj import http2.buffer.*
 from std import sync.*
 from std import time.*
 from protobuf import protobuf.*
 from std import collection.*
-from grpc import resolver.*
-from grpc import resolver.manual.*
-from grpc import resolver.dns.*
+from rpc4cj import resolver.*
+from rpc4cj import resolver.manual.*
+from rpc4cj import resolver.dns.*
 
 
 @Test

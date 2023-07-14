@@ -1,8 +1,8 @@
 // EXEC: cjc %import-path %L %l %f   %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from grpc import grpc.*
-from grpc import resolver.*
+from rpc4cj import grpc.*
+from rpc4cj import resolver.*
 
 main() {
     try {

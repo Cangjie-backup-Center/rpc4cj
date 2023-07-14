@@ -10,10 +10,10 @@ from std import socket.*
 from std import io.*
 from std import collection.*
 from net import tls.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from protobuf import protobuf.*
 from std import sync.*
 from std import time.*

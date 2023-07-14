@@ -1,8 +1,8 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from grpc import util.*
-from grpc import http2.frame.*
+from rpc4cj import util.*
+from rpc4cj import http2.frame.*
 
 main (){
     let (num, len): (Int32, Int64) = decodeRuneInString("")

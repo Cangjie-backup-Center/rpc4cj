@@ -3,10 +3,10 @@
 // EXEC: ./main
 
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from protobuf import protobuf.*
 from std import sync.*
@@ -73,10 +73,10 @@ main() {
 }
 
 public class DefaultGrpcHandler <: GrpcHandler {
-    public func tagRPC(info: RPCTagInfo): Unit{}
-    public func handleRPC(stats: RPCStats): Unit{}
-    public func tagConn(ctInfo: ConnTagInfo): Unit{}
-    public func handleConn(cs: ConnStats): Unit{}
+    public func tagRPC(_: RPCTagInfo): Unit{}
+    public func handleRPC(_: RPCStats): Unit{}
+    public func tagConn(_: ConnTagInfo): Unit{}
+    public func handleConn(_: ConnStats): Unit{}
 }
 
 

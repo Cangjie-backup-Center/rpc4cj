@@ -1,7 +1,7 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from grpc import util.*
+from rpc4cj import util.*
 
 main (){
     var code = encodeMetadataHeader("str1","str2")

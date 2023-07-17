@@ -1149,10 +1149,10 @@ public class Peer {
 
 ```cangjie
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from protobuf import protobuf.*
 
@@ -1624,10 +1624,10 @@ public class StreamServerInfo {
 ```cangjie
 
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from std import time.*
 from protobuf import protobuf.*
@@ -1936,10 +1936,10 @@ public class ClientConn {
 
 ```cangjie
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from protobuf import protobuf.*
 
@@ -2433,10 +2433,10 @@ public func writeBufferSize(s: Int64): ServerOption
 
 ```cangjie
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from protobuf import protobuf.*
 
@@ -2917,13 +2917,13 @@ public func NewBuilder(): resolver.Builder
 
 ```cangjie
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
-from grpc import resolver.*
-from grpc import resolver.dns.*
+from rpc4cj import resolver.*
+from rpc4cj import resolver.dns.*
 
 var port: UInt16 = 0
 main() {
@@ -2978,10 +2978,10 @@ from std import io.*
 from std import collection.*
 from net import tls.*
 
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 
 from protobuf import protobuf.*
 

@@ -2,13 +2,13 @@
 // EXEC: ./main
 
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
-from grpc import resolver.*
-from grpc import resolver.dns.*
+from rpc4cj import resolver.*
+from rpc4cj import resolver.dns.*
 from std import sync.*
 from std import time.*
 

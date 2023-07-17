@@ -1,5 +1,5 @@
 <div align="center">
-<h1>GRPC</h1>
+<h1>rpc4cj</h1>
 </div>
 
 <p align="center">
@@ -17,11 +17,11 @@
 
 ### 特性
 
-- 🚀 grpc可以跨语言使用。支持多种语言 支持C++、Java、Go、Python、Ruby、C#、Node.js、Android Java、Objective-C、PHP等编程语言。
+- 🚀 rpc4cj可以跨语言使用。支持多种语言 支持C++、Java、Go、Python、Ruby、C#、Node.js、Android Java、Objective-C、PHP等编程语言。
 
 - 🚀 基于 IDL ( 接口定义语言（Interface Define Language）)文件定义服务，通过 proto3 工具生成指定语言的数据结构、服务端接口以及客户端 Stub。
 
-- 💪 通信协议基于标准的 HTTP/2 设计，支持·双向流、消息头压缩、单 TCP 的多路复用、服务端推送等特性，这些特性使得 gRPC 在移动端设备上更加省电和节省网络流量。
+- 💪 通信协议基于标准的 HTTP/2 设计，支持·双向流、消息头压缩、单 TCP 的多路复用、服务端推送等特性，这些特性使得 rpc4cj 在移动端设备上更加省电和节省网络流量。
 
 - 🛠️ 序列化支持 PB（Protocol Buffer），PB 是一种语言无关的高性能序列化框架，基于 HTTP/2 + PB, 保障了 RPC 调用的高性能。
 
@@ -35,7 +35,7 @@
 <img src="./doc/assets/framework.jpg" width="60%" >
 </p>
 
-- gRPC使客户端和服务端应用程序可以透明地进行通信,并简 化了连接系统的构建。
+- rpc4cj使客户端和服务端应用程序可以透明地进行通信,并简 化了连接系统的构建。
 
 ### 源码目录
 
@@ -82,9 +82,9 @@
 
 #### linux x86 编译：
 ```shell
-git clone https://gitee.com/HW-PLLab/grpc.git;
+git clone https://gitee.com/HW-PLLab/rpc4cj.git;
 git clone https://gitee.com/HW-PLLab/testJekins.git;
-cd grpc;
+cd rpc4cj;
 cp -r ../testJekins/src/ci_test .;
 python3 ci_test/main.py build;
 ```
@@ -93,9 +93,9 @@ python3 ci_test/main.py build;
 前提：使用 openssl version 查看环境下有无 openssl, 版本为 OpenSSL 1.1.1t,若无，可参考 https://github.com/openssl/openssl 官网的 Build and Install。
 
 ```shell
-git clone https://gitee.com/HW-PLLab/grpc.git;
+git clone https://gitee.com/HW-PLLab/rpc4cj.git;
 git clone https://gitee.com/HW-PLLab/testJekins.git;
-cd grpc;
+cd rpc4cj;
 cp -r ../testJekins/src/ci_test .;
 python3 ci_test/main.py build;
 ```
@@ -161,10 +161,10 @@ message HelloReply {
 // EXEC: ./main
 
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from protobuf import protobuf.*
 from protobuf import grpc.*
@@ -208,10 +208,10 @@ cangjie 双向流式调用的示例如下:
 
 ```cangjie
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from std import time.*
 from protobuf import protobuf.*
@@ -508,10 +508,10 @@ resp = {message: "World-4"}
 
 ```cangjie
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from protobuf import protobuf.*
 
@@ -569,10 +569,10 @@ inhr.name = World
 
 ```cangjie
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from protobuf import protobuf.*
 
@@ -670,13 +670,13 @@ request ok
 
 ```cangjie
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
-from grpc import resolver.*
-from grpc import resolver.dns.*
+from rpc4cj import resolver.*
+from rpc4cj import resolver.dns.*
 
 var port: UInt16 = 0
 main() {
@@ -707,7 +707,7 @@ reslove pass
 
 #### TLS 安全连接功能示例
 
-TLS 是一种网络传输层安全协议，可以为 grpc 客户端应用程序和服务器端应用程序之间提供安全连接，示例如下:
+TLS 是一种网络传输层安全协议，可以为 rpc4cj 客户端应用程序和服务器端应用程序之间提供安全连接，示例如下:
 注： 示例中使用到的密钥仅供参考，用户需要自行准备。
 
 示例代码如下：
@@ -724,10 +724,10 @@ from std import io.*
 from std import collection.*
 from net import tls.*
 
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 
 from protobuf import protobuf.*
 

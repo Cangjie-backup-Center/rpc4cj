@@ -2,10 +2,10 @@
 // EXEC: ./main
 
 from std import socket.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from std import collection.*
 from protobuf import protobuf.*
 from std import sync.*

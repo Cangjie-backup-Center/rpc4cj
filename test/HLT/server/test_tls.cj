@@ -1,6 +1,5 @@
-//3rd_party_lib:grpc/build/grpc
-//3rd_party_lib:grpc/ci_lib/http2
-//3rd_party_lib:grpc/protobuf
+//3rd_party_lib:rpc4cj/build/rpc4cj
+//3rd_party_lib:rpc4cj/protobuf
 //data_file:../utils_test/example-cert.pem
 //data_file:../utils_test/example-key.pem
 //data_file:../utils_test/example-cert_e.pem
@@ -10,10 +9,10 @@ from std import socket.*
 from std import io.*
 from std import collection.*
 from net import tls.*
-from grpc import grpc.*
-from grpc import transport.*
-from grpc import exceptions.*
-from grpc import util.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
 from protobuf import protobuf.*
 from std import sync.*
 from std import time.*
@@ -30,7 +29,7 @@ class ServerTest <: GreeterServer {
 
 @Test
 public class TlsTest {
-    var port: UInt16 = 50051
+    var port: UInt16 = 0
     // var port: UInt16 = 0
     var returnFlag: Int64 = 0
 
@@ -68,7 +67,7 @@ public class TlsTest {
 
     @TestCase
     func test_TLS_02():Unit{
-        port = 50052
+        port = 0
         returnFlag = -1
         var cfgs = TlsServerConfig("../utils_test/example-cert.pem","../utils_test/example-key_e.pem")
         cfgs.alpnList = ["h2"]
@@ -122,7 +121,7 @@ public class TlsTest {
 
     @TestCase
     func test_TLS_03():Unit{
-        port = 50053
+        port = 0
         returnFlag = 0
         var cfgs = TlsServerConfig("../utils_test/example-cert.pem","../utils_test/example-key.pem")
         // cfgs.alpnList = ["h1", "http/2.0"]

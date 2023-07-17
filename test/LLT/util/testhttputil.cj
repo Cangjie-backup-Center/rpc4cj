@@ -4,8 +4,8 @@ from std import io.*
 from std import fs.*
 from std import time.*
 from compress import zlib.*
-from grpc import grpc.*
-from grpc import transport.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
 
 main (){
     var destFile: File = File("test", CreateOrAppend)

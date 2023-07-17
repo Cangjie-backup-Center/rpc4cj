@@ -1,7 +1,7 @@
 {
   "cjc_version": "0.39.4",
   "organization": "cangjie",
-  "name": "grpc",
+  "name": "rpc4cj",
   "description": "nothing here",
   "version": "0.0.6",
   "requires": {},

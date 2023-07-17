@@ -3,8 +3,8 @@
 from std import socket.*
 from net import tls.*
 from std import time.*
-from grpc import grpc.*
-from grpc import transport.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
 
 main () {
     var serverenum = GRPCServer.GrpcSocketS(SocketServer(TCP,10000))

@@ -43,7 +43,6 @@ public class GRPCTest {
         port = ss.port
 
         spawn{ =>
-            println("ss=${ss.address}")//127.0.0.1:50051/hello
             let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
             let server: Server = Server()
             registerGreeterServer(server, ServerTest())
@@ -51,14 +50,12 @@ public class GRPCTest {
         }
 
         sleep(Duration.second)
-
         var req = HelloRequest()
         var resp = HelloReply()
         req.name = "reqBody"
         var con:ClientConn = dial("127.0.0.1:${port}")
         con.useCompressor() // 启用默认 zlib 内置压缩器压缩请求数据
         con.invoke("/helloworld.Greeter/SayHello",req,resp)
-        println("resp:>> ${resp}")
         @Assert((resp.toString().contains("Hello reqBody")),true)
 
     }
@@ -69,7 +66,6 @@ public class GRPCTest {
         port = ss.port
 
         spawn{ =>
-            println("ss=${ss.address}")//127.0.0.1:50051/hello
             let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
             let server: Server = Server()
             registerGreeterServer(server, ServerTest())
@@ -77,7 +73,6 @@ public class GRPCTest {
         }
 
         sleep(Duration.second)
-
         var req = HelloRequest()
         var resp = HelloReply()
          var reqBody:String = "勇敢牛牛>>【不怕困难】********%……￥######{come@!!!!!!!} " + """
@@ -88,7 +83,6 @@ public class GRPCTest {
         var con:ClientConn = dial("127.0.0.1:${port}")
         con.useCompressor() // 启用默认 zlib 内置压缩器压缩请求数据
         con.invoke("/helloworld.Greeter/SayHello",req,resp)
-        println("resp:>> ${resp}")
         @Assert((resp.toString().contains("勇敢牛牛")),true)
     }
 

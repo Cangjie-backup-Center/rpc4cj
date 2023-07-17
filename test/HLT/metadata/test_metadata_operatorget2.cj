@@ -25,7 +25,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -41,8 +41,6 @@ public class GRPCServerTest {
 	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
 	let parseDataStr:ParseDataStr = ParseDataStr()
 	let cla_Instance:Cla_Instance = Cla_Instance()
-	// public init(m: HashMap<String,ArrayList<String>>) 
-	// HashMap<String,ArrayList<String>>([("cla_MetaData",ArrayList<String>(["str_data","come on"]))])
 	let cla_MetaData:MetaData = cla_Instance.getInstanceCla_MetaData() 
 
     @TestCase   
@@ -53,7 +51,7 @@ public class GRPCServerTest {
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			registerGreeterServer(serverIns, ServerTest())
 
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 
 		}
 
@@ -65,7 +63,6 @@ public class GRPCServerTest {
 		var state:ConState = con.getState()
 		@Assert(state.toString(),"IDLE")
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) //通过网络发送 RPC 请求并在收到响应后返回
-		println("result: ${resp}")
 		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
 		// public operator func[](key: String, value!: ArrayList<String>): Unit
 		var metaData:ArrayList<String> = ArrayList<String>()
@@ -83,12 +80,10 @@ public class GRPCServerTest {
 		// // public operator func[](key: String, value!: ArrayList<String>): Unit
 		cla_MetaData["cla_MetaData"] = strArrLi //取得定制实参，作用类比与 
 		metaData = cla_MetaData.get("CLA_METADAta") 
-		println("metaData: ${metaData}")
 		@Assert(metaData[1],strData)
 
 		cla_MetaData.append(strData,ArrayList<String>(["磨人的小妖精,翻滚吧，牛宝宝"]))
 		metaData = cla_MetaData[strData] 
-		println("metaData: ${metaData}")
 		@Assert(metaData[0],"磨人的小妖精,翻滚吧，牛宝宝")
 
 		@Assert(returnFlag,0)

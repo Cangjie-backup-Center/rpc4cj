@@ -24,7 +24,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -60,7 +60,7 @@ public class GRPCServerTest {
 			flag = cla_InPayload.isClient()
 			@Assert(flag ,true)
 			
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 			
 
 		}

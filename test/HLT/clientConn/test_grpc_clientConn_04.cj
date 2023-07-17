@@ -28,7 +28,7 @@ class ServerTest <: GreeterServer {
 	public func mustEmbedUnimplementedGreeterServer() {}
 }
 class ServerTest02 <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr
 		return (hy, GrpcError())
@@ -44,9 +44,6 @@ public class ClientConnTest {
         var port: UInt16 = 0
         var port02: UInt16 = 0
         let server: Server = Server()
-        let server02: Server = Server()
-        var req = HelloRequest()
-        var resp = HelloReply()
         let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
         let ss02: SocketServer = SocketServer(TCP, "127.0.0.1", port)
         port = ss.port

@@ -25,7 +25,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -52,7 +52,7 @@ public class GRPCServerTest {
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			registerGreeterServer(serverIns, ServerTest())
 
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 			
 		}
 
@@ -69,7 +69,6 @@ public class GRPCServerTest {
 		// public func copy(): MetaData
 		var metaData:MetaData = cla_MetaData.copy()
 		var len:Int64= metaData.len()
-		// println("metaData: ${len}")
 		@Assert(len,1)
 
     }

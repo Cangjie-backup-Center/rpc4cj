@@ -26,7 +26,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -55,7 +55,7 @@ public class GRPCServerTest {
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			registerGreeterServer(serverIns, ServerTest())
 
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 			
 		}
 
@@ -88,7 +88,6 @@ public class GRPCServerTest {
 		// public func append(k: String, v: ArrayList<String>): Unit
 		cla_MetaData.append("append_key",ArrayList<String>(["grpc",strData,"test_kill_Me"])) //原集合中要set的key值已存在
 		metaData = cla_MetaData.get("append_key") 
-		println("metaData: ${metaData}")
 		@Assert(metaData.size , 4)
 		@Assert(metaData[0],"磨人的小妖精——()")
 

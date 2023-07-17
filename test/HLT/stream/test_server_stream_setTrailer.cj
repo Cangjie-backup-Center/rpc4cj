@@ -25,7 +25,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -63,13 +63,11 @@ public class GRPCServerTest {
 			var trailerRes_2 = stream_Instance.setTrailer(md_2)  
 			@Assert(trailerRes_2 is GrpcError,true)
 			var headerMum_2:UInt32 = trailerRes_2.code
-			// println("headerMum_2 :: > ${headerMum_2}")
+			println("headerMum_2 :: > ${headerMum_2}")
 			var trailerRes_3:HashMap<String, Array<String>>  =stream_Instance.getTrailer() //获取经设置的尾部信息
 			@Assert(trailerRes_3.size,1)  // [(setTrailer, [Trailer, grpc_test])]
 			
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
-
-
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 		}
 
 		sleep(Duration.second)
@@ -81,7 +79,6 @@ public class GRPCServerTest {
 		@Assert(state.toString(),"IDLE")
 
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) //通过网络发送 RPC 请求并在收到响应后返回
-		println("result: ${resp}")
 		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
 
     }

@@ -28,7 +28,7 @@ from net import http.RequestMethod
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..测试通了！"
 		return (hy, GrpcError())
@@ -56,7 +56,7 @@ class ResponseWriteStreamIns <: ResponseWriteStream {
        bos.flush()
     }
 
-    public func writeStatusCode(statusCode: Int64): Unit {}
+    public func writeStatusCode(_: Int64): Unit {}
 }
 
 @Test
@@ -75,9 +75,8 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			var bas: ByteArrayStream = ByteArrayStream()
-			let str: String = "测试--serveHTTP--通啦"
+			// let str: String = "测试--serveHTTP--通啦"
 			// bas.write(str.toUtf8Array())
-			// init(method: RequestMethod, urlStr: String, body: InputStream)
 			let request: Request = Request(RequestMethod.POST, "http://127.0.0.1:${port}", bas)  // bas 为空
 			request.proto = "HTTP/2.0"
 			request.protoMajor = 2
@@ -89,7 +88,7 @@ public class GRPCServerTest {
 			serverIns.serveHTTP(rsp, request)
 
 			registerGreeterServer(serverIns, ServerTest())
-			var aa :GrpcError = serverIns.serve(lis)  
+			var _ :GrpcError = serverIns.serve(lis)  
 			
 		}
 

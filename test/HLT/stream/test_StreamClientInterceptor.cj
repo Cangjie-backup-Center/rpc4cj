@@ -123,7 +123,7 @@ public class GRPCTest {
                 }
                 return res
             }
-            for (i in 0..3) {
+            for (_ in 0..3) {
                 req.name = reqBody
                 stream.sendStreamMsg(req)
             }

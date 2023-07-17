@@ -24,7 +24,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -49,18 +49,16 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			registerGreeterServer(serverIns, ServerTest())
-			var serviceInfo:HashMap<String, ServiceInfo> = serverIns.getServiceInfo()
-			var stream:Stream = cla_Instance.getInstanceCla_Stream()
-			var st: GrpcError = cla_Instance.getInstanceCla_GrpcError()
+			var _:Stream = cla_Instance.getInstanceCla_Stream()
+			cla_Instance.getInstanceCla_GrpcError()
 			/* public func writeStatus(s: Stream, st: GrpcError): GrpcError
 			当前业务实现类ServerHandlerTransport的实现逻辑欠妥（后续会改为程序内部调用），
 			完全依赖用户自定义实现类，其功能过于单一无切实业务实意 */
 			// var dataRes: GrpcError= serverTransport_Instance.writeStatus(stream,st)  
 			// @Assert(dataRes is GrpcError,true)
 			
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 			
-
 		}
 
 		sleep(Duration.second)

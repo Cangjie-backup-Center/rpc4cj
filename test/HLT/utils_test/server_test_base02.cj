@@ -127,25 +127,25 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 //server端
 public abstract class GreeterServer <: Message {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
-	public func SayHello02(hr: HelloRequest): (HelloReply, GrpcError)
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError)
+	public func SayHello02(_: HelloRequest): (HelloReply, GrpcError)
 	public func mustEmbedUnimplementedGreeterServer(): Unit
 
    protected func m_size(): Int64 { return 0 }
    protected func m_isEmpty(): Bool { return false }
    protected func m_clear(): Unit {}
-   public func unpacki(src: BytesReader): Unit {}
-   public func packi(out: BytesWriter): Unit {}
+   public func unpacki(_: BytesReader): Unit {}
+   public func packi(_: BytesWriter): Unit {}
    public func toString(): String { return "" }
 
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
 	}
 
-	public func SayHello02(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello02(_: HelloRequest): (HelloReply, GrpcError) {
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello02 not implemented"))
 	}
 	public func mustEmbedUnimplementedGreeterServer() {}
@@ -206,9 +206,9 @@ func Greeter_SayHello02_Handler(srv: Message, dec: (Message) -> GrpcError, inter
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
     if (any is HelloRequest) {
-        let hy: HelloRequest = (any as HelloRequest).getOrThrow()
+        let _: HelloRequest = (any as HelloRequest).getOrThrow()
     } else if (any is HelloReply) {
-		let hy: HelloReply = (any as HelloReply).getOrThrow()
+		let _: HelloReply = (any as HelloReply).getOrThrow()
 	}
 
 	let hr: HelloRequest = HelloRequest()
@@ -231,7 +231,7 @@ public var Greeter_ServiceDesc02 :ServiceDesc= ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(server: Server, srv: Message) {
+public func registerGreeterServer(server: Server, srv: Message) {
 	server.registerService(Greeter_ServiceDesc, srv)
 }
 

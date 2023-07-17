@@ -130,7 +130,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 //server端
 public abstract class GreeterServer <: Message {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError)
 	public func mustEmbedUnimplementedGreeterServer(): Unit
 
     protected func m_size(): Int64 { return 0 }
@@ -143,8 +143,7 @@ public abstract class GreeterServer <: Message {
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
-        hr
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
 	}
 	public func mustEmbedUnimplementedGreeterServer() {}
@@ -186,7 +185,6 @@ func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interce
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
     if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
@@ -199,7 +197,6 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
 	hr.name = "测试processStreamingRPC--20221012！仓颉666--01234567899876543210"
 	ss.sendMsg(hr)
 
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
 	return NULL_ERR
 }
 
@@ -211,6 +208,6 @@ var Greeter_ServiceDesc = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+public  func registerGreeterServer(s: Server, srv: Message) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }

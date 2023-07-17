@@ -24,7 +24,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -49,14 +49,11 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			registerGreeterServer(serverIns, ServerTest())
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
-			var serviceInfo:HashMap<String, ServiceInfo> = serverIns.getServiceInfo()
-			var handle:(Stream) -> Unit = {stream:Stream  => ()}
-			var traceCtx:(String) -> Unit = {str:String  => ()}
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
+			var handle:(Stream) -> Unit = {_:Stream  => ()}
+			var traceCtx:(String) -> Unit = {_:String  => ()}
 			// public func handleStreams(handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit
-			var headerRes = serverTransport_Instance.handleStreams(handle,traceCtx)  
-			
-
+			serverTransport_Instance.handleStreams(handle,traceCtx)  
 		}
 
 		sleep(Duration.second)
@@ -65,11 +62,9 @@ public class GRPCServerTest {
 		var resp = HelloReply()
 		var con:ClientConn = dial("127.0.0.1:${port}")// 与服务端创建连接
 		var state:ConState = con.getState()
-		println("state :: > ${state.toString()}")
 		@Assert(state.toString(),"IDLE")
 
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) //通过网络发送 RPC 请求并在收到响应后返回
-		println("result: ${resp}")
 		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
 
     }

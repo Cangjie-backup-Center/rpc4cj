@@ -19,14 +19,14 @@ from std import collection.*
 
 public class SubServerTransport<:ServerTransport{
     var cla_Instance=Cla_Instance()
-    public func handleStreams(handle: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit{}
-    public func writeHeader(s: Stream, md: HashMap<String, Array<String>>): GrpcError{
+    public func handleStreams(_: (Stream) -> Unit, _: (String) -> Unit): Unit{}
+    public func writeHeader(_: Stream, _: HashMap<String, Array<String>>): GrpcError{
        return cla_Instance.getInstanceCla_GrpcError()
     }
-    public func write(s: Stream, hdr: Array<UInt8>, data: Array<UInt8>): GrpcError{
+    public func write(_: Stream, _: Array<UInt8>, _: Array<UInt8>): GrpcError{
        return cla_Instance.getInstanceCla_GrpcError()
     }
-    public func writeStatus(s: Stream, st: GrpcError): GrpcError{
+    public func writeStatus(_: Stream, _: GrpcError): GrpcError{
        return cla_Instance.getInstanceCla_GrpcError()
     }
     public func close(): Unit{}

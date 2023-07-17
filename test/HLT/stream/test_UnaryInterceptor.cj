@@ -64,7 +64,6 @@ public class GRPCTest {
         var con = dial("127.0.0.1:${port}",opts )//linux
         // var con = dial("127.0.0.1:${port}")
         con.invoke("/helloworld.Greeter/SayHello",req,resp)
-        println("resp:>> ${resp}")
         @Assert((resp.toString().contains("Hello World")),true)
 
     }
@@ -74,7 +73,6 @@ public class GRPCTest {
     func testUnaryInterceptor02():Unit{
         let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port + 1)
         port = ss.port
-
         spawn{ =>
             println("ss=${ss.address}")//127.0.0.1:50051/hello
             let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))

@@ -31,8 +31,8 @@ public class GRPCResolverTest {
     var returnCode: Int16 = 0
     var port: UInt16 = 0
     var manualResolver = ManualResolver(
-                                          {target: resolver.Target => },
-                                          {rn: resolver.ResolveNowOptions => },
+                                          {_: resolver.Target => },
+                                          {_: resolver.ResolveNowOptions => },
                                           Cla_1().closeTest,
                                           "测试Resolver"
                                         )

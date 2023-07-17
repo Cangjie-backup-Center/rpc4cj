@@ -1,6 +1,5 @@
-//3rd_party_lib:grpc/build/rpc4cj
-//3rd_party_lib:grpc/lib
-//3rd_party_lib:grpc/protobuf
+//3rd_party_lib:rpc4cj/build/rpc4cj
+//3rd_party_lib:rpc4cj/protobuf
 //dependence:../utils_test/server_test_base.cj   
 
 from std import io.*
@@ -32,8 +31,8 @@ public class GRPCResolverTest {
     var port: UInt16 = 0
     var scheme: String = ""
     var manualResolver =ManualResolver(
-                                          {target: resolver.Target => },
-                                          {rn: resolver.ResolveNowOptions => },
+                                          {_: resolver.Target => },
+                                          {_: resolver.ResolveNowOptions => },
                                           { => },
                                           scheme
                                         )
@@ -69,10 +68,9 @@ public class GRPCResolverTest {
                  closeCallback: () -> Unit,
                  scheme: String,
                  cc!: Option<resolver.ClientConn> = Option<resolver.ClientConn>.None) */
-        // var r:resolver.manual.Resolver = resolver.manual.Resolver(  
         var r:ManualResolver = ManualResolver(  
-                                                {target: resolver.Target => },
-                                                {rn: resolver.ResolveNowOptions => },
+                                                {_: resolver.Target => },
+                                                {_: resolver.ResolveNowOptions => },
                                                 { => },
                                                 str_1
                                             )
@@ -89,7 +87,7 @@ public class GRPCResolverTest {
         scheme = "未经注册先get"
         manualResolver = newBuilderWithScheme(scheme)
         try{
-            var builder:Builder = get(scheme)
+            var _:Builder = get(scheme)
             register(newBuilderWithScheme(scheme))  
         }catch(e2:Exception){
             // println("e2::> ${e2.toString()}")

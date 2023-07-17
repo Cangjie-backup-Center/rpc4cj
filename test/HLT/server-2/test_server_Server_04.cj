@@ -19,7 +19,7 @@ from std import collection.*
 
 var respStr="测试server端-..哈哈哈哈，测试通了！"
 class SubGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr
 		return (hy, GrpcError())
@@ -36,7 +36,7 @@ public class ServerTest {
         let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
         var servicesInfo=HashMap<String, ServiceInfo>()
         port=ss.port
-		let opts=Array<ServerOption>()
+		let _=Array<ServerOption>()
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         let serverIns: Server = Server()
         registerGreeterServer(serverIns, SubGreeterServer())

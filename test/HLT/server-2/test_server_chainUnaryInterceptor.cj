@@ -26,7 +26,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "哼哼哈嘿，测试通了！"
 		return (hy, GrpcError())
@@ -41,7 +41,7 @@ public class GRPCServerTest {
 	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
 	let parseDataStr:ParseDataStr = ParseDataStr()
 	let cla_Instance:Cla_Instance = Cla_Instance()
-	var f1={a:ServerOptions => return ()}
+	var f1={_:ServerOptions => return ()}
 	var serverOptions:ServerOption = FuncServerOption(f1) // class FuncServerOption <: ServerOption
 	var dialOption:DialOption  = SubDialOption()  // class SubDialOption <: DialOption
 
@@ -52,12 +52,11 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = Server()
 			registerGreeterServer(serverIns, ServerTest())
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 			// chainUnaryInterceptor(interceptors: Array<UnaryServerInterceptor>): ServerOption
 			var arr_UnaryServerInterceptor = Array<UnaryServerInterceptor>([cla_Instance.getInstance_UnaryServerInterceptor()])
 		    serverOptions = chainUnaryInterceptor(arr_UnaryServerInterceptor)
 			@Assert(serverOptions is ServerOption,true)
-
 
 		}
 
@@ -69,14 +68,12 @@ public class GRPCServerTest {
 		var target:String = con.getTarget()
 		@Assert(parseDataStr.assertContainsStr(target,"127.0.0.1:"),true)
 		var state:ConState = con.getState()
-		println("state :: > ${state.toString()}")
 		@Assert(state.toString(),"IDLE")
 
 		// public func withAuthority(str: String): DialOption
 		dialOption = withAuthority("trwithAuthorityue")
 		@Assert(dialOption is DialOption,true)
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) 
-		println("result: ${resp}")
 		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
 
     }

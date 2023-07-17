@@ -20,7 +20,7 @@ from std import collection.*
 var respStr="测试server端-..哈哈哈哈，测试通了！"
 class SubGreeterServer <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr
 		return (hy, GrpcError())
@@ -40,7 +40,7 @@ public class ServerTest {
         let serverIns: Server = Server()
         registerGreeterServer(serverIns, SubGreeterServer())
 		spawn{ =>
-			var aa :GrpcError = serverIns.serve(lis)
+			var _ :GrpcError = serverIns.serve(lis)
 		}
 		sleep(Duration.second)
 		serverIns.gracefulStop()

@@ -212,21 +212,21 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 //server端
 public abstract class GreeterServer <: Message {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError)
 	public func mustEmbedUnimplementedGreeterServer(): Unit
 
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 
 }
 
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
 	}
 	public func mustEmbedUnimplementedGreeterServer() {}
@@ -236,7 +236,7 @@ interface UnsafeGreeterServer {
 	 func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
-func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
+public func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
 	let inhr: HelloRequest = HelloRequest()
 	var err: GrpcError = dec(inhr)
 	if (!err.isNull()) {
@@ -260,18 +260,17 @@ func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interce
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
-    println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
     if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
 		let hy: HelloReply = (any as HelloReply).getOrThrow()
-		println("hy.message = hy.message")
+		println("hy.message = ${hy.message}")
 	}
     var num: Int64 = 30
     var arr = ArrayList<String>()
 	var resp = HelloReply()
-    let err: GrpcError = ss.recvMsg(resp)
+    ss.recvMsg(resp)
     arr.append(resp.message)
 	let hr: HelloRequest = HelloRequest()
 	for (i in 0..num) {
@@ -289,7 +288,7 @@ var Greeter_ServiceDesc = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+public func registerGreeterServer(s: Server, srv: Message) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }
 

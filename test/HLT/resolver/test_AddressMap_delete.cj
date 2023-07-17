@@ -43,7 +43,6 @@ public class GRPCResolverTest {
 
     @TestCase
     func testAddressMapDelete01():Unit{
-        var flag: Int16 = -1
         structIns.addr = "123"
         structIns.addrType = 23
         structIns.attributes = attributes.new<Int64,String>(123,"asdas")
@@ -57,7 +56,7 @@ public class GRPCResolverTest {
         @Assert(len , 0)
 
         try{
-            var addr_2:(String, Bool) = addressMap.get(structIns) 
+            var _:(String, Bool) = addressMap.get(structIns) 
         }catch(e1:Exception){
             @Assert(e1.toString().contains("NoneValueException") , true)
             returnCode = 0

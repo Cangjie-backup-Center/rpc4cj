@@ -1,6 +1,5 @@
-//3rd_party_lib:grpc/build/rpc4cj
-//3rd_party_lib:grpc/lib
-//3rd_party_lib:grpc/protobuf
+//3rd_party_lib:rpc4cj/build/rpc4cj
+//3rd_party_lib:rpc4cj/protobuf
 
 from std import io.*
 from std import socket.*
@@ -34,7 +33,7 @@ public class GRPCResolverTest {
         // println("schemeName::> ${schemeName}")
         @Assert(schemeName ,"dns")
         try{
-            var dialOption_1:DialOption = withResolvers(r) // 通过newDnsBuilder构造实参
+            var _:DialOption = withResolvers(r) // 通过newDnsBuilder构造实参
         }catch(e1:Exception){
             returnCode = 1
         }

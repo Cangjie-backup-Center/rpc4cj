@@ -26,7 +26,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "哼哼哈嘿，测试通了！"
 		return (hy, GrpcError())
@@ -41,7 +41,7 @@ public class GRPCServerTest {
 	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
 	let parseDataStr:ParseDataStr = ParseDataStr()
 	let cla_Instance:Cla_Instance = Cla_Instance()
-	var f1={a:ServerOptions => return ()}
+	var f1={_:ServerOptions => return ()}
 	var serverOptions:ServerOption = FuncServerOption(f1) // class FuncServerOption <: ServerOption
 	var dialOption:DialOption  = SubDialOption()  // class SubDialOption <: DialOption
 
@@ -52,7 +52,7 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = Server()
 			registerGreeterServer(serverIns, ServerTest())
-			var aa :GrpcError = serverIns.serve(lis) 
+			var _ :GrpcError = serverIns.serve(lis) 
 			// public func customCodec(codec: BaseCodec): ServerOption
 			serverOptions = customCodec(BaseCodec())
 			@Assert(serverOptions is ServerOption,true)

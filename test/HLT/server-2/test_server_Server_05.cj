@@ -19,12 +19,12 @@ from std import collection.*
 
 var respStr="测试server端-..哈哈哈哈，测试通了！"
 class SubGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr
 		return (hy, GrpcError())
 	}
-	public func SayHello02(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello02(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr+"SayHello02"
 		return (hy, GrpcError())
@@ -41,7 +41,7 @@ public class ServerTest {
     @TestCase
     func testGetServiceInfo02():Unit{
         port=ss.port
-		let opts=Array<ServerOption>()
+		let _=Array<ServerOption>()
 		let Greeter_ServiceDesc :ServiceDesc= ServiceDesc(
         	serviceName: "helloworld.Greeter",
         	handlerType: -1,
@@ -60,7 +60,7 @@ public class ServerTest {
         serverIns.registerService(Greeter_ServiceDesc02, SubGreeterServer())
         servicesInfo=serverIns.getServiceInfo()
 		spawn{ =>
-			var aa :GrpcError = serverIns.serve(lis)
+			var _ : GrpcError = serverIns.serve(lis)
 		}
         @Assert(servicesInfo.size,2)
         @Assert(servicesInfo.contains("helloworld.Greeter"),true)

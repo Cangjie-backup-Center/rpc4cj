@@ -26,7 +26,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -53,7 +53,7 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			registerGreeterServer(serverIns, ServerTest())
-			var aa :GrpcError = serverIns.serve(lis)  
+			var _ :GrpcError = serverIns.serve(lis)  
 			
 		}
 

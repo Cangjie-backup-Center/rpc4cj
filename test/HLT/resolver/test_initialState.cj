@@ -82,7 +82,7 @@ public class GRPCResolverTest {
         }
         var schemeName2:String = r.scheme()
         // println("schemeName2:> ${schemeName2}")
-        @Assert(schemeName ,"dns")
+        @Assert(schemeName2 ,"dns")
 
         @Assert(returnCode ,0)
     }

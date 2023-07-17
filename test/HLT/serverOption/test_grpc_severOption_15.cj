@@ -18,7 +18,7 @@ from protobuf import protobuf.*
 from std import collection.*
 public let respStr="测试server端-..哈哈哈哈，测试通了！"
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr
 		return (hy, GrpcError())
@@ -39,7 +39,7 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let server: Server = Server.newServer(opts)
 			registerGreeterServer(server, ServerTest())
-			var aa :GrpcError = server.serve(lis)
+			var _ :GrpcError = server.serve(lis)
 		}
 		sleep(Duration.second)
 		var req = HelloRequest()

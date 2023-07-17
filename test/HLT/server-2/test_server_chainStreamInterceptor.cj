@@ -25,7 +25,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "哼哼哈嘿，测试通了！"
 		return (hy, GrpcError())
@@ -40,7 +40,7 @@ public class GRPCServerTest {
 	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
 	let parseDataStr:ParseDataStr = ParseDataStr()
 	let cla_Instance:Cla_Instance = Cla_Instance()
-	var f1={a:ServerOptions => return ()}
+	var f1={_:ServerOptions => return ()}
 	var serverOptions:ServerOption = FuncServerOption(f1) // class FuncServerOption <: ServerOption
 	var dialOption:DialOption  = SubDialOption()  // class SubDialOption <: DialOption
 
@@ -51,13 +51,12 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = Server()
 			registerGreeterServer(serverIns, ServerTest())
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 			//chainStreamInterceptor(interceptors: Array<StreamServerInterceptor>): ServerOption
 			var arr_StreamServerInterceptor = Array<StreamServerInterceptor>([cla_Instance.getInstance_StreamServerInterceptor()])
 			serverOptions = chainStreamInterceptor(arr_StreamServerInterceptor)
 			@Assert(serverOptions is ServerOption,true)
-			var serviceInfo:HashMap<String, ServiceInfo> = serverIns.getServiceInfo()
-
+			var _:HashMap<String, ServiceInfo> = serverIns.getServiceInfo()
 
 		}
 
@@ -67,17 +66,14 @@ public class GRPCServerTest {
 		var resp = HelloReply()
 		var con:ClientConn = dial("127.0.0.1:${port}")// 与服务端创建连接
 		var target:String = con.getTarget()
-		println("target :: > ${target}")
 		@Assert(parseDataStr.assertContainsStr(target,"127.0.0.1:"),true)
 		var state:ConState = con.getState()
-		println("state :: > ${state.toString()}")
 		@Assert(state.toString(),"IDLE")
 
 		// failOnNonTempDialError(bol: Bool): DialOption
 		dialOption = failOnNonTempDialError(true)
 		@Assert(dialOption is DialOption,true)
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) //通过网络发送 RPC 请求并在收到响应后返回
-		println("result: ${resp}")
 		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
 
     }

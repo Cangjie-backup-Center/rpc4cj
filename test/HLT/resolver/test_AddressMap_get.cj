@@ -62,7 +62,7 @@ public class GRPCResolverTest {
     func testAddressMapGet02():Unit{
         var addr2 = Address()
         try{
-            var addr:(String, Bool) = addressMap.get(addr2) // addr在源map集中不存在
+            addressMap.get(addr2) // addr在源map集中不存在
         }catch(e2:Exception){
             @Assert(e2.toString().contains("NoneValueException") , true)
             returnCode = 0

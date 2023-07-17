@@ -21,7 +21,7 @@ from std import collection.*
 var respStr="测试方法01"
 
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = respStr
 		return (hy, GrpcError())
@@ -42,7 +42,7 @@ public class ClientConnTest {
         let serverIns: Server = Server()
         registerGreeterServer(serverIns, ServerTest())
 		spawn{ =>
-			var aa :GrpcError = serverIns.serve(lis)
+			var _ :GrpcError = serverIns.serve(lis)
 		}
 		sleep(Duration.second)
 		var req = HelloRequest()

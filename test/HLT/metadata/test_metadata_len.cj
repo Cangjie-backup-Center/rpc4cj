@@ -26,7 +26,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -53,12 +53,7 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			registerGreeterServer(serverIns, ServerTest())
-
-			// @Assert(flag ,true)
-			
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
-			
-
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 		}
 
 		sleep(Duration.second)
@@ -70,17 +65,12 @@ public class GRPCServerTest {
 		// println("state :: > ${state.toString()}")
 		@Assert(state.toString(),"IDLE")
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) //通过网络发送 RPC 请求并在收到响应后返回
-		println("result: ${resp}")
 		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
 		// public func len(): Int64
 		var len:Int64 = cla_MetaData.len()   // 0
-		println("len: ${len}")
 		@Assert(len,0)
 
 		var len_2:Int64 = cla_MetaData_2.len()   // 1
-		println("len_2: ${len_2}")
 		@Assert(len_2,1)
-
-
     }
 }

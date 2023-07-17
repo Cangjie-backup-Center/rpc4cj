@@ -23,7 +23,7 @@ public class GRPCServerTest {
     @TestCase
     func testSeverOptionCombination():Unit{
         var tag: Int16 = 0
-		var f={opt:DialOptions => return ()}
+		var f={_:DialOptions => return ()}
 		// public func newFuncDialOption(f: (DialOptions) -> Unit ): FuncDialOption 
 		try{
 		   let option:FuncDialOption = newFuncDialOption(f)
@@ -37,7 +37,7 @@ public class GRPCServerTest {
 		// println("res:${res.toString()}")
 		@Assert(res,false)
 		// public func encodeGrpc(c: BaseCodec, msg: Message): (Array<Byte>, GrpcError)
-		var tuple_1:(Array<Byte>, GrpcError) = encodeGrpc(BaseCodec(),HelloRequest())
+		var _:(Array<Byte>, GrpcError) = encodeGrpc(BaseCodec(),HelloRequest())
 
 		@Assert(tag,0)
     }

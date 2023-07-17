@@ -1,6 +1,5 @@
-//3rd_party_lib:grpc/build/rpc4cj
-//3rd_party_lib:grpc/lib
-//3rd_party_lib:grpc/protobuf
+//3rd_party_lib:rpc4cj/build/rpc4cj
+//3rd_party_lib:rpc4cj/protobuf
 //dependence:../utils_test/server_test_base.cj   
 
 from std import io.*
@@ -84,7 +83,6 @@ public class GRPCResolverTest {
             println("e1:>> ${e1}")
             returnCode = 1
         }
-		println("resp: >> ${resp.toString()}")
         @Assert(resp.toString().contains("Hello >> World") ,true)
         @Assert(returnCode ,0)
     }

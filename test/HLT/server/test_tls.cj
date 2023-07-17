@@ -19,7 +19,7 @@ from std import time.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "test tls success yeah！"
 		return (hy, GrpcError())
@@ -29,7 +29,7 @@ class ServerTest <: GreeterServer {
 
 @Test
 public class TlsTest {
-    var port: UInt16 = 0
+    var port: UInt16 = 50051
     // var port: UInt16 = 0
     var returnFlag: Int64 = 0
 
@@ -67,7 +67,7 @@ public class TlsTest {
 
     @TestCase
     func test_TLS_02():Unit{
-        port = 0
+        port = 50052
         returnFlag = -1
         var cfgs = TlsServerConfig("../utils_test/example-cert.pem","../utils_test/example-key_e.pem")
         cfgs.alpnList = ["h2"]
@@ -121,7 +121,7 @@ public class TlsTest {
 
     @TestCase
     func test_TLS_03():Unit{
-        port = 0
+        port = 50053
         returnFlag = 0
         var cfgs = TlsServerConfig("../utils_test/example-cert.pem","../utils_test/example-key.pem")
         // cfgs.alpnList = ["h1", "http/2.0"]
@@ -288,20 +288,20 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 //server端
 public abstract class GreeterServer <: Message {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError)
 	public func mustEmbedUnimplementedGreeterServer(): Unit
 
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
 	}
 	//public func clone() { this }
@@ -320,7 +320,6 @@ public class DEFAULT_MESSAGELITE2 <: Message {
 
 func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
 	let inhr: HelloRequest = HelloRequest()
-
 	var err: GrpcError = dec(inhr)
 	if (!err.isNull()) {
 		return (inhr, err)
@@ -351,22 +350,17 @@ func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interce
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
-    println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
     if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
 		let hy: HelloReply = (any as HelloReply).getOrThrow()
-		println("hy.message = hy.message")
+		println("hy.message = ${hy.message}")
 	}
 
 	let hr: HelloRequest = HelloRequest()
 	hr.name = "测试processStreamingRPC--20221008！仓颉666"
 	ss.sendMsg(hr)
-
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
 	return NULL_ERR
 }
 
@@ -378,6 +372,6 @@ var Greeter_ServiceDesc = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+public func registerGreeterServer(s: Server, srv: Message) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }

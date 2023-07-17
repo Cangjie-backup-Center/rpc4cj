@@ -64,8 +64,8 @@ public class GRPCResolverTest {
     func testResolverCombination02():Unit{
         returnCode = 0
         var r:ManualResolver = ManualResolver(  
-                                                {target: resolver.Target => },
-                                                {rn: resolver.ResolveNowOptions => },
+                                                {_: resolver.Target => },
+                                                {_: resolver.ResolveNowOptions => },
                                                 { => },
                                                 "passthrough",
                                                 cc:Cla_1()
@@ -129,7 +129,6 @@ public class GRPCResolverTest {
         @Assert(returnCode ,0)
     }
 
-
 }
 
 
@@ -147,7 +146,7 @@ public class GRPCResolverTest {
         var msg:String = error.msg
         println("reportErrorTest:> ${msg}")
     }
-    public func newAddress(addresses: ArrayList<Address>): Unit{}
-    public func newServiceConfig(serviceConfig: String): Unit{}
+    public func newAddress(_: ArrayList<Address>): Unit{}
+    public func newServiceConfig(_: String): Unit{}
 
 }

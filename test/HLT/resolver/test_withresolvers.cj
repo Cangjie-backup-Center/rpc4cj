@@ -30,7 +30,7 @@ public class GRPCResolverTest {
         var r:ManualResolver = newBuilderWithScheme("test")
         register(r)  // public func register(b: Builder): Unit
         var schemeName:String = r.scheme()
-        // println("schemeName::> ${schemeName}")
+        println("schemeName::> ${schemeName}")
         setDefaultScheme("test")//设置自定义解析器
         var list = ArrayList<Address>()
         var addr1 = Address()
@@ -39,7 +39,7 @@ public class GRPCResolverTest {
         var s = resolver.State(address: list)
         r.initialState(s)
         try{
-            var dialOption_1:DialOption = withResolvers(r) // 通过class Resolver构造实参
+            var _:DialOption = withResolvers(r) // 通过class Resolver构造实参
         }catch(e1:Exception){
             returnCode = 1
         }
@@ -54,10 +54,9 @@ public class GRPCResolverTest {
                  closeCallback: () -> Unit,
                  scheme: String,
                  cc!: Option<resolver.ClientConn> = Option<resolver.ClientConn>.None) */
-        // var r:resolver.manual.Resolver = resolver.manual.Resolver(  
         var r:ManualResolver = ManualResolver(  
-                                                {target: resolver.Target => },
-                                                {rn: resolver.ResolveNowOptions => },
+                                                {_: resolver.Target => },
+                                                {_: resolver.ResolveNowOptions => },
                                                 { => },
                                                 "test"
                                             )
@@ -71,7 +70,7 @@ public class GRPCResolverTest {
         var s = resolver.State(address: list)
         r.initialState(s)
         try{
-            var dialOption_2:DialOption = withResolvers(r) // 通过class Resolver构造实参
+            var _:DialOption = withResolvers(r) // 通过class Resolver构造实参
         }catch(e1:Exception){
             returnCode = 1
         }

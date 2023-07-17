@@ -34,8 +34,8 @@ public class GRPCResolverTest {
         // println("scheme:>>${builder.scheme()}")
         @Assert(builder.scheme() ,"dns")
         var dnsBuilder:dnsBuilder = dnsBuilder(
-                                                {target: resolver.Target => },
-                                                {rn: resolver.ResolveNowOptions => },
+                                                {_: resolver.Target => },
+                                                {_: resolver.ResolveNowOptions => },
                                                 { => },
                                                 "dns"
                                                 )

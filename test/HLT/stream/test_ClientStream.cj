@@ -48,7 +48,6 @@ public class GRPCTest {
         let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
         port = ss.port
         spawn{ =>
-            println("ss=${ss.address}")//127.0.0.1:50051/hello
             let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
             let server: Server = Server()
             registerGreeterServer(server, ServerTest())
@@ -71,7 +70,7 @@ public class GRPCTest {
             return res
         }
 
-        for (i in 0..num) {
+        for (_ in 0..num) {
             stream.sendStreamMsg(req)
         }
         stream.closeSend()
@@ -89,7 +88,6 @@ public class GRPCTest {
         let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port + 1)
         port = ss.port
         spawn{ =>
-            println("ss=${ss.address}")//127.0.0.1:50051/hello
             let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
             let server: Server = Server()
             registerGreeterServer(server, ServerTest())
@@ -103,14 +101,13 @@ public class GRPCTest {
         var con = dial("127.0.0.1:${port}")//linux
         var stream = con.newStreamClient()
         try{
-        stream.doStreamRequest("")
-
+            stream.doStreamRequest("")
         }catch(e1:Exception){
             // println("e1 :>> ${e1}")
             returnFlag = 0
         }
 
-        for (i in 0..num) {
+        for (_ in 0..num) {
             try{
                 stream.sendStreamMsg(req)
              }catch(e2:Exception){
@@ -118,6 +115,7 @@ public class GRPCTest {
                 returnFlag = 1
             }
         }
+        
         try{
             var readstream = stream.closeAndRecv()
             if (readstream.recv(resp)) {
@@ -127,6 +125,7 @@ public class GRPCTest {
             // println("e3 :>> ${e3}")
             returnFlag = 0
         }
+        
         @Assert(returnFlag ,0)
     }
 
@@ -268,15 +267,15 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 
 }
 
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
 	}
 	public func mustEmbedUnimplementedGreeterServer() {}
@@ -286,7 +285,7 @@ interface UnsafeGreeterServer {
 	 func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
-func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
+public func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
 	let inhr: HelloRequest = HelloRequest()
 
 	var err: GrpcError = dec(inhr)
@@ -311,26 +310,24 @@ func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interce
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
-    println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
     if (any is HelloRequest) {
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
 		let hy: HelloReply = (any as HelloReply).getOrThrow()
-		println("hy.message = hy.message")
+		println("hy.message = ${hy.message}")
 	}
     var num: Int64 = 30
     var arr = ArrayList<String>()
 	var resp = HelloReply()
-	for (i in 0..num) {
-		let err: GrpcError = ss.recvMsg(resp)
+	for (_ in 0..num) {
+		ss.recvMsg(resp)
         arr.append(resp.message)
 	}
 
 	let hr: HelloRequest = HelloRequest()
 	hr.name = "ceshi-stream-"
 	ss.sendMsg(hr)
-	println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------1")
 	return NULL_ERR
 }
 
@@ -342,7 +339,7 @@ var Greeter_ServiceDesc = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+public func registerGreeterServer(s: Server, srv: Message) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }
 

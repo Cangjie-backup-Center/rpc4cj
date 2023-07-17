@@ -45,7 +45,7 @@ public class GRPCServerTest {
 		// public func iterator(): Iterator<T>
 		let it:Iterator<Int64> = itemList.iterator()
 		var res:Int64 = 0
-		for(i in 0..itemList.size){
+		for(_ in 0..itemList.size){
 			res += it.next().getOrThrow()
 		}
 		@Assert(res,178)
@@ -61,7 +61,7 @@ public class GRPCServerTest {
 		@Assert(res,12)
 		// public func dequeueAll(): ?ItemNode<T>
 		try{
-			var ItemNode = itemList.dequeueAll().getOrThrow()
+			var _ = itemList.dequeueAll().getOrThrow()
 		}catch(e1:Exception){
 			println("e1: >> ${e1.toString()}")
 			returnTag = 1

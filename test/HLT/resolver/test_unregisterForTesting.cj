@@ -1,6 +1,5 @@
-//3rd_party_lib:grpc/build/rpc4cj
-//3rd_party_lib:grpc/lib
-//3rd_party_lib:grpc/protobuf
+//3rd_party_lib:rpc4cj/build/rpc4cj
+//3rd_party_lib:rpc4cj/protobuf
 //dependence:../utils_test/server_test_base.cj   
 
 from std import io.*
@@ -33,8 +32,8 @@ public class GRPCResolverTest {
     var port: UInt16 = 0
     var scheme: String = ""
     var manualResolver =ManualResolver(
-                                          {target: resolver.Target => },
-                                          {rn: resolver.ResolveNowOptions => },
+                                          {_: resolver.Target => },
+                                          {_: resolver.ResolveNowOptions => },
                                           { => },
                                           scheme
                                         )
@@ -54,7 +53,7 @@ public class GRPCResolverTest {
 
         unregisterForTesting(scheme) //取消注册
         try{
-            var builder:Builder = get(scheme)
+            var _:Builder = get(scheme)
          }catch(e1:Exception){
             println("e1::> ${e1.toString()}")
             @Assert(e1.toString() ,"Exception: not find resolver Builder")
@@ -74,7 +73,7 @@ public class GRPCResolverTest {
             returnCode = 0
         }
         register(newDnsBuilder()) //注册dns
-        var builder:Builder = get("dns")
+        var _:Builder = get("dns")
         try{
             unregisterForTesting("dns")
         }catch(e3:Exception){

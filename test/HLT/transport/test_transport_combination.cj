@@ -39,7 +39,7 @@ public class TransportTest {
             tag = 2
         }
         let mhf: MetaHeadersFrame = MetaHeadersFrame()
-        let arr: Array<HeaderField> = mhf.pseudoFields()
+        let _: Array<HeaderField> = mhf.pseudoFields()
         mhf.fields = Array<HeaderField>([HeaderField(":status", "200"), HeaderField(":method", "post")])
         // public func isPseudo(hf: HeaderField): Bool 
         var res:Bool = isPseudo(mhf.fields[0])

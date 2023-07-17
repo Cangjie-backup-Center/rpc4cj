@@ -26,7 +26,7 @@ from std import collection.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = "测试server端-..哈哈哈哈，测试通了！"
 		return (hy, GrpcError())
@@ -62,9 +62,8 @@ public class GRPCServerTest {
 			stream_Instance.setTrailer(md_2)
 			var trailerRes_2:HashMap<String, Array<String>>  =stream_Instance.getTrailer()
 			@Assert(trailerRes_2.size,1) 
-			println("k::> ${trailerRes_2}") // [(setTrailer, [Trailer, grpc_test])]
 
-			var aa :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
+			var _ :GrpcError = serverIns.serve(lis)  //暂未提供干预server中断的接口，当前无法依其返回值做观测
 			
 		}
 
@@ -74,7 +73,6 @@ public class GRPCServerTest {
 		var resp = HelloReply()
 		var con:ClientConn = dial("127.0.0.1:${port}")// 与服务端创建连接
 		var state:ConState = con.getState()
-		println("state :: > ${state.toString()}")
 		@Assert(state.toString(),"IDLE")
 
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) //通过网络发送 RPC 请求并在收到响应后返回

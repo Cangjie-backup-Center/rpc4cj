@@ -18,7 +18,7 @@ from protobuf import protobuf.*
 from std import collection.*
 
 public class SubPerRPCCredentials2<: PerRPCCredentials {
-    public func getRequestMetadata(uri: ArrayList<String>): (HashMap<String, String>) {
+    public func getRequestMetadata(_: ArrayList<String>): (HashMap<String, String>) {
         return HashMap<String, String>()
     }
     public func requireTransportSecurity(): Bool {

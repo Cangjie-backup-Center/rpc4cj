@@ -10,7 +10,7 @@ package grpc
 
 import resolver.*
 
-let HealthChecker = { newStream: (String) -> Any, setConnectivityState: (ConState) -> Unit, serviceName: String => }
+let HealthChecker = { _: (String) -> Any, _: (ConState) -> Unit, _: String => }
 
 /**
  * The interface is DialOption

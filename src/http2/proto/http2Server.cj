@@ -312,8 +312,8 @@ public open class H2Server <: H1Server {
         }
         if (doUpgrade(header)) {
             var url = match (socket.sockClient) {
-                case SocketC(s) => "http://"
-                case TlsC(s) => "https://"
+                case SocketC(_) => "http://"
+                case TlsC(_) => "https://"
             }
             let startLineArgs = startLine.split(' ')
             for (head in header) {
@@ -404,7 +404,7 @@ open class H2ServerConnReadLoop {
     prop isNoError: Bool {
         get() {
             match (this.errCode) {
-                case Some(v) => false
+                case Some(_) => false
                 case None => true
             }
         }
@@ -540,7 +540,7 @@ open class H2ServerConnReadLoop {
         let path = getcwd()+"/"+filename
         let fs: File = File(path,CreateOrTruncate(false))
         if (fs.canWrite()) {
-	        let readFile = fs.write(filedata.toUtf8Array())
+	        fs.write(filedata.toUtf8Array())
 	        fs.flush()
 	        fs.close()
         } else {

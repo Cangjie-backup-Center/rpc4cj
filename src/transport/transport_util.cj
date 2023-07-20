@@ -142,7 +142,7 @@ public class RecvBufferReader <: InputStream {
         this.freeBuffer = freeBuffer
     }
 
-    public func read(buffer: Array<Byte>): Int64 {
+    public func read(_: Array<Byte>): Int64 {
         return -1
     }
 

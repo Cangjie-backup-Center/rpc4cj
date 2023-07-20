@@ -148,7 +148,7 @@ public open class H2Request {
      */
     public func appendHeader(head: HeaderFrame) {
         match (this.hReq) {
-            case Some(v) => return
+            case Some(_) => return
             case None => ()
         }
         if (this.isEndHeader) {
@@ -156,11 +156,11 @@ public open class H2Request {
         }
         // this.myheaders.append(head)
         match ((head as HeadersFrame)) {
-            case Some(v) => headersCount ++
+            case Some(_) => headersCount ++
             case None => ()
         }
         match ((head as ContinuationFrame)) {
-            case Some(v) => isContinueation = true
+            case Some(_) => isContinueation = true
             case None => ()
         }
         for (bytes in head.headerBlocks) {
@@ -189,7 +189,7 @@ public open class H2Request {
      */
     public func appendData(data: DataFrame) {
         match (this.hReq) {
-            case Some(v) => return
+            case Some(_) => return
             case None => ()
         }
         if (this.isEndStream) {
@@ -235,7 +235,7 @@ public open class H2Request {
                         match (headerField.name) {
                             case ":method"    => 
                                 http1Method = match(http1Method){
-                                    case Some(v) => throw Http2Exception()
+                                    case Some(_) => throw Http2Exception()
                                     case None => getRequestMethod(headerField.value)
                                 }
                             case ":path"      => 

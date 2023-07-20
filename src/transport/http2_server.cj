@@ -119,6 +119,7 @@ public class Http2Server <: ServerTransport {
         this.czData = czData
         this.maxStreamID = maxStreamID
         this.idleTimeout = idleTimeout
+        loopy
     }
 
     /*
@@ -128,7 +129,7 @@ public class Http2Server <: ServerTransport {
      * For a special case, the underlying conn is closed before reading the client foreword, and it returns a nil transfer and a NIR error.
      */
     public static func newServerTransport(conn: GRPCConnSocket, config: ServerConfig): (Option<ServerTransport>, GrpcError) {
-        let (framer, loopy, t, errS): (Framer, LoopyWriter, Http2Server, GrpcError) = newServerTransportStart(conn, config)
+        let (_, _, t, errS): (Framer, LoopyWriter, Http2Server, GrpcError) = newServerTransportStart(conn, config)
         if (!errS.isNull()) {
             return (None, errS)
         }
@@ -155,7 +156,7 @@ public class Http2Server <: ServerTransport {
             errClose()
             return (None, ConnectionError("transport: http2Server.HandleStreams received bogus greeting from client: ${preface}", false, NULL_ERR))
         }
-        let (frame, isMHFrame, errRF): (Frame, Bool, GrpcError) = t.framer.readFrame()
+        let (frame, _, errRF): (Frame, Bool, GrpcError) = t.framer.readFrame()
         if (errRF is EOFError || errRF is ErrUnexpectedEOF) {
             errClose()
             return (None, err)
@@ -208,14 +209,14 @@ public class Http2Server <: ServerTransport {
 
         let (dynamicWindow, iwz, icwz): (Bool, Int32, Int32) = newServerTransportSettings(settings, config)
 
-        let (arr, errWS): (Array<UInt8>, GrpcError) = framer.writeSettings(settings)
+        let (_, errWS): (Array<UInt8>, GrpcError) = framer.writeSettings(settings)
 
         if (!errWS.isNull()) {
             return(framer, loopy, Http2Server(conn: conn, framer: framer, loopy: loopy), ConnectionError("transport: ${errWS.msg}", false, errWS))
         }
         let delta: UInt32 = UInt32(icwz - defaultWindowSize)
         if (delta > 0) {
-            let (arrwu, errwu): (Array<UInt8>, GrpcError) = framer.writeWindowUpdate(0, delta)
+            let (_, errwu): (Array<UInt8>, GrpcError) = framer.writeWindowUpdate(0, delta)
             if (!errwu.isNull()) {
                 return(framer, loopy, Http2Server(conn: conn, framer: framer, loopy: loopy), ConnectionError("transport: ${errwu.msg}", false, errwu))
             }
@@ -307,7 +308,7 @@ public class Http2Server <: ServerTransport {
                     if (this.activeStreams.size == 0) {
                         g.closeConn = true
                     }
-                    let (arr, err): (Array<UInt8>, GrpcError) = this.framer.writeGoAway(sid, g.code, g.debugData)
+                    let (_, err): (Array<UInt8>, GrpcError) = this.framer.writeGoAway(sid, g.code, g.debugData)
                     if (!err.isNull()) {
                         return (false, err)
                     }
@@ -319,12 +320,12 @@ public class Http2Server <: ServerTransport {
                 }
             }
         }
-        let (arr, err): (Array<UInt8>, GrpcError) = this.framer.writeGoAway(UInt32.Max, ErrCodeNo, EMPTY_ARRAY_UINT8)
+        let (_, err): (Array<UInt8>, GrpcError) = this.framer.writeGoAway(UInt32.Max, ErrCodeNo, EMPTY_ARRAY_UINT8)
         if (!err.isNull()) {
             return (false, err)
         }
 
-        let (arrp, errp): (Array<UInt8>, GrpcError) = this.framer.writePing(false, goAwayPing.data)
+        let (_, errp): (Array<UInt8>, GrpcError) = this.framer.writePing(false, goAwayPing.data)
         if (!errp.isNull()) {
             return (false, errp)
         }
@@ -334,7 +335,7 @@ public class Http2Server <: ServerTransport {
 
     func updateFlowControl(n: UInt32): Unit {
         synchronized(this.mu){
-            for ((k, s) in this.activeStreams) {
+            for ((_, s) in this.activeStreams) {
                 s.fc.newLimit(n)
             }
             this.initialWindowSize = Int32(n)
@@ -945,7 +946,7 @@ public class Http2Server <: ServerTransport {
         }
         this.controlBuf.finish()
         this.conn.close()
-        for ((k, s) in streams) {
+        for ((_, s) in streams) {
             s.cancel
         }
         let num: Int64 = this.stats.size
@@ -984,7 +985,7 @@ public class Http2Server <: ServerTransport {
     func deleteStream(s: Stream, eosReceived: Bool): Unit {
         synchronized(mu) {
             match (this.activeStreams.get(s.id)) {
-                case Some(v) =>
+                case Some(_) =>
                     this.activeStreams.remove(s.id)
                     if (this.activeStreams.size == 0) {
                         this.idle = DateTime.now()

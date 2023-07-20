@@ -9,7 +9,7 @@
 package grpc
 
 
-public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
+public func defaultAnyAndServerStreamToGrpcError(_: Any, _: ServerStream): GrpcError {
     return NULL_ERR
 }
 

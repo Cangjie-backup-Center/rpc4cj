@@ -88,36 +88,6 @@ func updateConnState(cs: H2ServerConn, action : Int64, connAction: Int64): Unit 
     }
 }
 
-func updateStreamState(cs: H2ClientStream, action : Int64, streamAction: Int64): Unit {
-    cs.state = match (cs.state) {
-        case IDLE => STREAM_IDLE_MACHINE[action][streamAction]
-        case OPEN => STREAM_OPEN_MACHINE[action][streamAction]
-        case RESERVED_LOCAL => STREAM_RESERVED_LOCAL_MACHINE[action][streamAction]
-        case RESERVED_REMOTE => STREAM_RESERVED_REMOTE_MACHINE[action][streamAction]
-        case HALF_CLOSED_REMOTE => STREAM_HALF_CLOSED_REMOTE_MACHINE[action][streamAction]
-        case HALF_CLOSED_LOCAL => STREAM_HALF_CLOSED_LOCAL_MACHINE[action][streamAction]
-        case IS_CLOSED => STREAM_CLOSED_MACHINE[action][streamAction]
-        case ERROR => throw Http2Exception()
-    }
-    match (cs.state) {
-        case ERROR => throw Http2Exception()
-        case _ => ()
-    }
-}
-
-func updateConnState(cs: H2ClientConn, action : Int64, connAction: Int64): Unit {
-    cs.connState = match (cs.connState) {
-        case IDLE => CONNECT_IDLE_MACHINE[action][connAction]
-        case SERVER_OPEN => CONNECT_SERVER_OPEN_MACHINE[action][connAction]
-        case CLIENT_OPEN => CONNECT_CLIENT_OPEN_MACHINE[action][connAction]
-        case CLOSE => CONNECT_CLOSE_MACHINE[action][connAction]
-        case ERROR => throw Http2Exception()
-    }
-    match (cs.connState) {
-        case ERROR => throw Http2Exception()
-        case _ => ()
-    }
-}
 
 enum ConnectionState {
     | IDLE

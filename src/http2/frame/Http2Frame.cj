@@ -16,7 +16,7 @@ let NO_FLAGS = 0
 let ZERO_STREAM = 0
 
 
-func remaining(datas: Collection<ByteBuffer>, max: Int64): Int64 {
+func remaining(datas: Collection<ByteBuffer>, _: Int64): Int64 {
     var remain = 0
     for (data in datas) {
         remain += data.remaining()

@@ -45,6 +45,8 @@ public class ClientConn {
     protected var unary: Option<UnaryInvoker> = Option<UnaryInvoker>.None
     protected var Streamunary: Option<StreamClientInterceptor> = Option<StreamClientInterceptor>.None
     protected var compressor: String = ""
+    protected var md: MetaData = MetaData()
+    protected var header: MetaData = MetaData()
 
 
     init() {
@@ -71,7 +73,9 @@ public class ClientConn {
      *
      * @return Type of Any
      */
-    public func invoke(method: String, input: Message, output: Message): Any {
+    public func invoke(method: String, input: Message, output: Message, md!: MetaData = MetaData(), header!: MetaData =  MetaData()): Any {
+        this.header = header
+        this.md = md
         if (this.csMgr.getState() == ConState.SHUTDOWN) {
             throw Exception("connect is isClosed")
         }
@@ -215,7 +219,7 @@ public class ClientConn {
             case None => 
                 match (this.tlsSocket) {
                     case None => throw Exception("socket is not connected")
-                    case Some(v) => ()
+                    case Some(_) => ()
                 }
             case Some(_) => ()
         }

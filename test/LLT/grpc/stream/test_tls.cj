@@ -38,7 +38,6 @@ main() {
     sleep(Duration.second)
 
     var req = HelloRequest()
-    var resp = HelloReply()
     req.name = "World"
      var cfg = TlsClientConfig("./example-cert.pem")
     cfg.alpnList = ["h2"]
@@ -58,7 +57,7 @@ main() {
         return "finish"
     }
     
-    for (i in 0..num) {
+    for (_ in 0..num) {
         stream.sendStreamMsg(req)
     }
 

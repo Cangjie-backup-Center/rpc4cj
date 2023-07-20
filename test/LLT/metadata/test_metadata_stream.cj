@@ -1,0 +1,72 @@
+// DEPENDENCE: ./helloworld.pb.cj
+// EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: ./main
+from std import sync.*
+from std import time.*
+from std import socket.*
+from rpc4cj import grpc.*
+from rpc4cj import transport.*
+from rpc4cj import exceptions.*
+from rpc4cj import util.*
+from std import collection.*
+from protobuf import protobuf.*
+
+let strServer: String = "测试header"
+class ServerTest <: GreeterServer {
+	// SayHello implements helloworld.GreeterServer
+	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+		let hy: HelloReply = HelloReply()
+		hy.message = strServer
+		println("received: hr.name = ${hr.name}")
+		return (hy, GrpcError())
+	}
+	public func mustEmbedUnimplementedGreeterServer() {}
+}
+
+var port: UInt16 = 51222
+main() {
+
+	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	port = ss.port
+
+	spawn{ =>
+        println("ss=${ss.address}")//127.0.0.1:50051/hello
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
+
+        let server: Server = Server()
+        registerGreeterServer(server, ServerTest())
+        server.serve(lis)
+	}
+
+		sleep(Duration.second)
+
+	var req = HelloRequest()
+    req.name = "World"
+    var con = dial("127.0.0.1:${port}")//linux
+	var md = MetaData()
+	md.pairs(ArrayList<String>("header1","data1","header2","data2"))
+    let stream = con.newStreamClient()
+    stream.doStreamRequest("/helloworld.Greeter/SayHello", md: md)
+
+    let fut: Future<String> = spawn { =>
+        var resp = HelloReply()
+        while(stream.recv(resp)) {
+            println(resp.message)
+        }
+        return "finish"
+    }
+
+    for (_ in 0..5) {
+        stream.sendStreamMsg(req)
+    }
+    stream.closeSend()
+
+    let res: Option<String> = fut.get(1000 * 1000 * 1000 * 1000 )
+    match (res) {
+        case Some(v) => println(v)
+        case None => throw Exception("gprc request timeout")
+    }
+    return 0
+}
+
+

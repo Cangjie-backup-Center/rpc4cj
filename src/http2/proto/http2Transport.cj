@@ -26,7 +26,6 @@ public open class H2Transport <: H1RoundTripper {
     // override
     public override func roundTrip(h1req: Request): H1Response{
         let req = H2Request(h1req)
-        var scheme = req.url.scheme
         try {
             h1req.header.checkHeaderNameVal()
         } catch(e: Exception) {

@@ -4,8 +4,8 @@ import resolver.*
 import exceptions.*
 
 public func NewBuilder(): resolver.Builder {
-    return dnsBuilder({target: resolver.Target => },
-        {rn: resolver.ResolveNowOptions => },
+    return dnsBuilder({_: resolver.Target => },
+        {_: resolver.ResolveNowOptions => },
         { => },
         "dns")
 }

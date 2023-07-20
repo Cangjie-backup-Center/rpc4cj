@@ -49,7 +49,7 @@ public class ClientStream <: GrpcStream {
     public func sendMsg(m: Message): Array<UInt8> {
         let (hdr, _, data): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt(this)
-        return csAttemp.sendMsg(cc.getTarget(), cc.h2conn.getOrThrow(), method, hdr, data)
+        return csAttemp.sendMsg(cc.getTarget(), cc.h2conn.getOrThrow(), method, hdr, data, cc.md)
     }
 
     /*
@@ -88,7 +88,7 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of Unit
      */
-    public func doStreamRequest(method: String): Unit {
+    public func doStreamRequest(method: String, md!: MetaData = MetaData()): Unit {
         if (method.isEmpty()) { 
             throw Exception("call method is empty")
         }
@@ -100,6 +100,13 @@ public class ClientStream <: GrpcStream {
         let req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
         req.header.set("content-type","application/grpc")
         req.header.set("te","trailers")
+        for ((k,v) in md.md) {
+            var i = 0
+            while (i<v.size) {
+                req.header.set(k,v[i])
+                i++
+            }
+        }
         var data = Array<UInt8>([0])
         var body = ByteArrayStream()
         body.write(data)
@@ -285,7 +292,7 @@ class ClientStreamAttempt {
      *
      * @return Type of Array<UInt8>
      */
-    func sendMsg(target: String, h2conn: H2ClientConn, method: String, hdr: Array<Byte>, data: Array<Byte>): Array<UInt8>{
-        return t.write(target + method, h2conn, hdr, data)
+    func sendMsg(target: String, h2conn: H2ClientConn, method: String, hdr: Array<Byte>, data: Array<Byte>, md: MetaData): Array<UInt8>{
+        return t.write(target + method, h2conn, hdr, data, md)
     }
 }

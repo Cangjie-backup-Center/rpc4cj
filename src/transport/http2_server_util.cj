@@ -84,7 +84,7 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
             case GrpcSocketS(server) =>
                 server.noDelay = true
                 server.quickAck = true
-            case GrpcTlsS(server) => ()
+            case GrpcTlsS(_) => ()
         }
     }
 

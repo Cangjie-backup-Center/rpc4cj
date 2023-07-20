@@ -91,7 +91,7 @@ class ResponseWriterState <: Http2Pusher {
      *  END_ HEADERS (0x4/000000 10), this frame contains a complete header block, instead of being followed by CONTINUATION frame, PADDED (0x8/00000 100),
      *  The fill switch determines whether the following Pad Length and Padding should be filled, which is consistent with the HEADERS frame content, not to mention
      */
-    public func push(target: String, opts: PushOptions, isFile: Bool): Unit {
+    public func push(target: String, opts: PushOptions, _: Bool): Unit {
         if (!this.conn.server.globalCfg.ishttp2) {
             this.conn.server.logger.error("The protocol is not a correct HTTP/2.0")
             return
@@ -107,8 +107,8 @@ class ResponseWriterState <: Http2Pusher {
         let HeaderFields: LinkedList<HeaderField> = LinkedList<HeaderField>()
         HeaderFields.append(HeaderField(":authority", req.url.hostName+":"+req.url.port, true))
         match (this.stream.sc.conn.sockClient) {
-            case SocketC(v) => HeaderFields.append(HeaderField(":scheme", "http"))
-            case TlsC(v)    => HeaderFields.append(HeaderField(":scheme", "https"))
+            case SocketC(_) => HeaderFields.append(HeaderField(":scheme", "http"))
+            case TlsC(_)    => HeaderFields.append(HeaderField(":scheme", "https"))
         }
         match (opts.method) {
             case GET    => HeaderFields.append(HeaderField(":method", "GET"))
@@ -230,28 +230,6 @@ class ResponseWriterState <: Http2Pusher {
         this.write(fileData.toString().toUtf8Array())
     }
 
-    func write(lenData: Int64, dataB: Array<UInt8>, dataS: String): (Int64, String) {
-        if (!this.wroteHeader) {
-            this.writeHeader(200)
-        }
-        if (!bodyAllowedForStatus(this.status)) {
-            return (0, "http2 ErrBodyNotAllowed")
-        }
-        this.wroteBytes += (dataB.size + dataS.size) // only one can be set
-        if (this.sentContentLen != 0 && this.wroteBytes > this.sentContentLen) {
-            return (0, "http2: handler wrote more than declared Content-Length")
-        }
-
-        var num: Int64 = if (!dataB.isEmpty()) {
-            this.body.write(dataB)
-            dataB.size
-        } else {
-            this.body.write(dataS.toUtf8Array())
-            dataB.size
-        }
-        return (num, "")
-    }
-
     func hasTrailers(): Bool {
         return this.trailers.size > 0
     }
@@ -280,21 +258,6 @@ class ResponseWriterState <: Http2Pusher {
         }
         if (!contains) {
             this.trailers.append(k)
-        }
-    }
-
-    /* Split V is constructed according to the "rules" in Section 7 of RFC 7230, and FN is called for each non empty element. */
-    func foreachHeaderElement(str: String, fn: (String) -> Unit): Unit {
-        var v: String = str.trim()
-        if (v.isEmpty()) {
-            return
-        }
-        if (!v.contains(",")) {
-            fn(v)
-            return
-        }
-        for (s in v.split(",") where !s.trim().isEmpty()) {
-            fn(s)
         }
     }
 
@@ -370,7 +333,7 @@ class ResponseWriterState <: Http2Pusher {
         return endStream
     }
 
-    func getWRHparam(arrBody: Array<UInt8>, len: Int64, isHeadResp: Bool): (Bool, String, String, String) {
+    func getWRHparam(_: Array<UInt8>, len: Int64, isHeadResp: Bool): (Bool, String, String, String) {
         this.sentHeader = true
         let clen: String = if (bodyAllowedForStatus(this.status) && (len > 0 || !isHeadResp)) {
             itoa(len)

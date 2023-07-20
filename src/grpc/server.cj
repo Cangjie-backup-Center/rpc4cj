@@ -638,7 +638,7 @@ public class Server {
             }
             this.lis.clear()
             if (!this.drain) {
-                for ((k, cs) in conns) {
+                for ((_, cs) in conns) {
                     for ((st, _) in cs) {
                         st.drain()
                     }

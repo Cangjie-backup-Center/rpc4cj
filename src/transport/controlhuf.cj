@@ -282,7 +282,7 @@ public class ControlBuffer {
     }
 
     protected func put(it: CbItem): GrpcError {
-        let (flag, errCB): (Bool, GrpcError) = this.executeAndPut(defaultAnyToBool, it, fIsNull: true)
+        let (_, errCB): (Bool, GrpcError) = this.executeAndPut(defaultAnyToBool, it, fIsNull: true)
         return errCB
     }
 
@@ -380,7 +380,7 @@ public class ControlBuffer {
 
     private func isNullOptionIN(head: Option<ItemNode<CbItem>>): Bool {
         match (head) {
-            case Some(v) => return false
+            case Some(_) => return false
             case _ => return true
         }
     }

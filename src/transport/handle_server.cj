@@ -104,7 +104,7 @@ public class ServerHandlerTransport <: ServerTransport {
         return (st, NULL_ERR)
     }
 
-    public func handleStreams(startStream: (Stream) -> Unit, traceCtx: (String) -> Unit): Unit {
+    public func handleStreams(startStream: (Stream) -> Unit, _: (String) -> Unit): Unit {
         let req: Request = this.req
         var strEncoding: String = req.header.get("grpc-encoding") ?? ""
         if (strEncoding.isEmpty()) {

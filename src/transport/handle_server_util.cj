@@ -34,8 +34,6 @@ public func splitHostPort(strHostPort: String): (String, String, String) {
     var j: Int64 = 0
     var k: Int64 = 0
     var host: String = ""
-    var port: String = ""
-
     //schema://host[:port#]/path/.../[?query-string][#anchor]
     let lastColonIndex: Int64 = strHostPort.lastIndexOf(':') ?? -1
     if (lastColonIndex < 0) {

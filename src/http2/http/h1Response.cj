@@ -188,9 +188,9 @@ func readSetCookies(h: Header): Array<Cookie> {
         cookieCountBuffer = h.getAll("Set-Cookie")
         cookieCount = cookieCountBuffer.size
     } catch (e: Exception) {
-        return Array<Cookie>(0, {i => Cookie()})
+        return Array<Cookie>(0, {_ => Cookie()})
     }
-    var cookies = Array<Cookie>(cookieCount, {i => Cookie()})
+    var cookies = Array<Cookie>(cookieCount, {_ => Cookie()})
     for (line in h.getAll("Set-Cookie") ) {
         var parts = line.trim().split(";")
         if ( parts.size == 1 && parts[0] == "") {

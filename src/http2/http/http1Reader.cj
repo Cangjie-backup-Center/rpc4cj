@@ -92,7 +92,7 @@ public class HttpReader {
                     this.allBuf.bytes().slice(this.bodyItemIndex, this.allBuf.length - this.bodyItemIndex),
                     ZERO_CRLF_CRLF)
                 match (crlfCrlfIndex) {
-                    case Some(x) => break
+                    case Some(_) => break
                     case None =>
                         this.filteBody(lenNum)
                         continue

@@ -38,11 +38,11 @@ public class OutStream {
 
     public func deleteSelf(): Unit {
         match(this.prev){
-            case Some(v) => this.prev.getOrThrow().next = this.next
+            case Some(_) => this.prev.getOrThrow().next = this.next
             case None => ()
         }
         match(this.next){
-            case Some(v) => this.next.getOrThrow().prev = this.prev
+            case Some(_) => this.next.getOrThrow().prev = this.prev
             case None => ()
         }
 

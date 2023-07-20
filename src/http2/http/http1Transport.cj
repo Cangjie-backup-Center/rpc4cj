@@ -112,35 +112,9 @@ public open class Transport <: H1RoundTripper {
      * @return Type of Bool
      * @since 0.29.3
      */
-    public static func validMethod(method: String): Bool {
+    public static func validMethod(_: String): Bool {
         // return method.size() > 0 && indexFunc(method, isNotToken(0)) == -1
         return true
-    }
-
-    private func requiresHTTP1(r: Request): Bool {
-        var con = match (r.header.get("Connection")) {
-            case Some(x) => x
-            case None => ""
-        }
-        var upgrade = match (r.header.get("Upgrade")) {
-            case Some(x) => x
-            case None => ""
-        }
-        // return TransferWriter.hasToken(con, "upgrade") && upgrade.toLower().equals("websocket")
-        return true
-    }
-
-    private func canonicalAddrs(url: URL): String {
-        var addr: String = url.hostName+":"+url.port
-        var vRes: (String, String) = idnaASCII(addr)
-        if (vRes[1] == "") {
-            addr = vRes[0]
-        }
-        var port: String = url.port
-        if (port == "") {
-            port = DEFAULT_PROTOCOL_PORT[url.scheme]
-        }
-        return joinHostPort(addr, port)
     }
 
     /**
@@ -343,8 +317,6 @@ public open class Transport <: H1RoundTripper {
             throw HttpException("start line is invalid")
         }
 
-        var protoMajor: Int64 = request.protoMajor
-        var protoMinor: Int64 = request.protoMajor
         let contentLengthStr = header.get("Content-Length") ?? "-1"
         var contentLength: Int64 = Int64.parse(contentLengthStr.trim())
         var trailer: Header = Header()

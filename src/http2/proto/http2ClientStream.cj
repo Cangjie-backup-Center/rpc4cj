@@ -70,7 +70,6 @@ public class H2ClientStream {
         pushedFile = None
         req = None
         match(reqBody) {
-            case bas: ByteArrayStream => bas.clear()
             case _ => ()
         }
         reqBody = None
@@ -92,7 +91,7 @@ public class H2ClientStream {
 
     func doRequestHttp2(req: H2Request): Unit {
         this.req = req
-        let err: String = this.writeRequest(req)
+        let _: String = this.writeRequest(req)
     }
 
     protected func getFrames(): Collection<Http2Frame> {
@@ -100,7 +99,7 @@ public class H2ClientStream {
     }
 
     /* Array<UInt8>, error => (Array<UInt8>, String) */
-    func encodeHeaders(req: H2Request, addGzipHeader: Bool, trailers: String, contentLength: Int64, encode: Encoder): (Array<UInt8>, String) {
+    func encodeHeaders(req: H2Request, addGzipHeader: Bool, trailers: String, contentLength: Int64, _: Encoder): (Array<UInt8>, String) {
         if (req.url.toString().isEmpty()) {
             return (EMPTY_ARRAY, errNilRequestURL)
         }
@@ -136,7 +135,7 @@ public class H2ClientStream {
     }
 
     /* Array<UInt8>, error => (Array<UInt8>, String) */
-    func encodeStreamHeaders(streamreq: H2Request, addGzipHeader: Bool, trailers: String, encode: Encoder): (Array<UInt8>, String) {
+    func encodeStreamHeaders(streamreq: H2Request, addGzipHeader: Bool, trailers: String, _: Encoder): (Array<UInt8>, String) {
         if (streamreq.url.toString().isEmpty()) {
             return (EMPTY_ARRAY, errNilRequestURL)
         }
@@ -365,7 +364,7 @@ public class H2ClientStream {
         return (Array<Byte>(2028, item: 0), "")
     }
 
-    func writeHeader(name: String, value: String, encode: Encoder) {
+    func writeHeader(name: String, value: String, _: Encoder) {
         let hf: HeaderField = HeaderField(name, value)
         this.cc.encode.encode([hf])
     }
@@ -428,7 +427,7 @@ public class H2ClientStream {
     func encodeAndWriteStreamHeaders(streamReq: H2Request): String {
         sb.clear()
         var frist = true
-        for ((name,v) in streamReq.trailer) {
+        for ((name,_) in streamReq.trailer) {
             if (!frist) {
                 sb.append(",")
             }
@@ -584,7 +583,7 @@ public class H2ClientStream {
     func encodeAndWriteHeaders(req: H2Request): String {
         sb.clear()
         var frist = true
-        for ((name,v) in req.trailer) {
+        for ((name,_) in req.trailer) {
             if (!frist) {
                 sb.append(",")
             }

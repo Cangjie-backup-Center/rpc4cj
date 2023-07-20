@@ -13,13 +13,13 @@ func parseTarget(target: String, defaultPort!: String = DEFAULT_PORT): (String, 
         port = defaultPort
     }
     //check ip
-    var (ipv4,ipv4false) = parseIPv4(host)
+    var (_,ipv4false) = parseIPv4(host)
     if (!ipv4false) {
         return (host, UInt16.parse(port))
     }
     //reslove
     var ipArr = resolveDomain(TCP, host)
-    var (kind,arr) = ipArr[0]
+    var (_,arr) = ipArr[0]
     var ip = arr[0].toString() + "." +
              arr[1].toString() + "." +
              arr[2].toString() + "." +

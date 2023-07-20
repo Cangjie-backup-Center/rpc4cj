@@ -269,7 +269,7 @@ class ContentSubtypeCallOption <: CallOption {
      *
      * @return Type of Unit
      */
-    public func after(attempt: ClientStream): Unit {}
+    public func after(_: ClientStream): Unit {}
 }
 
 /**
@@ -401,7 +401,7 @@ class MaxSendMsgSizeCallOption <: CallOption{
      *
      * @return Type of Unit
      */
-    public func after(attempt: ClientStream): Unit {}
+    public func after(_: ClientStream): Unit {}
 }
 
 /**
@@ -447,7 +447,7 @@ class MaxRetryRPCBufferSizeCallOption <: CallOption {
      *
      * @return Type of Unit
      */
-    public func after(attempt: ClientStream): Unit {}
+    public func after(_: ClientStream): Unit {}
 }
 
 /**
@@ -491,7 +491,7 @@ class CompressorCallOption <: CallOption {
      *
      * @return Type of Unit
      */
-    public func after(attempt: ClientStream): Unit {}
+    public func after(_: ClientStream): Unit {}
 }
 
 

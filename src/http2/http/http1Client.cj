@@ -114,7 +114,7 @@ public open class H1Client {
             throw Exception("The https client can not send http request")
         } else if (!this.tlsEnabled() && req.url.scheme == "https") {
             match (this.transport) {
-                case Some(v) => ()
+                case Some(_) => ()
                 case _ => throw Exception("The http client can not send https request")
             }
         }
@@ -365,7 +365,7 @@ public open class H1Client {
         let path = getcwd()+"/"+filename
         let fs: File = File(path,CreateOrTruncate(false))
         if (fs.canWrite()) {
-        	let readFile = fs.write(fileData.toUtf8Array())
+        	fs.write(fileData.toUtf8Array())
         	fs.flush()
         	fs.close()
         } else {
@@ -373,7 +373,7 @@ public open class H1Client {
         }
     }
 
-    private func checkResp(reqMethod: String, resp: H1Response, ireq: Request): (Bool, Bool, String) {
+    private func checkResp(reqMethod: String, resp: H1Response, _: Request): (Bool, Bool, String) {
         var redirectMethod = reqMethod
         var shouldRedirect: Bool = true
         var includeBody: Bool = false
@@ -669,7 +669,7 @@ public open class H1Client {
 
     public func tlsEnabled(): Bool {
         return match(this.tlsCfg) {
-            case Some(v) => true
+            case Some(_) => true
             case None => false
         }
     }
@@ -698,7 +698,7 @@ public open class H1Client {
 
 }
 
-func defaultCheckRedirect(req: Request, reqs: ArrayList<Request>): Unit {
+func defaultCheckRedirect(_: Request, reqs: ArrayList<Request>): Unit {
     if (reqs.size > 10) {
         throw Exception("stopped after 10 redirects")
     }

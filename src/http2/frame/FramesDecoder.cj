@@ -188,7 +188,7 @@ public class FramesDecoder {
         return hf
     }
 
-    private func parsePriorityFrame(frameLength: Int64, streamid: Int64, flags: Int64): ?Http2Frame {
+    private func parsePriorityFrame(frameLength: Int64, streamid: Int64, _: Int64): ?Http2Frame {
         if (streamid == 0) {
             return MalformedFrame(ErrorFrame.LET_PROTOCOL_ERROR, "zero streamId for PriorityFrame")
         }
@@ -202,7 +202,7 @@ public class FramesDecoder {
         return PriorityFrame(streamid, x & 0x7fffffff, (x & 0x80000000) != 0, weight)
     }
 
-    private func parseResetFrame(frameLength: Int64, streamid: Int64, flags: Int64): ?Http2Frame {
+    private func parseResetFrame(frameLength: Int64, streamid: Int64, _: Int64): ?Http2Frame {
         if (streamid == 0) {
             return MalformedFrame(ErrorFrame.LET_PROTOCOL_ERROR, "zero streamId for ResetFrame")
         }
@@ -223,7 +223,7 @@ public class FramesDecoder {
             return MalformedFrame(ErrorFrame.LET_FRAME_SIZE_ERROR, "invalid SettingsFrame size: ${frameLength}")
         }
         let sf = SettingsFrame(flags)
-        for (i in 0..frameLength / 6) {
+        for (_ in 0..frameLength / 6) {
             let id = getShort()
             let val = getUInt()
             if (id > 0 && id <= SettingsFrame.MAX_PARAM) {
@@ -262,7 +262,7 @@ public class FramesDecoder {
         return PingFrame(flags, getBytes(8))
     }
 
-    private func parseGoAwayFrame(frameLength: Int64, streamid: Int64, flags: Int64): ?Http2Frame {
+    private func parseGoAwayFrame(frameLength: Int64, streamid: Int64, _: Int64): ?Http2Frame {
         if (streamid != 0) {
             return MalformedFrame(ErrorFrame.LET_PROTOCOL_ERROR, "non-zero streamId for GoAwayFrame")
         }
@@ -275,7 +275,7 @@ public class FramesDecoder {
         return GoAwayFrame(Int64(lastStream), Int64(errorCode), debugData)
     }
 
-    private func parseWindowUpdateFrame(frameLength: Int64, streamid: Int64, flags: Int64): ?Http2Frame {
+    private func parseWindowUpdateFrame(frameLength: Int64, streamid: Int64, _: Int64): ?Http2Frame {
         if(frameLength != 4) {
             return MalformedFrame(ErrorFrame.LET_FRAME_SIZE_ERROR, "WindowUpdateFrame length is ${frameLength}, expected 4")
         }

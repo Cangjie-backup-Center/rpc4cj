@@ -364,22 +364,10 @@ func upperChar(b: Char): Char {
 func getHeaderSize(header: Header): Int64 {
     let arr: Iterable<(String, ArrayList<String>)> = header.iterator()
     var num: Int64 = 0
-    for((k,v) in arr) {
+    for((_,_) in arr) {
         num++
     }
     return num
-}
-
-/*
- * Base64url encoding process:
- *     1. Plaintext is encrypted using Base64
- *     2. The following coding is performed on the basis of Base64:
- *         - Remove trailing '='
- *         - Replace "+" with "-"
- *         - Replace "/" with "/"
- */
-func base64UrlEncode(bytes: Array<UInt8>): String {
-    return toBase64String(bytes).split('=')[0].replace('+', '-').replace('/', '_')
 }
 
 /*

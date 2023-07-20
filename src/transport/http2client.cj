@@ -28,7 +28,7 @@ public class Http2Client {
      *
      * @return Type of Array<UInt8>
      */
-    public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>): Array<UInt8> {
+    public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>, md: HashMap<String,ArrayList<String>>): Array<UInt8> {
         var ss: ByteArrayStream = handleData(hdr, data)
         let req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
         if (hdr[0] == 1) {
@@ -37,6 +37,13 @@ public class Http2Client {
         req.header.set("content-type","application/grpc")
         req.header.set("te","trailers")
         req.body = ss
+        for ((k,v) in md) {
+            var i = 0
+            while (i<v.size) {
+                req.header.set(k,v[i])
+                i++
+            }
+        }
         let fut: Future<H2Response> = spawn { =>
             return h2conn.doRequest(req)
         }

@@ -156,7 +156,6 @@ public open class H2Response {
     private func doCreateResponse(requ: H2Request) {
         var contentLen = 0
         let allData = ByteArrayStream()
-        var stat: String = ""
         var statInt = 200
         for (h in this.myheaders) {
             for (block in h.headerBlocks) {
@@ -192,13 +191,9 @@ public open class H2Response {
     }
 
     public func rawCreatResponse(requ: H2Request): Bool {
-        var contentLen = 0
         let allData = ByteArrayStream()
-        var stat: String = ""
-        var statInt = 200
-        var isGzip = false
         try {
-            let isGzip = doCreateResponse(requ)
+            doCreateResponse(requ)
             match (requ.req.method) {
                 case HEAD => ()
                 case _ =>

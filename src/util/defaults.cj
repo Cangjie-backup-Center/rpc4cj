@@ -3,12 +3,12 @@ package util
 public let EMPTY_ARRAY_UINT8: Array<UInt8> = Array<UInt8>()
 public let EMPTY_ARRAY_LIST_UINT8: ArrayList<UInt8> = ArrayList<UInt8>()
 public let EMPTY_ADDR: SocketAddress = SocketAddress("0.0.0.0", 0)
-public func defaultAnyToUnit(any: Any): Unit {}
-public func defaultErrorToUnit(any: Any): Unit {}
-public func defaultUInt32ToUnit(num: UInt32): Unit {}
-public func defaultUInt64ToUnit(num: UInt64): Unit {}
-public func defaultInt64ToUnit(num: Int64): Unit {}
-public func defaultAnyToBool(it: Any): Bool {
+public func defaultAnyToUnit(_: Any): Unit {}
+public func defaultErrorToUnit(_: Any): Unit {}
+public func defaultUInt32ToUnit(_: UInt32): Unit {}
+public func defaultUInt64ToUnit(_: UInt64): Unit {}
+public func defaultInt64ToUnit(_: Int64): Unit {}
+public func defaultAnyToBool(_: Any): Bool {
     return false
 }
 public func defaultUnitToUnit(): Unit {}
@@ -21,7 +21,7 @@ public func defaultUInt32ToGrpcError(it: UInt32): GrpcError {
     return NULL_ERR
 }
 
-public func defaultByteArrayStreamToUnit(buf: ByteArrayStream): Unit {}
+public func defaultByteArrayStreamToUnit(_: ByteArrayStream): Unit {}
 
 public func defaultServerInHandle(info: String): GrpcError {
     info
@@ -39,7 +39,7 @@ public class DEFAULT_MESSAGELITE <: Message {
 
 public let C_DEFAULT_MESSAGELITE: DEFAULT_MESSAGELITE = DEFAULT_MESSAGELITE()
 
-public func defaultAnyToAnyAndGrpcError(any: Any): (Message, GrpcError) {
+public func defaultAnyToAnyAndGrpcError(_: Any): (Message, GrpcError) {
     return (C_DEFAULT_MESSAGELITE, NULL_ERR)
 }
 

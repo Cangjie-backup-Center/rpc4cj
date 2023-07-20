@@ -145,13 +145,13 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
     }
     public func mustEmbedUnimplementedGreeterServer() {}
@@ -161,28 +161,28 @@ interface UnsafeGreeterServer {
     func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
-func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
-    let inhr: HelloRequest = HelloRequest()
+// func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
+//     let inhr: HelloRequest = HelloRequest()
 
-    var err: GrpcError = dec(inhr)
-    if (!err.isNull()) {
-        return (inhr, err)
-    }
-    match(interceptor){
-        case Some(v) =>
-                let info: UnaryServerInfo = UnaryServerInfo(
-                    server:     srv,
-                    fullMethod: "/helloworld.Greeter/SayHello"
-                )
-                inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
-                func handlercs(req: Any): (Any, GrpcError) {
-                    return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
-                }
-                return v.f(inhr, info, UnaryHandler(handlercs))
-        case None =>
-                return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
-    }
-}
+//     var err: GrpcError = dec(inhr)
+//     if (!err.isNull()) {
+//         return (inhr, err)
+//     }
+//     match(interceptor){
+//         case Some(v) =>
+//                 let info: UnaryServerInfo = UnaryServerInfo(
+//                     server:     srv,
+//                     fullMethod: "/helloworld.Greeter/SayHello"
+//                 )
+//                 inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
+//                 func handlercs(req: Any): (Any, GrpcError) {
+//                     return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
+//                 }
+//                 return v.f(inhr, info, UnaryHandler(handlercs))
+//         case None =>
+//                 return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
+//     }
+// }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
     println("++++++++++++++++++++++++++start-------------------defaultAnyAndServerStreamToGrpcError-------0")
@@ -191,7 +191,7 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
         let hy: HelloReply = (any as HelloReply).getOrThrow()
-        println("hy.message = hy.message")
+        println("hy.message = ${hy.message}")
     }
 
     let hr: HelloRequest = HelloRequest()
@@ -201,8 +201,8 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
     }
     
     var resp = HelloReply()
-    for (i in 0..num) {
-        let err: GrpcError = ss.recvMsg(resp)
+    for (_ in 0..num) {
+        ss.recvMsg(resp)
         println("resp = ${resp}")
     }
 

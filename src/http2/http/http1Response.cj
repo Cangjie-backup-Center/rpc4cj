@@ -25,7 +25,7 @@ let SNIFF_LEN = 512
 func UInt64ToHexString(n: UInt64): Array<Byte> {
     var num: UInt64 = n
     var arrSize: Int64 = 0
-    for (i in 0..16) {
+    for (_ in 0..16) {
         if(num > 0) {
             arrSize++
             num = num >> 4
@@ -36,7 +36,6 @@ func UInt64ToHexString(n: UInt64): Array<Byte> {
 
     var arr = Array<Byte>(arrSize, item: UInt8(CHAR_ZERO))
     var mask: UInt64 = 0x0f
-    var idx = 0
     num = n
     for (i in arrSize-1..-1:-1) {
         if (num > 0) {

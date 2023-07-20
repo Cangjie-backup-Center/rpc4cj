@@ -10,7 +10,6 @@ func resolveDomain(net: SocketNet, domain: String): ArrayList<(SocketAddressKind
     var protocol = match (net) {
         case TCP => AI_IPPROTO_TCP
         case UDP => AI_IPPROTO_UDP
-        case _ => throw Exception("parse net = ${net} fail ")
     }
     var domainName = unsafe{ LibC.mallocCString(domain) }
     var ip = okhttp_SOCKET_GetAddrInfo(protocol, domainName)
@@ -22,7 +21,7 @@ func resolveDomain(net: SocketNet, domain: String): ArrayList<(SocketAddressKind
 
     let arr = ArrayList<(SocketAddressKind, Array<UInt8>)>()
     var index = 1
-    for (i in 0..size) {
+    for (_ in 0..size) {
         let sz = Int64(unsafe { ip.read(index) })
         index++
         if (sz != SOCK_ADDR_IPV4_LEN && sz != SOCK_ADDR_IPV6_LEN) {

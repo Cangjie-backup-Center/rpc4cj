@@ -1,7 +1,7 @@
 
 package transport
 
-public func defaultStringToUnit(str: String): Unit {}
+public func defaultStringToUnit(_: String): Unit {}
 
 public class Framer {
     protected var writer: BufWriter
@@ -345,8 +345,7 @@ public class Framer {
         }
 
         let mh: MetaHeadersFrame = MetaHeadersFrame(headersFrame: hf)
-        let remainSize: Int64 = Int64(this.maxHeaderListSize)
-        let sawRegular: Bool = false
+        let _: Int64 = Int64(this.maxHeaderListSize)
 
         let hdec: Decoder = this.readMetaHeaders
 
@@ -366,7 +365,7 @@ public class Framer {
             if (headersEnded(hc.flags)) {
                 break
             }
-            let (frame, flag, err): (Frame, Bool, GrpcError) = readFrame()
+            let (frame, _, err): (Frame, Bool, GrpcError) = readFrame()
             if (!err.isNull()) {
                 return (EMPTY_MHFRAME, isMHFrame, err)
             } else {

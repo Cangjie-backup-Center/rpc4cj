@@ -184,7 +184,7 @@ public open class H1Server {
                 match(s) {
                     case SockServer.SocketS(server) =>
                         spawn { this.serve(server) }
-                    case SockServer.TlsS(server) =>
+                    case SockServer.TlsS(_) =>
                         throw HttpException("Https does not support suspension.")
                 }
             }
@@ -202,7 +202,7 @@ public open class H1Server {
 
     public func tlsEnabled(): Bool {
         return match(this.tlsCfg) {
-            case Some(v) => true
+            case Some(_) => true
             case None => false
         }
     }
@@ -449,7 +449,7 @@ public open class H1Conn {
         req.requestURI = requestURI
 
         match(RequestMethod.parse(method)){
-            case Some(v) => ()
+            case Some(_) => ()
             case None => throw IllegalArgumentException("invalid method"+method+"\n")
         }
 
@@ -538,7 +538,7 @@ public open class H1Conn {
         if (result.size > 0 && result == "no-cache") {
             var presentcc: Option<String> = header.get("Cache-Control")
             match (presentcc) {
-                case Some(v) => ()
+                case Some(_) => ()
                 case None => header.set("Cache-Control", "no-cache")
             }
         }

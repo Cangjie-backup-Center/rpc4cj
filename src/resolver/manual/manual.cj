@@ -5,8 +5,8 @@ import exceptions.*
 // NewBuilderWithScheme creates a new test resolver builder with the given scheme.
 public func newBuilderWithScheme(scheme: String): ManualResolver {
     return ManualResolver(
-        {target: resolver.Target => },
-        {rn: resolver.ResolveNowOptions => },
+        {_: resolver.Target => },
+        {_: resolver.ResolveNowOptions => },
         { => },
         scheme
         )

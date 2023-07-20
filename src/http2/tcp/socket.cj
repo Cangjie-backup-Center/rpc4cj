@@ -70,8 +70,8 @@ public enum SockServer <: Hashable & Equatable<SockServer> {
                     return false
                 }
                 return true
-            case (SocketS(n), TlsS(m)) => false
-            case (TlsS(n), SocketS(m)) => false
+            case (SocketS(_), TlsS(_)) => false
+            case (TlsS(_), SocketS(_)) => false
         }
     }
 
@@ -159,8 +159,8 @@ public class SyncSockClient <: OutputStream {
     public func write(buffer: Array<Byte>): Unit {
         synchronized(writeLock) {
             return match (socketConn) {
-                case SocketC(conn) => this.writeBuff.write(buffer)
-                case TlsC(conn) => this.writeBuff.write(buffer)
+                case SocketC(_) => this.writeBuff.write(buffer)
+                case TlsC(_) => this.writeBuff.write(buffer)
             }
         }
     }

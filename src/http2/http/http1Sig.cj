@@ -98,7 +98,7 @@ class exactSig <: sniffSig {
         this.sig = sig
         this.ct = ct
     }
-    public func matchSig(data: Array<UInt8>, firstNonWS: Int64): String {
+    public func matchSig(data: Array<UInt8>, _: Int64): String {
         if (HasPrefix(data, sig)) {
             return ct
         }
@@ -107,7 +107,7 @@ class exactSig <: sniffSig {
 }
 
 class mp4Sig <: sniffSig {
-    public func matchSig(data: Array<UInt8>, firstNonWS: Int64): String {
+    public func matchSig(data: Array<UInt8>, _: Int64): String {
         if (data.size < 12) {
             return ""
         }

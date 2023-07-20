@@ -16,7 +16,7 @@ package grpc
  */
 public class MetaData  {
     /* var member md type is HashMap<String,ArrayList<String>> */
-    var md: HashMap<String,ArrayList<String>> = HashMap<String,ArrayList<String>>()
+    public var md: HashMap<String,ArrayList<String>> = HashMap<String,ArrayList<String>>()
 
 /*
  * The Function is init constructor

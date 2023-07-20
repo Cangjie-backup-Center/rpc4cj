@@ -232,7 +232,7 @@ public class GrpcSettingsFrame <: Frame {
         super(length, FREAM_SETTINGS, flags, 0)
         this.headerBlocks = buf
         var index: Int64 = 0
-        for (i in 0..(length / 6)) {
+        for (_ in 0..(length / 6)) {
             let id: Int64 = Int64(UInt32(buf[1 + index]) | UInt32(buf[0 + index])<<8)
             let val: UInt32 = UInt32(buf[5 + index]) | UInt32(buf[4 + index])<<8 | UInt32(buf[3 + index])<<16 | UInt32(buf[2 + index])<<24
             if (id > 0 && id <= MAX_PARAM) {

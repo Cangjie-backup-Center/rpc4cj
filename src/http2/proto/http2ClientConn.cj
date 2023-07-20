@@ -104,7 +104,7 @@ public open class H2ClientConn {
      */
     public static func createClientConn(hts: H2Transport, conn: SyncSockClient, id: UInt32, cfg: H2Config) : H2ClientConn {
         let hcc: H2ClientConn = H2ClientConn(hts, conn, id, cfg)
-        let wrote2 = hcc.conn.write(defaultRequestBytes)
+        hcc.conn.write(defaultRequestBytes)
         hcc.conn.write(CLIENT_SETTING_FRAME_ARRAY)
         hcc.conn.write(CLIENT_WINDOWS_UPDATE_ARRAY)
         hcc.timeout = DateTime.now()
@@ -136,7 +136,7 @@ public open class H2ClientConn {
         Timer(start: Duration.second *(15),period:Duration.second *(15), task:{ =>
             if(!isPong.load()){
                 try {
-                    for ((id, stream) in this.streamMap) {
+                    for ((_, stream) in this.streamMap) {
                         match (stream) {
                             case Some(v) => v.isEndStream.put(-1)
                             case None => ()
@@ -167,7 +167,7 @@ public open class H2ClientConn {
             } catch (e: SocketException) {
                 ()
             }
-            for ((id, stream) in this.streamMap) {
+            for ((_, stream) in this.streamMap) {
                 match (stream) {
                     case Some(v) => v.isEndStream.put(-1)
                     case None => ()
@@ -179,7 +179,7 @@ public open class H2ClientConn {
 
     protected open func clear () {
         spawn {
-            for ((id, stream) in this.streamMap) {
+            for ((_, stream) in this.streamMap) {
                 match(stream){
                     case Some(v) => v.clear()
                     case None => ()
@@ -194,7 +194,7 @@ public open class H2ClientConn {
 
     public func closeSend(): Unit {
         synchronized(muLock) {
-            let id = this.nextStreamID
+            let _ = this.nextStreamID
             var data = DataFrame(Int64(this.nextStreamID.load()), 1, ByteBuffer.allocate(0))
             this.conn.write(data)
             this.conn.flush()
@@ -344,7 +344,7 @@ open class H2ClientConnReadLoop {
         set (value) {
             synchronized(lock) {
                 match (value) {
-                    case Some(v) => this.errCode = value
+                    case Some(_) => this.errCode = value
                     case None => ()
                 }
             }
@@ -354,7 +354,7 @@ open class H2ClientConnReadLoop {
     prop isNoError: Bool {
         get() {
             match (this.errCode) {
-                case Some(v) => false
+                case Some(_) => false
                 case None => true
             }
         }

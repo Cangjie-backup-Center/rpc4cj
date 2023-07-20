@@ -150,7 +150,7 @@ public class LoopyWriter {
             this.cbuf.isClosed = true
             return err
         }
-        let (flag, errPD): (Bool, GrpcError) = this.processData()
+        let (_, errPD): (Bool, GrpcError) = this.processData()
         if (!errPD.isNull()) {
             this.cbuf.isClosed = true
             return errPD
@@ -172,7 +172,7 @@ public class LoopyWriter {
             this.cbuf.isClosed = true
             return err
         }
-        let (flagPD, errp): (Bool, GrpcError) = this.processData()
+        let (_, errp): (Bool, GrpcError) = this.processData()
         if (!errp.isNull()) {
             this.cbuf.isClosed = true
             return errp
@@ -229,13 +229,13 @@ public class LoopyWriter {
     }
 
     func outgoingWindowUpdateHandler(w: OutgoingWindowUpdate): GrpcError {
-        let (arr, err): (Array<UInt8>, GrpcError) = this.framer.writeWindowUpdate(w.streamID, w.increment)
+        let (_, err): (Array<UInt8>, GrpcError) = this.framer.writeWindowUpdate(w.streamID, w.increment)
         return err
     }
 
     func incomingSettingsHandler(s: IncomingSettings): GrpcError {
         this.applySettings(s.ss)
-        let (arr, errWsa): (Array<UInt8>, GrpcError) = this.framer.writeSettingsAck()
+        let (_, errWsa): (Array<UInt8>, GrpcError) = this.framer.writeSettingsAck()
         return errWsa
     }
 
@@ -250,7 +250,7 @@ public class LoopyWriter {
     }
 
     func outgoingSettingsHandler(s: OutgoingSettings): GrpcError {
-        let (arr, err): (Array<UInt8>, GrpcError) = this.framer.writeSettings(s.ss)
+        let (_, err): (Array<UInt8>, GrpcError) = this.framer.writeSettings(s.ss)
         return err
     }
 
@@ -313,7 +313,7 @@ public class LoopyWriter {
             str.deleteSelf()
         }
         if (c.rst) {
-            let (arr, err): (Array<UInt8>, GrpcError) = this.framer.writeRSTStream(c.streamID, c.rstCode)
+            let (_, err): (Array<UInt8>, GrpcError) = this.framer.writeRSTStream(c.streamID, c.rstCode)
             if (!err.isNull()) {
                 return err
             }
@@ -344,7 +344,7 @@ public class LoopyWriter {
             return err
         }
         if (eas.rst) {
-            let (arr, errRST): (Array<UInt8>, GrpcError) = this.framer.writeRSTStream(eas.streamID, ErrCodeNo)
+            let (_, errRST): (Array<UInt8>, GrpcError) = this.framer.writeRSTStream(eas.streamID, ErrCodeNo)
             if (!errRST.isNull()) {
                 return errRST
             }
@@ -392,7 +392,7 @@ public class LoopyWriter {
         if (!p.ack) {
             this.bdpEst.timesnap(p.data)
         }
-        let (arr, err): (Array<UInt8>, GrpcError) = this.framer.writePing(p.ack, p.data)
+        let (_, err): (Array<UInt8>, GrpcError) = this.framer.writePing(p.ack, p.data)
         return err
     }
 
@@ -426,10 +426,10 @@ public class LoopyWriter {
             }
             if (first) {
                 first = false
-                let (buffer, errWH): (Array<UInt8>, GrpcError) = this.framer.writeHeaders(streamID, buf, endStream, endHeaders, 0)
+                let (_, errWH): (Array<UInt8>, GrpcError) = this.framer.writeHeaders(streamID, buf, endStream, endHeaders, 0)
                 err = errWH
             } else {
-                let (buffer, errWH): (Array<UInt8>, GrpcError) = this.framer.writeContinuation(streamID, endHeaders, buf)
+                let (_, errWH): (Array<UInt8>, GrpcError) = this.framer.writeContinuation(streamID, endHeaders, buf)
                 err = errWH
             }
             if (!err.isNull()) {
@@ -446,7 +446,7 @@ public class LoopyWriter {
                 let num: UInt32 = this.oiws
                 this.oiws = v
                 if (num < this.oiws) {
-                    for ((kk, os) in this.estdStreams) {
+                    for ((_, os) in this.estdStreams) {
                         if (os.state == waitingOnStreamQuota) {
                             os.state = active
                             this.activeStreams.enqueue(os)
@@ -505,7 +505,7 @@ public class LoopyWriter {
 
     //the result is not return--notReturn.
     func processDataIf(str: OutStream, dataItem: DataFrameCbItem): (Bool, GrpcError) {
-        var (arr, err): (Array<UInt8>, GrpcError) = this.framer.writeData(dataItem.streamID, dataItem.endStream, EMPTY_ARRAY_UINT8)
+        var (_, err): (Array<UInt8>, GrpcError) = this.framer.writeData(dataItem.streamID, dataItem.endStream, EMPTY_ARRAY_UINT8)
         if (!err.isNull()) {
             return (false, err)
         }
@@ -561,7 +561,7 @@ public class LoopyWriter {
         }
         dataItem.onEachWrite()
 
-        let (arr, errWD): (Array<UInt8>, GrpcError) = this.framer.writeData(dataItem.streamID, endStream, buf[0..size])
+        let (_, errWD): (Array<UInt8>, GrpcError) = this.framer.writeData(dataItem.streamID, endStream, buf[0..size])
         if (!errWD.isNull()) {
             return (false, errWD)
         }

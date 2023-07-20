@@ -54,7 +54,7 @@ class passthroughResolver <: resolver.Resolver {
     /*
      * The Function is implement the interface Resolver
      */
-    public func  resolveNow(o: resolver.ResolveNowOptions): Unit {}
+    public func  resolveNow(_: resolver.ResolveNowOptions): Unit {}
     
     /*
      * The Function is implement the interface Resolver

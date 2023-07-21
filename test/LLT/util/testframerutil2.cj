@@ -8,7 +8,7 @@ main (){
     var arr: Array<Byte> = [1,2,1,8]
     var num: UInt16 = 12123
     var num2: UInt32 = 1546324
-    var buf = ArrayList<Byte>()
+    ArrayList<Byte>()
     var arraybuf = Array<Byte>(4, item:0)
     putUInt16(arraybuf, num, 0)
     if (arraybuf.toString() != "[47, 91, 0, 0]"){

@@ -9,7 +9,7 @@ from std import collection.*
 from std import time.*
 
 main (){
-    let sc: ServerConfig = ServerConfig(
+    let _: ServerConfig = ServerConfig(
                     maxStreams            : 0,
                     connectionTimeout     : Duration.second,
                     inTapHandle           : ServerInHandle(),

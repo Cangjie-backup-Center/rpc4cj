@@ -70,21 +70,21 @@ main (){
     return 0
 }
 
-public func defaultUnaryServerInterceptor(any: Any, ss: UnaryServerInfo, sh: UnaryHandler): (Message, GrpcError) {
+public func defaultUnaryServerInterceptor(_: Any, _: UnaryServerInfo, _: UnaryHandler): (Message, GrpcError) {
     return (C_DEFAULT_MESSAGELITE, GrpcError())
 }
 
-public func defaultAnySSStreamServerInfoSHToGrpcError(any: Any, ss: ServerStream, ssi: StreamServerInfo, sh: StreamHandler): GrpcError {
+public func defaultAnySSStreamServerInfoSHToGrpcError(_: Any, _: ServerStream, _: StreamServerInfo, _: StreamHandler): GrpcError {
     return GrpcError()
 }
 
 public class DefaultGrpcHandler <: GrpcHandler {
 
-    public func tagRPC(info: RPCTagInfo): Unit{}
+    public func tagRPC(_: RPCTagInfo): Unit{}
 
-    public func handleRPC(stats: RPCStats): Unit{}
+    public func handleRPC(_: RPCStats): Unit{}
 
-    public func tagConn(ctInfo: ConnTagInfo): Unit{}
+    public func tagConn(_: ConnTagInfo): Unit{}
 
-    public func handleConn(cs: ConnStats): Unit{}
+    public func handleConn(_: ConnStats): Unit{}
 }

@@ -71,10 +71,10 @@ main (){
     return 0
 }
 
-public func defaultUInt32ToGrpcError2(it: UInt32): GrpcError {
+public func defaultUInt32ToGrpcError2(_: UInt32): GrpcError {
     return ConnectionError("", true, GrpcError())
 }
 
-public func defaultUInt32ToGrpcError3(it: UInt32): GrpcError {
+public func defaultUInt32ToGrpcError3(_: UInt32): GrpcError {
     return ConnectionError()
 }

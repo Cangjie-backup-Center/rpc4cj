@@ -14,10 +14,9 @@ from std import time.*
 main (){
     try {
         let arr: Array<Byte> = Array<Byte>(1024, item: 0)
-        let num: Int64 = OutputStreamConn(ByteArrayStream()).read(arr)
+        OutputStreamConn(ByteArrayStream()).read(arr)
     } catch (e: Exception) {
         return 0
-        println("err")
     }
 
     return -1

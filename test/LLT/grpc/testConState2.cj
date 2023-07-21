@@ -7,9 +7,9 @@ main (){
     var cs1 = ConState.IDLE
     var cs2 = ConState.CONNECTING
     var cs3 = ConState.READY
-    var cs4 = ConState.TRANSIENT_FAILURE
-    var cs5 = ConState.SHUTDOWN
-    var cs6 = ConState.INVALID_STATE
+    var _ = ConState.TRANSIENT_FAILURE
+    var _ = ConState.SHUTDOWN
+    var _ = ConState.INVALID_STATE
     if(cs1 == cs2) {
         println(false)
     }

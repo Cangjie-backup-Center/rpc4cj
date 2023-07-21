@@ -13,7 +13,7 @@ from std import time.*
 var port: UInt16 = 0
 main (){
     let st: ServerHandlerTransport = ServerHandlerTransport()
-    let addr: SocketAddress = st.getRemoteAddr()
+    st.getRemoteAddr()
     if (st.isNull()) {
         println(-1)
         return -1

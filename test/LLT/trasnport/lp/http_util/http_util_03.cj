@@ -14,13 +14,13 @@ main (){
     var arr = Array<UInt8>([77, 97, 110])
     var str = toBase64String(arr)
 
-    let (data, err): (Array<UInt8>, GrpcError) = decodeBinHeader(str)
+    let (_, err): (Array<UInt8>, GrpcError) = decodeBinHeader(str)
     if(!err.isNull()) {
         println(-1)
         return -1
     }
 
-    let (data2, err2): (Array<UInt8>, GrpcError) = decodeBinHeader("@_~`")
+    let (_, err2): (Array<UInt8>, GrpcError) = decodeBinHeader("@_~`")
     if(err2.isNull()) {
         println(-2)
         return -2

@@ -15,7 +15,7 @@ from std import time.*
 let strServer: String = "timeout test,this server will sleep 3s"
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = strServer
 		sleep(Duration.second * 3)
@@ -54,4 +54,8 @@ main() {
         }
     }
     return 1
+}
+
+func registerGreeterServer(s: Server, srv: Message) {
+	s.registerService(Greeter_ServiceDesc, srv)
 }

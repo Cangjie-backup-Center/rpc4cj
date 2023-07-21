@@ -19,8 +19,5 @@ main (){
         return 0
     } catch (e: Exception) {
         return 0
-        println("并未实际发送")
     }
-
-    return 0
 }

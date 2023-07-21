@@ -12,7 +12,7 @@ main() {
     addr.addrType = 23
     addrmap.set(addr, "test")
     addrmap.set(addr, "test2")
-    var (a,b) = addrmap.get(addr)
+    var (_,_) = addrmap.get(addr)
     
     if (addrmap.len() == 1 && addrmap.keys().size == 1) {
         addrmap.delete(addr)

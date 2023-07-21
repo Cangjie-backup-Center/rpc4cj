@@ -27,11 +27,11 @@ main (){
 
 public class GrpcHandlerDemo <: GrpcHandler {
     public init(){}
-    public func tagRPC(info: RPCTagInfo): Unit {}
+    public func tagRPC(_: RPCTagInfo): Unit {}
 
-    public func handleRPC(stats: RPCStats): Unit {}
+    public func handleRPC(_: RPCStats): Unit {}
 
-    public func tagConn(ctInfo: ConnTagInfo): Unit {}
+    public func tagConn(_: ConnTagInfo): Unit {}
 
-    public func handleConn(cs: ConnStats): Unit {}
+    public func handleConn(_: ConnStats): Unit {}
 }

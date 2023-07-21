@@ -24,7 +24,7 @@ main() {
     }
     sleep(Duration.second * 3)
     try{
-        var con = dial("passthrough:///127.0.0.1:${port}")//reslove localhost with
+        dial("passthrough:///127.0.0.1:${port}")//reslove localhost with
     } catch (e: Exception) {
           println("reslove failed")
           return 1

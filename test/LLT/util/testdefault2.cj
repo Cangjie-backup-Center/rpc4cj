@@ -16,7 +16,7 @@ main (){
     if (!err3.isNull()) {
         return 1
     }
-    var (code, err4) = defaultAnyToAnyAndGrpcError("grpc")
+    var (_, err4) = defaultAnyToAnyAndGrpcError("grpc")
     if (!err4.isNull()) {
         return 1
     }

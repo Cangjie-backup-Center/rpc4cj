@@ -28,7 +28,7 @@ main() {
     setDefaultScheme("dns")
     println(getDefaultScheme())
     try{
-        var con = dial("localhost:${port}")//reslove localhost with
+        dial("localhost:${port}")//reslove localhost with
         unregisterForTesting("dns")
     } catch (e: Exception) {
           println("reslove failed")

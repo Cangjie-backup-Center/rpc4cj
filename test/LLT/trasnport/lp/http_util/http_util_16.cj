@@ -18,13 +18,13 @@ main (){
 
     let bf: BufWriter = BufWriter(16, conn)
     let src: Array<UInt8> = Array<UInt8>([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
-    let (num, err0): (Int64, GrpcError) = bf.write(src)
+    let (num, _): (Int64, GrpcError) = bf.write(src)
     if (num == 0) {
         println(-1)
         return -1
     }
 
-    let (num2, err2): (Int64, GrpcError) = bf.read(Array<UInt8>(1024, item: 0))
+    let (num2, _): (Int64, GrpcError) = bf.read(Array<UInt8>(1024, item: 0))
     if (num2 != -1) {
         println(-2)
         return -2
@@ -63,7 +63,7 @@ main (){
         return -7
     }
 
-    let (str2, err8): (String, GrpcError) = decodeMetadataHeader("dsrjgpow34-bin", "123")
+    let (_, err8): (String, GrpcError) = decodeMetadataHeader("dsrjgpow34-bin", "123")
     if (err8.isNull()) {
         println(-8)
         return -8

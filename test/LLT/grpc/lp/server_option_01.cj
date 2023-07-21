@@ -15,4 +15,4 @@ main (){
     return 0
 }
 
-public func defaultFuncServerOption(so: ServerOptions): Unit {}
+public func defaultFuncServerOption(_: ServerOptions): Unit {}

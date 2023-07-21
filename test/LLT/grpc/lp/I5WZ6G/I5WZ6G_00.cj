@@ -42,12 +42,12 @@ main() {
 
         var cla01 = Cla_Instance()
         var unaryInterceptor01=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
-        var unaryInterceptor02=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
-        var unaryInterceptor03=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
-        var unaryInterceptor04=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
-        var unaryInterceptor05=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
-        var unaryInterceptor06=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
-        var unaryInterceptor07=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
+        var _=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
+        var _=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
+        var _=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
+        var _=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
+        var _=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
+        var _=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
         //var opts=Array<ServerOption>([unaryInterceptor01,unaryInterceptor02,unaryInterceptor03,unaryInterceptor04,unaryInterceptor05,unaryInterceptor06,unaryInterceptor07])
         var opts=Array<ServerOption>([unaryInterceptor01])
 
@@ -73,3 +73,6 @@ main() {
 	return 0
 }
 
+func registerGreeterServer(s: Server, srv: Message) {
+	s.registerService(Greeter_ServiceDesc, srv)
+}

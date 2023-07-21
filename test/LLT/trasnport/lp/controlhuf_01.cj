@@ -24,7 +24,7 @@ main (){
     list.append(CleanupStream())
     list.append(GoAway())
     list.append(IncomingGoAway())
-    let iw3: ControlBuffer = ControlBuffer(list: list)
+    ControlBuffer(list: list)
 
     return 0
 }

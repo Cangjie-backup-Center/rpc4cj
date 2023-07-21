@@ -14,7 +14,7 @@ from std import time.*
 
 let strServer: String = "test"
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = strServer
 		return (hy, GrpcError())
@@ -38,7 +38,6 @@ main() {
 	sleep(Duration.second)
 
 	var req = HelloRequest()
-    var resp = HelloReply()
     req.name = "World"
 
     var opts = ArrayList<DialOption>()

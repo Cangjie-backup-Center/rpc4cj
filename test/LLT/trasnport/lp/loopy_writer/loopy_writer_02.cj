@@ -26,7 +26,7 @@ main (){
 
     let estdStreams: HashMap<UInt32, OutStream> = HashMap<UInt32, OutStream>()
     estdStreams.put(3, OutStream(state: 2))
-    let lw2: LoopyWriter = LoopyWriter(oiws: 2, estdStreams: estdStreams, framer: framer)
+    LoopyWriter(oiws: 2, estdStreams: estdStreams, framer: framer)
 
     let any2: CbItem = IncomingWindowUpdate(streamID: 3)
     err = lw.handle(any2)

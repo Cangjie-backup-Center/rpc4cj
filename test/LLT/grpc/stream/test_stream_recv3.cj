@@ -21,7 +21,7 @@ var port: UInt16 = 0
 let num: Int64 = 5
 class ServerTest <: GreeterServer {
     // SayHello implements helloworld.GreeterServer
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         let hy: HelloReply = HelloReply()
         hy.message = strServer
         return (hy, GrpcError())
@@ -66,7 +66,7 @@ main(): Int64 {
         return "finish"
     }
 
-    for (i in 0..num) {
+    for (_ in 0..num) {
         stream.sendStreamMsg(req)
     }
     stream.closeSend()//结束流
@@ -220,14 +220,14 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
 	}
 	//public func clone() { this }
@@ -281,14 +281,14 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
-		let hy: HelloReply = (any as HelloReply).getOrThrow()
+		(any as HelloReply).getOrThrow()
 		println("hy.message = hy.message")
 	}
 
     var arr = ArrayList<String>()
 	var req = HelloRequest()
-	for (i in 0..num) {
-		let err: GrpcError = ss.recvMsg(req)
+	for (_ in 0..num) {
+		ss.recvMsg(req)
         arr.append(req.name)
 		println("req = ${req}")
 	}

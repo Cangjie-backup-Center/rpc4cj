@@ -49,7 +49,7 @@ main (){
 
     let h2c: Http2Client = Http2Client()
     try {
-        let arr: Array<UInt8> = h2c.handleResponse(resp)
+        h2c.handleResponse(resp)
     } catch (e: Exception) {
         e.printStackTrace()
         return 0

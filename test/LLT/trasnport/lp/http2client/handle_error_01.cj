@@ -13,7 +13,7 @@ from rpc4cj import http2.http.*
 main (){
 
     let decode: Decoder = Decoder.newDecode()
-    let resp: H2Response = H2Response(decode)
+    H2Response(decode)
 
     let h2c: Http2Client = Http2Client()
 

@@ -64,10 +64,10 @@ public class Cla_1 <: Message & TypedMessage<Cla_1> {
 
 
 public class  SubGrpcHandler<:GrpcHandler{
-    public func tagRPC(info: RPCTagInfo): Unit{}
-    public func handleRPC(stats: RPCStats): Unit{}
-    public func tagConn(ctInfo: ConnTagInfo): Unit{}
-    public func handleConn(cs: ConnStats): Unit{}
+    public func tagRPC(_: RPCTagInfo): Unit{}
+    public func handleRPC(_: RPCStats): Unit{}
+    public func tagConn(_: ConnTagInfo): Unit{}
+    public func handleConn(_: ConnStats): Unit{}
 }
 
 public class Cla_Instance{
@@ -83,7 +83,7 @@ public class Cla_Instance{
         return (cal_Ins_ServiceInfoInside,method,stream)
     }
 
-    func handlerIns(any: Message, sd: (Message) -> GrpcError, us: ?UnaryServerInterceptor): (Message, GrpcError) {
+    func handlerIns(_: Message, _: (Message) -> GrpcError, _: ?UnaryServerInterceptor): (Message, GrpcError) {
         return (ins_MessageLite, GrpcError())
     }
 
@@ -103,7 +103,7 @@ public class Cla_Instance{
         return cal_Ins_UnaryServerInfo
     }
 
-    func unaryHandlerIns(any: Any): (Any, GrpcError) {
+    func unaryHandlerIns(_: Any): (Any, GrpcError) {
         return (ins_MessageLite, GrpcError())
     }
 
@@ -113,7 +113,7 @@ public class Cla_Instance{
         return cal_Ins_UnaryHandler
     }
 
-    func funcIns_1(any:Any,unaryServerInfo:UnaryServerInfo, unaryHandler:UnaryHandler): (Message, GrpcError) {
+    func funcIns_1(_:Any,_:UnaryServerInfo, _:UnaryHandler): (Message, GrpcError) {
         return (ins_MessageLite, GrpcError())
     }
 
@@ -123,7 +123,7 @@ public class Cla_Instance{
         return cal_Ins_UnaryServerInterceptor
     }
 
-    func funcIns_StreamServerInterceptor(any:Any,serverStream:ServerStream, streamServerInfo:StreamServerInfo ,streamHandler:StreamHandler): GrpcError {
+    func funcIns_StreamServerInterceptor(_:Any,_:ServerStream, _:StreamServerInfo ,_:StreamHandler): GrpcError {
         return GrpcError()
     }
 
@@ -191,7 +191,7 @@ public class Cla_Instance{
         return (grpcconn,socket)
     }
     public func getInstanceCla_ServerInHandle():ServerInHandle{
-        var f={a:String => return getInstanceCla_GrpcError()}
+        var f={_:String => return getInstanceCla_GrpcError()}
         var serverInHandle=ServerInHandle(f)
         return serverInHandle
     }
@@ -268,7 +268,7 @@ public class Cla_Instance{
     }
 
     public func getInstanceCla_StreamHandler():StreamHandler{
-        var f={a:Any,b:ServerStream => return getInstanceCla_GrpcError()}
+        var f={_:Any,_:ServerStream => return getInstanceCla_GrpcError()}
         return StreamHandler(f)
     }
 
@@ -346,7 +346,7 @@ public class Cla_Instance{
 
 
 public class SubPerRPCCredentials <: PerRPCCredentials {
-    public func getRequestMetadata(uri: ArrayList<String>): (HashMap<String, String>) {
+    public func getRequestMetadata(_: ArrayList<String>): (HashMap<String, String>) {
         return HashMap<String, String>()
     }
 
@@ -357,7 +357,7 @@ public class SubPerRPCCredentials <: PerRPCCredentials {
 }
 
 public class SubDialOption <: DialOption {
-    var f={a:DialOptions => return ()}
+    var f={_:DialOptions => return ()}
     public func apply(dos: DialOptions) {
         f(dos)
     }

@@ -18,7 +18,6 @@ main (){
         InputStreamConn(ByteArrayStream()).write(arr, timeout)
     } catch (e: Exception) {
         return 0
-        println("err")
     }
 
     return -1

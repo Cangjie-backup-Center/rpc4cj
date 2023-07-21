@@ -14,7 +14,7 @@ from std import time.*
 
 let strServer: String = "World"
 class ServerTest <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		let hy: HelloReply = HelloReply()
 		hy.message = strServer
 		return (hy, GrpcError())
@@ -50,7 +50,7 @@ main() {
 }
 
 class unary <: UnaryInvoker {
-    public func orderUnaryClientInterceptor(method: String, req: Message, resp: Message): Unit {
+    public func orderUnaryClientInterceptor(method: String, req: Message, _: Message): Unit {
         if (method == "/helloworld.Greeter/SayHello") {
             println(method)
             println("method ok")

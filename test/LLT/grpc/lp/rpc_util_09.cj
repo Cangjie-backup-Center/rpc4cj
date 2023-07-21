@@ -13,7 +13,7 @@ main (){
     let bas: ByteArrayStream = ByteArrayStream()
     bas.write(Array<Byte>([1, 0, 0, 0, 6, 31, 32, 33, 34, 35, 36]))
     let parser: Parser = Parser(r: bas)
-    let (arr, err): (Array<UInt8>, GrpcError) = recvAndDecompress(parser, Stream(recvCompress: "abc"), 10, PayloadInfo())
+    let (_, err): (Array<UInt8>, GrpcError) = recvAndDecompress(parser, Stream(recvCompress: "abc"), 10, PayloadInfo())
     if (err.isNull()) {
         println(-1)
         return -1
@@ -24,7 +24,7 @@ main (){
     let res: Array<Byte> = Array<Byte>(count, {i => UInt8(i % 256)})
     println("res.size = ${res.size}")
 
-    let (data2, err2): (Array<Byte>, GrpcError) = compressGRPC(res)
+    let (data2, _): (Array<Byte>, GrpcError) = compressGRPC(res)
     if (data2.size <= 0) {
         println(-2)
         return -2
@@ -38,7 +38,7 @@ main (){
     let bas3: ByteArrayStream = ByteArrayStream()
     bas3.write(buf)
     let parser3: Parser = Parser(r: bas3)
-    let (arr3, err3): (Array<UInt8>, GrpcError) = recvAndDecompress(parser3, Stream(recvCompress: "abc"), data2.size + 10, PayloadInfo())
+    let (_, err3): (Array<UInt8>, GrpcError) = recvAndDecompress(parser3, Stream(recvCompress: "abc"), data2.size + 10, PayloadInfo())
     if (err3.isNull()) {
         println(-3)
         return -3

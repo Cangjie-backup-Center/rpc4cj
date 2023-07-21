@@ -27,7 +27,7 @@ main (){
     services.put("xiaoli", si)
 
     var server: Server = Server(services: services)
-    let res: HashMap<String, ServiceInfo> = server.getServiceInfo()
+    server.getServiceInfo()
 
     server = Server.newServer(Array<ServerOption>())
 
@@ -38,6 +38,6 @@ main (){
 }
 
 
-func handler(any: Message, sd: (Message) -> GrpcError, us: ?UnaryServerInterceptor): (Message, GrpcError) {
+func handler(_: Message, _: (Message) -> GrpcError, _: ?UnaryServerInterceptor): (Message, GrpcError) {
     return (C_DEFAULT_MESSAGELITE, GrpcError())
 }

@@ -44,7 +44,7 @@ main() {
 
         let ssi1: StreamServerInterceptor = cla01.getInstance_StreamServerInterceptor()
         let ssi2: StreamServerInterceptor = cla01.getInstance_StreamServerInterceptor()
-        let ssi3: StreamServerInterceptor = cla01.getInstance_StreamServerInterceptor()
+        let _: StreamServerInterceptor = cla01.getInstance_StreamServerInterceptor()
         let so1: ServerOption = chainStreamInterceptor(Array<StreamServerInterceptor>([ssi2, ssi1, ssi2]))
 
         var opts = Array<ServerOption>([so1])
@@ -76,4 +76,8 @@ main() {
     }
 
     return 0
+}
+
+func registerGreeterServer(s: Server, srv: Message) {
+	s.registerService(Greeter_ServiceDesc, srv)
 }

@@ -14,14 +14,14 @@ main (){
     let arr: Array<Byte> = Array<Byte>(count, {i => UInt8(i % 256)})
     println("arr.size = ${arr.size}")
 
-    let (data, err): (Array<Byte>, GrpcError) = compressGRPC(arr)
+    let (data, _): (Array<Byte>, GrpcError) = compressGRPC(arr)
     if (data.size <= 0) {
         println(-1)
         return -1
     }
     println("data.size = ${data.size}")
 
-    let (res, num, err2): (Array<Byte>, Int64, GrpcError) = decompress(data[0..(data.size-3)], count)
+    let (res, _, _): (Array<Byte>, Int64, GrpcError) = decompress(data[0..(data.size-3)], count)
     if (res.size > 0) {
         println(-2)
         return -2

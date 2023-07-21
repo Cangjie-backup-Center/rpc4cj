@@ -3,8 +3,8 @@
 from rpc4cj import util.*
 
 main (){
-    var peer: Peer = Peer()
+    Peer()
     isOn()
-    var peer2: ServerParameters = ServerParameters()
+    ServerParameters()
     return 0
 }

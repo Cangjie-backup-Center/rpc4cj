@@ -18,7 +18,6 @@ main (){
         TlsConn(TlsSocket(TCP, "127.0.0.1", 0, cfg)).write(arr)
     } catch (e: Exception) {
         return 0
-        println("err")
     }
 
     return -1

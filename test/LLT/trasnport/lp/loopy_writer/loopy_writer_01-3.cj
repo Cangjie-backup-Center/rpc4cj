@@ -42,6 +42,6 @@ main (){
     return 0
 }
 
-public func defaultUInt32ToGrpcError2(it: UInt32): GrpcError {
+public func defaultUInt32ToGrpcError2(_: UInt32): GrpcError {
     return GrpcError(2, "negative test.")
 }

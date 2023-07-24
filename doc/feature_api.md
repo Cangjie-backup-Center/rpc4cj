@@ -1,4 +1,4 @@
-## grpc 库
+## rpc4cj 库
 
 ### 介绍
 一个高性能、开源和通用的 RPC 框架，基于ProtoBuf(Protocol Buffers) 序列化协议开发，且支持众多开发语言。面向服务端和移动端，基于 HTTP/2 设计，带来诸如双向流、流控、头部压缩、单 TCP 连接上的多复用请求等特。这些特性使得其在移动设备上表现更好，更省电和节省空间占用。
@@ -1153,12 +1153,14 @@ from rpc4cj import grpc.*
 from rpc4cj import transport.*
 from rpc4cj import exceptions.*
 from rpc4cj import util.*
+from std import time.*
+from std import sync.*
 from std import collection.*
 from protobuf import protobuf.*
 
 let strServer: String = "test pass！"
 class ServerTest <: GreeterServer {
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         let hy: HelloReply = HelloReply()
         hy.message = strServer
         return (hy, GrpcError())
@@ -1202,7 +1204,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -1265,7 +1267,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -1329,20 +1331,20 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
     }
     public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 interface UnsafeGreeterServer {
-    public func mustEmbedUnimplementedGreeterServer(): Unit
+    func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
 func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
@@ -1382,7 +1384,7 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
         let hy: HelloReply = (any as HelloReply).getOrThrow()
-        println("hy.message = hy.message")
+        println("hy.message = ${hy.message}")
     }
 
     let hr: HelloRequest = HelloRequest()
@@ -1630,6 +1632,7 @@ from rpc4cj import exceptions.*
 from rpc4cj import util.*
 from std import collection.*
 from std import time.*
+from std import sync.*
 from protobuf import protobuf.*
 
 let strServer: String = "20221226abc"
@@ -1651,22 +1654,31 @@ main() {
     sleep(Duration.second)
 
     var req = HelloRequest()
-    var resp = HelloReply()
     req.name = "World"
     var con = dial("127.0.0.1:${port}")//linux
 
-    var stream = con.newStreamClient()
-
+    let stream = con.newStreamClient()
     stream.doStreamRequest("/helloworld.Greeter/SayHello")
+    let fut: Future<String> = spawn { =>
+        var resp = HelloReply()
+        while(stream.recv(resp)) {
+            println("client-resp = ${resp}")
+        }
+        return "finish"
+    }
+
     for (i in 0..num) {
         req.name = "World-" + i.toString()
         stream.sendStreamMsg(req)
     }
-    var readstream = stream.closeAndRecv()
-    while (readstream.recv(resp)) {
-        println("client-resp = ${resp}")
+    stream.closeSend()
+
+    let res: Option<String> = fut.get(1000 * 1000 * 1000 * 1000 )
+    match (res) {
+        case Some(v) => println(v)
+        case None => throw Exception("gprc request timeout")
     }
-  return 0
+    return 0
 }
 
 //protobuf 依赖
@@ -1689,7 +1701,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -1752,7 +1764,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -1816,43 +1828,20 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
     }
     public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 interface UnsafeGreeterServer {
-    public func mustEmbedUnimplementedGreeterServer(): Unit
-}
-
-func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
-    let inhr: HelloRequest = HelloRequest()
-
-    var err: GrpcError = dec(inhr)
-    if (!err.isNull()) {
-        return (inhr, err)
-    }
-    match(interceptor){
-        case Some(v) =>
-                let info: UnaryServerInfo = UnaryServerInfo(
-                    server:     srv,
-                    fullMethod: "/helloworld.Greeter/SayHello"
-                )
-                inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
-                func handlercs(req: Any): (Any, GrpcError) {
-                    return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
-                }
-                return v.f(inhr, info, UnaryHandler(handlercs))
-        case None =>
-                return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
-    }
+    func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
@@ -1861,7 +1850,7 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
         let hy: HelloReply = (any as HelloReply).getOrThrow()
-        println("hy.message = hy.message")
+        println("hy.message = ${hy.message}")
     }
 
     let hr: HelloRequest = HelloRequest()
@@ -1871,8 +1860,8 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
     }
     
     var resp = HelloReply()
-    for (i in 0..num) {
-        let err: GrpcError = ss.recvMsg(resp)
+    for (_ in 0..num) {
+        ss.recvMsg(resp)
         println("server-resp = ${resp}")
     }
     return NULL_ERR
@@ -1940,12 +1929,14 @@ from rpc4cj import grpc.*
 from rpc4cj import transport.*
 from rpc4cj import exceptions.*
 from rpc4cj import util.*
+from std import time.*
+from std import sync.*
 from std import collection.*
 from protobuf import protobuf.*
 
 let strServer: String = "test pass"
 class ServerTest <: GreeterServer {
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         let hy: HelloReply = HelloReply()
         hy.message = strServer
         return (hy, GrpcError())
@@ -1986,7 +1977,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -2049,7 +2040,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -2113,49 +2104,20 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
     }
     public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 interface UnsafeGreeterServer {
-    public func mustEmbedUnimplementedGreeterServer(): Unit
-}
-
-func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
-    let inhr: HelloRequest = HelloRequest()
-
-    var err: GrpcError = dec(inhr)
-    if (!err.isNull()) {
-        return (inhr, err)
-    }
-    match(interceptor){
-        case Some(v) =>
-                let info: UnaryServerInfo = UnaryServerInfo(
-                    server:     srv,
-                    fullMethod: "/helloworld.Greeter/SayHello"
-                )
-                println("--------------------------000")
-                println("inhr.name = ${inhr.name}")
-                println("--------------------------000")
-                inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
-                func handlercs(req: Any): (Any, GrpcError) {
-                    return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
-                }
-                return v.f(inhr, info, UnaryHandler(handlercs))
-        case None =>
-                println("--------------------------111")
-                println("inhr.name = ${inhr.name}")
-                println("--------------------------111")
-                return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
-    }
+    func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
@@ -2164,7 +2126,7 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
         let hy: HelloReply = (any as HelloReply).getOrThrow()
-        println("hy.message = hy.message")
+        println("hy.message = ${hy.message}")
     }
 
     let hr: HelloRequest = HelloRequest()
@@ -2437,12 +2399,14 @@ from rpc4cj import grpc.*
 from rpc4cj import transport.*
 from rpc4cj import exceptions.*
 from rpc4cj import util.*
+from std import time.*
+from std import sync.*
 from std import collection.*
 from protobuf import protobuf.*
 
 let strServer: String = "World"
 class ServerTest <: GreeterServer {
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         let hy: HelloReply = HelloReply()
         hy.message = strServer
         return (hy, GrpcError())
@@ -2483,7 +2447,7 @@ main() {
     return 0
 }
 
-func funcIns_StreamServerInterceptor(any: Any,serverStream: ServerStream, streamServerInfo: StreamServerInfo ,streamHandler: StreamHandler): GrpcError {
+func funcIns_StreamServerInterceptor(_: Any,_: ServerStream, _: StreamServerInfo ,_: StreamHandler): GrpcError {
     println("测试流式拦截器调用！")
     return GrpcError()
 }
@@ -2493,7 +2457,7 @@ public  func getInstance_StreamServerInterceptor(): StreamServerInterceptor{
 }
 
 class unary <: UnaryInvoker {
-    public func orderUnaryClientInterceptor(method: String, req: Message, resp: Message): Unit {
+    public func orderUnaryClientInterceptor(method: String, req: Message, _: Message): Unit {
         if (method == "/helloworld.Greeter/SayHello") {
             println(method)
             println("method ok")
@@ -2517,7 +2481,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -2580,7 +2544,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -2644,49 +2608,20 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
     }
     public func mustEmbedUnimplementedGreeterServer() {}
 }
 
 interface UnsafeGreeterServer {
-    public func mustEmbedUnimplementedGreeterServer(): Unit
-}
-
-func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
-    let inhr: HelloRequest = HelloRequest()
-
-    var err: GrpcError = dec(inhr)
-    if (!err.isNull()) {
-        return (inhr, err)
-    }
-    match(interceptor){
-        case Some(v) =>
-                let info: UnaryServerInfo = UnaryServerInfo(
-                    server:     srv,
-                    fullMethod: "/helloworld.Greeter/SayHello"
-                )
-                println("--------------------------000")
-                println("inhr.name = ${inhr.name}")
-                println("--------------------------000")
-                inhr.name = "dec(inhr)解析到的HelloRequest是空的？？？-----000"
-                func handlercs(req: Any): (Any, GrpcError) {
-                    return (srv as (GreeterServer)).getOrThrow().SayHello((req as HelloRequest).getOrThrow())
-                }
-                return v.f(inhr, info, UnaryHandler(handlercs))
-        case None =>
-                println("--------------------------111")
-                println("inhr.name = ${inhr.name}")
-                println("--------------------------111")
-                return (srv as (GreeterServer)).getOrThrow().SayHello(inhr)
-    }
+    func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
 public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): GrpcError {
@@ -2695,7 +2630,7 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
         let hy: HelloReply = (any as HelloReply).getOrThrow()
-        println("hy.message = hy.message")
+        println("hy.message = ${hy.message}")
     }
 
     let hr: HelloRequest = HelloRequest()
@@ -2921,6 +2856,8 @@ from rpc4cj import grpc.*
 from rpc4cj import transport.*
 from rpc4cj import exceptions.*
 from rpc4cj import util.*
+from std import time.*
+from std import sync.*
 from std import collection.*
 from rpc4cj import resolver.*
 from rpc4cj import resolver.dns.*
@@ -2934,12 +2871,12 @@ main() {
         let server: Server = Server()
         server.serve(lis)
     }
-    sleep(3 * 1000 * 1000 * 1000)
+    sleep(Duration.second)
     try{
-        var con = dial("passthrough:///127.0.0.1:${port}")//reslove localhost with
+        dial("passthrough:///127.0.0.1:${port}")//reslove localhost with
     } catch (e: Exception) {
-          println("reslove failed")
-          return 1
+        println("reslove failed")
+        return 1
     }
     println("reslove pass")
     return 0
@@ -2967,14 +2904,15 @@ TLS安全协议，不增加新的api接口。Client 端根据 dial 函数的参�
 #### 6.1 示例
 
 ```cangjie
-// DEPENDENCE: ./server_cert.pem
-// DEPENDENCE: ./server_key.pem
+// DEPENDENCE: ./example-cert.pem
+// DEPENDENCE: ./example-key.pem
 // EXEC: cjc %import-path %L %l %f %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
 from std import socket.*
 from std import io.*
-
+from std import time.*
+from std import sync.*
 from std import collection.*
 from net import tls.*
 
@@ -3006,9 +2944,7 @@ var port: UInt16 = 50051
 main(): Int64 {
 
     var cfgs = TlsServerConfig("./example-cert.pem","./example-key.pem")
-    //var cfgs = TlsServerConfig("./server_cert.pem","./server_key.pem")
     cfgs.alpnList = ["h2", "http/1.1"]
-    //let ss: TlsSocketServer = TlsSocketServer(TCP, "192.168.122.128", port, cfgs)
     let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfgs)
     port = ss.port
 
@@ -3057,7 +2993,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public prop var name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -3122,7 +3058,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
         m_innerInit()
     }
 
-    public prop var message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
 
     protected func m_size(): Int64 {
         var i_tmp = 0
@@ -3187,14 +3123,14 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 
 }
 
 class UnimplementedGreeterServer <: GreeterServer {
-	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
 		return (HelloReply(), GrpcError(Unimplemented, "method SayHello not implemented"))
 	}
 	//public func clone() { this }
@@ -3251,7 +3187,7 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
 		let hy: HelloReply = (any as HelloReply).getOrThrow()
-		println("hy.message = hy.message")
+		println("hy.message = ${hy.message}")
 	}
 
 	let hr: HelloRequest = HelloRequest()

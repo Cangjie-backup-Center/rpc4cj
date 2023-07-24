@@ -1,4 +1,4 @@
-# gRPC
+# rpc4cj
 
 过程远程调用，通过网络调用远程对象，业界主流框架有 gRPC, Apache Thrift, gRPC 需要 http2.0 ,在 ProtoBuf 上增加仓颉语言支持， 然后集成 gRPC 框架，参考 js 封装1614 行。
 

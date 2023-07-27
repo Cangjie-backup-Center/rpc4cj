@@ -34,7 +34,7 @@ main() {
     var dialOption =  ArrayList<DialOption>()
     dialOption.append(withResolvers(r))
     try {
-        var con = dial("test:///dasdgha", dialOption)
+        dial("test:///dasdgha", dialOption)
         r.close()
     } catch (e: Exception) {
         println(e)

@@ -17,6 +17,6 @@ main (){
     return 0
 }
 
-func defaultSE(str: String): GrpcError {
+func defaultSE(_: String): GrpcError {
     return GrpcError()
 }

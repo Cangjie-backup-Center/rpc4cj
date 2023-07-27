@@ -81,3 +81,7 @@ main() {
 
     return 0
 }
+
+func registerGreeterServer2(s: Server, srv: Message) {
+	s.registerService(Greeter_ServiceDesc2, srv)
+}

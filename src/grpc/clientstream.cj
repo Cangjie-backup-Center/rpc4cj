@@ -208,7 +208,6 @@ public class ClientStream <: GrpcStream {
                         res = tempdata
                     }
                 }
-                println(res.size)
                 let data: ArrayList<UInt8> =ArrayList<UInt8>(Http2Client().handleStreamResponse(res))
                 BaseCodec().unmarshal(data, output)
                 match (this.cc.dopts.streamInt) {

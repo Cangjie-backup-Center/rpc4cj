@@ -14,7 +14,7 @@ from std import collection.*
 main (){
 
     let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", 0)))
-    let writer: BufWriter = BufWriter(4096, conn)
+    BufWriter(4096, conn)
     let framer: Framer = Framer(conn, 1024)
     //let framer: Framer = Framer(ByteArrayStream(), writer)
 

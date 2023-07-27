@@ -21,7 +21,7 @@ var port: UInt16 = 51234
 let num: Int64 = 5
 class ServerTest <: GreeterServer {
     // SayHello implements helloworld.GreeterServer
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         let hy: HelloReply = HelloReply()
         hy.message = strServer
         return (hy, GrpcError())
@@ -207,8 +207,8 @@ public abstract class GreeterServer <: Message {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
-    public func unpacki(src: BytesReader): Unit {}
-    public func packi(out: BytesWriter): Unit {}
+    public func unpacki(_: BytesReader): Unit {}
+    public func packi(_: BytesWriter): Unit {}
     public func toString(): String { return "" }
 
 }
@@ -267,14 +267,14 @@ public func defaultAnyAndServerStreamToGrpcError(any: Any, ss: ServerStream): Gr
         let hy: HelloRequest = (any as HelloRequest).getOrThrow()
         println("hy.name = ${hy.name}")
     } else if (any is HelloReply) {
-		let hy: HelloReply = (any as HelloReply).getOrThrow()
+		(any as HelloReply).getOrThrow()
 		println("hy.message = hy.message")
 	}
 
     var arr = ArrayList<String>()
 	var req = HelloRequest()
 	for (i in 0..num) {
-		let err: GrpcError = ss.recvMsg(req)
+		ss.recvMsg(req)
         arr.append(req.name)
         let hr: HelloReply = HelloReply()
         hr.message = "ceshi-stream-" + i.toString() + ": "+arr[i]

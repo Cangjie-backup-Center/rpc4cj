@@ -66,10 +66,13 @@ main() {
 }
 
 public class DefaultGrpcHandler <: GrpcHandler {
-    public func tagRPC(info: RPCTagInfo): Unit{}
-    public func handleRPC(stats: RPCStats): Unit{}
-    public func tagConn(ctInfo: ConnTagInfo): Unit{}
-    public func handleConn(cs: ConnStats): Unit{}
+    public func tagRPC(_: RPCTagInfo): Unit{}
+    public func handleRPC(_: RPCStats): Unit{}
+    public func tagConn(_: ConnTagInfo): Unit{}
+    public func handleConn(_: ConnStats): Unit{}
 }
 
+func registerGreeterServer(s: Server, srv: Message) {
+	s.registerService(Greeter_ServiceDesc, srv)
+}
 

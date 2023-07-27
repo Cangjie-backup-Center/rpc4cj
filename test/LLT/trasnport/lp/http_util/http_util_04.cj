@@ -15,10 +15,9 @@ main (){
     try {
         let timeout: Duration = Duration.second
         let arr: Array<Byte> = Array<Byte>(1024, item: 0)
-        let num: Int64 = InputStreamConn(ByteArrayStream()).read(arr, timeout)
+        InputStreamConn(ByteArrayStream()).read(arr, timeout)
     } catch (e: Exception) {
         return 0
-        println("err")
     }
 
     return -1

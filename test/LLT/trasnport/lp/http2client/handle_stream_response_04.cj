@@ -61,7 +61,7 @@ main (){
     let h2c: Http2Client = Http2Client()
 
     try {
-        let res: ArrayList<Array<UInt8>> = h2c.handleStreamResponse(resp)
+        h2c.handleStreamResponse(resp)
     } catch (e: Exception) {
         e.printStackTrace()
         return 0

@@ -40,7 +40,7 @@ main (){
     //resp.appendData(data: DataFrame)
 
     let h2c: Http2Client = Http2Client()
-    let arr: Array<UInt8> = h2c.handleResponse(resp)
+    h2c.handleResponse(resp)
 
     println("end")
 

@@ -22,7 +22,7 @@ main (){
 
 public class EmptyResponseWriteStream <: ResponseWriteStream {
     public func header(): Header{ return Header() }
-    public func write(buf: Array<UInt8>): Unit {}
-    public func writeStatusCode(statusCode: Int64): Unit {}
+    public func write(_: Array<UInt8>): Unit {}
+    public func writeStatusCode(_: Int64): Unit {}
     public func flush(): Unit {}
 }

@@ -27,7 +27,7 @@ main (){
     //返回err是空--0
     let num_kong: Int64 = 11
     for (i in 0..29) {
-        let (frame, flag, err): (Frame, Bool, GrpcError) = fr.readFrame()
+        let (_, _, err): (Frame, Bool, GrpcError) = fr.readFrame()
         if (i < num_kong && !err.isNull()) {
             println("i = ${i}, err = ${err.getError()}")
             return -1
@@ -57,7 +57,7 @@ func handleServer(ss: SocketServer): Unit {
     let ping: Array<UInt8> = Array<UInt8>([0, 0, 8, 6, 0, 0, 0, 0, 0, 2, 4, 16, 16, 9, 14, 7, 7])
     let goaway: Array<UInt8> = Array<UInt8>([0, 0, 9, 7, 0, 0, 0, 0, 0, 2, 4, 16, 16, 9, 14, 7, 7, 0])
     let continuation: Array<UInt8> = Array<UInt8>([0, 0, 10, 9, 0, 0, 0, 0, 1, 0, 0, 0, 0, 5, 10, 3, 115, 115, 115])
-    let headers: Array<UInt8> = Array<UInt8>([0, 0, 21, 1, 28, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 136, 95, 139, 29, 117, 208, 98, 13, 38, 61, 76, 77, 101, 100, 0])
+    let _: Array<UInt8> = Array<UInt8>([0, 0, 21, 1, 28, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 136, 95, 139, 29, 117, 208, 98, 13, 38, 61, 76, 77, 101, 100, 0])
     let headers_1: Array<UInt8> = Array<UInt8>([0, 0, 16, 1, 12, 0, 0, 0, 1, 1, 136, 95, 139, 29, 117, 208, 98, 13, 38, 61, 76, 77, 101, 100, 0])
     let headers_2: Array<UInt8> = Array<UInt8>([0, 0, 19, 1, 36, 0, 0, 0, 1, 0, 0, 0, 2, 1, 136, 95, 139, 29, 117, 208, 98, 13, 38, 61, 76, 77, 101, 100])
     server.write(unknownFrame)//unknownFrame-10

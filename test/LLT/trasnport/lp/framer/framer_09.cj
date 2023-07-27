@@ -18,7 +18,7 @@ main (){
     fr.allowIllegalReads = true
 
     var frame: GrpcHeadersFrame = GrpcHeadersFrame(0, FLAG_ACK, 0, Array<UInt8>())
-    let (mf, flag, err): (MetaHeadersFrame, Bool, GrpcError) = fr.readMetaFrame(frame)
+    let (_, _, err): (MetaHeadersFrame, Bool, GrpcError) = fr.readMetaFrame(frame)
     if (err.isNull()) {
         println(-1)
         return -1
@@ -26,7 +26,7 @@ main (){
 
     fr.allowIllegalReads = false
 
-    let (mf2, flag2, err2): (MetaHeadersFrame, Bool, GrpcError) = fr.readMetaFrame(frame)
+    let (_, _, err2): (MetaHeadersFrame, Bool, GrpcError) = fr.readMetaFrame(frame)
     if (err2.isNull()) {
         println(-2)
         return -2

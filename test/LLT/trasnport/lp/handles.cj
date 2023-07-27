@@ -9,7 +9,7 @@ from std import collection.*
 from std import time.*
 
 main (){
-    let cti: ConnTagInfo = ConnTagInfo()
+    ConnTagInfo()
     let ti: RPCTagInfo = RPCTagInfo()
     if(!ti.fullMethodName.isEmpty()) {
         return -1

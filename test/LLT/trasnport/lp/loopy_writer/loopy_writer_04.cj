@@ -26,7 +26,7 @@ main (){
     try {
         let lw2: LoopyWriter = LoopyWriter(side: 2, framer: framer)
         let any2: CbItem = EarlyAbortStream()
-        var err2: GrpcError = lw2.handle(any2)
+        lw2.handle(any2)
     } catch (e: Exception) {
         println("err")
     }

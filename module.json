@@ -6,7 +6,6 @@
   "version": "0.0.6",
   "requires": {},
   "package_requires": {
-    "path_option": "./protobuf",
     "package_option": {
       "protobuf-cj": "./protobuf/protobuf.cjo",
       "json": "./protobuf/json/json.cjo"

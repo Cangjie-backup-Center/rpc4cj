@@ -6,7 +6,7 @@ from rpc4cj import util.*
 from std import collection.*
 
 main(): Int64 {
-    var nano = unixNano()
+    unixNano()
     if (!validStreamID(1)) {
         return 1
     }

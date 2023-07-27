@@ -84,7 +84,7 @@ main (){
     }
 
     try {
-        let pingFrame0: GrpcPingFrame = GrpcPingFrame(0, 0, arr)
+        GrpcPingFrame(0, 0, arr)
     } catch (e: Exception) {
         println("测试异常！")
     }

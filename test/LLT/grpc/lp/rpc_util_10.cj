@@ -13,7 +13,7 @@ main (){
     let bas: ByteArrayStream = ByteArrayStream()
     bas.write(Array<Byte>([1, 0, 0, 0, 0]))
     let parser: Parser = Parser(r: bas)
-    let (arr, err): (Array<UInt8>, GrpcError) = recvAndDecompress(parser, Stream(), 10, PayloadInfo())
+    let (_, err): (Array<UInt8>, GrpcError) = recvAndDecompress(parser, Stream(), 10, PayloadInfo())
     if (err.isNull()) {
         println(-1)
         return -1

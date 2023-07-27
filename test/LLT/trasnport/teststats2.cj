@@ -7,7 +7,7 @@ from std import time.*
 
 main () {
     var bg = InPayload(payload: "")
-    var obg = OutPayload(payload: "")
+    OutPayload(payload: "")
     bg.isRPCStats()
     if (bg.isClient()) {
         return 1

@@ -5,13 +5,13 @@ from rpc4cj import util.*
 from rpc4cj import http2.frame.*
 
 main (){
-    let (num, len): (Int32, Int64) = decodeRuneInString("")
+    let (_, len): (Int32, Int64) = decodeRuneInString("")
     if (len > 0) {
         println(-1)
         return -1
     }
 
-    let (num2, len2): (Int32, Int64) = decodeRuneInString("abc")
+    let (_, len2): (Int32, Int64) = decodeRuneInString("abc")
     if (len2 == 0) {
         println(-2)
         return -2

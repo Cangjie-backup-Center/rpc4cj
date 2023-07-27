@@ -15,7 +15,7 @@ main (){
     let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", 0)))
     let fr: Framer = Framer(conn, 1024)
     try {
-        let (arr, err): (Array<UInt8>, GrpcError) = fr.writeWindowUpdate(3, 0)
+        let (arr, _): (Array<UInt8>, GrpcError) = fr.writeWindowUpdate(3, 0)
         if(arr.size > 0) {
             println(-1)
             return -1
@@ -24,8 +24,5 @@ main (){
         return 0
     } catch (e: Exception) {
         return 0
-        println("并未实际发送")
     }
-
-    return 0
 }

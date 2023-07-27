@@ -19,7 +19,7 @@ main (){
 }
 
 public class PerRPCCredentialsDemo <: PerRPCCredentials {
-    public func getRequestMetadata(uri: ArrayList<String>): (HashMap<String, String>) {
+    public func getRequestMetadata(_: ArrayList<String>): (HashMap<String, String>) {
         return HashMap<String, String>()
     }
     public func requireTransportSecurity(): Bool {

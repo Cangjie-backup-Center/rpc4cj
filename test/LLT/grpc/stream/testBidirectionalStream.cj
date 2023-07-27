@@ -15,7 +15,7 @@ from std import time.*
 let strServer: String = "test"
 class ServerTest <: GreeterServer {
     // SayHello implements helloworld.GreeterServer
-    public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
+    public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
         let hy: HelloReply = HelloReply()
         hy.message = strServer
         return (hy, GrpcError())
@@ -49,7 +49,7 @@ main() {
     var stream = con.newStreamClient()
 
     stream.doStreamRequest("/helloworld.Greeter/SayHello")
-    for (i in 0..5) {
+    for (_ in 0..5) {
         stream.sendStreamMsg(req)
     }
     var readstream = stream.closeAndRecv()

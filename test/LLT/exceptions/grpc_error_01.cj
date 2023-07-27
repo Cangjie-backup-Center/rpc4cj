@@ -11,7 +11,7 @@ main (){
     var err: GrpcErrorMessage = GrpcErrorMessage()
     err.isEmpty()
     //GrpcErrorMessage.fromBytes(ArrayList<Byte>(36))
-    let src: BytesReader = SimpleReader()
+    SimpleReader()
     //GrpcErrorMessage.fromBytes(src)
 
     //err = GrpcErrorMessage(2, "has an error")

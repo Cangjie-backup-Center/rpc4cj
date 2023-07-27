@@ -48,7 +48,7 @@ main (){
     let activeStreams: OutStreamList = OutStreamList(head: os2)
 
 
-    let lw0: LoopyWriter = LoopyWriter.newLoopyWriter(100, framer, cbuf, BdpEstimator())
+    LoopyWriter.newLoopyWriter(100, framer, cbuf, BdpEstimator())
     let lw: LoopyWriter = LoopyWriter(cbuf: cbuf, sendQuota: 3,
                                         estdStreams: estdStreams,
                                         activeStreams: activeStreams,

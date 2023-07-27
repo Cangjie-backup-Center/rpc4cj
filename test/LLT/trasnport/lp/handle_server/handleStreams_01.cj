@@ -44,12 +44,12 @@ main (){
 
 
 public class EmptyGrpcHandler <: GrpcHandler {
-    public func tagRPC(info: RPCTagInfo): Unit {}
-    public func handleRPC(stats: RPCStats): Unit {}
-    public func tagConn(ctInfo: ConnTagInfo): Unit {}
-    public func handleConn(cs: ConnStats): Unit {}
+    public func tagRPC(_: RPCTagInfo): Unit {}
+    public func handleRPC(_: RPCStats): Unit {}
+    public func tagConn(_: ConnTagInfo): Unit {}
+    public func handleConn(_: ConnStats): Unit {}
 }
 
-func streamToUnit(s: Stream): Unit {}
+func streamToUnit(_: Stream): Unit {}
 
-func stringToUnit(s: String): Unit {}
+func stringToUnit(_: String): Unit {}

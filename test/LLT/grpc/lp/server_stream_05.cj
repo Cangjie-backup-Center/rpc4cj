@@ -11,7 +11,7 @@ from protobuf import protobuf.*
 
 main (){
     let st: ServerTransport = ServerHandlerTransport()
-    let ss: ServerStream = ServerStream(stss: st)
+     ServerStream(stss: st)
 
     return 0
 }

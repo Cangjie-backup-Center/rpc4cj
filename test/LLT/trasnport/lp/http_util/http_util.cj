@@ -14,7 +14,7 @@ main (){
     try {
 
         let arr: Array<Byte> = Array<Byte>(1024, item: 0)
-        let ins = InputStreamConn(ByteArrayStream()).read(arr)
+        InputStreamConn(ByteArrayStream()).read(arr)
         //ins.close()
 
         var cfg = TlsClientConfig("")

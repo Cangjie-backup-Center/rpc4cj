@@ -6,21 +6,21 @@ from std import collection.*
 
 main (){
     let ss: String = "application/grpc"
-    let (str, flag): (String, Bool) = handleContentSubtype(ss)
+    let (_, flag): (String, Bool) = handleContentSubtype(ss)
     if (!flag) {
         println(-1)
         return -1
     }
 
-    let ss2: String = "application/grpc+;"
-    let (str2, flag2): (String, Bool) = handleContentSubtype(ss)
+    let _: String = "application/grpc+;"
+    let (_, flag2): (String, Bool) = handleContentSubtype(ss)
     if (!flag2) {
         println(-2)
         return -2
     }
 
     let ss3: String = "application/grpc!"
-    let (str3, flag3): (String, Bool) = handleContentSubtype(ss)
+    let (_, flag3): (String, Bool) = handleContentSubtype(ss)
     if (!flag3) {
         println(-3)
         return -3

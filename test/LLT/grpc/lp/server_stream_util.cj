@@ -10,7 +10,7 @@ from std import time.*
 
 main (){
 
-    let hu: UnaryHandler = UnaryHandler(defaultAnyToAnyAndGrpcError)
+    UnaryHandler(defaultAnyToAnyAndGrpcError)
     let any: Any = 0
     let stss: ServerTransport = ServerHandlerTransport()
     let ss: ServerStream = ServerStream(stss: stss)

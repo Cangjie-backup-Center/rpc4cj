@@ -220,10 +220,6 @@ var Greeter_ServiceDesc = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
-	s.registerService(Greeter_ServiceDesc, srv)
-}
-
 var Greeter_ServiceDesc2 = ServiceDesc(
 	serviceName: "helloworld.Greeter",
 	handlerType: -1,
@@ -232,7 +228,5 @@ var Greeter_ServiceDesc2 = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer2(s: Server, srv: Message) {
-	s.registerService(Greeter_ServiceDesc2, srv)
-}
+
 

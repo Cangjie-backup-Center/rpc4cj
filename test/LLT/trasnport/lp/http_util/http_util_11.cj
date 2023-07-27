@@ -18,7 +18,6 @@ main (){
     } catch (e: Exception) {
         //0.34.3 version empty TlsSocket close don't throw Exception
         return -1
-        println("err")
     }
 
     return 0

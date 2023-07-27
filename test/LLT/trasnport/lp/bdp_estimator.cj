@@ -11,7 +11,7 @@ from std import time.*
 
 main (){
     let bdpLimit: UInt32 = (1 << 20) * 16
-    let be0: BdpEstimator = BdpEstimator(isSent: true)
+    BdpEstimator(isSent: true)
     let be: BdpEstimator = BdpEstimator(bdp: bdpLimit, isSent: true)
     be.timesnap(Array<UInt8>())
 	if (be.add(10)) {

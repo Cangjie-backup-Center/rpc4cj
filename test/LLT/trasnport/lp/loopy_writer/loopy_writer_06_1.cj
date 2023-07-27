@@ -37,10 +37,10 @@ main (){
     return 0
 }
 
-public func defaultfunc2(it: GoAway): (Bool, GrpcError) {
+public func defaultfunc2(_: GoAway): (Bool, GrpcError) {
     return (true, GrpcError())
 }
 
-public func defaultfunc3(it: GoAway): (Bool, GrpcError) {
+public func defaultfunc3(_: GoAway): (Bool, GrpcError) {
     return (true, GrpcError(2, "negative test"))
 }

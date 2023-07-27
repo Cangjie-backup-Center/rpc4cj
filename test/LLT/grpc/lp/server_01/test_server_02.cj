@@ -38,8 +38,8 @@ class aa <: ResponseWriteStream {
     public func header(): Header {
         return Header()
     }
-    public func write(buf: Array<UInt8>): Unit {}
-    public func writeStatusCode(statusCode: Int64): Unit {}
+    public func write(_: Array<UInt8>): Unit {}
+    public func writeStatusCode(_: Int64): Unit {}
 }
 
 var port: UInt16 = 0
@@ -77,3 +77,6 @@ main() {
 	return 0
 }
 
+func registerGreeterServer(s: Server, srv: Message) {
+	s.registerService(Greeter_ServiceDesc, srv)
+}

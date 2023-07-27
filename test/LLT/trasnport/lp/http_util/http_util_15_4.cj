@@ -26,7 +26,6 @@ main (){
         println(4)
     } catch (e: Exception) {
         return 0
-        println("err")
     }
 
     return -1

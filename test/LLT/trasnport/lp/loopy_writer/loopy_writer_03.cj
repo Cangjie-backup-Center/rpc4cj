@@ -18,10 +18,9 @@ main (){
 
     let any: CbItem = OutgoingSettings()
     try {
-        var err: GrpcError = lw.handle(any)
+        lw.handle(any)
     } catch (e: Exception) {
         return 0
-        println("err")
     }
 
 

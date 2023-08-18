@@ -9,6 +9,12 @@ json/
 cryptocj/
 okio/
 module-resolve.json
+.cjpm-history
 .idea
 lib/
 protobuf/
+log/
+module-lock.json
+temp_ci_lib/
+report/
+tmp/

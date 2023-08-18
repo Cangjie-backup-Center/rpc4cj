@@ -19,10 +19,6 @@ let DEFAULT_CLIENT_MAX_SEND_MESSAGE_SIZE   = Int32.Max
 let DEFAULT_WRITE_BUF_SIZE = 32 * 1024
 let DEFAULT_READ_BUF_SIZE  = 32 * 1024
 
-foreign func htons(port: UInt16): UInt16
-public func portTrans(port: UInt16): UInt16 {
-    unsafe { htons(port) }
-}
 /**
  * The class is ClientConn
  * @author chenshushen
@@ -295,12 +291,16 @@ func dialContext(target: String, opts: ArrayList<DialOption>, cfg: TlsClientConf
     }
     let socket: TcpSocket = TcpSocket(ip, portTrans(port))
     let tlsSocket = TlsSocket.client(socket,clientConfig: cfg)
+    socket.keepAlive = SocketKeepAliveConfig(
+        interval: Duration.hour * 24,
+        count: 15
+    )
 
     try {
         if (noneTls) {
             socket.connect()
             socket.noDelay = true
-            // socket.quickAck = true
+            socket.quickAcknowledge = true
         } else {
             socket.connect()
             tlsSocket.handshake()

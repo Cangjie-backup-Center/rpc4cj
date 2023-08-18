@@ -10,9 +10,12 @@ package transport
 
 from compress import zlib.*
 import http2.http.*
+import http2.proto.H2Transport
+import http2.tcp.SyncSockClient
 
 var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour
 var REFRESH_TIME: Int64 = 10000000;
+
 
 /*
  * The class is Http2Client
@@ -45,8 +48,19 @@ public class Http2Client {
                 i++
             }
         }
-        let fut: Future<H2Response> = spawn { =>
-            return h2conn.doRequest(req)
+        let fut: Future<H2Response> = spawn { => 
+            try {return h2conn.doRequest(req)}
+            catch(e: SocketException) {
+                var ipaddress = target.split('/')[0]
+                var address = ipaddress.split(':')
+                var ip = address[0].toString()
+                var port = UInt16.parse(address[1].toString())
+                let socket: TcpSocket = TcpSocket(ip, portTrans(port))
+                socket.connect()
+                var nh2conn = H2ClientConn.createClientConn(H2Transport(), SyncSockClient.build(socket))
+                return nh2conn.doRequest(req)
+            }
+            
         }
         //process Timeout
         let res: Option<H2Response> = fut.get(DEFAULT_TIME_OUT)

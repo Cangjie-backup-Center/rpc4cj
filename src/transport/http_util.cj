@@ -110,13 +110,20 @@ public enum GRPCConn {
 }
 
 public enum GRPCServer {
-    | GrpcSocketS(ServerSocket)
+    | GrpcSocketS(TcpServerSocket)
     | GrpcTlsS(TlsSocket)
 
     public func accept(): GRPCConn {
         return match(this) {
             case GrpcSocketS(server) => 
-                SocketConn(server.accept())
+                let sock = server.accept()
+                sock.quickAcknowledge = true
+                sock.noDelay = true
+                sock.keepAlive = SocketKeepAliveConfig(
+                    interval: Duration.hour * 24,
+                    count: 15
+                )
+                SocketConn(sock)
             case GrpcTlsS(server) => 
                 server.handshake()
                 TlsConn(server)
@@ -125,7 +132,15 @@ public enum GRPCServer {
 
     public func accept(timeout: Duration): GRPCConn {
         return match(this) {
-            case GrpcSocketS(server) => SocketConn(server.accept(timeout: timeout))
+            case GrpcSocketS(server) => 
+                let sock = server.accept(timeout: timeout)
+                sock.quickAcknowledge = true
+                sock.noDelay = true
+                sock.keepAlive = SocketKeepAliveConfig(
+                    interval: Duration.hour * 24,
+                    count: 15
+                )
+                SocketConn(sock)
             case GrpcTlsS(server) => 
                 server.handshake(timeout: timeout)
                 TlsConn(server)

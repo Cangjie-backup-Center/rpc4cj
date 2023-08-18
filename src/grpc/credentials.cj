@@ -22,7 +22,7 @@ public interface TransportCredentials {
      *
      * @return Type of (Socket, AuthInfo)
      */
-    func clientHandshake(s: String, socket: Socket): (Socket, AuthInfo)
+    func clientHandshake(s: String, socket: StreamingSocket): (StreamingSocket, AuthInfo)
     /*
      * The Function is serverHandshake
      *
@@ -30,7 +30,7 @@ public interface TransportCredentials {
      *
      * @return Type of (Socket, AuthInfo)
      */
-    func serverHandshake(socket: Socket): (Socket, AuthInfo)
+    func serverHandshake(socket: StreamingSocket): (StreamingSocket, AuthInfo)
     /*
      * The Function is info
      *
@@ -83,7 +83,7 @@ public struct InsecureTC <: TransportCredentials{
      *
      * @return Type of (Socket, AuthInfo)
      */
-    public func clientHandshake(s: String, socket: Socket): (Socket, AuthInfo) {
+    public func clientHandshake(s: String, socket: StreamingSocket): (StreamingSocket, AuthInfo) {
         s
         var commonAuthInfo = CommonAuthInfo()
         commonAuthInfo.securityLevel = SecurityLevel.NoSecurity
@@ -97,7 +97,7 @@ public struct InsecureTC <: TransportCredentials{
      *
      * @return Type of (Socket, AuthInfo)
      */
-    public func serverHandshake(socket: Socket): (Socket, AuthInfo) {
+    public func serverHandshake(socket: StreamingSocket): (StreamingSocket, AuthInfo) {
         var commonAuthInfo = CommonAuthInfo()
         commonAuthInfo.securityLevel = SecurityLevel.NoSecurity
         return (socket, Info(commonAuthInfo))

@@ -16,10 +16,7 @@ from std import sync.*
 from std import time.*
 from protobuf import protobuf.*
 from std import collection.*
-from net import http.ResponseWriteStream
-from net import http.Header
-from net import http.Request
-from net import http.RequestMethod
+from net import http.*
 
 
 /*
@@ -40,10 +37,10 @@ class ResponseWriteStreamIns <: ResponseWriteStream {
     var bas: ByteArrayStream = ByteArrayStream()
     var out: ByteArrayStream = ByteArrayStream()
     let str: String = "set header ====>>"
-    var hd: Header = Header()
-    public func header(): Header {
+    var hd: HttpHeaders = HttpHeaders()
+    public func header(): HttpHeaders {
          bas.write(str.toUtf8Array())
-         hd.writeTo(bas)
+		 //bas.write(hd.toString().toUtf8Array())
         return hd
     }
 
@@ -63,26 +60,24 @@ class ResponseWriteStreamIns <: ResponseWriteStream {
 public class GRPCServerTest {
     var port: UInt16 = 0
     var returnFlag: Int16 = 0
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    var ss2 = ss.bind()
 	let parseDataStr:ParseDataStr = ParseDataStr()
 	let claIns_ResponseWriteStream:ResponseWriteStreamIns = ResponseWriteStreamIns()
 	let cla_Instance:Cla_Instance = Cla_Instance()
 
     @TestCase 
     func testGRPC():Unit{
-		port = ss.port
+		port = portTrans(ss.localAddress.port)
 		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
-			let serverIns: Server = Server() 
+			let serverIns: grpc.Server = grpc.Server() 
 			var bas: ByteArrayStream = ByteArrayStream()
 			let str: String = "测试--serveHTTP--通啦"
 			bas.write(str.toUtf8Array())
-			let request: Request = Request(RequestMethod.POST, "http://127.0.0.1:${port}", bas)
-			request.proto = "HTTP/2.0"
-			request.protoMajor = 2
-			request.protoMinor = 0
+			let request: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).url("http://127.0.0.1:${port}").method("POST").body(str.toUtf8Array()).build()
 
-			request.header.add("Content-Type", "application/grpc")
+			request.headers.add("Content-Type", "application/grpc")
 			let rsp: ResponseWriteStream = claIns_ResponseWriteStream
 			// public func serveHTTP(w: ResponseWriteStream, r: Request): Unit
 			serverIns.serveHTTP(rsp, request)

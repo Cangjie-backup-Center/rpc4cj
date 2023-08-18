@@ -31,12 +31,12 @@ class ServerTest <: GreeterServer {
 var port: UInt16 = 0
 main() {
 
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	//let ss: SocketServer = SocketServer(TCP, "192.168.122.128", port)
-	port = ss.port
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+	ss.bind()
+	port = ss.localAddress.port
 
 	try{
-        println("ss=${ss.address}")//127.0.0.1:50051/hello
+        println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
         var cla01 = Cla_Instance()

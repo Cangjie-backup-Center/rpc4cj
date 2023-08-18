@@ -10,6 +10,11 @@ from rpc4cj import util.*
 from std import collection.*
 from protobuf import protobuf.*
 
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
+
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
 	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError) {
@@ -29,11 +34,12 @@ class ServerTest <: GreeterServer {
 var port: UInt16 = 0
 main() {
 
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    port = portTrans(ss.localAddress.port)
 
 	spawn{ =>
-        println("ss=${ss.address}")//127.0.0.1:50051/hello
+        println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
         let server: Server = Server()

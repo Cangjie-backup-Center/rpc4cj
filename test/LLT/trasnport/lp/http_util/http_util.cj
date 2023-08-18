@@ -17,8 +17,8 @@ main (){
         InputStreamConn(ByteArrayStream()).read(arr)
         //ins.close()
 
-        var cfg = TlsClientConfig("")
-        TlsConn(TlsSocket(TCP, "127.0.0.1", 0, cfg)).read(arr)
+        var cfg = TlsClientConfig()
+        TlsConn(TlsSocket.client(TcpSocket("127.0.0.1", 0),clientConfig: cfg)).read(arr)
     } catch (e: Exception) {
         println("err")
     }

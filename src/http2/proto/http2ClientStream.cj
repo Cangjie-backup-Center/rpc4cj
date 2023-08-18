@@ -200,7 +200,7 @@ public class H2ClientStream {
         if (addGzipHeader) {
             hlSize += enumerateHeader("accept-encoding", "gzip", isFirst, arr)
         }
-        if (cleanUA) { req.header.remove("User-Agent") }
+        if (cleanUA) { req.header.del("User-Agent") }
         if (!didUA) {
             hlSize += enumerateHeader("user-agent", defaultUserAgent, isFirst, arr)
         }
@@ -223,7 +223,7 @@ public class H2ClientStream {
         if (addGzipHeader) {
             hlSize += enumerateHeader("accept-encoding", "gzip", isFirst, arr)
         }
-        if (cleanUA) { streamreq.header.remove("User-Agent") }
+        if (cleanUA) { streamreq.header.del("User-Agent") }
         if (!didUA) {
             hlSize += enumerateHeader("user-agent", defaultUserAgent, isFirst, arr)
         }
@@ -341,7 +341,7 @@ public class H2ClientStream {
     }
 
     /* ([]byte, error) => (Array<UInt8>, String) */
-    func encodeTrailers(trailer: Header, encode: Encoder): (Array<UInt8>, String) {
+    func encodeTrailers(trailer: HttpHeaders, encode: Encoder): (Array<UInt8>, String) {
         var hlSize: Int64 = 0
         for ((k, vv) in trailer) {
             for (v in 0..vv.size) {
@@ -527,7 +527,7 @@ public class H2ClientStream {
     }
 
     func writeRequestBodyEnd(req: H2Request, maxFrameSize: Int64, trailerNum: Int64): String {
-        let trailer: Header = req.trailer
+        let trailer: HttpHeaders = req.trailer
         var trls: Array<UInt8> = Array<UInt8>()
         var err: String = ""
         if (trailerNum > 0) {

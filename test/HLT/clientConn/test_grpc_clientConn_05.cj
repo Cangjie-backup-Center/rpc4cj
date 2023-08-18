@@ -34,8 +34,9 @@ public class ClientConnTest {
     func testWaitForStateChange01():Unit{
         var port: UInt16 = 0
         let server: Server = Server()
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-        port = ss.port
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+		ss.bind()
+		port = portTrans(ss.localAddress.port)
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         registerGreeterServer(server, ServerTest())
 		spawn{ =>

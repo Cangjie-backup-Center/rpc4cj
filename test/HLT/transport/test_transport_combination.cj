@@ -53,7 +53,7 @@ public class TransportTest {
         let ins_2:WriteQuota = WriteQuota(32)
         ins_2.realReplenish(12)
 
-        let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", 0)))
+        let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(TcpSocket("127.0.0.1", 0)))
         let framer: Framer = Framer(conn, 1024)
         var tuple_1: (Array<UInt8>, GrpcError) = (Array<UInt8>(),GrpcError())
         // public func writeSettings(settings: HashMap<UInt16, UInt32>): (Array<UInt8>, GrpcError)

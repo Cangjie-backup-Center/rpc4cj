@@ -33,7 +33,8 @@ public class GRPCServerTest {
     @TestCase
     func testallServerOption():Unit{
         var port: UInt16 = 0
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+		ss.bind()
         let cla01=Cla_Instance()
         let maxHeaderListSize=maxHeaderListSize(UInt32(8))
         let maxRecvMsgSize=maxRecvMsgSize(Int64(8))
@@ -47,7 +48,7 @@ public class GRPCServerTest {
         let writeBufferSize=writeBufferSize(Int64(8))
         let maxMsgSize=maxMsgSize(Int64(8))
         let opts=Array<ServerOption>([maxHeaderListSize,maxRecvMsgSize,maxSendMsgSize,numStreamWorkers,readBufferSize,statsHandler,streamInterceptor,unknownServiceHandler,writeBufferSize,maxMsgSize])
-		port = ss.port
+		port = portTrans(ss.localAddress.port)
 		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let server: Server = Server.newServer(opts)

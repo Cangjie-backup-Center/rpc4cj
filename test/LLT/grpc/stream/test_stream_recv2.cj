@@ -16,8 +16,14 @@ from rpc4cj import transport.*
 from rpc4cj import exceptions.*
 from rpc4cj import util.*
 from protobuf import protobuf.*
+
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
+
 let strServer: String = "test"
-var port: UInt16 = 51234
+var port: UInt16 = 0
 let num: Int64 = 5
 class ServerTest <: GreeterServer {
     // SayHello implements helloworld.GreeterServer
@@ -29,8 +35,9 @@ class ServerTest <: GreeterServer {
     public func mustEmbedUnimplementedGreeterServer() {}
 }
 main(): Int64 {    
-    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-    port = ss.port
+    let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    port = portTrans(ss.localAddress.port)
 
     spawn{ =>
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
@@ -45,7 +52,7 @@ main(): Int64 {
     req.name = "World"
     var con = dial("127.0.0.1:${port}")
     let stream = con.newStreamClient()
-    stream.doStreamRequest("/helloworld.Greeter/SayHello2")
+    stream.doStreamRequest("/helloworld.Greeter/SayHello1")
 
     let fut: Future<String> = spawn { =>
         var resp = HelloReply()

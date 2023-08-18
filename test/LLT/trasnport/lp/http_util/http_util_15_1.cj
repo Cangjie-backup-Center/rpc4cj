@@ -18,10 +18,12 @@ main (){
         //let utf8Data: Array<UInt8> = Array<UInt8>([96, 97])
         //let str1: String = String.fromUtf8(utf8Data)
         let str1: String = "http_util.cj"
-        let cfg: TlsServerConfig = TlsServerConfig(str1, str1)
+        let cfg: TlsServerConfig = TlsServerConfig(Certificate.decodeFromPem(str1), PrivateKey.decodeFromPem(str1))
         println(1)
-        let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfg)
-        port = ss.port
+        let socket: TcpServerSocket = TcpServerSocket(bindAt: port)
+        socket.bind()
+        let ss: TlsSocket = TlsSocket.server(socket.accept(),serverConfig: cfg)
+        port = ss.localAddress.port
         println(2)
 
         spawn{ =>

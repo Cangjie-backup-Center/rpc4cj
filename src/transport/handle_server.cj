@@ -1,6 +1,7 @@
 
 package transport
 
+from std import convert.*
 
 /*
  * It is an implementation of ServerTransport.
@@ -10,7 +11,8 @@ package transport
 public class ServerHandlerTransport <: ServerTransport {
 
     protected var rw: ResponseWriteStream = EmptyResponseWriteStream()
-    protected var req: Request = Request(RequestMethod.GET, "")
+    //protected var req: HttpRequest = HttpRequest(RequestMethod.GET, "")
+    protected var req: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).method("GET").build()
     protected var timeoutSet: Bool = false
     protected var timeout: Duration = EMPTY_TIME
 
@@ -32,7 +34,8 @@ public class ServerHandlerTransport <: ServerTransport {
     protected var isNone: Bool = false
 
     public init(rw!: ResponseWriteStream = EmptyResponseWriteStream(),
-                req!: Request = Request(RequestMethod.GET, ""),
+                //req!: HttpRequest = HttpRequest(RequestMethod.GET, ""),
+                req!: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).method("GET").build(),
                 contentType!: String = "",
                 contentSubtype!: String = "",
                 stats!: Array<GrpcHandler> = Array<GrpcHandler>(),
@@ -53,14 +56,14 @@ public class ServerHandlerTransport <: ServerTransport {
      * Returns the ServerTransport that handles gRPC from within the http handler.
      * It requires the http server to support http/2.
      */
-    public static func newServerHandlerTransport(w: ResponseWriteStream, r: Request, stats: Array<GrpcHandler>): (ServerTransport, GrpcError){
-        if (r.protoMajor != 2) {
+    public static func newServerHandlerTransport(w: ResponseWriteStream, r: HttpRequest, stats: Array<GrpcHandler>): (ServerTransport, GrpcError){
+        if (r.version != HTTP2_0) {
             return (ServerHandlerTransport(isNone: true), GrpcError(GrpcUnknown, "gRPC requires HTTP/2"))
         }
-        if (r.method != RequestMethod.POST) {
+        if (r.method != "POST") {
             return (ServerHandlerTransport(isNone: true), GrpcError(GrpcUnknown, "invalid gRPC request method"))
         }
-        let cType: String = r.header.get("Content-Type") ?? ""
+        let cType: String = r.headers.get("Content-Type")?.get(0).getOrThrow() ?? ""
         let (cstype, validContentType): (String, Bool) = handleContentSubtype(cType)
         if (!validContentType) {
             return (ServerHandlerTransport(isNone: true), GrpcError(GrpcUnknown, "invalid gRPC request content-type"))
@@ -72,7 +75,8 @@ public class ServerHandlerTransport <: ServerTransport {
             contentSubtype: cstype,
             stats:          stats
         )
-        let v: String = r.header.get("grpc-timeout") ?? ""
+        //let v: String = r.header.get("grpc-timeout") ?? ""
+        let v: String = r.headers.get("grpc-timeout")?.get(0).getOrThrow() ?? ""
         if (!v.isEmpty()) {
             let (to, err): (Duration, GrpcError)= decodeTimeout(v)
             if (!err.isNull()) {
@@ -87,7 +91,7 @@ public class ServerHandlerTransport <: ServerTransport {
         if (!r.url.hostName.isEmpty()) {
             appendHashMapValue(metakv, ":authority", r.url.hostName+":"+r.url.port)
         }
-        for ((kk, vv) in r.header) {
+        for ((kk, vv) in r.headers) {
             let k: String = kk.toAsciiLower()
             if (isReservedHeader(k) && !isWhitelistedHeader(k)) {
                 continue
@@ -105,10 +109,12 @@ public class ServerHandlerTransport <: ServerTransport {
     }
 
     public func handleStreams(startStream: (Stream) -> Unit, _: (String) -> Unit): Unit {
-        let req: Request = this.req
-        var strEncoding: String = req.header.get("grpc-encoding") ?? ""
+        let req: HttpRequest = this.req
+        //var strEncoding: String = req.header.get("grpc-encoding") ?? ""
+        var strEncoding: String = req.headers.get("grpc-encoding")?.get(0).getOrThrow() ?? ""
         if (strEncoding.isEmpty()) {
-            strEncoding = req.header.get("Grpc-Encoding") ?? ""
+            //strEncoding = req.header.get("Grpc-Encoding") ?? ""
+            strEncoding = req.headers.get("Grpc-Encoding")?.get(0).getOrThrow() ?? ""
         }
         let s: Stream = Stream(
             id:             0,
@@ -204,11 +210,11 @@ public class ServerHandlerTransport <: ServerTransport {
                 this.writePendingHeaders(s)
             }
             this.rw.flush()
-            let header: Header= this.rw.header()
-            header.set("Grpc-Status", st.code.toString())
+            let header: HttpHeaders= this.rw.header()
+            header.set("Grpc-Status", ArrayList<String>(st.code.toString()))
             let msg: String = st.msg
             if (!msg.isEmpty()) {
-                header.set("Grpc-Message", encodeGrpcMessage(msg))
+                header.set("Grpc-Message", ArrayList<String>(encodeGrpcMessage(msg)))
             }
 
             if (!st.isNull()) {
@@ -216,7 +222,7 @@ public class ServerHandlerTransport <: ServerTransport {
                 if (!errh.isNull()) {
                     throw Exception(errh.msg)
                 }
-                header.set("Grpc-Status-Details-Bin", encodeBinHeader(stBytes))
+                header.set("Grpc-Status-Details-Bin", ArrayList<String>(encodeBinHeader(stBytes)))
             }
 
             let md: HashMap<String, Array<String>> = s.getTrailer()
@@ -227,7 +233,8 @@ public class ServerHandlerTransport <: ServerTransport {
                     }
                     let num: Int64 = vv.size
                     for (i in 0..num) {
-                        header.add(trailerPrefix + k, encodeMetadataHeader(k, vv[i]))
+                        //header.add(trailerPrefix + k, encodeMetadataHeader(k, vv[i]))
+                        header.add(k, encodeMetadataHeader(k, vv[i]))
                     }
                 }
             }
@@ -264,22 +271,22 @@ public class ServerHandlerTransport <: ServerTransport {
 
     //Set the public header on the first write call (write, WriteHeader, or WriteStatus).
     public func writeCommonHeaders(stream: Stream): Unit {
-        let header: Header = this.rw.header()
-        header.set("Date", "")
-        header.set("Content-Type", this.contentType)
+        let header: HttpHeaders = this.rw.header()
+        header.set("Date", ArrayList<String>(""))
+        header.set("Content-Type", ArrayList<String>(this.contentType))
 
         header.add("Trailer", "Grpc-Status")
         header.add("Trailer", "Grpc-Message")
         header.add("Trailer", "Grpc-Status-Details-Bin")
 
         if (!stream.sendCompress.isEmpty()) {
-            header.set("Grpc-Encoding", stream.sendCompress)
+            header.set("Grpc-Encoding", ArrayList<String>(stream.sendCompress))
         }
     }
 
     //Set the public header on the first write call (write, WriteHeader, or WriteStatus).
     public func writeCustomHeaders(stream: Stream): Unit {
-        let header: Header = this.rw.header()
+        let header: HttpHeaders = this.rw.header()
         let streamHeader: HashMap<String, Array<String>> = stream.header.clone()
         for ((k, vv) in streamHeader) {
             if (isReservedHeader(k)) {
@@ -316,4 +323,20 @@ public class ServerHandlerTransport <: ServerTransport {
         throw Exception("drain() is not implemented")
     }
 
+}
+
+
+public interface ResponseWriteStream <: OutputStream {
+    func header(): HttpHeaders
+
+    func write(buf: Array<UInt8>): Unit
+
+    func writeStatusCode(statusCode: Int64): Unit
+}
+
+public class EmptyResponseWriteStream <: ResponseWriteStream {
+    public func header(): HttpHeaders{ return HttpHeaders() }
+    public func write(buf: Array<UInt8>): Unit {buf}
+    public func writeStatusCode(statusCode: Int64): Unit {statusCode}
+    public func flush(): Unit {}
 }

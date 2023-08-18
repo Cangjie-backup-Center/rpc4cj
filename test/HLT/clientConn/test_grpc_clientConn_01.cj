@@ -34,8 +34,9 @@ public class ClientConnTest {
     var req = HelloRequest()
     var resp = HelloReply()
     public override func beforeAll(): Unit {
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-        port = ss.port
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+		ss.bind()
+		port = portTrans(ss.localAddress.port)
 		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			registerGreeterServer(server, ServerTest())

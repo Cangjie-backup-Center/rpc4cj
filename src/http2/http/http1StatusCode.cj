@@ -1,6 +1,6 @@
 package http2.http
 
-let STATUS_TEXT = HashMap<Int64,String>(
+let STATUS_TEXT = HashMap<UInt16,String>(
 [
     (HttpStatusCode.STATUS_CONTINUE,    "Continue"),
     (HttpStatusCode.STATUS_SWITCHING_PROTOCOLS,    "Switch Protocols"),
@@ -41,7 +41,6 @@ let STATUS_TEXT = HashMap<Int64,String>(
     (HttpStatusCode.STATUS_GONE,    "Gone"),
     (HttpStatusCode.STATUS_LENGTH_REQUIRED,    "Length Required"),
     (HttpStatusCode.STATUS_PRECONDITION_FAILED,    "Precondition Failed"),
-    (HttpStatusCode.STATUS_REQUEST_ENTITY_TOO_LARGE,    "Request Entity Too Large"),
     (HttpStatusCode.STATUS_REQUEST_URI_TOO_LONG,    "Request Uri Too Long"),
     (HttpStatusCode.STATUS_UNSUPPORTED_MEDIA_TYPE,    "Unsupported Media Type"),
     (HttpStatusCode.STATUS_REQUESTED_RANGE_NOT_SATISFIABLE,    "Requested Range Not Satisfiable"),

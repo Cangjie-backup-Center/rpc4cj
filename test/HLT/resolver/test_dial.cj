@@ -46,12 +46,13 @@ public class GRPCResolverTest {
     var req = HelloRequest()
     var resp = HelloReply()
 
-    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+    let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    var ss2 = ss.bind()
     let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
     @TestCase
     func testDial01():Unit{
-        port = ss.port
+        port = portTrans(ss.localAddress.port)
         registerGreeterServer(server, SubGreeterServer())
 		spawn{ =>
 			server.serve(lis)
@@ -90,7 +91,7 @@ public class GRPCResolverTest {
     @TestCase
     func testDial02():Unit{
         returnCode = 0
-        port = ss.port
+        port = portTrans(ss.localAddress.port)
         registerGreeterServer(server, SubGreeterServer())
 		spawn{ =>
 			server.serve(lis)
@@ -129,7 +130,7 @@ public class GRPCResolverTest {
     @TestCase
     func testDial03():Unit{
         returnCode = 0
-        port = ss.port
+        port = portTrans(ss.localAddress.port)
         registerGreeterServer(server, SubGreeterServer())
 		spawn{ =>
 			server.serve(lis)

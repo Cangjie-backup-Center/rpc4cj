@@ -15,8 +15,14 @@ from rpc4cj import exceptions.*
 from rpc4cj import util.*
 from std import sync.*
 from std import time.*
+from std import fs.*
 
 from protobuf import protobuf.*
+
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
@@ -38,16 +44,18 @@ var port: UInt16 = 0
 
 main(): Int64 {
 
-    var cfgs = TlsServerConfig("./example-cert.pem","./example-key.pem")
-    cfgs.alpnList = ["h2", "http/1.1"]
-    //let ss: TlsSocketServer = TlsSocketServer(TCP, "192.168.122.128", port, cfgs)
-    let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfgs)
-    port = ss.port
-
+    let pem = String.fromUtf8(File("./example-cert.pem", OpenOption.Open(true, false)).readToEnd())
+    let key = String.fromUtf8(File("./example-key.pem", OpenOption.Open(true, false)).readToEnd())
+    var cfg_temp = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+    cfg_temp.supportedAlpnProtocols = ["h2"]
+    let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    let cfgs = cfg_temp
+    port = portTrans(ss.localAddress.port)
+    
     spawn{ =>
-        println("ss=${ss.address}")//127.0.0.1:50051/hello
-        let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(ss))
-
+        let serve = TlsSocket.server(ss.accept(),serverConfig: cfgs)
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(serve))
         let server: Server = Server()
         registerGreeterServer(server, ServerTest())
         server.serve(lis)
@@ -59,14 +67,11 @@ main(): Int64 {
     var resp = HelloReply()
     req.name = "World"
 
-    var cfg = TlsClientConfig("./example-cert.pem")
-    cfg.alpnList = ["h2", "http/1.1"]
-
-    //var cfg = TlsClientConfig("")
-    cfg.verifyMode = VerifyNone
+    var cfg = TlsClientConfig()
+    cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+    cfg.alpnProtocolsList = ["h2"]
 
     try {
-        //var con = dial("192.168.122.1:${port}")//windows
         var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
         con.invoke("/helloworld.Greeter/SayHello", req, resp)
     } catch(e: Exception) {

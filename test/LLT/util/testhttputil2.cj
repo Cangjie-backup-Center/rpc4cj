@@ -7,7 +7,7 @@ from rpc4cj import grpc.*
 from rpc4cj import transport.*
 
 main () {
-    var serverenum = GRPCServer.GrpcSocketS(SocketServer(TCP,10000))
+    var serverenum = GRPCServer.GrpcSocketS(TcpServerSocket(bindAt: 10000))
     serverenum.close()
     if (!serverenum.isClosed()) {
         return 1

@@ -33,10 +33,11 @@ public class GRPCServerTest {
     @TestCase
     func testreadBufferSize():Unit{
         var port: UInt16 = 0
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+		ss.bind()
         let readBufferSize=readBufferSize(Int64(8))
         let opts=Array<ServerOption>([readBufferSize])
-		port = ss.port
+		port = portTrans(ss.localAddress.port)
 		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let server: Server = Server.newServer(opts)

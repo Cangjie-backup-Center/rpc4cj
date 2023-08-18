@@ -13,8 +13,8 @@ from std import time.*
 
 main (){
     try {
-        var cfg = TlsClientConfig("")
-        TlsConn(TlsSocket(TCP, "127.0.0.1", 0, cfg)).getLocalAddr()
+        var cfg = TlsClientConfig()
+        TlsConn(TlsSocket.client(TcpSocket("127.0.0.1", 0),clientConfig: cfg)).getLocalAddr()
     } catch (e: Exception) {
         return 0
     }

@@ -12,10 +12,11 @@ from protobuf import protobuf.*
 var port: UInt16 = 0
 main() {
 
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    port = ss.localAddress.port
 
-    println("ss=${ss.address}")//127.0.0.1:50051/hello
+    println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
     let gss: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
     var lis: HashMap<GRPCServerSocket, Bool> = HashMap<GRPCServerSocket, Bool>()

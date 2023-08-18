@@ -13,7 +13,7 @@ from std import collection.*
 
 main (){
 
-    let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", 0)))
+    let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(TcpSocket("127.0.0.1", 0)))
     let framer: Framer = Framer(conn, 1024)
     let lw: LoopyWriter = LoopyWriter(framer: framer)
 

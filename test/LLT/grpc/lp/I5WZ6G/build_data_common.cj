@@ -175,8 +175,9 @@ public class Cla_Instance{
         var gserver=getInstanceCla_GRPCServer()
         return (GRPCServerSocket(gserver[0]),gserver[0])
     }
-    public func getInstanceCla_GRPCServer():(GRPCServer,SocketServer){
-        var serversocket=SocketServer(SocketNet.TCP,"127.0.0.1",0)
+    public func getInstanceCla_GRPCServer():(GRPCServer,TcpServerSocket){
+        var serversocket=TcpServerSocket(bindAt: port)
+        serversocket.bind()
         var grpcserver=GRPCServer.GrpcSocketS(serversocket)
         return (grpcserver,serversocket)
     }
@@ -185,8 +186,8 @@ public class Cla_Instance{
         var grpcconnsocket=GRPCConnSocket(conn)
         return (grpcconnsocket,conn)
     }
-    public func getInstanceCla_GRPCConn():(GRPCConn,Socket){
-        var socket=Socket(SocketNet.TCP,"127.0.0.1",0)
+    public func getInstanceCla_GRPCConn():(GRPCConn,TcpSocket){
+        var socket=TcpSocket("127.0.0.1", 0)
         var grpcconn=GRPCConn.SocketConn(socket)
         return (grpcconn,socket)
     }

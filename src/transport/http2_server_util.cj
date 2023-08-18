@@ -81,9 +81,8 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
 
     func setTCP(): Unit {
         match(this.ss) {
-            case GrpcSocketS(server) =>
-                server.noDelay = true
-                server.quickAck = true
+            case GrpcSocketS(_) =>
+            ()
             case GrpcTlsS(_) => ()
         }
     }

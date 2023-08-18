@@ -14,8 +14,8 @@ from std import time.*
 main (){
     try {
         let arr: Array<Byte> = Array<Byte>(1024, item: 0)
-        var cfg = TlsClientConfig("")
-        TlsConn(TlsSocket(TCP, "127.0.0.1", 0, cfg)).write(arr)
+        var cfg = TlsClientConfig()
+        TlsConn(TlsSocket.client(TcpSocket("127.0.0.1", 0),clientConfig: cfg)).write(arr)
     } catch (e: Exception) {
         return 0
     }

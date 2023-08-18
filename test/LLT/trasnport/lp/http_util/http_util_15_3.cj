@@ -12,10 +12,12 @@ from net import tls.*
 var port: UInt16 = 0
 main (){
     try {
-        let cfg: TlsServerConfig = TlsServerConfig("", "")
+        let cfg: TlsServerConfig = TlsServerConfig(Certificate.decodeFromPem(""), PrivateKey.decodeFromPem(""))
         println(0)
-        let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfg)
-        port = ss.port
+        let socket: TcpServerSocket = TcpServerSocket(bindAt: port)
+        socket.bind()
+        let ss: TlsSocket = TlsSocket.server(socket.accept(),serverConfig: cfg)
+        port = ss.localAddress.port
         println(1)
 
         let gs = GRPCServer.GrpcTlsS(ss)

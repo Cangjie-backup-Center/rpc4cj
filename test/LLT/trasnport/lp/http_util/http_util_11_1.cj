@@ -13,7 +13,7 @@ from std import time.*
 var port: UInt16 = 0
 main (){
     try {
-        SocketConn(Socket(TCP, "127.0.0.1", port)).close()
+        SocketConn(TcpSocket("127.0.0.1", port)).close()
     } catch (e: Exception) {
         return 0
     }

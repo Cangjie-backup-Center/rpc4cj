@@ -33,9 +33,10 @@ public class ServerTest {
     @TestCase
     func testGetServiceInfo01():Unit{
         var port: UInt16 = 0
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+	    ss.bind()
         var servicesInfo=HashMap<String, ServiceInfo>()
-        port=ss.port
+        port = portTrans(ss.localAddress.port)
 		let _=Array<ServerOption>()
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         let serverIns: Server = Server()

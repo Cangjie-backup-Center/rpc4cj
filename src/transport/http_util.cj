@@ -18,7 +18,7 @@ import http2.http.H2Response
 import http2.http.H1Response
 import http2.http.H2Request
 import http2.http.SyncByteArrayStream
-import http2.utils.ByteBufferToArray
+import http2.buffer.ByteBufferToArray
 import http2.frame.DataFrame
 import http2.proto.H2ClientConn
 
@@ -39,7 +39,7 @@ let http2InitHeaderTableSize: Int64 = 4096
 
 //Designed as enum type, matching socket/io and other types, and executing the corresponding write method
 public enum GRPCConn {
-    | SocketConn(Socket)
+    | SocketConn(StreamingSocket)
     | TlsConn(TlsSocket)
     | OutputStreamConn(OutputStream)
     | InputStreamConn(InputStream)
@@ -55,7 +55,9 @@ public enum GRPCConn {
 
     public func read(buf: Array<Byte>, timeout: Duration): Int64 {
         return match(this) {
-            case SocketConn(conn) => conn.read(buf, timeout)
+            case SocketConn(conn) => 
+                conn.readTimeout = timeout
+                conn.read(buf)
             case TlsConn(conn) => conn.read(buf)
             case _ => throw Exception("There is no matching Conn value type that can call the read function with a timeout limit.")
         }
@@ -72,7 +74,9 @@ public enum GRPCConn {
 
     public func write(buf: Array<Byte>, timeout: Duration): Unit {
         return match(this) {
-            case SocketConn(conn) => conn.write(buf, timeout)
+            case SocketConn(conn) => 
+                conn.writeTimeout = timeout
+                conn.write(buf)
             case TlsConn(conn) => conn.write(buf)
             case _ => throw Exception("There is no matching Conn value type that can call the write function with a timeout limit.")
         }
@@ -90,8 +94,8 @@ public enum GRPCConn {
 
     public func getLocalAddr(): SocketAddress {
         return match(this) {
-            case SocketConn(conn) => conn.localAddress.getOrThrow()
-            case TlsConn(conn) => conn.socket.localAddress.getOrThrow()
+            case SocketConn(conn) => conn.localAddress
+            case TlsConn(conn) => conn.socket.localAddress
             case _ => throw Exception("There is no matching Conn value type that can get localAddress.")
         }
     }
@@ -106,20 +110,25 @@ public enum GRPCConn {
 }
 
 public enum GRPCServer {
-    | GrpcSocketS(SocketServer)
-    | GrpcTlsS(TlsSocketServer)
+    | GrpcSocketS(ServerSocket)
+    | GrpcTlsS(TlsSocket)
 
     public func accept(): GRPCConn {
         return match(this) {
-            case GrpcSocketS(server) => SocketConn(server.accept())
-            case GrpcTlsS(server) => TlsConn(server.accept())
+            case GrpcSocketS(server) => 
+                SocketConn(server.accept())
+            case GrpcTlsS(server) => 
+                server.handshake()
+                TlsConn(server)
         }
     }
 
     public func accept(timeout: Duration): GRPCConn {
         return match(this) {
-            case GrpcSocketS(server) => SocketConn(server.accept(timeout))
-            case GrpcTlsS(server) => TlsConn(server.accept())
+            case GrpcSocketS(server) => SocketConn(server.accept(timeout: timeout))
+            case GrpcTlsS(server) => 
+                server.handshake(timeout: timeout)
+                TlsConn(server)
         }
     }
 
@@ -132,8 +141,8 @@ public enum GRPCServer {
 
     public func getAddr(): SocketAddress {
         return match(this) {
-            case GrpcSocketS(server) => server.address
-            case GrpcTlsS(server) => server.address
+            case GrpcSocketS(server) => server.localAddress
+            case GrpcTlsS(server) => server.localAddress
         }
     }
 

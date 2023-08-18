@@ -40,7 +40,8 @@ class ServerTest <: GreeterServer {
 public class GRPCServerTest {
     var port: UInt16 = 0
     var flag: UInt16 = 1
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+	var sss = ss.bind()
 	let parseDataStr:ParseDataStr = ParseDataStr()
 	let cla_Instance:Cla_Instance = Cla_Instance()
 	var f1={_:ServerOptions => return ()}
@@ -50,7 +51,7 @@ public class GRPCServerTest {
 
     @TestCase   
     func testbb():Unit{
-		port = ss.port
+		port = portTrans(ss.localAddress.port)
 		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: Server = Server()

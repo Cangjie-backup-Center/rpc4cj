@@ -35,12 +35,13 @@ class SubGreeterServer <: GreeterServer {
 @Test
 public class ServerTest {
     var port: UInt16 = 0
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+	var sss = ss.bind()
     var servicesInfo=HashMap<String, ServiceInfo>()
     //注册多个服务,处理正常，获取服务信息正常
     @TestCase
     func testGetServiceInfo02():Unit{
-        port=ss.port
+        port = portTrans(ss.localAddress.port)
 		let _=Array<ServerOption>()
 		let Greeter_ServiceDesc :ServiceDesc= ServiceDesc(
         	serviceName: "helloworld.Greeter",

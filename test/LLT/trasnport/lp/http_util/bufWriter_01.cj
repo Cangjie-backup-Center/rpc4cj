@@ -12,7 +12,7 @@ main (){
 
     println("a")
 
-    let socket: Socket = Socket(TCP, "127.0.0.1", 0)
+    let socket: TcpSocket = TcpSocket("127.0.0.1", 0)
     let sc = GRPCConn.SocketConn(socket)
     let conn: GRPCConnSocket = GRPCConnSocket(sc)
     //socket.close()

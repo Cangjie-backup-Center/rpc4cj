@@ -34,8 +34,9 @@ public class ServerTest {
     @TestCase
     func testNewServer01():Unit{
         var port: UInt16 = 0
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-		port = ss.port
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+	    ss.bind()
+		port = portTrans(ss.localAddress.port)
 		let opts=Array<ServerOption>()
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         let serverIns: Server = Server.newServer(opts)

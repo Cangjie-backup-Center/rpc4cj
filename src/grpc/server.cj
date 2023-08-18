@@ -278,7 +278,7 @@ public class Server {
      * @return Type of Unit
      * @since 0.32.5
      */
-    public func serveHTTP(w: ResponseWriteStream, r: Request): Unit {
+    public func serveHTTP(w: ResponseWriteStream, r: HttpRequest): Unit {
         let (st, err): (ServerTransport, GrpcError) = ServerHandlerTransport.newServerHandlerTransport(w, r, Array<GrpcHandler>(this.opts.statsHandlers))
         if (!err.isNull()) {
             return

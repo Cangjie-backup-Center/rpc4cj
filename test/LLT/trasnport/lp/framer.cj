@@ -12,7 +12,7 @@ from rpc4cj import http2.frame.*
 
 main (){
 
-    let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", 0)))
+    let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(TcpSocket("127.0.0.1", 0)))
     let fr: Framer = Framer(conn, 1024)
     try {
         fr.writePing(false, Array<UInt8>([2, 4, 16, 16, 9, 14, 7, 7]))

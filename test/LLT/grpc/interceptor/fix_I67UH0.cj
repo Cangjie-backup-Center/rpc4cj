@@ -12,6 +12,11 @@ from protobuf import protobuf.*
 from std import sync.*
 from std import time.*
 
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
+
 let strServer: String = "Hello"
 class ServerTest <: GreeterServer {
 	public func SayHello(_: HelloRequest): (HelloReply, GrpcError) {
@@ -22,11 +27,12 @@ class ServerTest <: GreeterServer {
 	public func mustEmbedUnimplementedGreeterServer() {}
 }
 
-var port: UInt16 = 50052
+var port: UInt16 = 0
 main() {
 
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    port = portTrans(ss.localAddress.port)
 
 	spawn{ =>
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))

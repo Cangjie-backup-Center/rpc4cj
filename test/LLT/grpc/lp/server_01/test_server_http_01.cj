@@ -10,12 +10,14 @@ from rpc4cj import util.*
 from std import collection.*
 from std import io.*
 from protobuf import protobuf.*
-from net import http.ResponseWriteStream
-from net import http.Header
-from net import http.Request
-from net import http.RequestMethod
+from net import http.*
 from std import sync.*
 from std import time.*
+
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
 
 let strServer: String = "测试server端-20221013......哈哈哈哈，测试通了！"
 class ServerTest <: GreeterServer {
@@ -35,8 +37,8 @@ class ServerTest <: GreeterServer {
 }
 
 class aa <: ResponseWriteStream {
-    public func header(): Header {
-        return Header()
+    public func header(): HttpHeaders {
+        return HttpHeaders()
     }
     public func write(_: Array<UInt8>): Unit {}
     public func writeStatusCode(_: Int64): Unit {}
@@ -46,25 +48,23 @@ var port: UInt16 = 0
 main() {
 
 	//let ss: SocketServer = SocketServer(TCP, "192.168.122.128", port)
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    port = portTrans(ss.localAddress.port)
 
-    println("ss=${ss.address}")//127.0.0.1:50051/hello
+    println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
     let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
-    let server: Server = Server()
+    let server: grpc.Server = grpc.Server()
 
     var bas: ByteArrayStream = ByteArrayStream()
     let str: String = "测试--serveHTTP--20221022！"
     bas.write(str.toUtf8Array())
 
     //let r: Request = Request(RequestMethod.POST, "http://192.168.122.128:${port}", bas)
-    let r: Request = Request(RequestMethod.POST, "http://127.0.0.1:${port}", bas)
-    r.proto = "HTTP/2.0"
-    r.protoMajor = 2
-    r.protoMinor = 0
+    let r: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).method("POST").url("http://127.0.0.1:${port}").body(str.toUtf8Array()).build()
 
-    r.header.add("Content-Type", "application/grpc")
+    r.headers.add("Content-Type", "application/grpc")
 
     let rsp: ResponseWriteStream = aa()
     server.serveHTTP(rsp, r)
@@ -315,7 +315,7 @@ var Greeter_ServiceDesc = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+func registerGreeterServer(s: grpc.Server, srv: Message) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }
 

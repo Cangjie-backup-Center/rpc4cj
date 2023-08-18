@@ -14,7 +14,7 @@ from std import time.*
 
 var port: UInt16 = 0
 main (){
-    let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", port)))
+    let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(TcpSocket("127.0.0.1", port)))
 
     let bf: BufWriter = BufWriter(16, conn)
     let src: Array<UInt8> = Array<UInt8>([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])

@@ -8,6 +8,7 @@
  */
 package grpc
 
+import http2.http.*
 
 /**
  * The class is ClientStream inherited from Stream
@@ -97,20 +98,20 @@ public class ClientStream <: GrpcStream {
             case None => ()
         }
         var target = this.cc.getTarget() + method
-        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
-        req.header.set("content-type","application/grpc")
-        req.header.set("te","trailers")
-        for ((k,v) in md.md) {
-            var i = 0
-            while (i<v.size) {
-                req.header.set(k,v[i])
-                i++
-            }
-        }
         var data = Array<UInt8>([0])
         var body = ByteArrayStream()
         body.write(data)
-        req.body = body
+        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}",body.readToEnd())
+        req.header.set("content-type", ArrayList<String>("application/grpc"))
+        req.header.set("te",ArrayList<String>("trailers"))
+        for ((k,v) in md.md) {
+            var i = 0
+            while (i<v.size) {
+                req.header.set(k,ArrayList<String>([v[i]]))
+                i++
+            }
+        }
+
         this.cc.h2conn.getOrThrow().isStream = true
         this.cc.h2conn.getOrThrow().doStreamRequest(req)
         getResp()
@@ -193,8 +194,9 @@ public class ClientStream <: GrpcStream {
     public func recv(output: Message): Bool {
         match(streamData.poll()) {
             case None => 
-                streamResp.getOrThrow().getResponse()
+                var resp = streamResp.getOrThrow().getResponse()
                 this.cc.h2conn.getOrThrow().finish()
+                resolveError(resp)
                 return false
             case Some(a)  => 
                 var res = a
@@ -216,6 +218,16 @@ public class ClientStream <: GrpcStream {
                 }
                 return true
             }
+    }
+
+    func resolveError(headers: H1Response) {
+        var res = headers.header
+        for ((k,v) in res){
+            let strKey: String = k.trim()
+            if (strKey == "grpc-status" || strKey =="Grpc-Status") {
+                Http2Client().handleError(v[0].trim())
+            }
+        }
     }
 
     func getSize(data: Array<Byte>): Int64 {

@@ -3,7 +3,6 @@ package http2.frame
 
 from std import collection.*
 import http2.buffer.*
-import http2.utils.*
 
 public class FramesDecoder {
 

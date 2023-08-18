@@ -19,7 +19,7 @@ import http2.buffer.*
  * @since 0.29.3
  */
 public open class H2Request {
-    protected var hReq:         ?Request            = None
+    protected var hReq:         ?HttpRequest            = None
     protected var decode:       ?Decoder            = None
     protected var myBodyStream: ?ByteArrayStream    = None
     protected var isEndStream:  Bool                = false
@@ -29,69 +29,53 @@ public open class H2Request {
     protected var mydatas:      LinkedList<DataFrame>
     // protected var myheaders:    LinkedList<HeaderFrame>
     private let muLock:         ReentrantMutex     = ReentrantMutex()
-    public prop req:        Request     { get() { return hReq.getOrThrow() }}
+    public prop req:        HttpRequest     { get() { return hReq.getOrThrow() }}
     public prop endStream:  Bool        { get() { return this.isEndStream && this.isEndHeader}}
     var blocksArr = ArrayList<Byte>()
     var headersCount = 0
     var isContinueation = false
     /* http1 request */
-    public mut prop method: RequestMethod {
+    public prop method: String {
             get() {return this.req.method}
-            set(value) {this.req.method = value}
         }
-    public mut prop url: URL {
+    public prop url: URL {
             get() {return this.req.url}
-            set(value) {this.req.url = value}
+       }
+    // public mut prop proto: Protocol {
+    //         get() {return this.req.version}
+    //         set(value) {this.req.version = value}
+    //     }
+    // public mut prop protoMajor: Int64 {
+    //         get() {return this.req.protoMajor}
+    //         set(value) {this.req.protoMajor = value}
+    //     }
+    // public mut prop protoMinor: Int64 {
+    //         get() {return this.req.protoMinor}
+    //         set(value) {this.req.protoMinor = value}
+    //     }
+    public prop header: HttpHeaders {
+            get() {return this.req.headers}
         }
-    public mut prop proto: String {
-            get() {return this.req.proto}
-            set(value) {this.req.proto = value}
-        }
-    public mut prop protoMajor: Int64 {
-            get() {return this.req.protoMajor}
-            set(value) {this.req.protoMajor = value}
-        }
-    public mut prop protoMinor: Int64 {
-            get() {return this.req.protoMinor}
-            set(value) {this.req.protoMinor = value}
-        }
-    public mut prop header: Header {
-            get() {return this.req.header}
-            set(value) {this.req.header = value}
-        }
-    public mut prop body: InputStream {
+    public prop body: InputStream {
             get() {return this.req.body}
-            set(value) {this.req.body = value}
         }
-    public mut prop transferEncoding: ArrayList<String> {
-            get() {return this.req.transferEncoding}
-            set(value) {this.req.transferEncoding = value}
-        }
-    // public mut prop host: String {
-    //         //get() {return this.req.host}
-    //         get() {return this.req.url.hostName}
-    //         //set(value) {this.req.host = value}
-    //         set(value) {this.req.url.hostName = value}
+    // public mut prop transferEncoding: ArrayList<String> {
+    //         get() {return this.req.transferEncoding}
+    //         set(value) {this.req.transferEncoding = value}
     //     }
-    public mut prop form: Form {
-            get() {return this.req.form}
-            set(value) {this.req.form = value}
-        }
-    // public mut prop postForm: Form {
-    //         get() {return this.req.postForm}
-    //         set(value) {this.req.postForm = value}
+    // public mut prop form: Form {
+    //         get() {return this.req.form}
+    //         set(value) {this.req.form = value}
     //     }
-    public mut prop trailer: Header {
-            get() {return this.req.trailer}
-            set(value) {this.req.trailer = value}
+    public prop trailer: HttpHeaders {
+            get() {return this.req.trailers}
         }
-    public mut prop requestURI: String {
-            get() {return this.req.requestURI}
-            set(value) {this.req.requestURI = value}
+    public prop requestURI: String {
+            get() {return this.req.url.path}
         }
-    public prop contentLength: Int64 {
-            get() {return this.req.contentLength}
-        }
+    // public prop contentLength: Int64 {
+    //         get() {return this.req.contentLength}
+    //     }
 
     /**
      * The Function is init constructor
@@ -99,7 +83,7 @@ public open class H2Request {
      * @param req of Request
      * @since 0.29.3
      */
-    public init (req: Request) {
+    public init (req: HttpRequest) {
         this.hReq = req
         // this.myheaders = LinkedList<HeaderFrame>()
         this.mydatas = LinkedList<DataFrame>()
@@ -134,7 +118,14 @@ public open class H2Request {
      * @since 0.29.3
      */
     public init (method: RequestMethod, urlStr: String) {
-        this.hReq = Request(method, urlStr)
+        this.hReq = HttpRequestBuilder.new().method(method.toString()).url(urlStr).version(HTTP2_0).build()  //HttpRequest(method, urlStr)
+        // this.myheaders = LinkedList<HeaderFrame>()
+        this.mydatas = LinkedList<DataFrame>()
+        this.unknownFrames = LinkedList<Http2Frame>()
+    }
+
+    public init (method: RequestMethod, urlStr: String, body: Array<UInt8>) {
+        this.hReq = HttpRequestBuilder.new().method(method.toString()).url(urlStr).version(HTTP2_0).body(body).build()  //HttpRequest(method, urlStr)
         // this.myheaders = LinkedList<HeaderFrame>()
         this.mydatas = LinkedList<DataFrame>()
         this.unknownFrames = LinkedList<Http2Frame>()
@@ -224,7 +215,7 @@ public open class H2Request {
             var http1Authority = ""
             var emptyPath = true
             while (!this.isdecoded) {
-                let reqHeader = Header()
+                let reqHeader = HttpHeaders()
                 let headerFields: Array<HeaderField> = unsafe {this.decode.getOrThrow().decode(this.blocksArr.getRawArray()[0..blocksArr.size])}
                 for (i in 0..headerFields.size) {
                     let headerField = headerFields[i]
@@ -275,13 +266,12 @@ public open class H2Request {
         }
     }
 
-    protected func setReqField(http1Method: RequestMethod, urlpath: String, header: Header) {
-        this.hReq = Request(http1Method, urlpath)
-        this.req.header.remove("User-Agent")  // Delete standard library defaults: User-Agent
-        this.protoMajor = 2
-        this.protoMinor = 0
-        this.proto = myproto
-        this.req.header = header
+    protected func setReqField(http1Method: RequestMethod, urlpath: String, header: HttpHeaders) {
+        this.hReq = HttpRequestBuilder.new().method(http1Method.toString()).url(urlpath).version(HTTP2_0).build()//HttpRequest(http1Method, urlpath)
+        this.req.headers.del("User-Agent")  // Delete standard library defaults: User-Agent
+        for ((k,v) in header){
+            this.req.headers.set(k,v)
+        }
         this.isdecoded = true
         let body = (this.req.body as ByteArrayStream).getOrThrow()
         for (d in this.mydatas) {
@@ -289,9 +279,9 @@ public open class H2Request {
                 body.write(ByteBufferToArray(data))
             }
         }
-        match (this.req.header.get("content-length")) {
+        match (this.req.headers.get("content-length")) {
             case Some(v) => 
-                if (v != body.length.toString()) {
+                if (v[0] != body.length.toString()) {
                     throw Http2Exception()
                 }
             case None => ()

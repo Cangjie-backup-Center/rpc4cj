@@ -21,6 +21,11 @@ import http2.hpack.*
 import http2.http.*
 import http2.tcp.*
 import http2.exceptions.*
+from std import sync.*
+from std import runtime.*
+from std import unicode.*
+from std import fs.*
+from net import http.*
 
 /*
  * The preamble of the client sending connection is divided into three cases

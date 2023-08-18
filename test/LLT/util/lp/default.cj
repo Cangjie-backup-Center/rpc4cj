@@ -3,6 +3,7 @@
 
 from rpc4cj import http2.frame.*
 from rpc4cj import util.*
+from rpc4cj import transport.*
 from std import collection.*
 from net import http.*
 
@@ -21,7 +22,7 @@ main (){
 }
 
 public class EmptyResponseWriteStream <: ResponseWriteStream {
-    public func header(): Header{ return Header() }
+    public func header(): HttpHeaders{ return HttpHeaders() }
     public func write(_: Array<UInt8>): Unit {}
     public func writeStatusCode(_: Int64): Unit {}
     public func flush(): Unit {}

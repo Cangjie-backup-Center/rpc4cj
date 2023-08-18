@@ -44,8 +44,9 @@ public class GRPCTest {
 
     @TestCase   
     func testUnaryInterceptor01():Unit{
-       let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-        port = ss.port
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+	    ss.bind()
+        port = portTrans(ss.localAddress.port)
         spawn{ =>
             let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
             let server: Server = Server()
@@ -71,10 +72,11 @@ public class GRPCTest {
 
     @TestCase   
     func testUnaryInterceptor02():Unit{
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port + 1)
-        port = ss.port
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port + 1)
+	    ss.bind()
+        port = portTrans(ss.localAddress.port)
         spawn{ =>
-            println("ss=${ss.address}")//127.0.0.1:50051/hello
+            println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
             let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
             let server: Server = Server()
             registerGreeterServer(server, ServerTest())

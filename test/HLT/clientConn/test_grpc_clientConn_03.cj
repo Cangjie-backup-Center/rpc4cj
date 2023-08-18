@@ -36,8 +36,9 @@ public class ClientConnTest {
         let server: Server = Server()
         HelloRequest()
         HelloReply()
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-        port = ss.port
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+		ss.bind()
+		port = portTrans(ss.localAddress.port)
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         registerGreeterServer(server, ServerTest())
 		spawn{ =>

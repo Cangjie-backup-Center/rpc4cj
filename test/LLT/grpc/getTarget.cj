@@ -7,8 +7,15 @@ from rpc4cj import grpc.*
 from std import sync.*
 from std import time.*
 
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
+
 main (){
-    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", 50055)
+    let ss: TcpServerSocket = TcpServerSocket(bindAt: 0)
+    ss.bind()
+    var port = portTrans(ss.localAddress.port)
     spawn{ =>
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
         let server: Server = Server()
@@ -17,8 +24,8 @@ main (){
 
     sleep(Duration.second)
 
-    var con = dial("127.0.0.1:50055")
+   
+    var con = dial("127.0.0.1:${port}")
     var target = con.getTarget()
     println("result: ${target}")
-    println("result: 192.168.245.129:50051")
 }

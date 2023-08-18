@@ -12,7 +12,7 @@ from rpc4cj import http2.frame.*
 
 main (){
 
-    let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", 0)))
+    let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(TcpSocket("127.0.0.1", 0)))
     let writer: BufWriter = BufWriter(4096, conn)
     let fr: Framer = Framer(ByteArrayStream(), writer)
     fr.allowIllegalReads = true

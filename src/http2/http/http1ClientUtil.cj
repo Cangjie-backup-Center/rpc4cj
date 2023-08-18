@@ -13,20 +13,6 @@ from encoding import hex.*
 from std import time.*
 import http2.exceptions.*
 
-func send(req: Request, rt: H1RoundTripper): H1Response {
-    let u = req.url.userInfo
-    let s: Option<String> = req.header.get("Authorization")
-    let str = s ?? ""
-
-    if (u.username() != "" && str.isEmpty()) {
-        req.header.set("Authorization", "Basic " + basicAuth(u.username(), u.password() ?? ""))
-    }
-    return match (rt as Transport) {
-        case Some(v) => v.roundTrip(req)
-        case None => rt.roundTrip(req)
-    }
-}
-
 /**
  * The Function is basicAuth
  *
@@ -65,26 +51,28 @@ public func getRequestMethod(m: String) : RequestMethod{
     }
 }
 
-func indexFunc(str: String): Int64 {
-    return indexFunc(str, true)
-}
+public enum RequestMethod <: ToString {
+    | GET
+    | PUT
+    | POST
+    | HEAD
+    | PATCH
+    | TRACE
+    | DELETE
+    | CONNECT
+    | OPTIONS
 
-func indexFunc(str: String, b: Bool) : Int64 {
-    var i = 0
-    for (c in str) {
-        if (isNotToken(Int64(UInt32(c))) == b) {
-            return i
+    public func toString(): String {
+        return match(this) {
+            case GET                => "GET"
+            case PUT          => "PUT"
+            case POST               => "POST"
+            case HEAD   => "HEAD"
+            case PATCH            => "PATCH"
+            case TRACE       => "TRACE"
+            case DELETE       => "DELETE"
+            case CONNECT       => "CONNECT"
+            case OPTIONS       => "OPTIONS"
         }
-        i++
     }
-    return -1
-}
-
-func isNotToken(n: Int64): Bool {
-    return !checkToken(n)
-}
-
-func checkToken(n: Int64): Bool {
-    let isTokenTable = [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, true, true, true, true, true, false, false, true, true, false, true, true, false, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, true, false, true]
-    return n >= 0 && n < isTokenTable.size && isTokenTable[n]
 }

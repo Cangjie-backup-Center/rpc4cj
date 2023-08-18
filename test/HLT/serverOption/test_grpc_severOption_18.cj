@@ -31,11 +31,12 @@ public class GRPCServerTest {
     @TestCase
     func testbb():Unit{
         var port: UInt16 = 0
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+		ss.bind()
         var cla01=Cla_Instance()
         let streamInterceptor=streamInterceptor(cla01.getInstance_StreamServerInterceptor())
         let opts=Array<ServerOption>([streamInterceptor])
-		port = ss.port
+		port = portTrans(ss.localAddress.port)
 		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let server: Server = Server.newServer(opts)

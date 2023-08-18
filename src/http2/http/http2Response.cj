@@ -10,6 +10,23 @@
 package http2.http
 
 from compress import zlib.*
+from std import collection.*
+from encoding import url.*
+from net import tls.*
+from std import fs.*
+from std import io.*
+import http2.buffer.*
+from encoding import json.*
+from std import os.posix.*
+from encoding import hex.*
+from std import time.*
+import http2.exceptions.*
+import http2.tcp.*
+from net import http.*
+from std import convert.*
+from std import sync.*
+from std import unicode.*
+from std import socket.*
 
 /**
  * The class is H2Response
@@ -29,7 +46,7 @@ public open class H2Response {
     let body = SyncByteArrayStream()
     protected var isEndStream: Bool = false
     protected var isEndHeader: Bool = false
-    protected var myheader = Header()
+    protected var myheader = HttpHeaders()
     protected var myheaders: LinkedList<HeadersFrame>
     protected var mydatas: ArrayList<DataFrame>
     protected let unknownFrames: LinkedList<Http2Frame>
@@ -169,7 +186,11 @@ public open class H2Response {
                 if (index != headerFieldsSize) {
                     statInt = Int64.parse(headerFields[index].value)
                     allData.write("${myproto} ${headerFields[index].value}\n".toUtf8Array())
-                    this.myheader.add(headerFields[index].name, headerFields[index].value)
+                    if(headerFields[index].name.startsWith(":")) {
+                        this.myheader.add(headerFields[index].name.trimLeft(":"), headerFields[index].value)
+                    } else {
+                        this.myheader.add(headerFields[index].name, headerFields[index].value)    
+                    }
                 }
                 // Add request header
                 for (i in 0..headerFieldsSize where headerFields[i].name != ":status") {
@@ -177,14 +198,18 @@ public open class H2Response {
                         this.isGzip = true
                     }
                     allData.write("${headerFields[i].name}: ${headerFields[i].value}\n".toUtf8Array())
-                    this.myheader.add(headerFields[i].name, headerFields[i].value)
+                    if(headerFields[i].name.startsWith(":")) {
+                        this.myheader.add(headerFields[i].name.trimLeft(":"), headerFields[i].value)
+                    } else {
+                        this.myheader.add(headerFields[i].name, headerFields[i].value)
+                    }
                     if (headerFields[i].name == "content-length" || headerFields[i].name == "Content-Length") {
                         contentLen = Int64.parse(headerFields[i].value)
                     }
                 }
             }
         }
-        let respTemp = H1Response(myproto, statInt, this.myheader, Header(), body, allData, 2, 0, contentLen)
+        let respTemp = H1Response(myproto, UInt16(statInt), this.myheader, HttpHeaders(), body, allData, 2, 0, contentLen)
         this.respOpt = Some(respTemp)
         respTemp.request = requ.req
         this.hReq = requ
@@ -195,7 +220,7 @@ public open class H2Response {
         try {
             doCreateResponse(requ)
             match (requ.req.method) {
-                case HEAD => ()
+                case "HEAD" => ()
                 case _ =>
                     allData.write("\n".toUtf8Array())
                     if (this.isGzip) {

@@ -1,5 +1,7 @@
 package util
 
+from std import math.*
+
 public let EMPTY_ARRAY_UINT8: Array<UInt8> = Array<UInt8>()
 public let EMPTY_ARRAY_LIST_UINT8: ArrayList<UInt8> = ArrayList<UInt8>()
 public let EMPTY_ADDR: SocketAddress = SocketAddress("0.0.0.0", 0)
@@ -127,7 +129,7 @@ public var http2ErrConvTab: Array<UInt32> = Array<UInt32>([
 ])
 
 //HTTPStatusConvTab is the HTTP status code to gRPC error code conversion table.
-public var hTTPStatusConvTab: HashMap<Int64, UInt32> = HashMap<Int64, UInt32>([
+public var hTTPStatusConvTab: HashMap<UInt16, UInt32> = HashMap<UInt16, UInt32>([
     //--400 Bad Request - INTERNAL.
     (HttpStatusCode.STATUS_BAD_REQUEST, insideInternal),
     //--401 Unauthorized  - UNAUTHENTICATED.
@@ -157,9 +159,4 @@ public func contentType(contentSubtype: String): String {
     return baseContentType + "+" + contentSubtype
 }
 
-public class EmptyResponseWriteStream <: ResponseWriteStream {
-    public func header(): Header{ return Header() }
-    public func write(buf: Array<UInt8>): Unit {buf}
-    public func writeStatusCode(statusCode: Int64): Unit {statusCode}
-    public func flush(): Unit {}
-}
+

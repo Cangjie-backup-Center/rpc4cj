@@ -317,3 +317,6 @@ public abstract class Buffer <: Object & ToString {
     }
 }
 
+public func ByteBufferToArray(buf: ByteBuffer): Array<Byte> {
+    return buf.array()[buf.arrayOffset()..buf.limit()+buf.arrayOffset()]
+}

@@ -6,7 +6,7 @@ from std import collection.*
 from std import socket.*
 
 main(): Int64 {
-    let socket: Socket = Socket(TCP, "127.0.0.1", 8080)
+    let socket: TcpSocket = TcpSocket("127.0.0.1", 8080)
     var itc: InsecureTC = InsecureTC()
     var (socket2,_) = itc.clientHandshake("test", socket)
     itc.info()

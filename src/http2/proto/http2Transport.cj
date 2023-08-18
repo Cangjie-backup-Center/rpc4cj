@@ -10,7 +10,7 @@ package http2.proto
 
 from encoding import url.*
 
-public open class H2Transport <: H1RoundTripper {
+public open class H2Transport {
     /*
      * Specify the TLS configuration to use with TLS clients.
      * If zero, the default configuration is used.
@@ -22,28 +22,6 @@ public open class H2Transport <: H1RoundTripper {
      * If it is zero, the default value is used.
      */
     let connPool: ConnectionPool = ConnectionPool()
-
-    // override
-    public override func roundTrip(h1req: Request): H1Response{
-        let req = H2Request(h1req)
-        try {
-            h1req.header.checkHeaderNameVal()
-        } catch(e: Exception) {
-            return H1Response()
-        }
-        if (req.url.hostName.isEmpty()) {
-            throw HttpException("http: no Host in request URL")
-        }
-        let url = authorityAddr(h1req.url.scheme, h1req.url.hostName+":"+h1req.url.port)
-        //let url = authorityAddr(h1req.url.scheme, h1req.url.host)
-        return match (this.connPool.get(url)) {
-            case Some(v) => v.doRequest(req).resp
-            case None => 
-                let clientConnection = H2ClientConn.createClientConn(this, this.createClient(req))
-                this.connPool.put(url, clientConnection)
-                clientConnection.doRequest(req).resp
-        }
-    }
 
     /* Createsocket is in the dorequest function of the client */
     protected func createClient(request: H2Request): SyncSockClient {
@@ -64,11 +42,11 @@ public open class H2Transport <: H1RoundTripper {
             match(this.tlsClientCfg){
                 case Some(v) =>
                     var vv = v
-                    vv.verifyMode = VerifyNone
+                    vv.verifyMode = TrustAll
                     return createClientSocket(TCP, host, port, vv)
                 case None =>
-                    var cfg = TlsClientConfig("")
-                    cfg.verifyMode = VerifyNone
+                    var cfg = TlsClientConfig()
+                    cfg.verifyMode = TrustAll
                     this.tlsClientCfg = cfg
                     return createClientSocket(TCP, host, port, cfg)
             }
@@ -77,19 +55,24 @@ public open class H2Transport <: H1RoundTripper {
         }
     }
 
-    protected func createClientSocket(net: SocketNet, address: String, port: UInt16): SyncSockClient {
-        let client: Socket = Socket(net, address, port)
+    protected func createClientSocket(_: SocketNet, address: String, port: UInt16): SyncSockClient {
+        let client: TcpSocket = TcpSocket(address, port)
+        //let client: Socket = Socket(net, address, port)
         client.connect()
         // client.noDelay = true
-        client.quickAck = true
+        //client.quickAck = true
         return SyncSockClient(client)
     }
 
-    protected func createClientSocket(net: SocketNet, address: String, port: UInt16, cfg: TlsClientConfig): SyncSockClient {
-        var h2cfg = cfg
-        h2cfg.alpnList = ["h2"]
-        let client = TlsSocket(net, address, port, h2cfg)
-        client.connect()
+    protected func createClientSocket(_: SocketNet, address: String, port: UInt16, cfg: TlsClientConfig): SyncSockClient {
+        //let client = ClientBuilder.new().tlsConfig(cfg).readTimeout(Duration.Max).build()
+        let socket: TcpSocket = TcpSocket(address, port)
+        socket.connect()
+        //let client = TlsSocket(net, address, port, cfg)
+       // let client: TcpSocket = TlsSocket(address, port,h2cfg)
+        //client.handshake() // then we are negotiating TLS
+        let client = TlsSocket.client(socket,clientConfig: cfg)
+        client.handshake()
         return SyncSockClient(client)
     }
 }

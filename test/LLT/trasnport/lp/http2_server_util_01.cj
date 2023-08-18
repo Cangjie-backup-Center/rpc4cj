@@ -13,10 +13,11 @@ from std import time.*
 var port: UInt16 = 0
 main (){
     try {
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-        port = ss.port
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+        ss.bind()
+        port = ss.localAddress.port
 
-        println("ss=${ss.address}")//127.0.0.1:50051/hello
+        println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
         let lis2: GRPCServerSocket = lis

@@ -1,3 +1,7 @@
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
 public class HelloRequest <: Message & TypedMessage<HelloRequest> {
     private var p_name = Pb3String()
 
@@ -208,6 +212,6 @@ var Greeter_ServiceDesc = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-public  func registerGreeterServer(s: Server, srv: Message) {
+public  func registerGreeterServer(s: grpc.Server, srv: Message) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }

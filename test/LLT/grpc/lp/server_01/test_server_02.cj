@@ -10,12 +10,14 @@ from rpc4cj import util.*
 from std import collection.*
 from std import io.*
 from protobuf import protobuf.*
-from net import http.ResponseWriteStream
-from net import http.Header
-from net import http.Request
-from net import http.RequestMethod
+from net import http.*
 from std import sync.*
 from std import time.*
+
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
 
 let strServer: String = "测试server端-20221013......哈哈哈哈，测试通了！"
 class ServerTest <: GreeterServer {
@@ -35,8 +37,8 @@ class ServerTest <: GreeterServer {
 }
 
 class aa <: ResponseWriteStream {
-    public func header(): Header {
-        return Header()
+    public func header(): HttpHeaders {
+        return HttpHeaders()
     }
     public func write(_: Array<UInt8>): Unit {}
     public func writeStatusCode(_: Int64): Unit {}
@@ -45,15 +47,17 @@ class aa <: ResponseWriteStream {
 var port: UInt16 = 0
 main() {
 
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-	port = ss.port
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    port = portTrans(ss.localAddress.port)
 
 	spawn{ =>
-        println("ss=${ss.address}")//127.0.0.1:50051/hello
+        println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
-        let server: Server = Server()
-        let r: Request = Request(RequestMethod.POST, "127.0.0.1", ByteArrayStream())
+        let server: grpc.Server = grpc.Server()
+        //let r: Request = Request(RequestMethod.POST, "127.0.0.1", ByteArrayStream())
+        let r: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).method("POST").url("127.0.0.1").build()
         let rsp: ResponseWriteStream = aa()
         server.serveHTTP(rsp, r)
         registerGreeterServer(server, ServerTest())
@@ -77,6 +81,6 @@ main() {
 	return 0
 }
 
-func registerGreeterServer(s: Server, srv: Message) {
+func registerGreeterServer(s: grpc.Server, srv: Message) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }

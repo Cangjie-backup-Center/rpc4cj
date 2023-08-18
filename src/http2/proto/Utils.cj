@@ -55,10 +55,6 @@ func writeContinuation(streamID: Int64, endHeaders: Bool, headerBlockFragment: A
     return ContinuationFrame(Int64(streamID), 0, [ByteBuffer.wrap(headerBlockFragment)])
 }
 
-// Itoa is equivalent to FormatInt(int64(i), 10).
-func itoa(num: Int64): String {
-    return formatInt(num, 10)
-}
 
 // FormatInt returns the string representation of i in the given base,
 // for 2 <= base <= 36. The result uses the lower-case letters 'a' to 'z'
@@ -229,12 +225,6 @@ let badTrailer: Array<String> = [
     "Www-Authenticate"
 ]
 
-/* Whether the report name is a valid title field name to be displayed in the trailer. */
-func validTrailerHeader(key: String): Bool {
-    let name: String = canonicalMIMEHeaderKey(key)
-    return !(name.startsWith("If-") || badTrailer.contains(name))
-}
-
 func validHeaderFieldByte(c: Char): Bool {
     let index: Int64 = Int64(UInt32(c))
     return index > 0 && index < 0x7f && isTokenTable[index]
@@ -361,57 +351,13 @@ func upperChar(b: Char): Char {
     return b
 }
 
-func getHeaderSize(header: Header): Int64 {
+func getHeaderSize(header: HttpHeaders): Int64 {
     let arr: Iterable<(String, ArrayList<String>)> = header.iterator()
     var num: Int64 = 0
     for((_,_) in arr) {
         num++
     }
     return num
-}
-
-/*
- * Base64url decoding process:
- *     1. Decode the base64url encoding as follows:
- *         - Replace "-" with "+"
- *         - Put "\u" Replace with "/"
- *         - (Calculate base64url encoding length)%4
- *             - The result is 0, do not process
- *             - The result is 2, and "= =" is added to the string
- *             - The result is 3, and "=" is added to the string
- *     2. Decode ciphertext with Base64 to obtain original plaintext
- */
-func base64UrlDecode(b64Url: String): Array<UInt8> {
-    var b64 = b64Url.replace('-', '+').replace('_', '/')
-    match (b64.size % 4) {
-        case 3 => b64 += "="
-        case 2 => b64 += "=="
-        case 0 => ()
-        case _ => throw NoneValueException("fail")
-    }
-    return fromBase64String(b64).getOrThrow()
-}
-
-/* Reports whether the given response status code allows the body */
-func bodyAllowedForStatus(status: Int64): Bool {
-    return !((status >= 100 && status <= 199) || status == 204 || status == 304)
-}
-
-/* Encode the HTTP header. If the key is not zero, then (k, h[k]) is encoded only when k is in the key. */
-
-func validWireHeaderFieldName(v: String): Bool {
-    if (v.isEmpty()) {
-        return false
-    }
-    for (r in v) {
-        if (!(Int64(UInt32(r)) < isTokenTable.size && isTokenTable[Int64(UInt32(r))])) {
-            return false
-        }
-        if ('A' <= r && r <= 'Z') {
-            return false
-        }
-    }
-    return true
 }
 
 let commonHeader: HashMap<String, String> = HashMap<String, String>([
@@ -463,42 +409,3 @@ let commonHeader: HashMap<String, String> = HashMap<String, String>([
         ("Via", "via"), 
         ("Www-Authenticate", "www-authenticate")
     ])
-
-func lowerHeader(v: String): (String, Bool) {
-    match (commonHeader.get(v)) {
-        case Some(v) => return (v, true)
-        case None => return asciiToLower(v)
-    }
-}
-
-func httpCodeString(code: Int64): String {
-    if (code == 200) {
-        return "200"
-    } else if (code == 404) {
-        return "404"
-    } else {
-        return "404"
-    }
-}
-
-/*
- * Returns the given permission (host /ip or host: port /ip: port) and returns host: port. If necessary, add port 443.
- * (scheme: String, authority: String) => req.URL.Scheme, req.URL.Host
- */
-func authorityAddr(scheme: String, authority: String): String {
-    var (host, port, err): (String, String, String) = splitHostPort(authority)
-    if (!err.isEmpty()) {
-        port = "443"
-        if (scheme.equals("http")) {
-            port = "80"
-        }
-        host = authority
-    }
-    /* IPv6 address text, no port: */
-    if (host.startsWith("[") && host.endsWith("]")) {
-        return host + ":" + port
-    }
-    return joinHostPort(host, port)
-}
-
-

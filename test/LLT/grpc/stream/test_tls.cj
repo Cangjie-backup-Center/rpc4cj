@@ -17,19 +17,30 @@ from rpc4cj import util.*
 from protobuf import protobuf.*
 from std import sync.*
 from std import time.*
+from std import fs.*
+
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
 
 let strServer: String = "test"
 var port: UInt16 = 0
 let num: Int64 = 5
 
 main() {
-    var cfgs = TlsServerConfig("./example-cert.pem","./example-key.pem")
-    cfgs.alpnList = ["h2"]
-    let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfgs)
-    port = ss.port
-
+    let pem = String.fromUtf8(File("./example-cert.pem", OpenOption.Open(true, false)).readToEnd())
+    let key = String.fromUtf8(File("./example-key.pem", OpenOption.Open(true, false)).readToEnd())
+    var cfg_temp = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+    cfg_temp.supportedAlpnProtocols = ["h2"]
+    let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    let cfgs = cfg_temp
+    port = portTrans(ss.localAddress.port)
+    
     spawn{ =>
-        let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(ss))
+        let serve = TlsSocket.server(ss.accept(),serverConfig: cfgs)
+        let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(serve))
         let server: Server = Server()
         registerGreeterServer(server, ServerTest())
         server.serve(lis)
@@ -39,9 +50,9 @@ main() {
 
     var req = HelloRequest()
     req.name = "World"
-     var cfg = TlsClientConfig("./example-cert.pem")
-    cfg.alpnList = ["h2"]
-    cfg.verifyMode = VerifyNone
+    var cfg = TlsClientConfig()
+    cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+    cfg.alpnProtocolsList = ["h2"]
     let con = dial("127.0.0.1:${port}", cfg: cfg)//linux
     let stream = con.newStreamClient()
 

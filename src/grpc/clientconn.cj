@@ -8,8 +8,10 @@
  */
 package grpc
 
+from std import convert.*
 import net.url.*
 import resolver.passthrough.*
+
 
 
 let DEFAULT_CLIENT_MAX_RECEIVE_MESSAGE_SIZE = 1024 * 1024 * 4
@@ -17,6 +19,10 @@ let DEFAULT_CLIENT_MAX_SEND_MESSAGE_SIZE   = Int32.Max
 let DEFAULT_WRITE_BUF_SIZE = 32 * 1024
 let DEFAULT_READ_BUF_SIZE  = 32 * 1024
 
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
 /**
  * The class is ClientConn
  * @author chenshushen
@@ -26,7 +32,7 @@ public class ClientConn {
     /* var member target type is String */
     protected var target: String = ""
     /* var member socket type is Socket */
-    protected var socket: Option<Socket> = Option<Socket>.None
+    protected var socket: Option<StreamingSocket> = Option<StreamingSocket>.None
     /* var member socket type is Socket */
     protected var tlsSocket: Option<TlsSocket> = Option<TlsSocket>.None
     /* var member csMgr type is connectivityStateManager */
@@ -58,7 +64,7 @@ public class ClientConn {
      * @param target of String
      * @param socket of Socket
      */
-    init(target: String, socket: Socket) {
+    init(target: String, socket: StreamingSocket) {
         this.target = target
         this.socket = socket
         this.csMgr = connectivityStateManager()
@@ -130,7 +136,7 @@ public class ClientConn {
      */
     public func newAddrConn(addr: String): Unit {
         let (ip, port) = handleTarget(addr)
-        let socket: Socket = Socket(TCP, ip, port)
+        let socket: TcpSocket = TcpSocket(ip, portTrans(port))
         socket.connect()
         var newaddr = AddrConn(ClientConn(addr,socket))
         newaddr.updateConnectivityState(ConState.CONNECTING)
@@ -245,14 +251,14 @@ public class ClientConn {
  *
  * @return Type of ClientConn
  */
-public func dial(target: String, cfg!: TlsClientConfig = TlsClientConfig("")): ClientConn {
+public func dial(target: String, cfg!: TlsClientConfig = TlsClientConfig()): ClientConn {
     if (target.isEmpty()) {
         throw Exception("empty address")
     }
     return dialContext(target, ArrayList<DialOption>(), cfg)
 }
 
-public func dial(target: String, opts: ArrayList<DialOption>, cfg!: TlsClientConfig = TlsClientConfig("")): ClientConn {
+public func dial(target: String, opts: ArrayList<DialOption>, cfg!: TlsClientConfig = TlsClientConfig()): ClientConn {
     if (target.isEmpty()) {
         throw Exception("empty address")
     }
@@ -282,21 +288,25 @@ func dialContext(target: String, opts: ArrayList<DialOption>, cfg: TlsClientConf
     res.close()
     let (ip, port) = handleTarget(resolved)
 
-    let noneTls: Bool = cfg.caFile.isEmpty()
-
-    let socket: Socket = Socket(TCP, ip, port)
-    let tlsSocket: TlsSocket = TlsSocket(TCP, ip, port, cfg)
+    let noneTls: Bool = match (cfg.verifyMode) {
+        case Default => true
+        case TrustAll => true
+        case _ => false
+    }
+    let socket: TcpSocket = TcpSocket(ip, portTrans(port))
+    let tlsSocket = TlsSocket.client(socket,clientConfig: cfg)
 
     try {
         if (noneTls) {
             socket.connect()
             socket.noDelay = true
-            socket.quickAck = true
+            // socket.quickAck = true
         } else {
-            tlsSocket.connect()
+            socket.connect()
+            tlsSocket.handshake()
         }
     } catch(e: Exception) {
-        throw Exception("connect failed")
+        throw Exception("connect failed: ${e.message}")
     }
     con.target = resolved
     if (noneTls) {

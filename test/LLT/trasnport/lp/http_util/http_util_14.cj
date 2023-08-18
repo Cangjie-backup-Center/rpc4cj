@@ -13,8 +13,9 @@ from std import time.*
 var port: UInt16 = 0
 main (){
     try {
-        let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-        port = ss.port
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+        ss.bind()
+        port = ss.localAddress.port
 
         let timeout: Duration = Duration.second*(1)
         let gs = GrpcSocketS(ss)

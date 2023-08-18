@@ -9,6 +9,7 @@
 package transport
 
 from compress import zlib.*
+import http2.http.*
 
 var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour
 var REFRESH_TIME: Int64 = 10000000;
@@ -30,17 +31,17 @@ public class Http2Client {
      */
     public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>, md: HashMap<String,ArrayList<String>>): Array<UInt8> {
         var ss: ByteArrayStream = handleData(hdr, data)
-        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}")
+        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}",ss.readToEnd())
         if (hdr[0] == 1) {
-            req.header.set("grpc-encoding","gzip")
+            req.header.set("grpc-encoding", ArrayList<String>("gzip"))
         }
-        req.header.set("content-type","application/grpc")
-        req.header.set("te","trailers")
-        req.body = ss
+        req.header.set("content-type", ArrayList<String>("application/grpc"))
+        req.header.set("te",ArrayList<String>("trailers"))
+        //req.body = ss
         for ((k,v) in md) {
             var i = 0
             while (i<v.size) {
-                req.header.set(k,v[i])
+                req.header.set(k,ArrayList<String>(v[i]))
                 i++
             }
         }
@@ -68,11 +69,11 @@ public class Http2Client {
             throw Exception("receive errer")
         }
         for ((k,v) in resp.resp.header){
-            let strKey: String = k.trim()
+            let strKey: String = k.trimAscii()
             if (strKey == "grpc-status" || strKey =="Grpc-Status") {
-                handleError(v[0].trim())
+                handleError(v[0].trimAscii())
             } else if (strKey == "grpc-encoding" || strKey == "Grpc-Encoding") {
-                compress = v[0].trim()
+                compress = v[0].trimAscii()
             }
         }
         if (!resp.data.isEmpty()) {
@@ -121,11 +122,11 @@ public class Http2Client {
             throw Exception("receive errer")
         }
         for ((k,v) in resp.resp.header){
-            let strKey: String = k.trim()
+            let strKey: String = k.trimAscii()
             if (strKey == "grpc-status" || strKey =="Grpc-Status") {
-                handleError(v[0].trim())
+                handleError(v[0].trimAscii())
             } else if (strKey == "grpc-encoding" || strKey == "Grpc-Encoding") {
-                compress = v[0].trim()
+                compress = v[0].trimAscii()
             }
         }
         var res: ArrayList<Array<UInt8>> = ArrayList<Array<UInt8>>()
@@ -168,11 +169,11 @@ public class Http2Client {
         let head = resp.header
         var compress: String = ""
         for ((k,v) in head){
-            let strKey: String = k.trim()
+            let strKey: String = k.trimAscii()
             if (strKey == "grpc-status" || strKey =="Grpc-Status") {
-                handleError(v[0].trim())
+                handleError(v[0].trimAscii())
             } else if (strKey == "grpc-encoding" || strKey == "Grpc-Encoding") {
-                compress = v[0].trim()
+                compress = v[0].trimAscii()
             }
         }
         if (!compress.isEmpty() && compress != "gzip") {

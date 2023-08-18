@@ -13,7 +13,7 @@ from std import time.*
 var port: UInt16 = 0
 main (){
     try {
-        let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(Socket(TCP, "127.0.0.1", port)))
+        let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(TcpSocket("127.0.0.1", port)))
         conn.close()
         println(0)
     } catch (e: Exception) {

@@ -13,13 +13,14 @@ from std import io.*
 var port: UInt16 = 0
 main (){
 
-    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-    port = ss.port
+    let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    port = ss.localAddress.port
     spawn{ =>
         handleServer(ss)
     }
 
-    let client: Socket = Socket(TCP, "127.0.0.1", port)
+    let client: TcpSocket = TcpSocket("127.0.0.1", port)
     client.connect()
     let conn: GRPCConnSocket = GRPCConnSocket(SocketConn(client))
     let fr: Framer = Framer(conn, 1024)
@@ -42,10 +43,10 @@ main (){
     return 0
 }
 
-func handleServer(ss: SocketServer): Unit {
+func handleServer(ss: TcpServerSocket): Unit {
 
 
-    let server: Socket = ss.accept()
+    let server: TcpSocket = ss.accept()
 
     //处理后err是空
     let unknownFrame: Array<UInt8> = Array<UInt8>([0, 0, 0, 10, 0, 0, 0, 0, 0])

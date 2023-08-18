@@ -16,6 +16,12 @@ from rpc4cj import util.*
 from protobuf import protobuf.*
 from std import sync.*
 from std import time.*
+
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
+
 let strServer: String = "test"
 var port: UInt16 = 0
 let num: Int64 = 1
@@ -29,8 +35,9 @@ class ServerTest <: GreeterServer {
     public func mustEmbedUnimplementedGreeterServer() {}
 }
 main(): Int64 {    
-    let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
-    port = ss.port
+    let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+    ss.bind()
+    port = portTrans(ss.localAddress.port)
 
     spawn{ =>
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))

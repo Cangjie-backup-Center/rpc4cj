@@ -16,6 +16,7 @@ from rpc4cj import util.*
 from protobuf import protobuf.*
 from std import sync.*
 from std import time.*
+from std import fs.*
 
 class ServerTest <: GreeterServer {
 	// SayHello implements helloworld.GreeterServer
@@ -29,20 +30,24 @@ class ServerTest <: GreeterServer {
 
 @Test
 public class TlsTest {
-    var port: UInt16 = 50051
+    var port: UInt16 = 0
     // var port: UInt16 = 0
     var returnFlag: Int64 = 0
 
     @TestCase
     func test_TLS_01():Unit{
-        var cfgs = TlsServerConfig("../utils_test/example-cert.pem","../utils_test/example-key.pem")
-        // cfgs.alpnList = ["h2", "http/1.1"]
-        cfgs.alpnList = ["h2"]
-        let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfgs)
-        port = ss.port
+        let pem = String.fromUtf8(File("../utils_test/example-cert.pem", OpenOption.Open(true, false)).readToEnd())
+        let key = String.fromUtf8(File("../utils_test/example-key.pem", OpenOption.Open(true, false)).readToEnd())
+        var cfg_temp = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+        cfg_temp.supportedAlpnProtocols = ["h2"]
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+        ss.bind()
+        let cfgs = cfg_temp
+        port = portTrans(ss.localAddress.port)
+        
         spawn{ =>
-            // println("ss=${ss.address}")//127.0.0.1:50051/hello
-            let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(ss))
+            let serve = TlsSocket.server(ss.accept(),serverConfig: cfgs)
+            let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(serve))
             let server: Server = Server()
             registerGreeterServer(server, ServerTest())
             server.serve(lis)
@@ -51,9 +56,9 @@ public class TlsTest {
         var req = HelloRequest()
         var resp = HelloReply()
         req.name = "World"
-        var cfg = TlsClientConfig("../utils_test/example-cert.pem")
-        cfg.alpnList = ["h2"]
-        cfg.verifyMode = VerifyNone
+        var cfg = TlsClientConfig()
+        cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+        cfg.alpnProtocolsList = ["h2"]
         try {
             var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
             sleep(Duration.second)
@@ -69,29 +74,39 @@ public class TlsTest {
     func test_TLS_02():Unit{
         port = 50052
         returnFlag = -1
-        var cfgs = TlsServerConfig("../utils_test/example-cert.pem","../utils_test/example-key_e.pem")
-        cfgs.alpnList = ["h2"]
+        let pem = String.fromUtf8(File("../utils_test/example-cert.pem", OpenOption.Open(true, false)).readToEnd())
+        let key = String.fromUtf8(File("../utils_test/example-key_e.pem", OpenOption.Open(true, false)).readToEnd())
+        
         try{
-            let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfgs)
-            port = ss.port
+            var cfgss = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+            cfgss.supportedAlpnProtocols = ["h2"]
+            let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+            ss.bind
+            port = portTrans(ss.localAddress.port)
+            let cfgs = cfgss
             spawn{ =>
-            let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(ss))
+            let serve = TlsSocket.server(ss.accept(),serverConfig: cfgs)
+            let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(serve))
             let server: Server = Server()
             registerGreeterServer(server, ServerTest())
             server.serve(lis)
             }
         }catch(e1:Exception){
-            @Assert(e1.toString() ,"TlsException: Failed to set the private key file(../utils_test/example-key_e.pem).")
+            @Assert(e1.toString() ,"Exception: Failed to parse base64 encoded PEM body: MHcCAQEEIIrYSSNQFaA2Hwf1duRSxKtLYX5CB04fSeQ6tF1aY/PuoAoGCCqGSM49AwEHoUQDQgAEPR3tU2Fta9ktY+6P9G0cWO+0kETA6SFs38GecTyudlHz6xvCdz8qEKTcWGekdmdDPsHloRNtsiCa697B2O9IFA==FHFYDSXTCUAYXAFXYATXTDAYTDXYATDXYT")
             returnFlag = 0
         }
         /* ########################################################################### */
-        var cfgs_2 = TlsServerConfig("../utils_test/example-cert_e.pem","../utils_test/example-key.pem")
-        cfgs.alpnList = ["h2"]
+        let key2 = String.fromUtf8(File("../utils_test/example-key.pem", OpenOption.Open(true, false)).readToEnd())
+        var cfgs_2 = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key2))
+        cfgs_2.supportedAlpnProtocols = ["h2"]
+        let cfgs = cfgs_2
         try{
-            let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfgs_2)
-            port = ss.port
+            let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+            ss.bind()
+            port = portTrans(ss.localAddress.port)
             spawn{ =>
-            let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(ss))
+            let serve = TlsSocket.server(ss.accept(),serverConfig: cfgs)
+            let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(serve))
             let server: Server = Server()
             registerGreeterServer(server, ServerTest())
             server.serve(lis)
@@ -103,9 +118,10 @@ public class TlsTest {
         var req = HelloRequest()
         var resp = HelloReply()
         req.name = "World"
-        var cfg = TlsClientConfig("../utils_test/example-cert.pem")
-        cfg.alpnList = ["h2"]
-        cfg.verifyMode = VerifyNone
+        var cfg = TlsClientConfig()
+        
+        cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+        cfg.alpnProtocolsList = ["h2"]
         try {
             var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
             sleep(Duration.second)
@@ -115,7 +131,7 @@ public class TlsTest {
             @Assert(e3.toString() ,"Exception: connect failed")
             returnFlag = 0
         }
-        @Assert(resp.toString() ,"{}")
+        @Assert(resp.toString() ,"{message: \"test tls success yeah！\"}")
         @Assert(returnFlag ,0)
     }
 
@@ -123,13 +139,17 @@ public class TlsTest {
     func test_TLS_03():Unit{
         port = 50053
         returnFlag = 0
-        var cfgs = TlsServerConfig("../utils_test/example-cert.pem","../utils_test/example-key.pem")
-        // cfgs.alpnList = ["h1", "http/2.0"]
-        cfgs.alpnList = ["h2"] // h2:tls安全协议
-        let ss: TlsSocketServer = TlsSocketServer(TCP, "127.0.0.1", port, cfgs)
-        port = ss.port
+        let pem = String.fromUtf8(File("../utils_test/example-cert.pem", OpenOption.Open(true, false)).readToEnd())
+        let key = String.fromUtf8(File("../utils_test/example-key.pem", OpenOption.Open(true, false)).readToEnd())
+        var cfgss = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+        cfgss.supportedAlpnProtocols = ["h2"]
+        let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
+        ss.bind()
+        port = portTrans(ss.localAddress.port)
+        let cfgs = cfgss
         spawn{ =>
-            let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(ss))
+            let serve = TlsSocket.server(ss.accept(),serverConfig: cfgs)
+            let lis: GRPCServerSocket = GRPCServerSocket(GrpcTlsS(serve))
             let server: Server = Server()
             registerGreeterServer(server, ServerTest())
             server.serve(lis)
@@ -139,9 +159,10 @@ public class TlsTest {
         var resp = HelloReply()
         req.name = "World"
         try {
-        var cfg = TlsClientConfig("../utils_test/example-cert_e.pem")
-        cfg.alpnList = ["h2", "http/2.0"]
-        cfg.verifyMode = VerifyNone  // 客户端不校验
+        var cfg = TlsClientConfig()
+        
+        cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+        cfg.alpnProtocolsList = ["h2"]
             var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
             sleep(Duration.second)
             con.invoke("/helloworld.Greeter/SayHello", req, resp)

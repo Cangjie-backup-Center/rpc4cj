@@ -7,29 +7,28 @@ from std import time.*
 from std import io.*
 from net import tls.*
 import http2.frame.*
-import http2.utils.*
 import http2.buffer.*
 
 public enum SockServer <: Hashable & Equatable<SockServer> {
-    | SocketS(SocketServer)
-    | TlsS(TlsSocketServer)
+    | SocketS(TcpServerSocket)
+    | TlsS(TcpServerSocket)
 
-    public prop socketServer: SocketServer {
+    public prop socketServer: TcpServerSocket {
         get() {
             match (this) {
                 case SocketS(s) => s
-                case TlsS(t) => t.socketServer
+                case TlsS(t) => t
             }
         }
     }
 
-    public static func build(t: TlsSocketServer): SockServer {
+    public static func build(t: TcpServerSocket): SockServer {
         return SockServer.TlsS(t)
     }
 
-    public static func build(t: SocketServer): SockServer {
-        return SockServer.SocketS(t)
-    }
+    // public static func build(t: ServerSocket): SockServer {
+    //     return SockServer.SocketS(t)
+    // }
 
     public func close(): Unit {
         return match (this) {
@@ -47,26 +46,26 @@ public enum SockServer <: Hashable & Equatable<SockServer> {
 
     public func hashCode(): Int64 {
         return match (this) {
-            case SocketS(v) => v.toString().hashCode() << 16 | Int64(v.port)
-            case TlsS(v) => v.toString().hashCode() << 16 | Int64(v.port)
+            case SocketS(v) => v.toString().hashCode() << 16 | Int64(v.localAddress.port)
+            case TlsS(v) => v.toString().hashCode() << 16 | Int64(v.localAddress.port)
         }
     }
 
     public operator func ==(that: SockServer): Bool {
         return match ((this, that)) {
             case (SocketS(n), SocketS(m)) =>
-                if (n.port != m.port) {
+                if (n.localAddress.port != m.localAddress.port) {
                     return false
                 }
-                if (n.address != m.address) {
+                if (n.localAddress != m.localAddress) {
                     return false
                 }
                 return true
             case (TlsS(n), TlsS(m)) =>
-                if (n.port != m.port) {
+                if (n.localAddress.port != m.localAddress.port) {
                     return false
                 }
-                if (n.address != m.address) {
+                if (n.localAddress != m.localAddress) {
                     return false
                 }
                 return true
@@ -82,7 +81,7 @@ public enum SockServer <: Hashable & Equatable<SockServer> {
 
 
 public enum SockClient {
-    | SocketC(Socket)
+    | SocketC(StreamingSocket)
     | TlsC(TlsSocket)
 }
 
@@ -94,7 +93,7 @@ public class SyncSockClient <: OutputStream {
     private let writeBuff : BufferedOutputStream 
 
     private let socketConn: SockClient
-    public init(sock: Socket) {
+    public init(sock: StreamingSocket) {
         this.socketConn = SocketC(sock)
         this.writeBuff = BufferedOutputStream(sock, 1024)
     }
@@ -104,7 +103,7 @@ public class SyncSockClient <: OutputStream {
         this.writeBuff = BufferedOutputStream(sock, 1024)
     }
 
-    public prop socket: Socket {
+    public prop socket: StreamingSocket {
         get() {
             match (socketConn) {
                 case SocketC(s) => s
@@ -132,7 +131,7 @@ public class SyncSockClient <: OutputStream {
         return SyncSockClient(t)
     }
 
-    public static func build(t: Socket): SyncSockClient {
+    public static func build(t: StreamingSocket): SyncSockClient {
         return SyncSockClient(t)
     }
 
@@ -147,10 +146,10 @@ public class SyncSockClient <: OutputStream {
     }
 
     @FastCall
-    public func read(buffer: Array<Byte>, timeout: Duration): Int64 {
+    public func read(buffer: Array<Byte>, _: Duration): Int64 {
         synchronized(readLock) {
             return match (socketConn) {
-                case SocketC(conn) => conn.read(buffer, timeout)
+                case SocketC(conn) => conn.read(buffer)
                 case TlsC(conn) => conn.read(buffer)
             }
         }

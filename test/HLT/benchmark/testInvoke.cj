@@ -33,16 +33,17 @@ class ServerTest <: GreeterServer {
 @Test
 public class GRPCServerTest {
     var port: UInt16 = 5052
-	let ss: SocketServer = SocketServer(TCP, "127.0.0.1", port)
+	let ss: TcpServerSocket = TcpServerSocket(bindAt: portTrans(port))
+	var sss = ss.bind()
 	let cla_Instance:Cla_Instance = Cla_Instance()
 	var serverIns: Server = Server()
 	let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 	var req = HelloRequest()
 	var resp = HelloReply()
-	var con:ClientConn = dial("127.0.0.1:${port}")
+	var con = dial("127.0.0.1:${port}")
 
 	public override func beforeAll(): Unit {
-		port = ss.port
+		ss.bind()		
 		spawn{ =>
 			// serverIns = cla_Instance.getInstanceCla_Server()[0] 
 			registerGreeterServer(serverIns, ServerTest())

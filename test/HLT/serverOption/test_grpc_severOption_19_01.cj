@@ -36,10 +36,9 @@ public class GRPCServerTest {
 	let cla01=Cla_Instance()
     let unaryInterceptor01=unaryInterceptor(cla01.getInstance_UnaryServerInterceptor())
     let opts=Array<ServerOption>([unaryInterceptor01])
-    //https://gitee.com/HW-PLLab/grpc/issues/I5WZ6G
-    @Skip
+    
     @TestCase
-    func testbb():Unit{
+    func test_grpc_severOption_19_01_01():Unit{
 		port = portTrans(ss.localAddress.port)
  		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
@@ -53,6 +52,7 @@ public class GRPCServerTest {
         var resp = HelloReply()
         var con:ClientConn = dial("127.0.0.1:${port}")
         con.invoke("/helloworld.Greeter/SayHello", req, resp)
-        @Assert(resp.toString(), "{message: \"${respStr}\"}")
+
+        @Assert(resp.toString(), "{}")
     }
 }

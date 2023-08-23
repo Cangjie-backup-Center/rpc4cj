@@ -52,7 +52,6 @@ public class ClientConnTest {
 		@Assert(target,"127.0.0.1:${port}")
     }
 
-    @Skip
     @TestCase
     func testGetTarget02():Unit{
 		sleep(Duration.second)

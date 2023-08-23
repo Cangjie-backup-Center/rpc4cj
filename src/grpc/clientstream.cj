@@ -222,11 +222,13 @@ public class ClientStream <: GrpcStream {
 
     func resolveError(headers: H1Response) {
         var res = headers.header
-        for ((k,v) in res){
-            let strKey: String = k.trim()
-            if (strKey == "grpc-status" || strKey =="Grpc-Status") {
-                Http2Client().handleError(v[0].trim())
-            }
+        match (res.get("grpc-status")) {
+            case Some(v) => Http2Client().handleError(v[0].trim())
+            case None => ()
+        }
+        match (res.get("Grpc-Status")) {
+            case Some(v) => Http2Client().handleError(v[0].trim())
+            case None => ()
         }
     }
 

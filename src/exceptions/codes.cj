@@ -40,4 +40,8 @@ var strToCode: Array<String> = [
     "UNAUTHENTICATED"      // Unauthenticated = 16
 ]
 
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
 

@@ -158,7 +158,7 @@ public class ConnectionError <: GrpcError {
     }
 }
 
-public class GrpcErrorMessage <: Message {
+public class GrpcErrorMessage <: MessageLite {
 
     private var p_code = UInt32(0)
     private var p_msg = Pb3String()
@@ -174,6 +174,11 @@ public class GrpcErrorMessage <: Message {
     public mut prop code: UInt32 { get() { p_code } set(i_vtmp) { p_code = i_vtmp; markDirty() } }
 
     public mut prop msg: String { get() { p_msg.get() } set(i_vtmp) { p_msg.set(i_vtmp); markDirty() } }
+
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        return _x.finish()
+    }
 
     protected func m_size(): Int64 {
         var i_tmp = 0

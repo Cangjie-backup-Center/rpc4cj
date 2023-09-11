@@ -536,6 +536,8 @@ public class LoopyWriter {
 
     //the result is not return--notReturn.
     func processDataCentre(maxSize: Int64, str: OutStream, dataItem: DataFrameCbItem): (Bool, GrpcError) {
+        var v1 = dataItem.h
+        var v2 = dataItem.d
         var buf: Array<UInt8> = EMPTY_ARRAY_UINT8
         let hSize: Int64 = min(maxSize, dataItem.h.size)
         let dSize: Int64 = min(maxSize - hSize, dataItem.d.size)
@@ -545,13 +547,21 @@ public class LoopyWriter {
                 buf = dataItem.h
             } else {
                 var localBuf: Array<UInt8> = Array<UInt8>(size, item: 0)
-                dataItem.h.copyTo(localBuf, 0, 0, hSize)
-
-                dataItem.d.copyTo(localBuf, 0, hSize, dSize)
+                var v3 = dataItem.h.size
+                try {
+                v1.copyTo(localBuf, 0, 0, hSize)
+                } catch (e: IndexOutOfBoundsException) {
+                    throw IndexOutOfBoundsException("localBuf.size = ${localBuf.size},hSize = ${hSize},dataItem.h.size = ${dataItem.h.size},v3 = ${v3}")
+                }
+                try {
+                v2.copyTo(localBuf, 0, hSize, dSize)
+                } catch (e: IndexOutOfBoundsException) {
+                    throw IndexOutOfBoundsException("localBuf.size = ${localBuf.size},hSize = ${hSize},dSize = ${dSize},dataItem.d.size = ${dataItem.d.size}")
+                }
                 buf = localBuf[0..size]
             }
         } else {
-            buf = dataItem.d
+            buf = v2 //buf = dataItem.d
         }
 
         str.wq.replenish(size)

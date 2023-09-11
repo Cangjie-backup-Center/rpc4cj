@@ -8,6 +8,8 @@
  */
 package grpc
 
+from std import console.*
+
 
 /**
  * Server is a gRPC server that serves RPC requests.
@@ -99,11 +101,11 @@ public class Server {
      * @return Type of Unit
      * @since 0.32.5
      */
-    public func registerService(desc: ServiceDesc, ss: Message): Unit {
+    public func registerService(desc: ServiceDesc, ss: MessageLite): Unit {
         this.register(desc, ss)
     }
 
-    protected func register(sd: ServiceDesc, ss: Message): Unit {
+    protected func register(sd: ServiceDesc, ss: MessageLite): Unit {
         synchronized(this.mu) {
             let info: ServiceInfoInside = ServiceInfoInside(
                 serviceImpl: ss,
@@ -201,7 +203,6 @@ public class Server {
     protected func handleRawConn(lisAddr: String, rawConn: GRPCConnSocket): Unit {
         rawConn.setDeadline(this.opts.connectionTimeout)
         let st: Option<ServerTransport> = this.newHTTP2Transport(rawConn)
-        rawConn.setDeadline(EMPTY_TIME)
         match(st){
             case Some(v) =>
                     if (!this.addConn(lisAddr, v)) {
@@ -369,7 +370,7 @@ public class Server {
         let errdf: GrpcError = err
         let payInfodf: PayloadInfo = payInfo
         stream.getContentSubtype()
-        func df(v: Message): GrpcError {
+        func df(v: MessageLite): GrpcError {
             getCodec().unmarshal(ArrayList<UInt8>(ddf), v)
             if (!errdf.isNull()) { return GrpcError(insideInternal, "grpc: error unmarshalling request: ${errdf.msg}") }
             let num: Int64 = shs.size
@@ -379,7 +380,7 @@ public class Server {
             }
             return NULL_ERR
         }
-        let (reply, appErr): (Message, GrpcError) = md.handler(info.serviceImpl, df, this.opts.unaryInt)
+        let (reply, appErr): (MessageLite, GrpcError) = md.handler(info.serviceImpl, df, this.opts.unaryInt)
         err = this.processUnaryRPCEnd(reply, appErr, t, stream)
         if (hasLastStep) { lastStep() }
         return err
@@ -409,7 +410,7 @@ public class Server {
         return (hasLastStep, statsBegin)
     }
 
-    func processUnaryRPCEnd(reply: Message, appErr: GrpcError, t: ServerTransport, stream: Stream): GrpcError {
+    func processUnaryRPCEnd(reply: MessageLite, appErr: GrpcError, t: ServerTransport, stream: Stream): GrpcError {
         var err: GrpcError = GrpcError()
         if (!appErr.isNull()) {
             return t.writeStatus(stream, appErr)
@@ -515,7 +516,7 @@ public class Server {
     }
 
 
-    func sendResponse(t: ServerTransport, stream: Stream, msg: Message): GrpcError {
+    func sendResponse(t: ServerTransport, stream: Stream, msg: MessageLite): GrpcError {
         var (data, err): (Array<Byte>, GrpcError) = encodeGrpc(this.getCodec(), msg)
         if (!err.isNull()) {
             return err

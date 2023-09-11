@@ -47,20 +47,31 @@ main() {
     sleep(Duration.second)
 
     var req = HelloRequest()
-    var resp = HelloReply()
     req.name = "World"
     var con = dial("127.0.0.1:${port}")//linux
 
     
-    var stream = con.newStreamClient()
+    let stream = con.newStreamClient()
 
     stream.doStreamRequest("/helloworld.Greeter/SayHello")
+    let fut: Future<String> = spawn { =>
+        var recv = HelloReply()
+        while(stream.recv(recv)) {
+            println(recv.message)
+        }
+        return "finish"
+    }
+    
     for (_ in 0..5) {
         stream.sendStreamMsg(req)
     }
-    var readstream = stream.closeAndRecv()
-    while (readstream.recv(resp)) {
-        println(resp)
+
+    stream.closeSend()
+
+    let res: Option<String> = fut.get(1000 * 1000 * 1000 * 10 )
+    match (res) {
+        case Some(v) => println(v)
+        case None => throw Exception("gprc request timeout")
     }
     return 0
 }

@@ -215,9 +215,6 @@ func okhttp_SOCKET_GetAddrInfo(net: UInt8, node: CString): CPointer<UInt8> {
     var service = CPointer<UInt8>()
 
     var ret = WSAStartup4cj()
-    if (ret != 0) {
-        return nullptr
-    }
 
     var hints = addrinfo()
     hints.ai_flags = AI_PASSIVE | AI_ALL

@@ -21,9 +21,9 @@ from std import collection.*
 /*
 	public func doStreamRequest(method: String): Unit
     public func newStreamClient(): ClientStream
-    public func sendStreamMsg(message: Message): Unit
+    public func sendStreamMsg(message: MessageLite): Unit
     public func closeAndRecv(): ReadStream
-    public func recv(output: Message): Bool
+    public func recv(output: MessageLite): Bool
     public func withStreamInterceptor(unary: StreamClientInterceptor): DialOption
 */
 
@@ -107,7 +107,7 @@ public class GRPCTest {
 
 
 class unary <: UnaryInvoker {
-    public func orderUnaryClientInterceptor(method: String, req: Message, resp: Message): Unit {
+    public func orderUnaryClientInterceptor(method: String, req: MessageLite, resp: MessageLite): Unit {
          if (method == "/helloworld.Greeter/SayHello") {
             println("invoke method : ${method} succeed!")
         } else {

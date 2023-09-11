@@ -78,7 +78,7 @@ public class DefaultGrpcHandler <: GrpcHandler {
     public func handleConn(_: ConnStats): Unit{}
 }
 
-func registerGreeterServer(s: Server, srv: Message) {
+func registerGreeterServer(s: Server, srv: MessageLite) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }
 

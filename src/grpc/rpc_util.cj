@@ -85,7 +85,7 @@ public class Parser {
 }
 
 //Use the passed compressor or use the passed prepareMsg to return the hdr, payload, and data。
-public func prepareMsg(m: Message, codec: BaseCodec, flagCompress: Bool): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError) {
+public func prepareMsg(m: MessageLite, codec: BaseCodec, flagCompress: Bool): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError) {
 
     //The input interface is not a prepared msg. Marshaling and compressing data at this time.
     let (data, err): (Array<Byte>, GrpcError) = encodeGrpc(codec, m)
@@ -113,11 +113,11 @@ public func prepareMsg(m: Message, codec: BaseCodec, flagCompress: Bool): (Array
  * If the message is too large to be transmitted by grpc, an error is returned.
  * If msg is nil, an empty message is generated.
  */
-public func encodeGrpc(c: BaseCodec, msg: Message): (Array<Byte>, GrpcError) {
+public func encodeGrpc(c: BaseCodec, msg: MessageLite): (Array<Byte>, GrpcError) {
     var data: Array<Byte> = EMPTY_ARRAY
     var err: GrpcError = NULL_ERR
     try {
-        data = c.marshal((msg as Message).getOrThrow())
+        data = c.marshal((msg as MessageLite).getOrThrow())
     } catch (e: Exception) {
         err = GrpcError(GrpcUnknown, e.message)
     }
@@ -276,7 +276,7 @@ public func decompress(dcbuf: Array<UInt8>, maxReceiveMessageSize: Int64): (Arra
 
 
 //Use the standard library zlib library compression and decompression tool.
-public func recv(p: Parser, c: BaseCodec, s: Stream, m: Message, maxReceiveMessageSize: Int64, payInfo: PayloadInfo): GrpcError {
+public func recv(p: Parser, c: BaseCodec, s: Stream, m: MessageLite, maxReceiveMessageSize: Int64, payInfo: PayloadInfo): GrpcError {
     let (dbuf, err): (Array<UInt8>, GrpcError) = recvAndDecompress(p, s, maxReceiveMessageSize, payInfo)
     if (!err.isNull()) {
         return err

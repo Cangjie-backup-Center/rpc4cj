@@ -70,7 +70,7 @@ main (){
     return 0
 }
 
-public func defaultUnaryServerInterceptor(_: Any, _: UnaryServerInfo, _: UnaryHandler): (Message, GrpcError) {
+public func defaultUnaryServerInterceptor(_: Any, _: UnaryServerInfo, _: UnaryHandler): (MessageLite, GrpcError) {
     return (C_DEFAULT_MESSAGELITE, GrpcError())
 }
 

@@ -56,7 +56,7 @@ main() {
 }
 
 class unary <: UnaryInvoker {
-    public func orderUnaryClientInterceptor(_: String, _: Message, resp: Message): Unit {
+    public func orderUnaryClientInterceptor(_: String, _: MessageLite, resp: MessageLite): Unit {
         var r2 = (resp as HelloReply).getOrThrow()
         if (r2.message == "Hello") {
             println(r2.message)

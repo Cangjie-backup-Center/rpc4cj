@@ -423,7 +423,7 @@ public open class DynamicTables {
                 let list = this.hashDynamicTable[v.name]
                 var index = 0
                 for (ind in list) {
-                    if (ind == index) {
+                    if (ind == tail) {
                         break
                     }
                     index ++

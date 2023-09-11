@@ -27,11 +27,11 @@ main (){
 
     let bc: BaseCodec = BaseCodec()
 
-    let m: Message = err
+    let m: MessageLite = err
     let arr: Array<Byte> = bc.marshal(m)
 
     let data: ArrayList<Byte> = ArrayList<Byte>(arr)
-    var res: Message = GrpcErrorMessage()
+    var res: MessageLite = GrpcErrorMessage()
     bc.unmarshal(data, res)
 
     let str: String = res.toString()

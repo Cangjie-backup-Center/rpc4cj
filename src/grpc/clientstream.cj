@@ -47,7 +47,7 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of Array<UInt8>
      */
-    public func sendMsg(m: Message): Array<UInt8> {
+    public func sendMsg(m: MessageLite): Array<UInt8> {
         let (hdr, _, data): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(m, codec)
         var csAttemp = ClientStreamAttempt(this)
         return csAttemp.sendMsg(cc.getTarget(), cc.h2conn.getOrThrow(), method, hdr, data, cc.md)
@@ -61,7 +61,7 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of (ArrayList<Byte>, ArrayList<Byte>, ArrayList<Byte>)
      */
-    func prepareMsg(m: Message, codec: BaseCodec): (Array<Byte>, Array<Byte>, Array<Byte>) {
+    func prepareMsg(m: MessageLite, codec: BaseCodec): (Array<Byte>, Array<Byte>, Array<Byte>) {
         let data: Array<Byte> = encode(codec, m)
         let (hdr, payload): (Array<Byte>, Array<Byte>) = msgHeader(data)
         if(!this.cc.compressor.isEmpty()) {
@@ -78,7 +78,7 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of Unit
      */
-    public func recvMsg(output: Message, data: Array<UInt8>): Unit {
+    public func recvMsg(output: MessageLite, data: Array<UInt8>): Unit {
         BaseCodec().unmarshal(ArrayList<UInt8>(data), output)
     }
 
@@ -124,7 +124,7 @@ public class ClientStream <: GrpcStream {
      *
      * @return Type of Unit
      */
-    public func sendStreamMsg(message: Message): Unit {
+    public func sendStreamMsg(message: MessageLite): Unit {
         match (cc.dopts.streamInt) {
             case Some(v) => v.orderStreamClientInterceptorReq(message)
             case None => ()
@@ -191,7 +191,7 @@ public class ClientStream <: GrpcStream {
         }
     }
 
-    public func recv(output: Message): Bool {
+    public func recv(output: MessageLite): Bool {
         match(streamData.poll()) {
             case None => 
                 var resp = streamResp.getOrThrow().getResponse()
@@ -254,7 +254,7 @@ public class ReadStream {
         this.streamInt = streamInt
     }
 
-    public func recv(output: Message): Bool {
+    public func recv(output: MessageLite): Bool {
         if (index + 1  > size) {
             return false
         }
@@ -267,7 +267,7 @@ public class ReadStream {
         return true
     }
 
-    private func recvStreamMsg(output: Message, data: ArrayList<UInt8>): Unit {
+    private func recvStreamMsg(output: MessageLite, data: ArrayList<UInt8>): Unit {
         BaseCodec().unmarshal(data, output)
     }
 }

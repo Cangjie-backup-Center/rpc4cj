@@ -75,7 +75,7 @@ public class ClientConn {
      *
      * @return Type of Any
      */
-    public func invoke(method: String, input: Message, output: Message, md!: MetaData = MetaData(), header!: MetaData =  MetaData()): Any {
+    public func invoke(method: String, input: MessageLite, output: MessageLite, md!: MetaData = MetaData(), header!: MetaData =  MetaData()): Any {
         this.header = header
         this.md = md
         if (this.csMgr.getState() == ConState.SHUTDOWN) {

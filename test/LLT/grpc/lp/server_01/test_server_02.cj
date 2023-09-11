@@ -81,6 +81,6 @@ main() {
 	return 0
 }
 
-func registerGreeterServer(s: grpc.Server, srv: Message) {
+func registerGreeterServer(s: grpc.Server, srv: MessageLite) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }

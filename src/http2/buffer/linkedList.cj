@@ -76,12 +76,10 @@ public class LinkedList<T> <: Collection<T> {
         }
     }
 
-    @FastCall
     public func prepend(element: T): Unit {
         this.linkFirst(element)
     }
 
-    @FastCall
     public func append(element: T): Unit {
         this.linkLast(element)
     }

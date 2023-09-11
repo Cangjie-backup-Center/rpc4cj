@@ -64,14 +64,14 @@ public class OutStreamList {
     protected var headNextIsTail: Bool = false
     protected var tailPrevIsHead: Bool = false
 
-    public init(head!: OutStream = EMPTY_OUTSTREAM, tail!: OutStream = EMPTY_OUTSTREAM){
+    public init(head!: OutStream = OutStream(isNone: true), tail!: OutStream = OutStream(isNone: true)){
         this.head = head
         this.tail = tail
     }
 
     public static func newOutStreamList(): OutStreamList {
-        var head: OutStream = EMPTY_OUTSTREAM
-        var tail: OutStream = EMPTY_OUTSTREAM
+        var head: OutStream = OutStream(isNone: true)
+        var tail: OutStream = OutStream(isNone: true)
         head.next = tail
         tail.prev = head
         return OutStreamList(
@@ -100,11 +100,11 @@ public class OutStreamList {
         match(os){
             case Some(os2) =>
                     if (refEq(os2, this.tail)) {
-                        return EMPTY_OUTSTREAM
+                        return OutStream(isNone: true)
                     }
                     os2.deleteSelf()
                     return os2
-            case None => return EMPTY_OUTSTREAM
+            case None => return OutStream(isNone: true)
         }
     }
 }

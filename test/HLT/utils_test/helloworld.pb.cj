@@ -2,7 +2,7 @@
 from std import collection.*
 from protobuf import protobuf.*
 
-public class Person_Teacher <: Message & TypedMessage<Person_Teacher> {
+public class Person_Teacher <: MessageLite & TypedMessage<Person_Teacher> {
     private var p_name = Pb3String()
     private var p_age = Int32(0)
     private var p_gender = Person_Gender.empty()
@@ -90,9 +90,18 @@ public class Person_Teacher <: Message & TypedMessage<Person_Teacher> {
     public static func empty() { Person_Teacher() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = Person_Teacher(); i_tmp.unpack(src); i_tmp }
     public static func fromBytes(src: BytesReader) { let i_tmp = Person_Teacher(); i_tmp.unpack(src); i_tmp }
+
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        return _x.finish()
+    }
+    public operator func !=(src: Person_Teacher): Bool { !(this == src) }
+    public operator func ==(src: Person_Teacher): Bool {
+        name == src.name
+    }
 }
 
-public class Person_Student_TestRecord <: Message & TypedMessage<Person_Student_TestRecord> {
+public class Person_Student_TestRecord <: MessageLite & TypedMessage<Person_Student_TestRecord> {
     private var p_subject = Person_Subject.empty()
     private var p_score = Int32(0)
 
@@ -162,9 +171,18 @@ public class Person_Student_TestRecord <: Message & TypedMessage<Person_Student_
     public static func empty() { Person_Student_TestRecord() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = Person_Student_TestRecord(); i_tmp.unpack(src); i_tmp }
     public static func fromBytes(src: BytesReader) { let i_tmp = Person_Student_TestRecord(); i_tmp.unpack(src); i_tmp }
+
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        return _x.finish()
+    }
+    public operator func !=(src: Person_Student_TestRecord): Bool { !(this == src) }
+    public operator func ==(src: Person_Student_TestRecord): Bool {
+        score == src.score
+    }
 }
 
-public class Person_Student <: Message & TypedMessage<Person_Student> {
+public class Person_Student <: MessageLite & TypedMessage<Person_Student> {
     private var p_name = Pb3String()
     private var p_age = Int32(0)
     private var p_gender = Person_Gender.empty()
@@ -251,6 +269,15 @@ public class Person_Student <: Message & TypedMessage<Person_Student> {
     public static func empty() { Person_Student() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = Person_Student(); i_tmp.unpack(src); i_tmp }
     public static func fromBytes(src: BytesReader) { let i_tmp = Person_Student(); i_tmp.unpack(src); i_tmp }
+
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        return _x.finish()
+    }
+    public operator func !=(src: Person_Student): Bool { !(this == src) }
+    public operator func ==(src: Person_Student): Bool {
+        name == src.name
+    }
 }
 
 public enum Person_Gender <: Enum<Person_Gender> {
@@ -350,7 +377,7 @@ public enum Person_Subject <: Enum<Person_Subject> {
     }
 }
 
-public class Person <: Message & TypedMessage<Person> {
+public class Person <: MessageLite & TypedMessage<Person> {
     protected init() { m_innerInit() }
     protected func m_size(): Int64 { 0 }
     protected func m_isEmpty(): Bool { true }
@@ -366,9 +393,17 @@ public class Person <: Message & TypedMessage<Person> {
     public static func empty() { Person() }
     public static func fromBytes(src: Collection<Byte>) { let m = Person(); m.unpack(src); m }
     public static func fromBytes(src: BytesReader) { let m = Person(); m.unpack(src); m }
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        return _x.finish()
+    }
+    public operator func !=(src: Person): Bool { !(this == src) }
+    public operator func ==(src: Person): Bool {
+        this.m_hashCode() == src.m_hashCode()
+    }
 }
 
-public class School <: Message & TypedMessage<School> {
+public class School <: MessageLite & TypedMessage<School> {
     public let className = MapField<Int32, String>(0)
     public let teacherArray = RepeatedMessage<Person_Teacher>()
     public let studentArray = RepeatedMessage<Person_Student>()
@@ -479,6 +514,15 @@ public class School <: Message & TypedMessage<School> {
     public static func empty() { School() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = School(); i_tmp.unpack(src); i_tmp }
     public static func fromBytes(src: BytesReader) { let i_tmp = School(); i_tmp.unpack(src); i_tmp }
+
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        return _x.finish()
+    }
+    public operator func !=(src: School): Bool { !(this == src) }
+    public operator func ==(src: School): Bool {
+        this.m_hashCode() == src.m_hashCode()
+    }
 }
 
 public enum School_Oneof_TestOneof <: OneofGroup {
@@ -490,9 +534,9 @@ public enum School_Oneof_TestOneof <: OneofGroup {
         }
     }
 
-    public func mutableData(): ?Message {
+    public func mutableData(): ?MessageLite {
         match (this) {
-            case _ => Option<Message>.None
+            case _ => Option<MessageLite>.None
         }
     }
 
@@ -519,5 +563,10 @@ public enum School_Oneof_TestOneof <: OneofGroup {
             case Nikename(_) => "nikename"
             case None => ""
         }
+    }
+
+    public func hashCode(): Int64 {
+        var _x = DefaultHasher()
+        return _x.finish()
     }
 }

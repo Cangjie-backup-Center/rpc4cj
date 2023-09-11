@@ -1,5 +1,5 @@
 {
-  "cjc_version": "0.39.5",
+  "cjc_version": "0.39.7",
   "organization": "cangjie",
   "name": "rpc4cj",
   "description": "nothing here",
@@ -7,11 +7,10 @@
   "requires": {},
   "package_requires": {
     "package_option": {
-      "protobuf-cj": "./protobuf/protobuf.cjo",
-      "json": "./protobuf/json/json.cjo"
+      "protobuf-cj": "./protobuf/protobuf.cjo"
     }
   },
   "foreign_requires": {},
   "output_type": "dynamic",
-  "command_option": ""
+  "command_option": "-O2"
 }

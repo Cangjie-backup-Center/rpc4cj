@@ -2,21 +2,38 @@ package helloworld
 
 from std import collection.*
 from protobuf import protobuf.*
-from protobuf import grpc.*
 
-public class HelloRequest <: Message & TypedMessage<HelloRequest> {
-    private var p_name = Pb3String()
+public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
+    private var p_name: Pb3String
 
-    public init() {
+    public init(
+        name!: String = ""
+    ) {
+        this.p_name = Pb3String(name)
+        m_init()
+    }
+
+    public init(src: HelloRequest__Builder) {
+        this.p_name = Pb3String(src.name)
+        m_init()
+    }
+
+    private func m_init() {
         m_innerInit()
     }
 
-    public prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name.get() } set(_v) { p_name.set(_v); markDirty() } }
 
     protected func m_size(): Int64 {
-        var i_tmp = 0
-        if (!p_name.isEmpty()) { i_tmp += 1 + binSize(p_name.data) }
-        return i_tmp
+        var _x = 0
+        if (!p_name.data.isEmpty()) { _x += 1 + binSize(p_name.data) }
+        return _x
+    }
+
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        if (!p_name.data.isEmpty()) { _x.write(p_name.data.hashCode()) }
+        return _x.finish()
     }
 
     protected func m_isEmpty(): Bool {
@@ -25,6 +42,12 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
 
     protected func m_clear(): Unit {
         p_name.clear()
+    }
+
+    public operator func !=(src: HelloRequest): Bool { !(this == src) }
+    public operator func ==(src: HelloRequest): Bool {
+        hashCode() == src.hashCode() && size == src.size && unknownFields == src.unknownFields &&
+        p_name.data == src.p_name.data
     }
 
     public func copyFrom(src: HelloRequest): HelloRequest {
@@ -39,49 +62,73 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
-            let i_tmp = src.parseTag()
-            match (i_tmp[0]) {
+            let _x = src.parseTag()
+            match (_x[0]) {
                 case 1 => p_name.unpack(src)
-                case _ => m_unknown(src, i_tmp)
+                case _ => m_unknown(src, _x)
             }
         }
         markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name.data) }
+        if (!p_name.data.isEmpty()) { out.append(10); out.packBin(p_name.data) }
         m_unknown(out)
     }
 
     public func toString(): String {
-        var i_tmp = StructPrinter()
-        if (!p_name.isEmpty()) { i_tmp.append("name", p_name.get()) }
-        return i_tmp.done().toString()
+        var _x = StructPrinter()
+        if (!p_name.data.isEmpty()) { _x.append("name", p_name.get()) }
+        return _x.done().toString()
     }
 
-    public func packi(out: BytesWriter) { match (out) { case i_tmp: SimpleWriter => pack(i_tmp) case _ => pack(out) } }
-    public func unpacki(src: BytesReader) { match (src) { case i_stmp: SimpleReader => unpack(i_stmp) case _ => unpack(src) } }
+    public func packi(out: BytesWriter) { match (out) { case _x: SimpleWriter => pack(_x) case _ => pack(out) } }
+    public func unpacki(src: BytesReader) { match (src) { case _x: SimpleReader => unpack(_x) case _ => unpack(src) } }
 
     public static func empty() { HelloRequest() }
-    public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
+    public static func newBuilder() { HelloRequest__Builder() }
+    public static func fromBytes(src: Collection<Byte>) { let _x = HelloRequest(); _x.unpack(src); _x }
+    public static func fromBytes(src: BytesReader) { let _x = HelloRequest(); _x.unpack(src); _x }
 }
 
+public class HelloRequest__Builder {
+    public var name: String = ""
+    public func setName(name: String) { this.name = name; return this }
 
+    public func build() { HelloRequest(this) }
+}
 
-public class HelloReply <: Message & TypedMessage<HelloReply> {
-    private var p_message = Pb3String()
+public class HelloReply <: MessageLite & TypedMessage<HelloReply> {
+    private var p_message: Pb3String
 
-    public init() {
+    public init(
+        message!: String = ""
+    ) {
+        this.p_message = Pb3String(message)
+        m_init()
+    }
+
+    public init(src: HelloReply__Builder) {
+        this.p_message = Pb3String(src.message)
+        m_init()
+    }
+
+    private func m_init() {
         m_innerInit()
     }
 
-    public prop message: String { get() { p_message.get() } set(i_vtmp) { p_message.set(i_vtmp); markDirty() } }
+    public mut prop message: String { get() { p_message.get() } set(_v) { p_message.set(_v); markDirty() } }
 
     protected func m_size(): Int64 {
-        var i_tmp = 0
-        if (!p_message.isEmpty()) { i_tmp += 1 + binSize(p_message.data) }
-        return i_tmp
+        var _x = 0
+        if (!p_message.data.isEmpty()) { _x += 1 + binSize(p_message.data) }
+        return _x
+    }
+
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        if (!p_message.data.isEmpty()) { _x.write(p_message.data.hashCode()) }
+        return _x.finish()
     }
 
     protected func m_isEmpty(): Bool {
@@ -90,6 +137,12 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
     protected func m_clear(): Unit {
         p_message.clear()
+    }
+
+    public operator func !=(src: HelloReply): Bool { !(this == src) }
+    public operator func ==(src: HelloReply): Bool {
+        hashCode() == src.hashCode() && size == src.size && unknownFields == src.unknownFields &&
+        p_message.data == src.p_message.data
     }
 
     public func copyFrom(src: HelloReply): HelloReply {
@@ -104,56 +157,38 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
-            let i_tmp = src.parseTag()
-            match (i_tmp[0]) {
+            let _x = src.parseTag()
+            match (_x[0]) {
                 case 1 => p_message.unpack(src)
-                case _ => m_unknown(src, i_tmp)
+                case _ => m_unknown(src, _x)
             }
         }
         markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!p_message.isEmpty()) { out.append(10); out.packBin(p_message.data) }
+        if (!p_message.data.isEmpty()) { out.append(10); out.packBin(p_message.data) }
         m_unknown(out)
     }
 
     public func toString(): String {
-        var i_tmp = StructPrinter()
-        if (!p_message.isEmpty()) { i_tmp.append("message", p_message.get()) }
-        return i_tmp.done().toString()
+        var _x = StructPrinter()
+        if (!p_message.data.isEmpty()) { _x.append("message", p_message.get()) }
+        return _x.done().toString()
     }
 
-    public func packi(out: BytesWriter) { match (out) { case i_tmp: SimpleWriter => pack(i_tmp) case _ => pack(out) } }
-    public func unpacki(src: BytesReader) { match (src) { case i_stmp: SimpleReader => unpack(i_stmp) case _ => unpack(src) } }
+    public func packi(out: BytesWriter) { match (out) { case _x: SimpleWriter => pack(_x) case _ => pack(out) } }
+    public func unpacki(src: BytesReader) { match (src) { case _x: SimpleReader => unpack(_x) case _ => unpack(src) } }
 
     public static func empty() { HelloReply() }
-    public static func fromBytes(src: Collection<Byte>) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = HelloReply(); i_tmp.unpack(src); i_tmp }
+    public static func newBuilder() { HelloReply__Builder() }
+    public static func fromBytes(src: Collection<Byte>) { let _x = HelloReply(); _x.unpack(src); _x }
+    public static func fromBytes(src: BytesReader) { let _x = HelloReply(); _x.unpack(src); _x }
 }
 
-public abstract class GreeterService <: Service {
-    protected init() { super("helloworld.Greeter") }
-    protected func m_dispatch(fn: String, sess: SocketSession) {
-        match (fn) {
-            case "SayHello" => let req = HelloRequest(); getRequest(sess, req); setResponse(sess, sayHello(req))
-            case _ => m_refused(sess)
-        }
-    }
+public class HelloReply__Builder {
+    public var message: String = ""
+    public func setMessage(message: String) { this.message = message; return this }
 
-    protected func sayHello(req: HelloRequest): (HelloReply, Status)
-}
-
-public class GreeterClient <: Stub {
-    public init(chan: Channel) { super(chan, "helloworld.Greeter") }
-
-    public func sayHello(req: HelloRequest, resp: HelloReply) {
-        sendRequest("SayHello", req, resp)
-    }
-    public func sayHello(req: HelloRequest) {
-        let resp = HelloReply(); (resp, sendRequest("SayHello", req, resp))
-    }
-    public func sayHelloAsync(req: HelloRequest) {
-        asyncRequest<HelloReply>("SayHello", req)
-    }
+    public func build() { HelloReply(this) }
 }

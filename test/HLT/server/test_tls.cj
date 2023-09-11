@@ -92,7 +92,7 @@ public class TlsTest {
             server.serve(lis)
             }
         }catch(e1:Exception){
-            @Assert(e1.toString() ,"Exception: Failed to parse base64 encoded PEM body: MHcCAQEEIIrYSSNQFaA2Hwf1duRSxKtLYX5CB04fSeQ6tF1aY/PuoAoGCCqGSM49AwEHoUQDQgAEPR3tU2Fta9ktY+6P9G0cWO+0kETA6SFs38GecTyudlHz6xvCdz8qEKTcWGekdmdDPsHloRNtsiCa697B2O9IFA==FHFYDSXTCUAYXAFXYATXTDAYTDXYATDXYT")
+            @Assert(e1.toString() ,"TlsException: Failed to parse base64 encoded PEM body: MHcCAQEEIIrYSSNQFaA2Hwf1duRSxKtLYX5CB04fSeQ6tF1aY/PuoAoGCCqGSM49AwEHoUQDQgAEPR3tU2Fta9ktY+6P9G0cWO+0kETA6SFs38GecTyudlHz6xvCdz8qEKTcWGekdmdDPsHloRNtsiCa697B2O9IFA==FHFYDSXTCUAYXAFXYATXTDAYTDXYATDXYT")
             returnFlag = 0
         }
         /* ########################################################################### */

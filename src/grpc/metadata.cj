@@ -142,12 +142,10 @@ public class MetaData  {
         }
     }
     
-    @FastCall
     public operator func[](key: String): ArrayList<String> {
         return this.get(key)
     }
 
-    @FastCall
     public operator func[](key: String, value!: ArrayList<String>): Unit {
         return this.set(key, value)
     }

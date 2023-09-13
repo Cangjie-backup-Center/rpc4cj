@@ -135,7 +135,6 @@ public class SyncSockClient <: OutputStream {
         return SyncSockClient(t)
     }
 
-    @FastCall
     public func read(buffer: Array<Byte>): Int64 {
         synchronized(readLock) {
             return match (socketConn) {
@@ -145,7 +144,6 @@ public class SyncSockClient <: OutputStream {
         }
     }
 
-    @FastCall
     public func read(buffer: Array<Byte>, _: Duration): Int64 {
         synchronized(readLock) {
             return match (socketConn) {

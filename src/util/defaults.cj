@@ -30,18 +30,22 @@ public func defaultServerInHandle(info: String): GrpcError {
     return NULL_ERR
 }
 
-public class DEFAULT_MESSAGELITE <: Message {
+public class DEFAULT_MESSAGELITE <: MessageLite {
     protected func m_size(): Int64 { return 0 }
     protected func m_isEmpty(): Bool { return false }
     protected func m_clear(): Unit {}
     public func unpacki(src: BytesReader): Unit {src}
     public func packi(out: BytesWriter): Unit {out}
     public func toString(): String { return "" }
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        return _x.finish()
+    }
 }
 
 public let C_DEFAULT_MESSAGELITE: DEFAULT_MESSAGELITE = DEFAULT_MESSAGELITE()
 
-public func defaultAnyToAnyAndGrpcError(_: Any): (Message, GrpcError) {
+public func defaultAnyToAnyAndGrpcError(_: Any): (MessageLite, GrpcError) {
     return (C_DEFAULT_MESSAGELITE, NULL_ERR)
 }
 

@@ -9,7 +9,6 @@
 
 package buffer
 
-
 /*
  * The class is ItemNode<T>
  * @author @chinesebear
@@ -29,13 +28,20 @@ public class ItemList<T> <: Collection<T> {
     private var first: ?ItemNode<T> = None
     private var last: ?ItemNode<T> = None
 
+    private var notEmpty: ConditionID
+    private let m: MultiConditionMonitor = MultiConditionMonitor()
+
     /**
      * The Function is init constructor
      *
      *
      * @since 0.28.4
      */
-    public init() {}
+    public init() {
+        synchronized(m) {
+            this.notEmpty = m.newCondition()
+        }
+    }
 
     /**
      * ItemList size
@@ -44,9 +50,12 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public prop size: Int64 {
-        get(){return mySize}
+        get() {
+            synchronized(m) {
+                return mySize
+            }
+        }
     }
-
 
     /**
      * The Function is clear
@@ -55,17 +64,21 @@ public class ItemList<T> <: Collection<T> {
      * @return Type of Unit
      */
     public func clear(): Unit {
-        mySize = 0
-        first = None
-        last = None
+        synchronized(m) {
+            mySize = 0
+            first = None
+            last = None
+        }
     }
 
     public func dequeueAll(): ?ItemNode<T> {
-        this.mySize = 0
-        let h: ?ItemNode<T> = this.first
-        this.first = None
-        this.last = None
-        return h
+        synchronized(m) {
+            this.mySize = 0
+            let h: ?ItemNode<T> = this.first
+            this.first = None
+            this.last = None
+            return h
+        }
     }
 
     /**
@@ -75,7 +88,9 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func isEmpty(): Bool {
-        return this.mySize == 0
+        synchronized(m) {
+            return this.mySize == 0
+        }
     }
 
     /**
@@ -85,7 +100,9 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func iterator(): Iterator<T> {
-        LinkedListIterator(this.first)
+        synchronized(m) {
+            LinkedListIterator(this.first)
+        }
     }
 
     /**
@@ -95,14 +112,26 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func getFirst(): T {
-        match (this.first) {
-            case Some(vul) => vul.value
-            case _ => throw IndexOutOfBoundsException()
+        synchronized(m) {
+            if (size < 1) {
+                m.wait(notEmpty)
+            }
+            match (this.first) {
+                case Some(vul) => vul.value
+                case _ => throw IndexOutOfBoundsException()
+            }
         }
+        // match (this.first) {
+        //     case Some(vul) => vul.value
+        //     case _ => throw IndexOutOfBoundsException()
+        // }
     }
 
     public func peek(): T {
-        return this.getFirst()
+        synchronized(m) {
+            return this.getFirst()
+        }
+        //return this.getFirst()
     }
 
     /**
@@ -112,9 +141,14 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func getLast(): T {
-        match (this.last) {
-            case Some(val) => val.value
-            case _ => throw IndexOutOfBoundsException()
+        synchronized(m) {
+            if (size < 1) {
+                m.wait(notEmpty)
+            }
+            match (this.last) {
+                case Some(val) => val.value
+                case _ => throw IndexOutOfBoundsException()
+            }
         }
     }
 
@@ -127,12 +161,14 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func get(indexNum: Int64): T {
-        if (indexNum < 0 || indexNum >= this.mySize) {
-            throw IndexOutOfBoundsException()
-        }
-        match (at(indexNum)) {
-            case Some(val) => val.value
-            case _ => throw IndexOutOfBoundsException()
+        synchronized(m) {
+            if (indexNum < 0 || indexNum >= this.mySize) {
+                throw IndexOutOfBoundsException()
+            }
+            match (at(indexNum)) {
+                case Some(val) => val.value
+                case _ => throw IndexOutOfBoundsException()
+            }
         }
     }
 
@@ -146,15 +182,17 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func set(index: Int64, element: T): T {
-        if (index < 0 || index >= this.mySize) {
-            throw IndexOutOfBoundsException()
-        }
-        match (at(index)) {
-            case Some(val) =>
-                let oldValue = val.value
-                val.value = element
-                oldValue
-            case _ => throw IndexOutOfBoundsException()
+        synchronized(m) {
+            if (index < 0 || index >= this.mySize) {
+                throw IndexOutOfBoundsException()
+            }
+            match (at(index)) {
+                case Some(val) =>
+                    let oldValue = val.value
+                    val.value = element
+                    oldValue
+                case _ => throw IndexOutOfBoundsException()
+            }
         }
     }
 
@@ -166,7 +204,9 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func prepend(element: T): Unit {
-        this.linkFirst(element)
+        synchronized(m) {
+            this.linkFirst(element)
+        }
     }
 
     /**
@@ -177,11 +217,16 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func append(element: T): Unit {
-        this.linkLast(element)
+        synchronized(m) {
+            m.notify(notEmpty)
+            this.linkLast(element)
+        }
     }
 
     public func enqueue(element: T): Unit {
-        this.append(element)
+        synchronized(m) {
+            this.append(element)
+        }
     }
 
     /**
@@ -193,13 +238,15 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func insert(index: Int64, element: T): Unit {
-        if (index < 0 || index > this.mySize) {
-            throw IndexOutOfBoundsException()
-        }
-        if (index == 0) {
-            this.linkFirst(element)
-        } else {
-            this.linkBefore(element, at(index))
+        synchronized(m) {
+            if (index < 0 || index > this.mySize) {
+                throw IndexOutOfBoundsException()
+            }
+            if (index == 0) {
+                this.linkFirst(element)
+            } else {
+                this.linkBefore(element, at(index))
+            }
         }
     }
 
@@ -212,12 +259,14 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func remove(index: Int64): T {
-        if (index < 0 || index >= this.mySize) {
-            throw IndexOutOfBoundsException()
-        }
-        match (at(index)) {
-            case Some(val) => unlink(val)
-            case _ => throw IndexOutOfBoundsException()
+        synchronized(m) {
+            if (index < 0 || index >= this.mySize) {
+                throw IndexOutOfBoundsException()
+            }
+            match (at(index)) {
+                case Some(val) => unlink(val)
+                case _ => throw IndexOutOfBoundsException()
+            }
         }
     }
 
@@ -228,14 +277,21 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func removeFirst(): T {
-        match (this.first) {
-            case Some(val) => this.unlinkFirst(val)
-            case _ => throw IndexOutOfBoundsException()
+        synchronized(m) {
+            if (size < 1) {
+                m.wait(notEmpty)
+            }
+            match (this.first) {
+                case Some(val) => this.unlinkFirst(val)
+                case _ => throw IndexOutOfBoundsException()
+            }
         }
     }
 
     public func dequeue(): T {
-        return this.removeFirst()
+        synchronized(m) {
+            return this.removeFirst()
+        }
     }
 
     /**
@@ -246,9 +302,11 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     public func removeLast(): T {
-        match (this.last) {
-            case Some(val) => unlinkLast(val)
-            case _ => throw IndexOutOfBoundsException()
+        synchronized(m) {
+            match (this.last) {
+                case Some(val) => unlinkLast(val)
+                case _ => throw IndexOutOfBoundsException()
+            }
         }
     }
 
@@ -261,26 +319,28 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     private func at(index: Int64): ?ItemNode<T> {
-        if (index < (this.mySize >> 1)) {
-            var x = this.first
-            for (i in 0..index) {
-                match (x) {
-                    case Some(val) => x = val.next
-                    case _ => ()
+        synchronized(m) {
+            if (index < (this.mySize >> 1)) {
+                var x = this.first
+                for (i in 0..index) {
+                    match (x) {
+                        case Some(val) => x = val.next
+                        case _ => ()
+                    }
                 }
-            }
-            x
-        } else {
-            var x = this.last
-            var i = this.mySize - 1
-            while (i > index) {
-                match (x) {
-                    case Some(val) => x = val.prev
-                    case _ => ()
+                x
+            } else {
+                var x = this.last
+                var i = this.mySize - 1
+                while (i > index) {
+                    match (x) {
+                        case Some(val) => x = val.prev
+                        case _ => ()
+                    }
+                    i--
                 }
-                i--
+                x
             }
-            x
         }
     }
 
@@ -293,14 +353,16 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     private func linkFirst(element: T): Unit {
-        let first = this.first
-        let newNode = ItemNode(prev: None<ItemNode<T>>, value: element, next: first)
-        this.first = newNode
-        match (this.first) {
-            case Some(val) => val.prev = newNode
-            case _ => last = newNode
+        synchronized(m) {
+            let first = this.first
+            let newNode = ItemNode(prev: None<ItemNode<T>>, value: element, next: first)
+            this.first = newNode
+            match (this.first) {
+                case Some(val) => val.prev = newNode
+                case _ => last = newNode
+            }
+            this.mySize++
         }
-        this.mySize++
     }
 
     /*
@@ -312,14 +374,16 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     private func linkLast(element: T): Unit {
-        let last = this.last
-        let newNode = ItemNode(prev: last, value: element, next: None<ItemNode<T>>)
-        this.last = newNode
-        match (last) {
-            case Some(val) => val.next = newNode
-            case _ => first = newNode
+        synchronized(m) {
+            let last = this.last
+            let newNode = ItemNode(prev: last, value: element, next: None<ItemNode<T>>)
+            this.last = newNode
+            match (last) {
+                case Some(val) => val.next = newNode
+                case _ => first = newNode
+            }
+            this.mySize++
         }
-        this.mySize++
     }
 
     /*
@@ -332,17 +396,19 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     private func linkBefore(element: T, succ: ?ItemNode<T>): Unit {
-        match (succ) {
-            case Some(val) =>
-                let pred = val.prev
-                let newNode = ItemNode(prev: pred, value: element, next: succ)
-                val.prev = newNode
-                match (pred) {
-                    case Some(v2) => v2.next = newNode
-                    case _ => this.first = newNode
-                }
-                this.mySize++
-            case _ => ()
+        synchronized(m) {
+            match (succ) {
+                case Some(val) =>
+                    let pred = val.prev
+                    let newNode = ItemNode(prev: pred, value: element, next: succ)
+                    val.prev = newNode
+                    match (pred) {
+                        case Some(v2) => v2.next = newNode
+                        case _ => this.first = newNode
+                    }
+                    this.mySize++
+                case _ => ()
+            }
         }
     }
 
@@ -355,16 +421,18 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     private func unlinkFirst(x: ItemNode<T>): T {
-        let element = x.value
-        let next = x.next
-        x.next = None
-        this.first = next
-        match (next) {
-            case Some(val) => val.prev = None
-            case _ => this.last = None
+        synchronized(m) {
+            let element = x.value
+            let next = x.next
+            x.next = None
+            this.first = next
+            match (next) {
+                case Some(val) => val.prev = None
+                case _ => this.last = None
+            }
+            this.mySize--
+            element
         }
-        this.mySize--
-        element
     }
 
     /*
@@ -376,16 +444,18 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     private func unlinkLast(x: ItemNode<T>): T {
-        let element = x.value
-        let prev = x.prev
-        x.prev = None
-        this.last = prev
-        match (prev) {
-            case Some(val) => val.next = None
-            case _ => this.first = None
+        synchronized(m) {
+            let element = x.value
+            let prev = x.prev
+            x.prev = None
+            this.last = prev
+            match (prev) {
+                case Some(val) => val.next = None
+                case _ => this.first = None
+            }
+            this.mySize--
+            element
         }
-        this.mySize--
-        element
     }
 
     /*
@@ -397,23 +467,25 @@ public class ItemList<T> <: Collection<T> {
      * @since 0.28.4
      */
     private func unlink(x: ItemNode<T>): T {
-        let element = x.value
-        let next = x.next
-        let prev = x.prev
-        match (prev) {
-            case Some(val) =>
-                val.next = next
-                x.prev = None
-            case _ => this.first = next
+        synchronized(m) {
+            let element = x.value
+            let next = x.next
+            let prev = x.prev
+            match (prev) {
+                case Some(val) =>
+                    val.next = next
+                    x.prev = None
+                case _ => this.first = next
+            }
+            match (next) {
+                case Some(val) =>
+                    val.prev = prev
+                    x.next = None
+                case _ => this.last = prev
+            }
+            this.mySize--
+            element
         }
-        match (next) {
-            case Some(val) =>
-                val.prev = prev
-                x.next = None
-            case _ => this.last = prev
-        }
-        this.mySize--
-        element
     }
 }
 
@@ -423,7 +495,6 @@ public class ItemList<T> <: Collection<T> {
  * @since 0.28.4
  */
 public class LinkedListIterator<T> <: Iterator<T> {
-
     LinkedListIterator(var current: ?ItemNode<T>) {}
 
     /**

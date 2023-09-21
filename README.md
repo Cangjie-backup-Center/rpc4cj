@@ -81,23 +81,20 @@
 编译描述和具体 shell 命令
 
 #### linux x86 编译：
+
+需要依赖 protobuf-cj, 可在 https://gitee.com/HW-PLLab/protobuf-cj/tree/dev_develop/ 处编译获取
+将构建完成的的 protobuf 文件夹复制到 rpc4cj 项目根目录下面
 ```shell
-git clone https://gitee.com/HW-PLLab/rpc4cj.git;
-git clone https://gitee.com/HW-PLLab/testJekins.git;
-cd rpc4cj;
-cp -r ../testJekins/src/ci_test .;
-python3 ci_test/main.py build;
+cjpm build
 ```
 
 #### windows x86 编译：
-前提：使用 openssl version 查看环境下有无 openssl, 版本为 OpenSSL 1.1.1t,若无，可参考 https://github.com/openssl/openssl 官网的 Build and Install。
+前提：使用 openssl version 查看环境下有无 openssl, 版本为 OpenSSL 3.x.x,若无，可参考 https://github.com/openssl/openssl 官网的 Build and Install。
 
+需要依赖 protobuf-cj, 可在 https://gitee.com/HW-PLLab/protobuf-cj/tree/dev_develop/ 处编译获取
+将构建完成的的 protobuf 文件夹复制到 rpc4cj 项目根目录下面
 ```shell
-git clone https://gitee.com/HW-PLLab/rpc4cj.git;
-git clone https://gitee.com/HW-PLLab/testJekins.git;
-cd rpc4cj;
-cp -r ../testJekins/src/ci_test .;
-python3 ci_test/main.py build;
+cjpm build
 ```
 
 ### 功能示例
@@ -109,11 +106,7 @@ apt install -y protobuf-compiler
 protoc --version # 正确显示版本号即成功
 ```
 
-安装 protobuf-cj 插件，使用以下命令安装仓内插件 protobuf/protoc-gen-cj
-```shell
-chmod +x protobuf/protoc-gen-cj
-cp -a protobuf/protoc-gen-cj /usr/local/bin
-```
+编译安装 protobuf-gen-cj 插件，可在 https://gitee.com/HW-PLLab/protobuf-cj/tree/dev_develop/ 处编译获取
 
 使用 protobuf-cj 用该 proto 文件生成 helloworld_pb.cj 文件, 放入test/LLT中，可以使用以下命令，参考 [README.md · PLLab/protobuf-cj - 码云 - 开源中国 (gitee.com)](https://gitee.com/HW-PLLab/protobuf-cj/blob/dev_develop/README.md)
 

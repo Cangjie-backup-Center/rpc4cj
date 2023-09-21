@@ -214,7 +214,7 @@ public class ServerHandlerTransport <: ServerTransport {
             header.set("Grpc-Status", ArrayList<String>(st.code.toString()))
             let msg: String = st.msg
             if (!msg.isEmpty()) {
-                header.set("Grpc-Message", ArrayList<String>(encodeGrpcMessage(msg)))
+                header.set("Grpc-MessageLite", ArrayList<String>(encodeGrpcMessage(msg)))
             }
 
             if (!st.isNull()) {
@@ -256,7 +256,7 @@ public class ServerHandlerTransport <: ServerTransport {
         var error: GrpcError = NULL_ERR
         try {
             let errMessage: GrpcErrorMessage = GrpcErrorMessage(err.code, err.msg)
-            data = BaseCodec().marshal((errMessage as Message).getOrThrow())
+            data = BaseCodec().marshal((errMessage as MessageLite).getOrThrow())
         } catch (e: Exception) {
             error = GrpcError(GrpcUnknown, e.message)
         }
@@ -276,7 +276,7 @@ public class ServerHandlerTransport <: ServerTransport {
         header.set("Content-Type", ArrayList<String>(this.contentType))
 
         header.add("Trailer", "Grpc-Status")
-        header.add("Trailer", "Grpc-Message")
+        header.add("Trailer", "Grpc-MessageLite")
         header.add("Trailer", "Grpc-Status-Details-Bin")
 
         if (!stream.sendCompress.isEmpty()) {

@@ -1,5 +1,5 @@
 
-public class Cla_1 <: Message & TypedMessage<Cla_1> {
+public class Cla_1 <: MessageLite & TypedMessage<Cla_1> {
     private var p_name = Pb3String()
 
     public init() {
@@ -60,6 +60,16 @@ public class Cla_1 <: Message & TypedMessage<Cla_1> {
     public static func empty() { Cla_1() }
     public static func fromBytes(src: Collection<Byte>) { let i_tmp = Cla_1(); i_tmp.unpack(src); i_tmp }
     public static func fromBytes(src: BytesReader) { let i_tmp = Cla_1(); i_tmp.unpack(src); i_tmp }
+
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        if (!p_name.data.isEmpty()) { _x.write(p_name.data.hashCode()) }
+        return _x.finish()
+    }
+    public operator func !=(src: Cla_1): Bool { !(this == src) }
+    public operator func ==(src: Cla_1): Bool {
+        name == src.name
+    }
 }
 
 
@@ -83,7 +93,7 @@ public class Cla_Instance{
         return (cal_Ins_ServiceInfoInside,method,stream)
     }
 
-    func handlerIns(_: Message, _: (Message) -> GrpcError, _: ?UnaryServerInterceptor): (Message, GrpcError) {
+    func handlerIns(_: MessageLite, _: (MessageLite) -> GrpcError, _: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
         return (ins_MessageLite, GrpcError())
     }
 
@@ -113,12 +123,12 @@ public class Cla_Instance{
         return cal_Ins_UnaryHandler
     }
 
-    func funcIns_1(_:Any,_:UnaryServerInfo, _:UnaryHandler): (Message, GrpcError) {
+    func funcIns_1(_:Any,_:UnaryServerInfo, _:UnaryHandler): (MessageLite, GrpcError) {
         return (ins_MessageLite, GrpcError())
     }
 
     public  func getInstance_UnaryServerInterceptor():UnaryServerInterceptor{
-        //init(f: (Any, UnaryServerInfo, UnaryHandler) -> (Message, GrpcError))
+        //init(f: (Any, UnaryServerInfo, UnaryHandler) -> (MessageLite, GrpcError))
         let cal_Ins_UnaryServerInterceptor :UnaryServerInterceptor = UnaryServerInterceptor(funcIns_1)
         return cal_Ins_UnaryServerInterceptor
     }

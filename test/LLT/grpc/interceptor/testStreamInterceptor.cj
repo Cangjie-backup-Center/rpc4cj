@@ -84,7 +84,7 @@ class unary <: StreamClientInterceptor {
         }
     }
 
-    public func orderStreamClientInterceptorReq(req: Message): Unit {
+    public func orderStreamClientInterceptorReq(req: MessageLite): Unit {
         var r = (req as HelloRequest).getOrThrow()
         if (r.name.size > 1) {
             println(r.name)
@@ -95,7 +95,7 @@ class unary <: StreamClientInterceptor {
         }  
     }
 
-    public func orderStreamClientInterceptorResp(resp: Message): Unit {
+    public func orderStreamClientInterceptorResp(resp: MessageLite): Unit {
         var r = (resp as HelloReply).getOrThrow()
         if (r.message == "test") {
             println("response ok")

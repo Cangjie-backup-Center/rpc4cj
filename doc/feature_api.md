@@ -388,10 +388,10 @@ public class Server {
     /**
      * 向gRPC服务器注册服务及其实现。这必须在调用服务之前调用。
      * 参数 desc - RPC 服务的规范
-     * 参数 ss - Message 数据结构，可以是实际应用中自行实现的protobuf实现类
+     * 参数 ss - MessageLite 数据结构，可以是实际应用中自行实现的protobuf实现类
      * 注意：参数 ss 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
-    public func registerService(desc: ServiceDesc, ss: Message): Unit
+    public func registerService(desc: ServiceDesc, ss: MessageLite): Unit
     
     /**
      * 返回从服务名称到服务信息的映射。服务名称包括包名称，形式为<package>、<Service>。
@@ -472,7 +472,7 @@ public class MethodDesc {
      * 参数 handler - 函数 数据结构
      */
     public init(methodName!: String = "",
-                handler!: (Message, (Message) -> GrpcError, ?UnaryServerInterceptor) -> (Message, GrpcError))
+                handler!: (MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError))
 }
 ```
 
@@ -530,7 +530,7 @@ public class UnaryServerInterceptor {
      * 根据参数函数f，创建 StreamServerInterceptor 实例。
      * 参数 f - 函数类型
      */
-    public init(f: (Any, UnaryServerInfo, UnaryHandler) -> (Message, GrpcError))
+    public init(f: (Any, UnaryServerInfo, UnaryHandler) -> (MessageLite, GrpcError))
 }
 ```
 
@@ -1197,7 +1197,7 @@ main() {
     return 0
 }
 
-public class HelloRequest <: Message & TypedMessage<HelloRequest> {
+public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
     private var p_name = Pb3String()
 
     public init() {
@@ -1260,7 +1260,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
     public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
 }
 
-public class HelloReply <: Message & TypedMessage<HelloReply> {
+public class HelloReply <: MessageLite & TypedMessage<HelloReply> {
     private var p_message = Pb3String()
 
     public init() {
@@ -1324,7 +1324,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 }
 
 //server 端
-public abstract class GreeterServer <: Message {
+public abstract class GreeterServer <: MessageLite {
     public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
     public func mustEmbedUnimplementedGreeterServer(): Unit
 
@@ -1347,7 +1347,7 @@ interface UnsafeGreeterServer {
     func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
-func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
+func Greeter_SayHello_Handler(srv: MessageLite, dec: (MessageLite) -> GrpcError, interceptor: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
     let inhr: HelloRequest = HelloRequest()
 
     var err: GrpcError = dec(inhr)
@@ -1404,7 +1404,7 @@ var Greeter_ServiceDesc = ServiceDesc(
     metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+func registerGreeterServer(s: Server, srv: MessageLite) {
     s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
@@ -1452,7 +1452,7 @@ public class ClientStream <: GrpcStream {
     * 发送流数据
     * 参数 message - 要发送的 protobuf 请求对象
     */
-    public func sendStreamMsg(message: Message): Unit
+    public func sendStreamMsg(message: MessageLite): Unit
 
     /*
     * 停止发送并开始接收服务器响应
@@ -1467,7 +1467,7 @@ public class ReadStream {
     * 参数 output - 用于接收读取到的 protobuf 对象
     * 返回值 Bool - 是否成功读取到，true 为读取成功， false 为未读到数据
     */
-    public func recv(output: Message): Bool
+    public func recv(output: MessageLite): Bool
 }
 ```
 
@@ -1537,22 +1537,22 @@ public class ServerStream <: Stream {
      * 不会等到客户端收到消息。过早关闭流可能会导致消息丢失。
      * 让一个goroutine同时调用SendMsg和另一个goroutine同时在同一个流上调用RecVMS是安全的，
      * 但在不同的goroutines中在同一流上调用SendMsg是不安全的。
-     * 参数 m - Message 数据结构
+     * 参数 m - MessageLite 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      * 注意：参数 m 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
-    public func sendMsg(m: Message): GrpcError
+    public func sendMsg(m: MessageLite): GrpcError
     
     /**
      * 阻塞，直到它接收到m中的消息或流完成。
      * 当客户端执行CloseSend时，它返回io EOF。对于任何非EOF错误，流将被中止，错误包含RPC状态。
      * 让一个goroutine同时调用SendMsg和另一个goroutine同时在同一个流上调用RecVMs是安全的，
      * 但在不同的goroutines中在同一流上调用RECVMs是不安全的。
-     * 参数 m - Message 数据结构
+     * 参数 m - MessageLite 数据结构
      * 返回值 GrpcError - GrpcError 数据结构，封装错误信息的类
      * 注意：参数 m 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
-    public func recvMsg(m: Message): GrpcError
+    public func recvMsg(m: MessageLite): GrpcError
 }
 ```
 
@@ -1694,7 +1694,7 @@ class ServerTest <: GreeterServer {
     public func mustEmbedUnimplementedGreeterServer() {}
 }
 
-public class HelloRequest <: Message & TypedMessage<HelloRequest> {
+public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
     private var p_name = Pb3String()
 
     public init() {
@@ -1757,7 +1757,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
     public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
 }
 
-public class HelloReply <: Message & TypedMessage<HelloReply> {
+public class HelloReply <: MessageLite & TypedMessage<HelloReply> {
     private var p_message = Pb3String()
 
     public init() {
@@ -1821,7 +1821,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 }
 
 //server 端
-public abstract class GreeterServer <: Message {
+public abstract class GreeterServer <: MessageLite {
     public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
     public func mustEmbedUnimplementedGreeterServer(): Unit
 
@@ -1874,7 +1874,7 @@ var Greeter_ServiceDesc = ServiceDesc(
     metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+func registerGreeterServer(s: Server, srv: MessageLite) {
     s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
@@ -1970,7 +1970,7 @@ main() {
     return 0
 }
 
-public class HelloRequest <: Message & TypedMessage<HelloRequest> {
+public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
     private var p_name = Pb3String()
 
     public init() {
@@ -2033,7 +2033,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
     public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
 }
 
-public class HelloReply <: Message & TypedMessage<HelloReply> {
+public class HelloReply <: MessageLite & TypedMessage<HelloReply> {
     private var p_message = Pb3String()
 
     public init() {
@@ -2097,7 +2097,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 }
 
 //server 端
-public abstract class GreeterServer <: Message {
+public abstract class GreeterServer <: MessageLite {
     public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
     public func mustEmbedUnimplementedGreeterServer(): Unit
 
@@ -2144,7 +2144,7 @@ var Greeter_ServiceDesc = ServiceDesc(
     metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+func registerGreeterServer(s: Server, srv: MessageLite) {
     s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
@@ -2180,7 +2180,7 @@ public interface UnaryInvoker {
     * 参数 req - 请求的参数
     * 参数 resp - 请求的返回值
     */
-    func orderUnaryClientInterceptor(method: String, req: Message, resp: Message): Unit
+    func orderUnaryClientInterceptor(method: String, req: MessageLite, resp: MessageLite): Unit
 }
 
 public interface StreamClientInterceptor {
@@ -2194,13 +2194,13 @@ public interface StreamClientInterceptor {
     * 拦截客户端流式请求参数
     * 参数 req - 请求的参数
     */
-    func orderStreamClientInterceptorReq(req: Message): Unit
+    func orderStreamClientInterceptorReq(req: MessageLite): Unit
 
     /*
     * 拦截客户端流式请求返回值
     * 参数 resp - 请求的返回值
     */
-    func orderStreamClientInterceptorResp(resp: Message): Unit
+    func orderStreamClientInterceptorResp(resp: MessageLite): Unit
 }
 ```
 
@@ -2457,7 +2457,7 @@ public  func getInstance_StreamServerInterceptor(): StreamServerInterceptor{
 }
 
 class unary <: UnaryInvoker {
-    public func orderUnaryClientInterceptor(method: String, req: Message, _: Message): Unit {
+    public func orderUnaryClientInterceptor(method: String, req: MessageLite, _: MessageLite): Unit {
         if (method == "/helloworld.Greeter/SayHello") {
             println(method)
             println("method ok")
@@ -2474,7 +2474,7 @@ class unary <: UnaryInvoker {
     }
 }
 
-public class HelloRequest <: Message & TypedMessage<HelloRequest> {
+public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
     private var p_name = Pb3String()
 
     public init() {
@@ -2537,7 +2537,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
     public static func fromBytes(src: BytesReader) { let i_tmp = HelloRequest(); i_tmp.unpack(src); i_tmp }
 }
 
-public class HelloReply <: Message & TypedMessage<HelloReply> {
+public class HelloReply <: MessageLite & TypedMessage<HelloReply> {
     private var p_message = Pb3String()
 
     public init() {
@@ -2601,7 +2601,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 }
 
 //server 端
-public abstract class GreeterServer <: Message {
+public abstract class GreeterServer <: MessageLite {
     public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
     public func mustEmbedUnimplementedGreeterServer(): Unit
 
@@ -2648,7 +2648,7 @@ var Greeter_ServiceDesc = ServiceDesc(
     metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+func registerGreeterServer(s: Server, srv: MessageLite) {
     s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
@@ -2986,7 +2986,7 @@ main(): Int64 {
 }
 
 
-public class HelloRequest <: Message & TypedMessage<HelloRequest> {
+public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
     private var p_name = Pb3String()
 
     public init() {
@@ -3051,7 +3051,7 @@ public class HelloRequest <: Message & TypedMessage<HelloRequest> {
 
 
 
-public class HelloReply <: Message & TypedMessage<HelloReply> {
+public class HelloReply <: MessageLite & TypedMessage<HelloReply> {
     private var p_message = Pb3String()
 
     public init() {
@@ -3116,7 +3116,7 @@ public class HelloReply <: Message & TypedMessage<HelloReply> {
 
 
 //server端
-public abstract class GreeterServer <: Message {
+public abstract class GreeterServer <: MessageLite {
 	public func SayHello(hr: HelloRequest): (HelloReply, GrpcError)
 	public func mustEmbedUnimplementedGreeterServer(): Unit
 
@@ -3142,12 +3142,12 @@ interface UnsafeGreeterServer {
 }
 
 /*
-public class DEFAULT_MESSAGELITE2 <: Message {
+public class DEFAULT_MESSAGELITE2 <: MessageLite {
     public func clone() { this }
 }
 */
 
-func Greeter_SayHello_Handler(srv: Message, dec: (Message) -> GrpcError, interceptor: ?UnaryServerInterceptor): (Message, GrpcError) {
+func Greeter_SayHello_Handler(srv: MessageLite, dec: (MessageLite) -> GrpcError, interceptor: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
 	let inhr: HelloRequest = HelloRequest()
 
 	var err: GrpcError = dec(inhr)
@@ -3207,7 +3207,7 @@ var Greeter_ServiceDesc = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-func registerGreeterServer(s: Server, srv: Message) {
+func registerGreeterServer(s: Server, srv: MessageLite) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }
 ```
@@ -3403,7 +3403,7 @@ public class ConnectionError <: GrpcError {
 /**
  * grpc 错误处理实现类
  */
-public class GrpcErrorMessage <: Message {
+public class GrpcErrorMessage <: MessageLite {
    /*
     * 空构造函数
     */
@@ -3608,14 +3608,14 @@ public func join(mds: ArrayList<MetaData>): MetaData
  * 参数 codec - 编码
  * 参数 flagCompress - 是否压缩
  */
-public func prepareMsg(m: Message, codec: BaseCodec, flagCompress: Bool): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError)
+public func prepareMsg(m: MessageLite, codec: BaseCodec, flagCompress: Bool): (Array<Byte>, Array<Byte>, Array<Byte>, GrpcError)
 /*
  * 准备数据
  * 参数 k -数据
  * 参数 codec - 编码
  * 参数 flagCompress - 是否压缩
  */
-public func encodeGrpc(c: BaseCodec, msg: Message): (Array<Byte>, GrpcError) 
+public func encodeGrpc(c: BaseCodec, msg: MessageLite): (Array<Byte>, GrpcError) 
 /*
  * 准备数据
  * 参数 k -数据
@@ -3650,7 +3650,7 @@ public func decompress(dcbuf: Array<UInt8>, maxReceiveMessageSize: Int64): (Arra
  * 参数 codec - 编码
  * 参数 flagCompress - 是否压缩
  */
-public func recv(p: Parser, c: BaseCodec, s: Stream, m: Message, maxReceiveMessageSize: Int64, payInfo: PayloadInfo): GrpcError
+public func recv(p: Parser, c: BaseCodec, s: Stream, m: MessageLite, maxReceiveMessageSize: Int64, payInfo: PayloadInfo): GrpcError
 /*
  * 准备数据
  * 参数 k -数据
@@ -4794,13 +4794,13 @@ public class BaseCodec {
     * 编码
     * 参数 m - 数据
     */
-    public func marshal(m: Message): Array<Byte>
+    public func marshal(m: MessageLite): Array<Byte>
 
     /*
     * 解码
     * 参数 data - 数据
     */
-    public func unmarshal(data: ArrayList<Byte>, m: Message): Unit
+    public func unmarshal(data: ArrayList<Byte>, m: MessageLite): Unit
 }
 ```
 
@@ -4874,7 +4874,7 @@ public func defaultServerInHandle(info: String): GrpcError
 
 #### class DEFAULT_MESSAGELITE
 ```cangjie
-public class DEFAULT_MESSAGELITE <: Message{
+public class DEFAULT_MESSAGELITE <: MessageLite{
     /*
     * 解压
     * 参数 src - 原始值
@@ -4894,7 +4894,7 @@ public class DEFAULT_MESSAGELITE <: Message{
     public func toString(): String
 }
 
-public func defaultAnyToAnyAndGrpcError(any: Any): (Message, GrpcError)
+public func defaultAnyToAnyAndGrpcError(any: Any): (MessageLite, GrpcError)
 
 public func contentType(contentSubtype: String): String
 
@@ -5087,14 +5087,14 @@ class Proto {
     * 参数 m - 数据
     * 返回值 Array<Byte> - 编码后的值
     */
-    public static func marshal(m: Message): Array<Byte>
+    public static func marshal(m: MessageLite): Array<Byte>
 
     /*
     * 数据解码
     * 参数 b - 加密数据
     * 参数 m - 解码后的值
     */
-    public static func unmarshal(b: ArrayList<Byte>, m: Message): Unit
+    public static func unmarshal(b: ArrayList<Byte>, m: MessageLite): Unit
 }
 ```
 

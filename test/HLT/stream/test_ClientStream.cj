@@ -353,7 +353,7 @@ interface UnsafeGreeterServer {
 	 func mustEmbedUnimplementedGreeterServer(): Unit
 }
 
-public func Greeter_SayHello_Handler(srv: MessageLite, dec: (MessageLite) -> GrpcError, interceptor: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
+public func Greeter_SayHello_Handler(_: Context, srv: MessageLite, dec: (MessageLite) -> GrpcError, interceptor: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
 	let inhr: HelloRequest = HelloRequest()
 
 	var err: GrpcError = dec(inhr)

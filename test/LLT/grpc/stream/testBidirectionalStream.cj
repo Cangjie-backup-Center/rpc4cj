@@ -48,7 +48,7 @@ main() {
 
     var req = HelloRequest()
     req.name = "World"
-    var con = dial("127.0.0.1:${port}")//linux
+    var con  = dial("127.0.0.1:${port}")//linux
 
     
     let stream = con.newStreamClient()

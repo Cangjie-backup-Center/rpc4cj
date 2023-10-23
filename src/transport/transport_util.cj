@@ -191,6 +191,8 @@ public class TransportReader <: InputStream {
  * @since 0.32.5
  */
 public open class Stream <: InputStream {
+    public var ctx: Context
+
     protected var id: UInt32 = 0
 
     protected var st: ?ServerTransport = None
@@ -266,13 +268,15 @@ public open class Stream <: InputStream {
      * @param isNone of Bool, and the Default value is false
      * @since 0.32.5
      */
-    public init(id!: UInt32 = 0,
+    public init(ctx!: Context = emptyCtx(),
+                id!: UInt32 = 0,
                 method! : String = "",
                 recvCompress! : String = "",
                 st!: ?ServerTransport = None,
                 fc!: InFlow = NULL_INFLOW,
                 contentSubtype!: String = "",
                 isNone!: Bool = false) {
+        this.ctx = ctx
         this.id = id
         this.method = method
         this.recvCompress = recvCompress

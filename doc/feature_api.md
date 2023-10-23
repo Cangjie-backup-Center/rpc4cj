@@ -1553,6 +1553,12 @@ public class ServerStream <: Stream {
      * 注意：参数 m 在当前版本支持的参数类型为MessageLite，后续版本更迭会修改参数类型为Any
      */
     public func recvMsg(m: MessageLite): GrpcError
+
+    /**
+     * 返回当前的 Context
+     * 返回值 Context - 当前的 Context
+     */
+    public func context():Context
 }
 ```
 
@@ -1563,13 +1569,15 @@ public class ServerStream <: Stream {
 public class ServiceDesc {
     /**
      * 根据可选择参数，创建 ServiceDesc 实例。
+     * 参数 ctx - Context 数据结构
      * 参数 serviceName - String 数据结构
      * 参数 handlerType - Any 数据结构, 指向服务接口的指针。
      * 参数 methods - Array<MethodDesc> 数据结构
      * 参数 streams - Array<StreamDesc> 数据结构
      * 参数 metadata - Any 数据结构
      */
-    public init(serviceName!: String = "",
+    public init(ctx: Context,
+                serviceName!: String = "",
                 handlerType!: Any,
                 methods!: Array<MethodDesc> = Array<MethodDesc>(),
                 streams!: Array<StreamDesc> = Array<StreamDesc>(),
@@ -3598,6 +3606,18 @@ public func DecodeKeyValue(k: String, v: String): (String, String)
  * 参数 MetaData - 合并完的 MetaData
  */
 public func join(mds: ArrayList<MetaData>): MetaData
+
+/*
+ * 定义 HashMap<String,ArrayList<String>> 类型为 MD
+ */
+type MD = HashMap<String,ArrayList<String>>
+
+/*
+ * 从 Context 中读取 header 数值
+ * 参数 ctx - Context 值
+ * 返回值 (MD, Bool) - 返回读取到的值和是否成功
+ */
+public func fromIncomingContext(ctx: Context): (MD, Bool)
 ```
 
 ```
@@ -4317,6 +4337,12 @@ public class ServerHandlerTransport <: ServerTransport{
     * 获取值
     */
     public func drain(): Unit
+
+    /*
+     * 返回当前的 Context
+     * 返回值 Context - 当前的 Context
+     */
+    public func context(): Context
 }
 
 ```
@@ -4603,6 +4629,12 @@ public class Http2Server <: ServerTransport {
     * 返回值 GRPCConn -GRPCConn  值
     */
     public func incrMsgRecv(): Unit
+
+    /*
+     * 返回当前的 Context
+     * 返回值 Context - 当前的 Context
+     */
+    public func context(): Context
 }
 
 ```
@@ -5233,5 +5265,46 @@ public open class dnsBuilder <: resolver.Builder & resolver.Resolver {
      * 参数 err - 要处理的 GrpcError
      */
      public func reportError(err: GrpcError): Unit
+}
+```
+
+#### interface dnsBuilder
+
+Context上下文传值
+
+```cangjie
+public interface Context {
+    /**
+     * 根据 key 获取值
+     * 参数 key - 键
+     * 返回值 Any - 值
+     */
+	func value(key: Any): Any
+}
+
+public class emptyCtx <: Context{
+    /**
+     * 根据 key 获取值，表示空Context的emptyCtx的该函数默认抛NoneValueException异常
+     */
+    public func value(_: Any): Any
+}
+
+public class valueCtx <: Context{
+    public var context: Context
+
+    /**
+     * 初始化 valueCtx
+     * 参数 context - 上级 Context
+     * 参数 key - 键
+     * 参数 val - 值
+     */
+    public init(context: Context, key: Any, val: Any)
+
+    /**
+     * 根据 key 获取值
+     * 参数 key - 键
+     * 返回值 Any - 值
+     */
+    public func value(key: Any): Any
 }
 ```

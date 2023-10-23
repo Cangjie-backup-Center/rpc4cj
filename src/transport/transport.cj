@@ -116,6 +116,8 @@ public abstract class ServerTransport <: Hashable & Equatable<ServerTransport> {
     public operator func !=(that: ServerTransport): Bool {
         return !refEq(this, that)
     }
+
+    public func context(): Context
 }
 
 

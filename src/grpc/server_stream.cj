@@ -243,4 +243,8 @@ public class ServerStream <: Stream {
         recvMsgInside()
         return NULL_ERR
     }
+
+    public func context():Context {
+        return stream.ctx
+    }
 }

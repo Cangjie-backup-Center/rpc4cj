@@ -117,6 +117,7 @@ public class ServerHandlerTransport <: ServerTransport {
             strEncoding = req.headers.get("Grpc-Encoding")?.get(0).getOrThrow() ?? ""
         }
         let s: Stream = Stream(
+            ctx:            context(),
             id:             0,
             method:         req.url.path,
             st:             this,
@@ -321,6 +322,10 @@ public class ServerHandlerTransport <: ServerTransport {
 
     public func drain(): Unit {
         throw Exception("drain() is not implemented")
+    }
+
+    public func context(): Context {
+        return valueCtx(emptyCtx(), "header", this.headerMD)
     }
 
 }

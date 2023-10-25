@@ -93,7 +93,7 @@ public class Cla_Instance{
         return (cal_Ins_ServiceInfoInside,method,stream)
     }
 
-    func handlerIns(_: MessageLite, _: (MessageLite) -> GrpcError, _: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
+    func handlerIns(_: Context, _: MessageLite, _: (MessageLite) -> GrpcError, _: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
         return (ins_MessageLite, GrpcError())
     }
 

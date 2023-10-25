@@ -182,5 +182,24 @@ public func join(mds: Array<MetaData>): MetaData {
     return out
 }
 
+type MD = HashMap<String,ArrayList<String>>
+
+public func fromIncomingContext(ctx: Context): (MD, Bool) {
+    var arr: HashMap<String,Array<String>> =(ctx.value("headers") as HashMap<String,Array<String>>).getOrThrow()
+
+	var md = MetaData()
+    for ((k,v) in arr) {
+        md.set(k,ArrayList(v))
+    }
+    
+	var out: MD = HashMap<String,ArrayList<String>>(md.len())
+	for ((k, v) in md.md) {
+		var key = k.toAsciiLower()
+		out[key] = v
+	}
+	return (out, true)
+}
+
+
 
 

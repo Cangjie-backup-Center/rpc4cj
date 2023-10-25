@@ -380,7 +380,7 @@ public class Server {
             }
             return NULL_ERR
         }
-        let (reply, appErr): (MessageLite, GrpcError) = md.handler(info.serviceImpl, df, this.opts.unaryInt)
+        let (reply, appErr): (MessageLite, GrpcError) = md.handler(t.context(),info.serviceImpl, df, this.opts.unaryInt)
         err = this.processUnaryRPCEnd(reply, appErr, t, stream)
         if (hasLastStep) { lastStep() }
         return err

@@ -36,6 +36,7 @@ public class SubServerTransport<:ServerTransport{
     public func drain(): Unit{}
     public func incrMsgSent(): Unit{}
     public func incrMsgRecv(): Unit{}
+    public func context(): Context {return emptyCtx()}
 }
 @Test
 public class ServerStreamTest {

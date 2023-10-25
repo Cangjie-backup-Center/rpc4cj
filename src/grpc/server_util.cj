@@ -28,7 +28,7 @@ let listenerAddressForServeHTTP: String = "listenerAddressForServeHTTP"
  */
 public class MethodDesc {
     public var methodName: String
-    public var handler: (MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError)
+    public var handler: (Context, MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError)
 
     /**
      * The Function is init constructor
@@ -38,7 +38,7 @@ public class MethodDesc {
      * @since 0.32.5
      */
     public init(methodName!: String = "",
-                handler!: (MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError)) {
+                handler!: (Context, MessageLite, (MessageLite) -> GrpcError, ?UnaryServerInterceptor) -> (MessageLite, GrpcError)) {
         this.methodName = methodName
         this.handler = handler
     }

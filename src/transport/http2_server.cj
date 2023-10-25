@@ -6,6 +6,7 @@ let HEADER_FIELDS_NUM: Int64 = 4
 
 //Use HTTP2 to implement the ServerTransport interface.
 public class Http2Server <: ServerTransport {
+    public var ctx: Context = emptyCtx()
 
     //Keep this field 64 bit aligned. Accessed atomically.
     protected var lastRead: Int64 = 0
@@ -762,6 +763,8 @@ public class Http2Server <: ServerTransport {
         s.wq = WriteQuota(Int32(defaultWriteQuota))
 
         let rs: RegisterStream = RegisterStream(streamID: s.id, wq: s.wq)
+        this.ctx = valueCtx(ctx,"headers",mdata.clone())
+        s.ctx = ctx
         this.controlBuf.put(rs)
     }
 
@@ -1018,6 +1021,10 @@ public class Http2Server <: ServerTransport {
             onWrite: onWriteInsideCS
         )
         this.controlBuf.put(hdr)
+    }
+
+    public func context(): Context {
+        return ctx
     }
 }
 

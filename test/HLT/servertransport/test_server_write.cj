@@ -70,6 +70,5 @@ public class GRPCServerTest {
 		con.invoke("/helloworld.Greeter/SayHello", req, resp) //通过网络发送 RPC 请求并在收到响应后返回
 		// println("result: ${resp}")
 		@Assert(parseDataStr.assertContainsStr(resp.toString(),"测试通了"),true)
-
     }
 }

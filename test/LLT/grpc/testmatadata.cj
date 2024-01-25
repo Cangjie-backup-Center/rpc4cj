@@ -8,10 +8,10 @@ main(): Int64 {
     var md: MetaData = MetaData()
     md.set("TEST1",ArrayList<String>(["111","asd"]))
     md.set("TEST2",ArrayList<String>(["222","adqwwqew"]))
-    if (!md.get("TEST1")[0].toString().equals("111")){
+    if (md.get("TEST1")[0].toString() != "111"){
         return 1
     }
-    if (!md.get("TEST2")[1].toString().equals("adqwwqew")){
+    if (md.get("TEST2")[1].toString() != "adqwwqew"){
         return 1
     }
     return 0

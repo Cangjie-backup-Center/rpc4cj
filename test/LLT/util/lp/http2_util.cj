@@ -27,7 +27,7 @@ main (){
     }
 
     var si: String = clearHeadAndTailControlCharacters(ss3)
-    if (!si.equals(ss3)) {
+    if (si != ss3) {
         println(-4)
         return -4
     }

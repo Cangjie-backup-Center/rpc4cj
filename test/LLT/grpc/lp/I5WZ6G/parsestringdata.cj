@@ -30,8 +30,8 @@ public class ParseDataStr {
      public func parseArrFromString(baseStr:String,baseTag:String):(Array<String>,Int64) {
         var arr:Array<String> = Array<String>()
         var baseIndex:Int64 = baseStr.lastIndexOf(baseTag) ?? 0
-        var str = baseStr.substring(baseIndex)
-        var subStr = str.substring(1,str.size -2)
+        var str = baseStr[baseIndex .. baseStr.size]
+        var subStr = str[1 .. (str.size - 2 + 1)]
         arr = subStr.split(",")
         var str2 = ""
         for(i in 0..arr.size){

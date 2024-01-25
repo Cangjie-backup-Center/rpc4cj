@@ -9,6 +9,7 @@ from std import socket.*
 from std import io.*
 from std import collection.*
 from net import tls.*
+from crypto import x509.*
 from rpc4cj import grpc.*
 from rpc4cj import transport.*
 from rpc4cj import exceptions.*
@@ -38,7 +39,7 @@ public class TlsTest {
     func test_TLS_01():Unit{
         let pem = String.fromUtf8(File("../utils_test/example-cert.pem", OpenOption.Open(true, false)).readToEnd())
         let key = String.fromUtf8(File("../utils_test/example-key.pem", OpenOption.Open(true, false)).readToEnd())
-        var cfg_temp = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+        var cfg_temp = TlsServerConfig(X509Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
         cfg_temp.supportedAlpnProtocols = ["h2"]
         let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
         ss.bind()
@@ -57,7 +58,7 @@ public class TlsTest {
         var resp = HelloReply()
         req.name = "World"
         var cfg = TlsClientConfig()
-        cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+        cfg.verifyMode = CustomCA(X509Certificate.decodeFromPem(pem))
         cfg.alpnProtocolsList = ["h2"]
         try {
             var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
@@ -78,7 +79,7 @@ public class TlsTest {
         let key = String.fromUtf8(File("../utils_test/example-key_e.pem", OpenOption.Open(true, false)).readToEnd())
         
         try{
-            var cfgss = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+            var cfgss = TlsServerConfig(X509Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
             cfgss.supportedAlpnProtocols = ["h2"]
             let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
             ss.bind
@@ -92,12 +93,14 @@ public class TlsTest {
             server.serve(lis)
             }
         }catch(e1:Exception){
-            @Assert(e1.toString() ,"TlsException: Failed to parse base64 encoded PEM body: MHcCAQEEIIrYSSNQFaA2Hwf1duRSxKtLYX5CB04fSeQ6tF1aY/PuoAoGCCqGSM49AwEHoUQDQgAEPR3tU2Fta9ktY+6P9G0cWO+0kETA6SFs38GecTyudlHz6xvCdz8qEKTcWGekdmdDPsHloRNtsiCa697B2O9IFA==FHFYDSXTCUAYXAFXYATXTDAYTDXYATDXYT")
+            //0.39.8//let errStr = "TlsException: Failed to parse base64 encoded PEM body: MHcCAQEEIIrYSSNQFaA2Hwf1duRSxKtLYX5CB04fSeQ6tF1aY/PuoAoGCCqGSM49AwEHoUQDQgAEPR3tU2Fta9ktY+6P9G0cWO+0kETA6SFs38GecTyudlHz6xvCdz8qEKTcWGekdmdDPsHloRNtsiCa697B2O9IFA==FHFYDSXTCUAYXAFXYATXTDAYTDXYATDXYT"
+            let errStr = "X509Exception: X509 parse pem failed: Failed to parse base64 encoded PEM body: MHcCAQEEIIrYSSNQFaA2Hwf1duRSxKtLYX5CB04fSeQ6tF1aY/PuoAoGCCqGSM49AwEHoUQDQgAEPR3tU2Fta9ktY+6P9G0cWO+0kETA6SFs38GecTyudlHz6xvCdz8qEKTcWGekdmdDPsHloRNtsiCa697B2O9IFA==FHFYDSXTCUAYXAFXYATXTDAYTDXYATDXYT"
+            @Assert(e1.toString() ,errStr)
             returnFlag = 0
         }
         /* ########################################################################### */
         let key2 = String.fromUtf8(File("../utils_test/example-key.pem", OpenOption.Open(true, false)).readToEnd())
-        var cfgs_2 = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key2))
+        var cfgs_2 = TlsServerConfig(X509Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key2))
         cfgs_2.supportedAlpnProtocols = ["h2"]
         let cfgs = cfgs_2
         try{
@@ -120,7 +123,7 @@ public class TlsTest {
         req.name = "World"
         var cfg = TlsClientConfig()
         
-        cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+        cfg.verifyMode = CustomCA(X509Certificate.decodeFromPem(pem))
         cfg.alpnProtocolsList = ["h2"]
         try {
             var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
@@ -141,7 +144,7 @@ public class TlsTest {
         returnFlag = 0
         let pem = String.fromUtf8(File("../utils_test/example-cert.pem", OpenOption.Open(true, false)).readToEnd())
         let key = String.fromUtf8(File("../utils_test/example-key.pem", OpenOption.Open(true, false)).readToEnd())
-        var cfgss = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+        var cfgss = TlsServerConfig(X509Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
         cfgss.supportedAlpnProtocols = ["h2"]
         let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
         ss.bind()
@@ -161,7 +164,7 @@ public class TlsTest {
         try {
         var cfg = TlsClientConfig()
         
-        cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+        cfg.verifyMode = CustomCA(X509Certificate.decodeFromPem(pem))
         cfg.alpnProtocolsList = ["h2"]
             var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
             sleep(Duration.second)

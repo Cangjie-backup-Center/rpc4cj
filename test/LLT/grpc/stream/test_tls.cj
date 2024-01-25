@@ -10,6 +10,7 @@ from std import socket.*
 from std import io.*
 from std import collection.*
 from net import tls.*
+from crypto import x509.*
 from rpc4cj import grpc.*
 from rpc4cj import transport.*
 from rpc4cj import exceptions.*
@@ -31,7 +32,7 @@ let num: Int64 = 5
 main() {
     let pem = String.fromUtf8(File("./example-cert.pem", OpenOption.Open(true, false)).readToEnd())
     let key = String.fromUtf8(File("./example-key.pem", OpenOption.Open(true, false)).readToEnd())
-    var cfg_temp = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+    var cfg_temp = TlsServerConfig(X509Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
     cfg_temp.supportedAlpnProtocols = ["h2"]
     let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
     ss.bind()
@@ -51,7 +52,7 @@ main() {
     var req = HelloRequest()
     req.name = "World"
     var cfg = TlsClientConfig()
-    cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+    cfg.verifyMode = CustomCA(X509Certificate.decodeFromPem(pem))
     cfg.alpnProtocolsList = ["h2"]
     let con = dial("127.0.0.1:${port}", cfg: cfg)//linux
     let stream = con.newStreamClient()

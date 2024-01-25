@@ -36,7 +36,7 @@ public class H2ClientStream {
     protected var reqBody: ?InputStream
     protected var reqBodyContentLength: Int64 = 0 /* -1 means unknown */
     protected var reqBodyClosed: Bool = false /* body has been closed */
-    public var allHttp2Frame: LinkedList<Http2Frame> = LinkedList<Http2Frame>()
+    public var allHttp2Frame: LinkedListHttp2<Http2Frame> = LinkedListHttp2<Http2Frame>()
     protected var pushedFile: ?fs.File = None
     protected var dataLength = 0
     /**
@@ -53,7 +53,20 @@ public class H2ClientStream {
         this.state = IDLE
         this.reqBody = reqBody
         this.resp = H2Response(cc.decode)
-        this.reqBodyContentLength = reqBody.length
+
+        let bas: ByteArrayStream = ByteArrayStream(4096)
+        let buffer: Array<Byte> = Array<Byte>(4096, item: 0)
+        while (true) {
+            let num: Int64 = reqBody.read(buffer)
+            if (num < 4096) {
+                bas.write(buffer[0..num])
+                break
+            }
+            bas.write(buffer)
+        }
+        this.reqBodyContentLength = bas.length
+        this.reqBody = bas
+
         cc.streamMap.put(ids, this)
     }
 
@@ -118,13 +131,13 @@ public class H2ClientStream {
             if (!validHeaderFieldName(k)) {
                 return (EMPTY_ARRAY, "invalid HTTP header name ${k}")
             }
-            for (i in 0..vv.size) {
-                if (!validHeaderFieldValue(vv[i])) {
+            for (v in vv) {
+                if (!validHeaderFieldValue(v)) {
                     return (EMPTY_ARRAY, "invalid HTTP header value for header ${k}")
                 }
             }
         }
-        let arrHeaderField: LinkedList<HeaderField> = LinkedList<HeaderField>()
+        let arrHeaderField: LinkedListHttp2<HeaderField> = LinkedListHttp2<HeaderField>()
         var hlSize: Int64 = enumerateHeaders(host, path, req, addGzipHeader, trailers, contentLength, true, arrHeaderField)
         if (hlSize > cc.conf.MAX_HEADER_LIST_SIZE) {
             return (EMPTY_ARRAY, errRequestHeaderListSize)
@@ -165,13 +178,13 @@ public class H2ClientStream {
             if (!validHeaderFieldName(k)) {
                 return (EMPTY_ARRAY, "invalid HTTP header name ${k}")
             }
-            for (i in 0..vv.size) {
-                if (!validHeaderFieldValue(vv[i])) {
+            for (v in vv) {
+                if (!validHeaderFieldValue(v)) {
                     return (EMPTY_ARRAY, "invalid HTTP header value for header ${k}")
                 }
             }
         }
-        let arrHeaderField: LinkedList<HeaderField> = LinkedList<HeaderField>()
+        let arrHeaderField: LinkedListHttp2<HeaderField> = LinkedListHttp2<HeaderField>()
         var hlSize: Int64 = enumerateStreamHeaders(host, path, streamreq, addGzipHeader, trailers, true, arrHeaderField)
         if (hlSize > cc.conf.MAX_HEADER_LIST_SIZE) {
             return (EMPTY_ARRAY, errRequestHeaderListSize)
@@ -183,7 +196,7 @@ public class H2ClientStream {
 
     private func enumerateHeaders(host: String, path: String, req: H2Request, addGzipHeader: Bool,
                                     trailers: String, contentLength: Int64, isFirst: Bool,
-                                    arr: LinkedList<HeaderField>): Int64 {
+                                    arr: LinkedListHttp2<HeaderField>): Int64 {
         var hlSize: Int64 = 0
         hlSize += enumerateHeader(":authority", host, isFirst, arr)
         hlSize += enumerateHeader(":method", req.method.toString(), isFirst, arr)
@@ -209,7 +222,7 @@ public class H2ClientStream {
 
     private func enumerateStreamHeaders(host: String, path: String, streamreq: H2Request, addGzipHeader: Bool,
                                     trailers: String, isFirst: Bool,
-                                    arr: LinkedList<HeaderField>): Int64 {
+                                    arr: LinkedListHttp2<HeaderField>): Int64 {
         var hlSize: Int64 = 0
         hlSize += enumerateHeader(":authority", host, isFirst, arr)
         hlSize += enumerateHeader(":method", streamreq.method.toString(), isFirst, arr)
@@ -230,12 +243,13 @@ public class H2ClientStream {
         return hlSize
     }
 
-    private func enumerateHeadersUtil(req: H2Request, isFirst: Bool, arr: LinkedList<HeaderField>): (Int64, Bool, Bool) {
+    private func enumerateHeadersUtil(req: H2Request, isFirst: Bool, arr: LinkedListHttp2<HeaderField>): (Int64, Bool, Bool) {
         var hlSize: Int64 = 0
         var didUA: Bool = false
         var cleanUA: Bool = false
         for ((k, value) in req.header) {
-            var vv: ArrayList<String> = value
+            var vv: ArrayList<String> = collectArrayList<String>(value)
+
             if (asciiEqualFold(k, "host") || asciiEqualFold(k, "content-length")) {
                 continue
             } else if (asciiEqualFold(k, "connection") ||
@@ -246,7 +260,7 @@ public class H2ClientStream {
                 continue
             } else if (asciiEqualFold(k, "user-agent")) {
                 for (str in vv) {
-                    if (str.equals("cangjie-http-client/1.1")) {
+                    if (str == "cangjie-http-client/1.1") {
                         cleanUA = true
                     }
                 }
@@ -271,21 +285,21 @@ public class H2ClientStream {
         return (hlSize, didUA, cleanUA)
     }
 
-    func handleHeaderCookie(vv: ArrayList<String>, isFirst: Bool, arr: LinkedList<HeaderField>): Int64 {
+    func handleHeaderCookie(vv: ArrayList<String>, isFirst: Bool, arr: LinkedListHttp2<HeaderField>): Int64 {
         var hlSize: Int64 = 0
         for (v in 0..vv.size) {
             var str: String = vv[v]
             while(true) {
-                var p: Int64 = str.indexOf(';').getOrDefault({=> -1})
+                var p: Int64 = str.indexOf(";").getOrDefault({=> -1})
                 if (p < 0) {
                     break
                 }
-                hlSize += enumerateHeader("cookie", str.substring(0, p), isFirst, arr)
+                hlSize += enumerateHeader("cookie", str[0..p], isFirst, arr)
                 p++
-                while (p + 1 <= str.size && str[p] == ' ') {
+                while (p + 1 <= str.size && UInt32(str[p]) == UInt32(' ')) {
                     p++
                 }
-                str = str.substring(p)
+                str = str[p..str.size]
             }
             if (str.size > 0) {
                 hlSize += enumerateHeader("cookie", str, isFirst, arr)
@@ -295,7 +309,7 @@ public class H2ClientStream {
     }
 
     /* processing compressed headers */
-    func enumerateHeader(name: String, value: String, isFirst: Bool, arr: LinkedList<HeaderField>): Int64 {
+    func enumerateHeader(name: String, value: String, isFirst: Bool, arr: LinkedListHttp2<HeaderField>): Int64 {
         var num: Int64 = 0
         if (isFirst) {
             num = name.size + value.size + 32
@@ -344,8 +358,8 @@ public class H2ClientStream {
     func encodeTrailers(trailer: HttpHeaders, encode: Encoder): (Array<UInt8>, String) {
         var hlSize: Int64 = 0
         for ((k, vv) in trailer) {
-            for (v in 0..vv.size) {
-                hlSize += k.size + vv[v].size + 32
+            for (v in vv) {
+                hlSize += k.size + v.size + 32
             }
         }
         if (hlSize > cc.conf.MAX_HEADER_LIST_SIZE) {
@@ -357,8 +371,8 @@ public class H2ClientStream {
             if (!ascii) {
                 continue
             }
-            for (i in 0..vv.size) {
-                writeHeader(lowKey, vv[i], encode)
+            for (v in vv) {
+                writeHeader(lowKey, v, encode)
             }
         }
         return (Array<Byte>(2028, item: 0), "")
@@ -372,13 +386,11 @@ public class H2ClientStream {
 
     private func writeRequest(req: H2Request): String {
         var err: String = ""
-        match (req.header.get("Accept-Encoding")) {
-            case None => 
-                match (req.header.get("Range")) {
-                    case None => requestedGzip = true
-                    case _ => ()
-                }
-            case _ => ()
+
+        let ae: Collection<String> = req.header.get("Accept-Encoding")
+        let range: Collection<String> = req.header.get("Range")
+        if (ae.size <= 0 && range.size <= 0) {
+            requestedGzip = true
         }
 
         err = encodeAndWriteHeaders(req)
@@ -393,7 +405,7 @@ public class H2ClientStream {
             allHttp2Frame.append(WindowUpdateFrame(0, this.dataLength))
             allHttp2Frame.append(PING)
             if (!err.isEmpty()) {
-                if (!err.equals(errStopReqBodyWrite)) {
+                if (err != errStopReqBodyWrite) {
                     return err
                 }
             } else {
@@ -406,13 +418,11 @@ public class H2ClientStream {
     func writeStreamRequest(req: H2Request): String {
         this.req = req
         var err: String = ""
-        match (req.header.get("Accept-Encoding")) {
-            case None => 
-                match (req.header.get("Range")) {
-                    case None => requestedGzip = true
-                    case _ => ()
-                }
-            case _ => ()
+
+        let ae: Collection<String> = req.header.get("Accept-Encoding")
+        let range: Collection<String> = req.header.get("Range")
+        if (ae.size <= 0 && range.size <= 0) {
+            requestedGzip = true
         }
 
         err = encodeAndWriteStreamHeaders(req)
@@ -425,7 +435,7 @@ public class H2ClientStream {
 
     /* String => error */
     func encodeAndWriteStreamHeaders(streamReq: H2Request): String {
-        sb.clear()
+        sb.reset()
         var frist = true
         for ((name,_) in streamReq.trailer) {
             if (!frist) {
@@ -433,7 +443,7 @@ public class H2ClientStream {
             }
             frist = false
             let k: String = canonicalHeaderKey(name)
-            if (k.equals("Transfer-Encoding") || k.equals("Trailer") || k.equals("Content-Length")) {
+            if (k == "Transfer-Encoding" || k == "Trailer" || k == "Content-Length") {
                 return "invalid Trailer key ${k}"
             }
             sb.append(k)
@@ -479,7 +489,7 @@ public class H2ClientStream {
                 let bodyClosed: Bool = reqBodyClosed
                 if (bodyClosed) {
                     return errStopReqBodyWrite
-                } else if (err.equals("EOF")) {
+                } else if (err == "EOF") {
                     sawEOF = true
                     err = ""
                 } else {
@@ -581,7 +591,7 @@ public class H2ClientStream {
     let sb = StringBuilder()
     /* String => error */
     func encodeAndWriteHeaders(req: H2Request): String {
-        sb.clear()
+        sb.reset()
         var frist = true
         for ((name,_) in req.trailer) {
             if (!frist) {
@@ -589,7 +599,7 @@ public class H2ClientStream {
             }
             frist = false
             let k: String = canonicalHeaderKey(name)
-            if (k.equals("Transfer-Encoding") || k.equals("Trailer") || k.equals("Content-Length")) {
+            if (k == "Transfer-Encoding" || k == "Trailer" || k == "Content-Length") {
                 return "invalid Trailer key ${k}"
             }
             sb.append(k)

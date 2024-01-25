@@ -8,7 +8,7 @@ let BIG: Int64 = 0xFFFFFF
 public let DEFAULT_ARRAY_UINT8: Array<UInt8> = Array<UInt8>()
 
 func parseIPv4(address: String): (Array<UInt8>, Bool) {
-    var it = address.lazySplit('.')
+    var it = address.lazySplit(".")
     var ip = Array<UInt8>(SOCK_ADDR_IPV4_LEN, item: 0)
     for(i in 0..SOCK_ADDR_IPV4_LEN) {
         match (it.next()) {
@@ -32,7 +32,7 @@ func parseIPv4(address: String): (Array<UInt8>, Bool) {
 
 func stoi(s: String): Int64 {
     var num: Int64 = 0
-    for (u in s.utf8View) {
+    for (u in s.toArray()) {
         if (u < b'0' || u > b'9') {
             return -1
         }

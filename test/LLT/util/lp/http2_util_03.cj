@@ -10,7 +10,7 @@ main (){
     let str: String = "abc"
 
     var si: String = clearHeadAndTailControlCharacters(str)
-    if (!si.equals(str)) {
+    if (si != str) {
         println(-1)
         return -1
     }

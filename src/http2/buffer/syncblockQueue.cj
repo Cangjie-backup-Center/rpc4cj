@@ -17,7 +17,7 @@ package http2.buffer
 public class SyncQueue<T> {
     private let maxQueueMemory: Int64
 
-    private var list: LinkedList<T> = LinkedList<T>()
+    private var list: LinkedListHttp2<T> = LinkedListHttp2<T>()
 
     private var notFull: ConditionID
     private var notEmpty: ConditionID

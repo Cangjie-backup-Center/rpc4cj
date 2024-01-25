@@ -7,7 +7,7 @@ main (){
     var err: ConnectionError = ConnectionError()
     var connectionerror: ConnectionError = ConnectionError("testerr", true, GrpcError(2,"testerr"))
     println(connectionerror.error())
-    if (!connectionerror.error().equals("connection error: desc = ConnectionError testerr")) {
+    if (connectionerror.error() != "connection error: desc = ConnectionError testerr") {
         return 1
     }
     if (!connectionerror.temporary()) {

@@ -458,7 +458,7 @@ func hasPrefix(s: String, prefix: String): Bool {
  * @return Type of (String, UInt16)
  */
 func handleTarget(target: String): (String, UInt16) {
-    var ipaddress = target.split('/')[0]
-    var address = ipaddress.split(':')
+    var ipaddress = target.split("/")[0]
+    var address = ipaddress.split(":")
     return (address[0].toString(), UInt16.parse(address[1].toString()))
 }

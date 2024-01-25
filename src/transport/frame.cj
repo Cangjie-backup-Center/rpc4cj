@@ -78,9 +78,12 @@ public open class Frame <: ToString {
             case _ => "unknown"
         }
         sb.append(types)
-            .append(": length = ").append(this.myLength)
-            .append(": flags = ").append(this.myFlags)
-            .append(", streamID = ").append(this.myStreamID)
+        sb.append(": length = ")
+        sb.append(this.myLength)
+        sb.append(": flags = ")
+        sb.append(this.myFlags)
+        sb.append(", streamID = ")
+        sb.append(this.myStreamID)
         return sb.toString()
     }
 }
@@ -249,14 +252,14 @@ public class GrpcSettingsFrame <: Frame {
     public func toString() {
         let sb = StringBuilder()
         sb.append(super.toString())
-          .append(" [Settings: ")
+        sb.append(" [Settings: ")
 
         for (i in 0..6) {
             if (myParameters[i] != 0) {
                 sb.append(name(i))
-                  .append("=")
-                  .append(parameters[i])
-                  .append(' ')
+                sb.append("=")
+                sb.append(parameters[i])
+                sb.append(' ')
             }
         }
         sb.append(']')
@@ -470,9 +473,9 @@ public class MetaHeadersFrame <: Frame {
         for (i in 0..num) {
             let hf: HeaderField = pf[i]
             let name: String = hf.name
-            if (name.equals(":method") || name.equals(":path") || name.equals(":scheme") || name.equals(":authority")) {
+            if (name == ":method" || name == ":path" || name == ":scheme" || name == ":authority") {
                 isRequest = true
-            } else if (name.equals(":status")) {
+            } else if (name == ":status") {
                 isResponse = true
             } else {
                 return GrpcError(GrpcUnknown, "invalid pseudo-header ${name}")
@@ -480,7 +483,7 @@ public class MetaHeadersFrame <: Frame {
 
             for (j in 0..index) {
                 let hf2: HeaderField = pf[j]
-                if (name.equals(hf2.name)) {
+                if (name == hf2.name) {
                     return GrpcError(GrpcUnknown, "duplicate pseudo-header ${name}")
                 }
             }

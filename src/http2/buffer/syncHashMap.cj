@@ -123,12 +123,12 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
             return this.map.clone()
         }
     }
-    public func keys(): Keys<K>{
+    public func keys(): EquatableCollection<K>{
         synchronized(lock) {
             return this.map.keys()
         }
     }
-    public func values(): Values<V>{
+    public func values(): Collection<V>{
         synchronized(lock) {
             return this.map.values()
         }

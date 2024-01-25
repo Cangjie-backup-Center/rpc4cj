@@ -333,7 +333,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
         sb.append(capacity())
         sb.append("]")
         let src = sb.toString()
-        sb.clear()
+        sb.reset()
         return src
     }
 

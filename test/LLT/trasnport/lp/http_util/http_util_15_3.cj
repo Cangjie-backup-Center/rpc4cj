@@ -8,11 +8,12 @@ from rpc4cj import util.*
 from std import io.*
 from std import socket.*
 from net import tls.*
+from crypto import x509.*
 
 var port: UInt16 = 0
 main (){
     try {
-        let cfg: TlsServerConfig = TlsServerConfig(Certificate.decodeFromPem(""), PrivateKey.decodeFromPem(""))
+        let cfg: TlsServerConfig = TlsServerConfig(X509Certificate.decodeFromPem(""), PrivateKey.decodeFromPem(""))
         println(0)
         let socket: TcpServerSocket = TcpServerSocket(bindAt: port)
         socket.bind()

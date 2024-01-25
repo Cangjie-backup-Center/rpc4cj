@@ -47,9 +47,9 @@ public open class H2Response {
     protected var isEndStream: Bool = false
     protected var isEndHeader: Bool = false
     protected var myheader = HttpHeaders()
-    protected var myheaders: LinkedList<HeadersFrame>
+    protected var myheaders: LinkedListHttp2<HeadersFrame>
     protected var mydatas: ArrayList<DataFrame>
-    protected let unknownFrames: LinkedList<Http2Frame>
+    protected let unknownFrames: LinkedListHttp2<Http2Frame>
     var tempBuf: Array<UInt8> = Array<UInt8>(1024, item: 0)
     protected var isGzip: Bool = false
     public let streamQueue: SyncQueue<Option<Array<Byte>>> = SyncQueue<Option<Array<Byte>>>()
@@ -63,9 +63,9 @@ public open class H2Response {
     public init(decode: Decoder) {
         this.decode = decode
         this.respOpt = None
-        this.myheaders = LinkedList<HeadersFrame>()
+        this.myheaders = LinkedListHttp2<HeadersFrame>()
         this.mydatas = ArrayList<DataFrame>()
-        this.unknownFrames = LinkedList<Http2Frame>()
+        this.unknownFrames = LinkedListHttp2<Http2Frame>()
     }
 
     /**
@@ -185,7 +185,7 @@ public open class H2Response {
                 }
                 if (index != headerFieldsSize) {
                     statInt = Int64.parse(headerFields[index].value)
-                    allData.write("${myproto} ${headerFields[index].value}\n".toUtf8Array())
+                    allData.write("${myproto} ${headerFields[index].value}\n".toArray())
                     if(headerFields[index].name.startsWith(":")) {
                         this.myheader.add(headerFields[index].name.trimLeft(":"), headerFields[index].value)
                     } else {
@@ -197,7 +197,7 @@ public open class H2Response {
                     if (headerFields[i].name == "content-encoding" && headerFields[i].value == "gzip") {
                         this.isGzip = true
                     }
-                    allData.write("${headerFields[i].name}: ${headerFields[i].value}\n".toUtf8Array())
+                    allData.write("${headerFields[i].name}: ${headerFields[i].value}\n".toArray())
                     if(headerFields[i].name.startsWith(":")) {
                         this.myheader.add(headerFields[i].name.trimLeft(":"), headerFields[i].value)
                     } else {
@@ -222,7 +222,7 @@ public open class H2Response {
             match (requ.req.method) {
                 case "HEAD" => ()
                 case _ =>
-                    allData.write("\n".toUtf8Array())
+                    allData.write("\n".toArray())
                     if (this.isGzip) {
                         gzipDeCompress(ByteArrayStream(), body, allData)
                     } else {

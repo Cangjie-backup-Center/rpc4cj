@@ -84,7 +84,7 @@ public struct HeaderField {
 
     
     public func isPseudo(): Bool {
-        return this.name.size != 0 && this.name[0] == ':'
+        return this.name.size != 0 && this.name.startsWith(":")
     }
 }
 
@@ -533,7 +533,7 @@ public open class DynamicTables {
             case Some(v) => 
                 for (i in 0..v.size) {
                     let field = dynamicArr[v[i]].getOrThrow()
-                    if (value.equals(field.value)) {
+                    if (value == field.value) {
                         return (offset - v[i] + 61, offset - v[i] + 61)
                     }
                 }

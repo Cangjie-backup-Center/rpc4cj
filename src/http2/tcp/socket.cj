@@ -90,17 +90,17 @@ public class SyncSockClient <: OutputStream {
     private let readLock = ReentrantMutex()
     private let writeLock = ReentrantMutex()
     private let fe = FramesEncoder()
-    private let writeBuff : BufferedOutputStream 
+    private let writeBuff : BufferedOutputStream<StreamingSocket>
 
     private let socketConn: SockClient
     public init(sock: StreamingSocket) {
         this.socketConn = SocketC(sock)
-        this.writeBuff = BufferedOutputStream(sock, 1024)
+        this.writeBuff = BufferedOutputStream<StreamingSocket>(sock, 1024)
     }
 
     public init(sock: TlsSocket) {
         this.socketConn = TlsC(sock)
-        this.writeBuff = BufferedOutputStream(sock, 1024)
+        this.writeBuff = BufferedOutputStream<StreamingSocket>(sock, 1024)
     }
 
     public prop socket: StreamingSocket {

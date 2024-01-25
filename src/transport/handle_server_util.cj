@@ -35,14 +35,14 @@ public func splitHostPort(strHostPort: String): (String, String, String) {
     var k: Int64 = 0
     var host: String = ""
     //schema://host[:port#]/path/.../[?query-string][#anchor]
-    let lastColonIndex: Int64 = strHostPort.lastIndexOf(':') ?? -1
+    let lastColonIndex: Int64 = strHostPort.lastIndexOf(":") ?? -1
     if (lastColonIndex < 0) {
         return (strHostPort, "", grpcMissingPort)
     }
 
-    if (strHostPort[0] == '[') {
+    if (UInt32(strHostPort[0]) == UInt32('[')) {
         // The first "]" should precede the last ":"
-        let end: Int64 = strHostPort.indexOf(']') ?? -1
+        let end: Int64 = strHostPort.indexOf("]") ?? -1
         if (end < 0) {
             return (strHostPort, "", "missing ']' in address")
         }
@@ -50,7 +50,7 @@ public func splitHostPort(strHostPort: String): (String, String, String) {
         let colonNum: Int64 = end + 1
         if (colonNum != lastColonIndex && colonNum == strHostPort.size) {
             return (strHostPort, "", grpcMissingPort)
-        } else if (colonNum != lastColonIndex && strHostPort[end + 1] == ':') {
+        } else if (colonNum != lastColonIndex && UInt32(strHostPort[end + 1]) == UInt32(':')) {
             // "]" is not followed by the last colon.
             return (strHostPort, "", grpcTooManyColons)
         } else if (colonNum != lastColonIndex) {
@@ -62,15 +62,15 @@ public func splitHostPort(strHostPort: String): (String, String, String) {
         k = end + 1
     } else {
         host = strHostPort[0..lastColonIndex]
-        if ((host.indexOf(':') ?? -1) >= 0) {
+        if ((host.indexOf(":") ?? -1) >= 0) {
             return (strHostPort, "", grpcTooManyColons)
         }
     }
     let num: Int64 = strHostPort.size
-    if ((strHostPort[j..num].indexOf('[') ?? -1) >= 0) {
+    if ((strHostPort[j..num].indexOf("[") ?? -1) >= 0) {
         return (strHostPort, "", "unexpected '[' in address")
     }
-    if ((strHostPort[k..num].indexOf(']') ?? -1) >= 0) {
+    if ((strHostPort[k..num].indexOf("]") ?? -1) >= 0) {
         return (strHostPort, "", "unexpected ']' in address")
     }
     return (host, strHostPort[lastColonIndex + 1..num], "")

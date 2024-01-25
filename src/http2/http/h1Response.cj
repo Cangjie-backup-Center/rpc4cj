@@ -120,12 +120,11 @@ public class H1Response {
     }
 
     public func location(): URL {
-        var lv = match (this.header.get("Location")) {
-            case Some(x) => x
-            case None => throw Exception("no location")
+        var lv: ArrayList<String> = collectArrayList<String>(this.header.get("Location"))
+        if (lv.size <= 0) {
+            throw Exception("no location")
         }
-        var resUlr = URL.parse(lv[0])
-        return resUlr
+        return URL.parse(lv[0])
     }
 
     public func protoAtLeast(major: Int64, minor: Int64): Bool {

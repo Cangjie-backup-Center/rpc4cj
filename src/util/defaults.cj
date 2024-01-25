@@ -97,7 +97,7 @@ public let defaultServerMaxHeaderListSize: Int64 = 16 << 20
 //Is a string that must be sent by a new connection from the client.
 public let clientPrefaceStr: String = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
 
-public var clientPreface: Array<UInt8> = clientPrefaceStr.toUtf8Array()
+public var clientPreface: Array<UInt8> = clientPrefaceStr.toArray()
 /*
  * ErrCodeNo - ErrCodeHTTP11Required -> 0x0 - 0xd
  *     (ErrCodeNo,                 insideInternal),

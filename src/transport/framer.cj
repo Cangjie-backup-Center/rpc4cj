@@ -250,7 +250,7 @@ public class Framer {
             let (num, err): (Int64, GrpcError) = this.writer.read(buf)
             if(num <= 0 || !err.isNull()) { break }
             this.readSocket.write(buf[0..num])
-            if (this.readSocket.length >= len) { break }
+            if (this.readSocket.remainLength >= len) { break }
         }
     }
 
@@ -264,10 +264,10 @@ public class Framer {
 
         let headerBuf: Array<UInt8> = Array<UInt8>(9, item: 0)
 
-        if (this.readSocket.length == 0) {
+        if (this.readSocket.remainLength == 0) {
             this.readSocket.clear()
         }
-        if (this.readSocket.length < 9) {
+        if (this.readSocket.remainLength < 9) {
             readAllToFrame(9)
         }
         let num: Int64 = this.readSocket.read(headerBuf)
@@ -281,7 +281,7 @@ public class Framer {
         let payload: Array<UInt8> = Array<UInt8>(length, item: 0)
 
         if (length > 0) {
-            if (this.readSocket.length < length) {
+            if (this.readSocket.remainLength < length) {
                 readAllToFrame(length)
             }
             let numData: Int64 = this.readSocket.read(payload)

@@ -22,7 +22,7 @@ public func encodeGrpcMessage(msg: String): String {
     if (msg.isEmpty()) {
         return ""
     }
-    for (c in msg) {
+    for (c in msg.toRuneArray()) {
         if (!(c >= spaceByte && c <= tildeByte && c != percentByte)) {
             return encodeGrpcMessageUnchecked(msg)
         }
@@ -39,7 +39,7 @@ public func encodeGrpcMessageUnchecked(str: String): String {
     var buf: StringBuilder = StringBuilder()
     while (msg.size > 0) {
         let (num, size): (Int32, Int64) = decodeRuneInString(msg)
-        let numArr: Array<UInt8> = Char(num).toString().toUtf8Array()
+        let numArr: Array<UInt8> = Char(num).toString().toArray()
         for (b in numArr) {
             if (size > 1) {
                 buf.append(parseUInt8ToHexadecimal(b))
@@ -99,7 +99,7 @@ public func appendHeaderFieldsFromMD(headerFields: Array<HeaderField>, md: HashM
 
 public func encodeMetadataHeader(k: String, v: String): String {
     if (k.endsWith(binHdrSuffix)) {
-        return encodeBinHeader(v.toUtf8Array())
+        return encodeBinHeader(v.toArray())
     }
     return v
 }

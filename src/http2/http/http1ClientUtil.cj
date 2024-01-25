@@ -24,7 +24,7 @@ import http2.exceptions.*
  */
 public func basicAuth(username: String, password: String): String {
     let auth = username + ":" + password
-    let arr = auth.toUtf8Array()
+    let arr = auth.toArray()
     return toHexString(arr)
 }
 

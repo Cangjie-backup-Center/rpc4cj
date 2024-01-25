@@ -8,7 +8,7 @@ public class FramesDecoder {
 
     private var currentBuffer: ?ByteBuffer
 
-    private let tailBuffers: LinkedList<ByteBuffer> = LinkedList<ByteBuffer>()
+    private let tailBuffers: LinkedListHttp2<ByteBuffer> = LinkedListHttp2<ByteBuffer>()
     private var tailSize: Int64
     private var frameHeaderParsed: Bool
     private var frameLength: Int64
@@ -314,7 +314,7 @@ public class FramesDecoder {
     }
 
     private func getBuffers(isDataFrame: Bool, byteCount: Int64): Collection<ByteBuffer> {
-        var res: LinkedList<ByteBuffer> = LinkedList<ByteBuffer>()
+        var res: LinkedListHttp2<ByteBuffer> = LinkedListHttp2<ByteBuffer>()
         var bytecount: Int64 = byteCount
         while (bytecount > 0) {
             let remaining: Int64 = this.currentBuffer.getOrThrow().remaining()

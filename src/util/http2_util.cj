@@ -34,7 +34,7 @@ public func validWireHeaderFieldName(v: String): Bool {
     if (v.isEmpty()) {
         return false
     }
-    for (r in v) {
+    for (r in v.toRuneArray()) {
         if (!isTokenRune(Int64(UInt32(r)))) {
             return false
         }
@@ -47,13 +47,13 @@ public func validWireHeaderFieldName(v: String): Bool {
 
 
 public func handleContentSubtype(contentType: String): (String, Bool) {
-    if (contentType.equals(baseContentType)) {
+    if (contentType == baseContentType) {
         return ("", true)
     }
     //The (k, v) of the transmitted header contains control characters after parsing
     if(contentType.contains(baseContentType)) {
         let res: String = clearHeadAndTailControlCharacters(contentType)
-        if (res.equals(baseContentType)) {
+        if (res == baseContentType) {
             return ("", true)
         }
     }
@@ -61,14 +61,16 @@ public func handleContentSubtype(contentType: String): (String, Bool) {
         return ("", false)
     }
     // guaranteed since != baseContentType and has baseContentType prefix
-    let char: Char = contentType[baseContentType.size]
+    let charContentType: Array<Rune> = contentType.toRuneArray()
+    let len: Int64 = baseContentType.toRuneArray().size
+    let char: Char = charContentType[len]
     if (char == '+' || char == ';') {
         /*
          * For "application/grpc+" or "application/grpc;", This will return true
          * The previous validContentType function was tested as valid,
          * so we only said that no content subtype was specified in this case.
          */
-        return (contentType[(baseContentType.size + 1) .. contentType.size], true)
+        return (String(charContentType[(len + 1) .. charContentType.size]), true)
     } else {
         return ("", false)
     }
@@ -78,7 +80,7 @@ public func clearHeadAndTailControlCharacters(contentType: String): String {
     if (!hasNotPrintable(contentType)) {
         return contentType
     }
-    let arr: Array<UInt8> = contentType.toUtf8Array()
+    let arr: Array<UInt8> = contentType.toArray()
     let ctSize: Int64 = arr.size
     let res: Array<UInt8> = Array<UInt8>(ctSize, item: 0)
     var index: Int64 = 0
@@ -94,7 +96,7 @@ public func clearHeadAndTailControlCharacters(contentType: String): String {
 
 //If msg contains any characters not in 0x20-0x7E(32-126)/(' ' - '~'), return true
 public func hasNotPrintable(msg: String): Bool {
-    for (c in msg) {
+    for (c in msg.toRuneArray()) {
         if (c < ' ' || c > '~') {
             return true
         }

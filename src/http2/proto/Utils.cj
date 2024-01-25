@@ -19,7 +19,7 @@ let digits: String = "0123456789abcdefghijklmnopqrstuvwxyz"
 let EMPTY_ARRAY: Array<UInt8> = Array<UInt8>()
 
 let SMALLS_STR: String = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899"
-let SMALLS_STRING: Array<Char> = SMALLS_STR.toCharArray()
+let SMALLS_STRING: Array<Char> = SMALLS_STR.toRuneArray()
 
 let a: Array<UInt8> = Array<UInt8>(64 + 1, item: 0) // +1 for sign of 64bit value in base 2
 
@@ -69,9 +69,9 @@ func formatInt(num: Int64, base: Int64): String {
 // small returns the string for an i with 0 <= i < nSmalls.
 func small(num: Int64): String {
     if (num < 10) {
-        return digits.substring(num, 1)
+        return digits[num..(num+1)]
     }
-    return SMALLS_STR.substring(num * 2, 2)
+    return SMALLS_STR[num * 2 .. (num * 2 + 2)]
 }
 
 func formatBits(num: UInt64, base: Int64, neg: Bool, append_: Bool): String {
@@ -121,14 +121,14 @@ func shouldSendReqContentLength(method: String, contentLength: Int64): Bool {
     if (contentLength < 0) {
         return false
     }
-    if (method.equals("POST") || method.equals("PUT") || method.equals("PATCH")) {
+    if (method == "POST" || method == "PUT" || method == "PATCH") {
         return true
     }
     return false
 }
 
 func validPseudoPath(str: String): Bool {
-    return (str.size > 0 && str[0] == '/') || str.equals("*")
+    return (str.size > 0 && str.startsWith("/")) || str == "*"
 }
 
 //(string, error) => (String, String)
@@ -193,7 +193,7 @@ func validHeaderFieldName(str: String): Bool {
     if (str.size == 0) {
         return false
     }
-    for (c in str) {
+    for (c in str.toRuneArray()) {
         if (!validHeaderFieldByte(c)) {
             return false
         }
@@ -231,7 +231,7 @@ func validHeaderFieldByte(c: Char): Bool {
 }
 
 func canonicalMIMEHeaderKey(str: String): String {
-    var charArray: Array<Char> = str.toCharArray()
+    var charArray: Array<Char> = str.toRuneArray()
     var upper: Bool = true
     for (index in 0..charArray.size) {
         let c = charArray[index]
@@ -251,7 +251,7 @@ func canonicalMIMEHeaderKey(str: String): String {
 }
 
 func validHeaderFieldValue(str: String): Bool {
-    for (c in str where (c < ' ' || UInt32(c) == 0x7f) && !(c == ' ' || c == '\t')) {
+    for (c in str.toRuneArray() where (c < ' ' || UInt32(c) == 0x7f) && !(c == ' ' || c == '\t')) {
         return false
     }
     return true
@@ -265,19 +265,21 @@ func splitHostPort(hostport: String): (String, String, String) {
     var j: Int64 = 0
     var k: Int64 = 0
     var host: String = ""
-    let lastColonIndex: Int64 = hostport.lastIndexOf(':') ?? -1 //schema://host[:port#]/path/.../[?query-string][#anchor]
+    let zkh: UInt8 = 91 //'['
+    let mh: UInt8 = 58 //':'
+    let lastColonIndex: Int64 = hostport.lastIndexOf(":") ?? -1 //schema://host[:port#]/path/.../[?query-string][#anchor]
     if (lastColonIndex < 0) {
         return (hostport, "", missingPort)
     }
-    if (hostport[0] == '[') {
-        let end: Int64 = hostport.indexOf(']') ?? -1 // The first "]" should precede the last ":"
+    if (hostport[0] == zkh) {
+        let end: Int64 = hostport.indexOf("]") ?? -1 // The first "]" should precede the last ":"
         if (end < 0) {
             return (hostport, "", "missing ']' in address")
         }
         let colonNum: Int64 = end + 1
         if (colonNum != lastColonIndex && colonNum == hostport.size) {
             return (hostport, "", missingPort)
-        } else if (colonNum != lastColonIndex && hostport[end + 1] == ':') {
+        } else if (colonNum != lastColonIndex && hostport[end + 1] == mh) {
             return (hostport, "", tooManyColons) // "]" is not followed by the last colon.
         } else if (colonNum != lastColonIndex) {
             return (hostport, "", missingPort) // ']' is not followed by a colon
@@ -287,15 +289,15 @@ func splitHostPort(hostport: String): (String, String, String) {
         k = end + 1
     } else {
         host = hostport[0..lastColonIndex]
-        if ((hostport.indexOf(':') ?? -1) >= 0) {
+        if ((hostport.indexOf(":") ?? -1) >= 0) {
             return (hostport, "", tooManyColons)
         }
     }
     let num: Int64 = hostport.size
-    if ((hostport[j..num].indexOf('[') ?? -1) >= 0) {
+    if ((hostport[j..num].indexOf("[") ?? -1) >= 0) {
         return (hostport, "", "unexpected '[' in address")
     }
-    if ((hostport[k..num].indexOf(']') ?? -1) >= 0) {
+    if ((hostport[k..num].indexOf("]") ?? -1) >= 0) {
         return (hostport, "", "unexpected ']' in address")
     }
     return (host, hostport[lastColonIndex + 1..num], "")
@@ -303,7 +305,7 @@ func splitHostPort(hostport: String): (String, String, String) {
 
 func joinHostPort(host: String, port: String): String {
     /* handle according to IPv6 if host has colons.*/
-    if (host.contains(':')) {
+    if (host.contains(":")) {
         return "[${host}]:${port}"
     }
     return "${host}:${port}"
@@ -314,14 +316,14 @@ func asciiEqualFold(str: String, src: String): Bool {
     if (str.size != src.size) {
         return false
     }
-    return str.toAsciiLower().equals(src)
+    return str.toAsciiLower() == src
 }
 
 /* If s is ASCII and printable, the lowercase version of S is returned, regardless of whether it is ASCII and printable.
  * (lower string, ok bool) => (String, Bool)
  */
 func asciiToLower(str: String): (String, Bool) {
-    if (!isASCIIPrint(str.toCharArray())) {
+    if (!isASCIIPrint(str.toRuneArray())) {
         return ("", false)
     }
     return (str.toAsciiLower(), true)
@@ -352,7 +354,7 @@ func upperChar(b: Char): Char {
 }
 
 func getHeaderSize(header: HttpHeaders): Int64 {
-    let arr: Iterable<(String, ArrayList<String>)> = header.iterator()
+    let arr: Iterator<(String, Collection<String>)> = header.iterator()
     var num: Int64 = 0
     for((_,_) in arr) {
         num++

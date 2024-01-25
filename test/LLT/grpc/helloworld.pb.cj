@@ -229,8 +229,15 @@ public class DEFAULT_MESSAGELITE2 <: MessageLite {
 func Greeter_SayHello_Handler(_: Context, srv: MessageLite, dec: (MessageLite) -> GrpcError, interceptor: ?UnaryServerInterceptor): (MessageLite, GrpcError) {
 	let inhr: HelloRequest = HelloRequest()
 
+	//println("--------------------------aaa")
+	//println("--------------------------aaa")
+
 	var err: GrpcError = dec(inhr)
+	//println("--------------------------bbb")
+	//println("--------------------------bbb")
 	if (!err.isNull()) {
+		//println("--------------------------ccc")
+		//println("--------------------------ccc")
 		return (inhr, err)
 	}
 	match(interceptor){

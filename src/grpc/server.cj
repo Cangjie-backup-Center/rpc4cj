@@ -295,8 +295,8 @@ public class Server {
     func handleStream(t: ServerTransport, stream: Stream): Unit {
         var sm: String = stream.getMethod()
         sm = clearHeadAndTailControlCharacters(sm)
-        if (!sm.isEmpty() && sm[0] == '/') {
-            sm = sm.substring(1)
+        if (!sm.isEmpty() && UInt32(sm[0]) == UInt32('/')) {
+            sm = sm[1..sm.size]
         }
         let pos: Int64 = sm.lastIndexOf("/") ?? -1
         var err: GrpcError = NULL_ERR
@@ -586,7 +586,7 @@ public class Server {
 
         let (st, err): (Option<ServerTransport>, GrpcError) = Http2Server.newServerTransport(c, config)
         if (!err.isNull()) {
-            if (!err.msg.equals("credentials: rawConn is dispatched out of gRPC")) {
+            if (err.msg != "credentials: rawConn is dispatched out of gRPC") {
                 c.close()
             }
             return None

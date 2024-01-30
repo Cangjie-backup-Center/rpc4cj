@@ -59,10 +59,10 @@ main() {
 
     var bas: ByteArrayStream = ByteArrayStream()
     let str: String = "测试--serveHTTP--20221022！"
-    bas.write(str.toUtf8Array())
+    bas.write(str.toArray())
 
     //let r: Request = Request(RequestMethod.POST, "http://192.168.122.128:${port}", bas)
-    let r: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).method("POST").url("http://127.0.0.1:${port}").body(str.toUtf8Array()).build()
+    let r: HttpRequest = HttpRequestBuilder().version(HTTP2_0).method("POST").url("http://127.0.0.1:${port}").body(str.toArray()).build()
 
     r.headers.add("Content-Type", "application/grpc")
 

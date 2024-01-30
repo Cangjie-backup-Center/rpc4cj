@@ -4,7 +4,7 @@
  */
 
 /**
- * @file The file declars the LinkedList class.
+ * @file The file declars the LinkedListHttp2 class.
  */
 
 package http2.buffer
@@ -13,7 +13,7 @@ public class Node<T> {
     Node(var prev!: ?Node<T>, var value!: T, var next!: ?Node<T>) {}
 }
 
-public class LinkedList<T> <: Collection<T> {
+public class LinkedListHttp2<T> <: Collection<T> {
     private var mySize: Int64 = 0
     private var first: ?Node<T> = None
     private var last: ?Node<T> = None

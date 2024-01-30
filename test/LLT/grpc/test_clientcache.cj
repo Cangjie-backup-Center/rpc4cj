@@ -33,7 +33,14 @@ main() {
 
     let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
     ss.bind()
+
+    println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
+    println("port-1 = ${ss.localAddress.port}")
+
     port = portTrans(ss.localAddress.port)
+
+    println("port-2 = ${port}")
+    println("-----------------------------------------0")
 
     spawn{ =>
         println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
@@ -41,10 +48,15 @@ main() {
 
         let server: Server = Server()
         registerGreeterServer(server, ServerTest())
+
+        println("-----------------------------------------1")
+
         server.serve(lis)
     }
 
     sleep(Duration.second)
+
+    println("-----------------------------------------2")
 
     var retime = getRefreshTime()
     setRefreshTime(retime / 10)
@@ -52,6 +64,9 @@ main() {
     var resp = HelloReply()
     req.name = "World"
     var con = dial("127.0.0.1:${port}")//linux
+
+    println("-----------------------------------------3")
+
     try {
         //for (i in 0..10) {
             con.invoke("/helloworld.Greeter/SayHello", req, resp)

@@ -375,7 +375,7 @@ public class Http2Server <: ServerTransport {
                     }
                     continue
                 }
-                if (err.msg.equals("EOF") || err.msg.equals("unexpected EOF")) {
+                if (err.msg == "EOF" || err.msg == "unexpected EOF") {
                     this.close()
                     return
                 }
@@ -543,7 +543,7 @@ public class Http2Server <: ServerTransport {
         if (Int64(this.pingStrikes) > maxPingStrikes) {
             let ga: GoAway = GoAway(
                 code: ErrCodeEnhanceYourCalm,
-                debugData: "too_many_pings".toUtf8Array(),
+                debugData: "too_many_pings".toArray(),
                 closeConn: true
             )
             this.controlBuf.put(ga)
@@ -610,7 +610,7 @@ public class Http2Server <: ServerTransport {
         let num: Int64 = fields.size
         for (i in 0..num) {
             let hf: HeaderField = fields[i]
-            if (hf.name.equals("content-type")) {
+            if (hf.name == "content-type") {
                 let (contentSubtype, validContentType): (String, Bool) = handleContentSubtype(hf.value)
                 if (!validContentType) {
                     continue
@@ -618,20 +618,20 @@ public class Http2Server <: ServerTransport {
                 appendHashMapValue(mdata, hf.name, hf.value)
                 s.contentSubtype = contentSubtype
                 isGRPC = true
-            } else if (hf.name.equals("grpc-encoding") || hf.name.equals("Grpc-Encoding")) {
+            } else if (hf.name == "grpc-encoding" || hf.name == "Grpc-Encoding") {
                 s.recvCompress = hf.value
-            } else if (hf.name.equals(":method")) {
+            } else if (hf.name == ":method") {
                 httpMethod = hf.value
-            } else if (hf.name.equals(":path")) {
+            } else if (hf.name == ":path") {
                 s.method = hf.value
-            } else if (hf.name.equals("grpc-timeout")) {
+            } else if (hf.name == "grpc-timeout") {
                 timeoutSet = true
                 let (duration, err): (Duration, GrpcError) = decodeTimeout(hf.value)
                 timeout = duration
                 if (!err.isNull()) {
                     headerError = true
                 }
-            } else if (hf.name.equals("connection")) {
+            } else if (hf.name == "connection") {
                 headerError = true
             } else {
                 if (isReservedHeader(hf.name) && !isWhitelistedHeader(hf.name)) {
@@ -704,7 +704,7 @@ public class Http2Server <: ServerTransport {
                 s.cancel
                 return false
             }
-            if (!httpMethod.equals("POST")) {
+            if (httpMethod != "POST") {
                 let errMsg: String = "http2Server.operateHeaders parsed a :method field: ${httpMethod} which should be POST"
                 let es: EarlyAbortStream = EarlyAbortStream(
                     httpStatus:     405,
@@ -821,7 +821,7 @@ public class Http2Server <: ServerTransport {
         }
 
         let compress: String = s.getRecvCompress()
-        let flagCompress: Bool = compress.equals("gzip")
+        let flagCompress: Bool = compress == "gzip"
         if (flagCompress) { len++ }
 
         var headerFields: Array<HeaderField> = Array<HeaderField>(len, item: EMPTY_HEADER_FIELD)

@@ -233,9 +233,9 @@ public class Encoder <: ToString {
      *     +-------------------------------+
      */
     func addHpackString(str: String, myBuffer: ArrayList<UInt8>) {
-        let strArr = str.toUtf8Array()
+        let strArr = str.toArray()
         let len: Int64 = huff_encode_count(strArr)
-        if (len < str.utf8View.size) {
+        if (len < str.toArray().size) {
             let first: Int64 = myBuffer.size
             addByteInt(7, UInt64(len), myBuffer)
             huff_encode(myBuffer, strArr)

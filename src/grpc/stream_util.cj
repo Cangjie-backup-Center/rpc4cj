@@ -9,10 +9,11 @@ package grpc
  */
 public func validate(md: HashMap<String, Array<String>>): String {
     for ((k, vals) in md) {
-        if (k[0] == ':') {
+        if (UInt32(k[0]) == UInt32(':')) {
             continue
         }
-        for (c in k) {
+        let kChars: Array<Rune> = k.toRuneArray()
+        for (c in kChars) {
             if (!(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '.' && c != '-' && c != '_') {
                 return "header key ${k} contains illegal characters not in [0-9a-z-_.]"
             }

@@ -78,7 +78,7 @@ public open class H2Transport {
 }
 
 class ConnectionPool {
-    let connPool = HashMap<String, LinkedList<H2ClientConn>>()
+    let connPool = HashMap<String, LinkedListHttp2<H2ClientConn>>()
     public func get(url: String): ?H2ClientConn {
         match (this.connPool.get(url)) {
             case None => return None
@@ -95,7 +95,7 @@ class ConnectionPool {
     public func put(url: String, conn: H2ClientConn) {
         match (this.connPool.get(url)) {
             case None => 
-                let list = LinkedList<H2ClientConn>()
+                let list = LinkedListHttp2<H2ClientConn>()
                 list.append(conn)
                 this.connPool[url] = list
             case Some(list) => list.prepend(conn)

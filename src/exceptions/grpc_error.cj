@@ -216,7 +216,7 @@ public class GrpcErrorMessage <: MessageLite {
 
     public func toString(): String {
         var i_tmp = StructPrinter()
-        if (p_code != 0) { i_tmp.append("code", p_code) }
+        if (p_code != 0) { i_tmp.append("code", p_code.toString()) }
         if (!p_msg.isEmpty()) { i_tmp.append("msg", p_msg.get()) }
         return i_tmp.done().toString()
     }

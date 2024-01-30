@@ -19,17 +19,16 @@ main (){
 
     var bas: ByteArrayStream = ByteArrayStream()
     let str: String = "测试--serveHTTP--通啦"
-    bas.write(str.toUtf8Array())
+    bas.write(str.toArray())
     var header: HttpHeaders = HttpHeaders()
     header.add("Content-Type", "application/grpc")//"application/grpc"
     header.add("grpc-timeout", "230207")//"application/grpc"
-    var r: HttpRequest = HttpRequestBuilder
-        .new()
+    var r: HttpRequest = HttpRequestBuilder()
         .setHeaders(header)
         .method("POST")
         .url("http://127.0.0.1:50055/")
         .version(HTTP2_0)
-        .body(str.toUtf8Array())
+        .body(str.toArray())
         .build()
     var res = ServerHandlerTransport.newServerHandlerTransport(w, r, stats)//(ServerTransport, GrpcError)
     if (res[1].isNull()) {

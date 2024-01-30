@@ -52,22 +52,22 @@ public func putByteArray(buf: Array<Byte>, src: Array<Byte>, index: Int64): Unit
  * Any other headers are classified as user specified metadata.
  */
 public func isReservedHeader(hdr: String): Bool {
-    if (!hdr.isEmpty() && hdr[0] == ':') {
+    if (!hdr.isEmpty() && hdr.startsWith(":")) {
         return true
     }
-    if (hdr.equals("content-type") ||
-            hdr.equals("user-agent") ||
-            hdr.equals("grpc-message-type") ||
-            hdr.equals("grpc-encoding") ||
-            hdr.equals("grpc-message") ||
-            hdr.equals("grpc-status") ||
-            hdr.equals("grpc-timeout") ||
-            hdr.equals("grpc-status-details-bin") ||
+    if (hdr == "content-type" ||
+            hdr == "user-agent" ||
+            hdr == "grpc-message-type" ||
+            hdr == "grpc-encoding" ||
+            hdr == "grpc-message" ||
+            hdr == "grpc-status" ||
+            hdr == "grpc-timeout" ||
+            hdr == "grpc-status-details-bin" ||
             /*
              * The previous rpc attempts of grpc and retries of grpc to push back the ms are deliberately excluded.
              * They are "reserved", but their APIs work through metadata on purpose.
              */
-            hdr.equals("te")) {
+            hdr == "te") {
         return true
     } else {
         return false

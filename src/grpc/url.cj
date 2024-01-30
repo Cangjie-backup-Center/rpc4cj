@@ -59,13 +59,13 @@ func parse(rawURL: String, viaRequest: Bool): URL {
     // Cannot contain escaped characters.
     var (scheme, rest) = getScheme(rawURL)
     url.Scheme = scheme.toAsciiLower()
-    if (! (rest[0] == '/')) {
+    if (! (UInt32(rest[0]) == UInt32('/'))) {
         throw Exception("first path segment in URL is not '/'") 
     }
     if (url.Scheme != "" || !viaRequest && !(rest[..3] == "///") && !(rest[..2] == "//")) {
         var authority: String
         authority = rest[2..]
-        var i = authority.indexOf('/').getOrThrow()
+        var i = authority.indexOf("/").getOrThrow()
         if (i >= 0) {
             rest = authority[i..]
             authority = authority[..i]
@@ -84,13 +84,10 @@ func parse(rawURL: String, viaRequest: Bool): URL {
  * stringContainsCTLByte reports whether s contains any ASCII control character.
  */
 func stringContainsCTLByte(s: String): Bool {
-    var i = 0
-    while (i < s.size) {
-        var b = s[i]
+    for (b in s.toRuneArray()) {
         if (b < ' ' || b =='\u{127}') {
             return true
         }
-        i++
     }
     return false
 }
@@ -100,10 +97,10 @@ func stringContainsCTLByte(s: String): Bool {
  * (Scheme must be [a-zA-Z][a-zA-Z0-9+-.]*)
  * If so, return scheme, path; else return "", rawURL.
  */
-func getScheme(rawURL: String): (String, String) {
+func getScheme(rawURLStr: String): (String, String) {
     var i = 0
-    while (i < rawURL.size) {
-        var c = rawURL[i]
+    let rawURL: Array<Rune> = rawURLStr.toRuneArray()
+    for (c in rawURL) {
         if ('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z') {
             i++
             continue 
@@ -119,7 +116,7 @@ func getScheme(rawURL: String): (String, String) {
             if (i == 0) {
                 throw Exception("missing protocol scheme")
             }
-            return (rawURL[..i], rawURL[i+1..])
+            return (String(rawURL[..i]), String(rawURL[i+1..]))
         } else {
             throw Exception("scheme encountered an invalid character ${c}")
         }

@@ -62,7 +62,7 @@ public func streamEnded(flags: UInt8): Bool {
  * However, there is no guarantee that it is a valid pseudo header field.
  */
 public func isPseudo(hf: HeaderField): Bool {
-    return hf.name.size != 0 && hf.name[0] == ':'
+    return hf.name.size != 0 && hf.name.startsWith(":")
 }
 
 func readFrameHeader(buf: Array<UInt8>): FrameHeader {

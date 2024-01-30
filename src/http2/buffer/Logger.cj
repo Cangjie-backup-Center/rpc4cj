@@ -26,7 +26,7 @@ enum logOutput {
     public func write(out: ToString) {
         match(this) {
             case STDOUT         => Console.stdOut.write(out.toString())
-            case STREAM(output) => output.write(out.toString().toUtf8Array())
+            case STREAM(output) => output.write(out.toString().toArray())
         }
     }
 }

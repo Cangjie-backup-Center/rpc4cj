@@ -57,7 +57,7 @@ main() {
 
         let server: grpc.Server = grpc.Server()
         //let r: Request = Request(RequestMethod.POST, "127.0.0.1", ByteArrayStream())
-        let r: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).method("POST").url("127.0.0.1").build()
+        let r: HttpRequest = HttpRequestBuilder().version(HTTP2_0).method("POST").url("127.0.0.1").build()
         let rsp: ResponseWriteStream = aa()
         server.serveHTTP(rsp, r)
         registerGreeterServer(server, ServerTest())

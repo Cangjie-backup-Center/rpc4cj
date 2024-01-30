@@ -38,7 +38,7 @@ class ResponseWriteStreamIns <: ResponseWriteStream {
     let str: String = "set header ====>>"
     var hd: HttpHeaders = HttpHeaders()
     public func header(): HttpHeaders {
-         bas.write(str.toUtf8Array())
+         bas.write(str.toArray())
          //hd.writeTo(bas)
         return hd
     }
@@ -48,7 +48,7 @@ class ResponseWriteStreamIns <: ResponseWriteStream {
     }
 
     public func flush(): Unit{
-       var bos:BufferedOutputStream = BufferedOutputStream(out)
+       var bos:BufferedOutputStream<ByteArrayStream> = BufferedOutputStream<ByteArrayStream>(out)
        bos.flush()
     }
 
@@ -72,9 +72,9 @@ public class GRPCServerTest {
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 			let serverIns: grpc.Server = cla_Instance.getInstanceCla_Server()[0] //定制server
 			// let str: String = "测试--serveHTTP--通啦"
-			// bas.write(str.toUtf8Array())
+			// bas.write(str.toArray())
 			//let request: Request = Request(RequestMethod.POST, "http://127.0.0.1:${port}", bas)  // bas 为空
-			let request: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).url("http://127.0.0.1:${port}").method("POST").build()
+			let request: HttpRequest = HttpRequestBuilder().version(HTTP2_0).url("http://127.0.0.1:${port}").method("POST").build()
 			request.headers.add("Content-Type", "application/grpc")
 			request.headers.add("Accept-Language", "zh-CN")  // 设置多个header键值对时默认只生效第一个Content-Type
 			let rsp: ResponseWriteStream = claIns_ResponseWriteStream

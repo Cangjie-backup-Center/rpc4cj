@@ -632,7 +632,7 @@ let digits: String = "0123456789abcdefghijklmnopqrstuvwxyz"
 let RUNESELF: UInt32  = 0x80
 let NSMALLS: Int64 = 100
 let SMALLS_STR: String = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899"
-let SMALLS_STRING: Array<Char> = SMALLS_STR.toCharArray()
+let SMALLS_STRING: Array<Char> = SMALLS_STR.toRuneArray()
 let a: Array<UInt8> = Array<UInt8>(64 + 1, item: 0) // +1 for sign of 64bit value in base 2
 
 
@@ -653,9 +653,9 @@ func formatInt(nums: Int64, base: Int64): String {
 // small returns the string for an i with 0 <= i < nSmalls.
 func small(nums: Int64): String {
     if (nums < 10) {
-        return digits.substring(nums, 1)
+        return digits[nums..(nums+1)]
     }
-    return SMALLS_STR.substring(nums * 2, 2)
+    return SMALLS_STR[nums * 2 .. (nums * 2 + 2)]
 }
 
 func formatBits(nums: UInt64, base: Int64, neg: Bool, append_: Bool): String {

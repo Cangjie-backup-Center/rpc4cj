@@ -279,7 +279,7 @@ public func decodeTimeout(s: String): (Duration, GrpcError) {
     if (size > 9) {
         return (EMPTY_TIME, GrpcError(GrpcUnknown, "transport: timeout string is too long: ${s}."))
     }
-    let char: Char = s[size - 1]
+    let char: Char = Char(UInt32(s[size - 1]))
     let (d, ok): (Duration, Bool) = timeoutUnitToDuration(char)
     if (!ok) {
         return (EMPTY_TIME, GrpcError(GrpcUnknown, "transport: timeout unit is not recognized: ${s}."))
@@ -296,7 +296,7 @@ public func decodeTimeout(s: String): (Duration, GrpcError) {
 
 //Check whether the hdr should be propagated to the user visible metadata, even if it is classified as "reserved", as described above.
 public func isWhitelistedHeader(hdr: String): Bool {
-    return hdr.equals(":authority") || hdr.equals("user-agent")
+    return hdr == ":authority" || hdr == "user-agent"
 }
 
 public func decodeMetadataHeader(k: String, v: String): (String, GrpcError) {

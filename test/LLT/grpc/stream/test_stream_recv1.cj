@@ -9,6 +9,7 @@ from std import socket.*
 from std import io.*
 from std import collection.*
 from net import tls.*
+from crypto import x509.*
 from rpc4cj import grpc.*
 from rpc4cj import transport.*
 from rpc4cj import exceptions.*
@@ -17,6 +18,8 @@ from protobuf import protobuf.*
 from std import sync.*
 from std import time.*
 from std import fs.*
+from crypto import x509.*
+
 
 foreign func htons(port: UInt16): UInt16
 public func portTrans(port: UInt16): UInt16 {
@@ -38,7 +41,7 @@ class ServerTest <: GreeterServer {
 main(): Int64 {    
     let pem = String.fromUtf8(File("./example-cert.pem", OpenOption.Open(true, false)).readToEnd())
     let key = String.fromUtf8(File("./example-key.pem", OpenOption.Open(true, false)).readToEnd())
-    var cfg_temp = TlsServerConfig(Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
+    var cfg_temp = TlsServerConfig(X509Certificate.decodeFromPem(pem),PrivateKey.decodeFromPem(key))
     cfg_temp.supportedAlpnProtocols = ["h2"]
     let ss: TcpServerSocket = TcpServerSocket(bindAt: port)
     ss.bind()
@@ -58,7 +61,7 @@ main(): Int64 {
     var req = HelloRequest()
     req.name = "World"
     var cfg = TlsClientConfig()
-    cfg.verifyMode = CustomCA(Certificate.decodeFromPem(pem))
+    cfg.verifyMode = CustomCA(X509Certificate.decodeFromPem(pem))
     cfg.alpnProtocolsList = ["h2"]
     var con = dial("127.0.0.1:${port}", cfg: cfg)//linux
     let stream = con.newStreamClient()

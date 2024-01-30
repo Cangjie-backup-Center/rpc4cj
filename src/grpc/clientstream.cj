@@ -102,12 +102,12 @@ public class ClientStream <: GrpcStream {
         var body = ByteArrayStream()
         body.write(data)
         let req: H2Request = H2Request(RequestMethod.POST,"http://${target}",body.readToEnd())
-        req.header.set("content-type", ArrayList<String>("application/grpc"))
-        req.header.set("te",ArrayList<String>("trailers"))
+        req.header.set("content-type", "application/grpc")
+        req.header.set("te", "trailers")
         for ((k,v) in md.md) {
             var i = 0
             while (i<v.size) {
-                req.header.set(k,ArrayList<String>([v[i]]))
+                req.header.set(k, v[i])
                 i++
             }
         }
@@ -222,13 +222,14 @@ public class ClientStream <: GrpcStream {
 
     func resolveError(headers: H1Response) {
         var res = headers.header
-        match (res.get("grpc-status")) {
-            case Some(v) => Http2Client().handleError(v[0].trim())
-            case None => ()
+        let gs: ArrayList<String> = collectArrayList<String>(res.get("grpc-status"))
+        if (gs.size > 0) {
+            Http2Client().handleError(gs[0].trim())
         }
-        match (res.get("Grpc-Status")) {
-            case Some(v) => Http2Client().handleError(v[0].trim())
-            case None => ()
+
+        let status: ArrayList<String> = collectArrayList<String>(res.get("Grpc-Status"))
+        if (status.size > 0) {
+            Http2Client().handleError(status[0].trim())
         }
     }
 

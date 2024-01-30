@@ -107,10 +107,13 @@ public abstract class Http2Frame <: ToString {
             case _ => "unknown"
         }
         sb.append(typ)
-            .append(": length=")
-            .append(this.length)
-            .append(", streamid=")
-            .append(this.streamid)
+        sb.append(": length=")
+        sb.append(this.length)
+        sb.append(", streamid=")
+        sb.append(this.streamid)
+
+        sb.append(", flags=")
+        sb.append(this.flags)
         return sb.toString()
     }
 }
@@ -376,14 +379,14 @@ public class SettingsFrame <: Http2Frame {
     public func toString() {
         let sb = StringBuilder()
         sb.append(super.toString())
-          .append(" [Settings: ")
+        sb.append(" [Settings: ")
 
         for (i in 0..6) {
             if (parameters[i] != -1) {
                 sb.append(name(i))
-                  .append("=")
-                  .append(parameters[i])
-                  .append(' ')
+                sb.append("=")
+                sb.append(parameters[i])
+                sb.append(' ')
             }
         }
         sb.append(']')

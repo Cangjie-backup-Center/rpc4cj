@@ -10,7 +10,7 @@ public class FramesEncoder {
     var callback: (ByteBuffer) -> Unit = {_ => return ()}
     
     public func encodeFrames(frames: Collection<Http2Frame>): Collection<ByteBuffer> {
-       let bufs = LinkedList<ByteBuffer>()
+       let bufs = LinkedListHttp2<ByteBuffer>()
        for (frame in frames) {
            bufs.appendAll(encodeFrame(frame))
        }
@@ -258,7 +258,7 @@ public class FramesEncoder {
     private func encodeContinuationFrame(frame: ContinuationFrame): Collection<ByteBuffer> {
         this.checkStreamid(true, frame.streamid)
         let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE)
-        let bufs = LinkedList<ByteBuffer>()
+        let bufs = LinkedListHttp2<ByteBuffer>()
         this.putHeader(buf, frame.length, frame.TYPE, frame.flags, frame.streamid)
         buf.flip()
         bufs.append(buf)
@@ -331,7 +331,7 @@ public class FramesEncoder {
             let it = data.iterator()
             return [buf, it.next().getOrThrow(), it.next().getOrThrow(), getPadding(padLength)]
         }
-        let list = LinkedList<ByteBuffer>()
+        let list = LinkedListHttp2<ByteBuffer>()
         list.append(buf)
         list.appendAll(data)
         list.append(getPadding(padLength))
@@ -379,7 +379,7 @@ public class FramesEncoder {
             let it = data.iterator()
             return [buf, it.next().getOrThrow(), it.next().getOrThrow()]
         }
-        let list = LinkedList<ByteBuffer>()
+        let list = LinkedListHttp2<ByteBuffer>()
         list.append(buf)
         list.appendAll(data)
         return list

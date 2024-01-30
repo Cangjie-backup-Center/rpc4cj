@@ -181,7 +181,7 @@ func checkRecvPayload(pf: UInt8, recvCompress: String): GrpcError {
     match {
         case pf == COMPRESSION_NONE => ()
         case pf == COMPRESSION_MADE =>
-            if (recvCompress.isEmpty() || recvCompress.equals(Identity)) {
+            if (recvCompress.isEmpty() || recvCompress == Identity) {
                 return GrpcError(insideInternal, "grpc: compressed flag set with identity or empty encoding")
             }
         case _ =>

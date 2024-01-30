@@ -31,7 +31,7 @@ func splitHostPort(target: String): (String, String) {
     if (target == "") {
         return ("","")
     }
-    var address = target.split(':')
+    var address = target.split(":")
     if (address.size > 2) {
         throw Exception("illegal address")
     }

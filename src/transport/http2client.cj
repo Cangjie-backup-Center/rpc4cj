@@ -36,23 +36,23 @@ public class Http2Client {
         var ss: ByteArrayStream = handleData(hdr, data)
         let req: H2Request = H2Request(RequestMethod.POST,"http://${target}",ss.readToEnd())
         if (hdr[0] == 1) {
-            req.header.set("grpc-encoding", ArrayList<String>("gzip"))
+            req.header.set("grpc-encoding", "gzip")
         }
-        req.header.set("content-type", ArrayList<String>("application/grpc"))
-        req.header.set("te",ArrayList<String>("trailers"))
+        req.header.set("content-type", "application/grpc")
+        req.header.set("te", "trailers")
         //req.body = ss
         for ((k,v) in md) {
             var i = 0
             while (i<v.size) {
-                req.header.set(k,ArrayList<String>(v[i]))
+                req.header.set(k, v[i])
                 i++
             }
         }
         let fut: Future<H2Response> = spawn { => 
             try {return h2conn.doRequest(req)}
             catch(e: SocketException) {
-                var ipaddress = target.split('/')[0]
-                var address = ipaddress.split(':')
+                var ipaddress = target.split("/")[0]
+                var address = ipaddress.split(":")
                 var ip = address[0].toString()
                 var port = UInt16.parse(address[1].toString())
                 let socket: TcpSocket = TcpSocket(ip, portTrans(port))
@@ -82,11 +82,13 @@ public class Http2Client {
         if (resp.resp.status != "200 Ok") {
             throw Exception("receive errer")
         }
-        for ((k,v) in resp.resp.header){
+        for ((k,vv) in resp.resp.header){
             let strKey: String = k.trimAscii()
-            if (strKey == "grpc-status" || strKey =="Grpc-Status") {
+            if (strKey == "grpc-status" || strKey == "Grpc-Status") {
+                let v: ArrayList<String> = collectArrayList<String>(vv)
                 handleError(v[0].trimAscii())
             } else if (strKey == "grpc-encoding" || strKey == "Grpc-Encoding") {
+                let v: ArrayList<String> = collectArrayList<String>(vv)
                 compress = v[0].trimAscii()
             }
         }
@@ -135,11 +137,13 @@ public class Http2Client {
         if (resp.resp.status != "200 Ok") {
             throw Exception("receive errer")
         }
-        for ((k,v) in resp.resp.header){
+        for ((k,vv) in resp.resp.header){
             let strKey: String = k.trimAscii()
             if (strKey == "grpc-status" || strKey =="Grpc-Status") {
+                let v: ArrayList<String> = collectArrayList<String>(vv)
                 handleError(v[0].trimAscii())
             } else if (strKey == "grpc-encoding" || strKey == "Grpc-Encoding") {
+                let v: ArrayList<String> = collectArrayList<String>(vv)
                 compress = v[0].trimAscii()
             }
         }
@@ -182,11 +186,13 @@ public class Http2Client {
     public func handleErr(resp: H1Response): Unit {
         let head = resp.header
         var compress: String = ""
-        for ((k,v) in head){
+        for ((k,vv) in head){
             let strKey: String = k.trimAscii()
             if (strKey == "grpc-status" || strKey =="Grpc-Status") {
+                let v: ArrayList<String> = collectArrayList<String>(vv)
                 handleError(v[0].trimAscii())
             } else if (strKey == "grpc-encoding" || strKey == "Grpc-Encoding") {
+                let v: ArrayList<String> = collectArrayList<String>(vv)
                 compress = v[0].trimAscii()
             }
         }
@@ -236,7 +242,7 @@ public class Http2Client {
      */
     public func handleError(errCode: String): Unit {
         var num: Int64 = 0
-        for (u in errCode.utf8View) {
+        for (u in errCode.toArray()) {
             if (u < b'0' || u > b'9') {
                 continue
             }

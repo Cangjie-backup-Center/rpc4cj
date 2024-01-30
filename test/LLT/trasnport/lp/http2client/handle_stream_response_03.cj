@@ -33,7 +33,7 @@ main (){
 
     let bas: ByteArrayStream = ByteArrayStream(36)
     bas.write(data)
-    let req: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).url("http://127.0.0.1:50055/").method("POST").body(data).build()
+    let req: HttpRequest = HttpRequestBuilder().version(HTTP2_0).url("http://127.0.0.1:50055/").method("POST").body(data).build()
 
     let h2r: H2Request = H2Request(req)
     //let h2r: H2Request = H2Request(decode)

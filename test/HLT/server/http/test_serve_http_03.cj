@@ -38,7 +38,7 @@ class ResponseWriteStreamIns <: ResponseWriteStream {
     let str: String = "set header ====>>"
     var hd: HttpHeaders = HttpHeaders()
     public func header(): HttpHeaders {
-         bas.write(str.toUtf8Array())
+         bas.write(str.toArray())
          //hd.writeTo(bas)
         return hd
     }
@@ -48,7 +48,7 @@ class ResponseWriteStreamIns <: ResponseWriteStream {
     }
 
     public func flush(): Unit{
-       var bos:BufferedOutputStream = BufferedOutputStream(out)
+       var bos:BufferedOutputStream<ByteArrayStream> = BufferedOutputStream<ByteArrayStream>(out)
        bos.flush()
     }
 
@@ -75,9 +75,9 @@ public class GRPCServerTest {
 
 			var _: ByteArrayStream = ByteArrayStream()
 			let _: String = "测试--serveHTTP--通啦"
-			// bas.write(str.toUtf8Array())
+			// bas.write(str.toArray())
 			// init(method: RequestMethod, urlStr: String)
-			let request: HttpRequest = HttpRequestBuilder.new().version(HTTP2_0).url("http://127.0.0.1:${port}/helloworld.Greeter/Sayjkjkjkjk").method("GET").build()
+			let request: HttpRequest = HttpRequestBuilder().version(HTTP2_0).url("http://127.0.0.1:${port}/helloworld.Greeter/Sayjkjkjkjk").method("GET").build()
 
 			request.headers.add("Content-Type", "application/grpc")
 			let rsp: ResponseWriteStream = claIns_ResponseWriteStream

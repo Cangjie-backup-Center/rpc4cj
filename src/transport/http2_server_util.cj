@@ -92,11 +92,11 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
     }
 
     public operator func ==(that: GRPCServerSocket): Bool {
-        return refEq(this, that) || this.ss.toString().equals(that.ss.toString())
+        return refEq(this, that) || this.ss.toString() == that.ss.toString()
     }
 
     public operator func !=(that: GRPCServerSocket): Bool {
-        return !refEq(this, that) && !this.ss.toString().equals(that.ss.toString())
+        return !refEq(this, that) && this.ss.toString() != that.ss.toString()
     }
 
     public func setDeadline(time: Duration): Unit {

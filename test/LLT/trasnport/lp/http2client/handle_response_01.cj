@@ -29,7 +29,7 @@ main (){
     let head: HeadersFrame = HeadersFrame(1, 4, headerBlock)
     resp.appendHeader(head)
 
-    let req: HttpRequest = HttpRequestBuilder.new().method("GRT").url("http://127.0.0.1:50055/").version(HTTP2_0).build()
+    let req: HttpRequest = HttpRequestBuilder().method("GRT").url("http://127.0.0.1:50055/").version(HTTP2_0).build()
 
     let h2r: H2Request = H2Request(req)
     //let h2r: H2Request = H2Request(decode)

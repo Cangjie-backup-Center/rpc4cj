@@ -25,9 +25,9 @@ public open class H2Request {
     protected var isEndStream:  Bool                = false
     protected var isEndHeader:  Bool                = false
     protected var isdecoded:    Bool                = false
-    protected let unknownFrames: LinkedList<Http2Frame>
-    protected var mydatas:      LinkedList<DataFrame>
-    // protected var myheaders:    LinkedList<HeaderFrame>
+    protected let unknownFrames: LinkedListHttp2<Http2Frame>
+    protected var mydatas:      LinkedListHttp2<DataFrame>
+    // protected var myheaders:    LinkedListHttp2<HeaderFrame>
     private let muLock:         ReentrantMutex     = ReentrantMutex()
     public prop req:        HttpRequest     { get() { return hReq.getOrThrow() }}
     public prop endStream:  Bool        { get() { return this.isEndStream && this.isEndHeader}}
@@ -85,9 +85,9 @@ public open class H2Request {
      */
     public init (req: HttpRequest) {
         this.hReq = req
-        // this.myheaders = LinkedList<HeaderFrame>()
-        this.mydatas = LinkedList<DataFrame>()
-        this.unknownFrames = LinkedList<Http2Frame>()
+        // this.myheaders = LinkedListHttp2<HeaderFrame>()
+        this.mydatas = LinkedListHttp2<DataFrame>()
+        this.unknownFrames = LinkedListHttp2<Http2Frame>()
         match (req.body) {
             case byteStr: ByteArrayStream => this.myBodyStream = byteStr
             case _ => ()
@@ -104,9 +104,9 @@ public open class H2Request {
         this.hReq = None
         this.decode = decode
         this.myBodyStream = None
-        // this.myheaders = LinkedList<HeaderFrame>()
-        this.mydatas = LinkedList<DataFrame>()
-        this.unknownFrames = LinkedList<Http2Frame>()
+        // this.myheaders = LinkedListHttp2<HeaderFrame>()
+        this.mydatas = LinkedListHttp2<DataFrame>()
+        this.unknownFrames = LinkedListHttp2<Http2Frame>()
     }
 
 
@@ -118,17 +118,17 @@ public open class H2Request {
      * @since 0.29.3
      */
     public init (method: RequestMethod, urlStr: String) {
-        this.hReq = HttpRequestBuilder.new().method(method.toString()).url(urlStr).version(HTTP2_0).build()  //HttpRequest(method, urlStr)
-        // this.myheaders = LinkedList<HeaderFrame>()
-        this.mydatas = LinkedList<DataFrame>()
-        this.unknownFrames = LinkedList<Http2Frame>()
+        this.hReq = HttpRequestBuilder().method(method.toString()).url(urlStr).version(HTTP2_0).build()  //HttpRequest(method, urlStr)
+        // this.myheaders = LinkedListHttp2<HeaderFrame>()
+        this.mydatas = LinkedListHttp2<DataFrame>()
+        this.unknownFrames = LinkedListHttp2<Http2Frame>()
     }
 
     public init (method: RequestMethod, urlStr: String, body: Array<UInt8>) {
-        this.hReq = HttpRequestBuilder.new().method(method.toString()).url(urlStr).version(HTTP2_0).body(body).build()  //HttpRequest(method, urlStr)
-        // this.myheaders = LinkedList<HeaderFrame>()
-        this.mydatas = LinkedList<DataFrame>()
-        this.unknownFrames = LinkedList<Http2Frame>()
+        this.hReq = HttpRequestBuilder().method(method.toString()).url(urlStr).version(HTTP2_0).body(body).build()  //HttpRequest(method, urlStr)
+        // this.myheaders = LinkedListHttp2<HeaderFrame>()
+        this.mydatas = LinkedListHttp2<DataFrame>()
+        this.unknownFrames = LinkedListHttp2<Http2Frame>()
     }
 
     /**
@@ -246,7 +246,7 @@ public open class H2Request {
                             case _            => throw Http2Exception()
                         }
                     } else {
-                        for (c in headerField.name where c.isUpperCase()) {
+                        for (c in headerField.name.toRuneArray() where c.isUpperCase()) {
                             throw Http2Exception() // HTTP Header Fields, Sends a HEADERS frame that contains the header field name in uppercase letters, The endpoint MUST respond with a stream error of type PROTOCOL_ERROR.
                         }
                         if (headerField.name == "connection" || headerField.name == "Connection") {
@@ -267,10 +267,12 @@ public open class H2Request {
     }
 
     protected func setReqField(http1Method: RequestMethod, urlpath: String, header: HttpHeaders) {
-        this.hReq = HttpRequestBuilder.new().method(http1Method.toString()).url(urlpath).version(HTTP2_0).build()//HttpRequest(http1Method, urlpath)
+        this.hReq = HttpRequestBuilder().method(http1Method.toString()).url(urlpath).version(HTTP2_0).build()//HttpRequest(http1Method, urlpath)
         this.req.headers.del("User-Agent")  // Delete standard library defaults: User-Agent
-        for ((k,v) in header){
-            this.req.headers.set(k,v)
+        for ((k,value) in header){
+            for (v in value) {
+                this.req.headers.set(k,v)
+            }
         }
         this.isdecoded = true
         let body = (this.req.body as ByteArrayStream).getOrThrow()
@@ -279,12 +281,11 @@ public open class H2Request {
                 body.write(ByteBufferToArray(data))
             }
         }
-        match (this.req.headers.get("content-length")) {
-            case Some(v) => 
-                if (v[0] != body.length.toString()) {
-                    throw Http2Exception()
-                }
-            case None => ()
+
+        var lv: ArrayList<String> = collectArrayList<String>(this.req.headers.get("content-length"))
+        if (lv.size > 0 && lv[0] != body.length.toString()) {
+            throw Http2Exception()
         }
+
     }
 }

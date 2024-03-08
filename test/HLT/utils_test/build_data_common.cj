@@ -1,17 +1,35 @@
 
 public class Cla_1 <: MessageLite & TypedMessage<Cla_1> {
-    private var p_name = Pb3String()
+    private var p_name: String
 
-    public init() {
+    public init(
+        name!: String = ""
+    ) {
+        this.p_name = name
+        m_init()
+    }
+
+    public init(src: HelloRequest__Builder) {
+        this.p_name = src.name
+        m_init()
+    }
+
+    private func m_init() {
         m_innerInit()
     }
 
-    public mut prop name: String { get() { p_name.get() } set(i_vtmp) { p_name.set(i_vtmp); markDirty() } }
+    public mut prop name: String { get() { p_name } set(_v) { p_name = _v; markDirty() } }
 
     protected func m_size(): Int64 {
-        var i_tmp = 0
-        if (!p_name.isEmpty()) { i_tmp += 1 + binSize(p_name.data) }
-        return i_tmp
+        var _x = 0
+        if (!p_name.isEmpty()) { _x += 1 + binSize(p_name) }
+        return _x
+    }
+
+    protected func m_hashCode(): Int64 {
+        var _x = DefaultHasher()
+        if (!p_name.isEmpty()) { _x.write(p_name.hashCode()) }
+        return _x.finish()
     }
 
     protected func m_isEmpty(): Bool {
@@ -19,7 +37,19 @@ public class Cla_1 <: MessageLite & TypedMessage<Cla_1> {
     }
 
     protected func m_clear(): Unit {
-        p_name.clear()
+        p_name = ""
+    }
+
+    public operator func !=(src: Cla_1): Bool { !(this == src) }
+    public operator func ==(src: Cla_1): Bool {
+        hashCode() == src.hashCode() && size == src.size && unknownFields == src.unknownFields &&
+        p_name == src.p_name
+    }
+
+    public func mergeFrom(src: Cla_1): Unit {
+        if (!src.p_name.isEmpty()) { p_name = src.p_name }
+        if (!src.unknownFields.isEmpty()) { unknownFields.appendAll(src.unknownFields) }
+        markDirty()
     }
 
     public func copyFrom(src: Cla_1): Cla_1 {
@@ -34,42 +64,33 @@ public class Cla_1 <: MessageLite & TypedMessage<Cla_1> {
 
     public func unpack<T>(src: T): Unit where T <: BytesReader {
         while (!src.isEmpty()) {
-            let i_tmp = src.parseTag()
-            match (i_tmp[0]) {
-                case 1 => p_name.unpack(src)
-                case _ => m_unknown(src, i_tmp)
+            let _x = src.parseTag()
+            match (_x[0]) {
+                case 1 => p_name = src.parseString()
+                case _ => m_unknown(src, _x)
             }
         }
         markDirty()
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name.data) }
+        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name) }
         m_unknown(out)
     }
 
     public func toString(): String {
-        var i_tmp = StructPrinter()
-        if (!p_name.isEmpty()) { i_tmp.append("name", p_name.get()) }
-        return i_tmp.done().toString()
+        var _x = StructPrinter()
+        if (!p_name.isEmpty()) { _x.append("name", p_name) }
+        return _x.done().toString()
     }
 
-    public func packi(out: BytesWriter) { match (out) { case i_tmp: SimpleWriter => pack(i_tmp) case _ => pack(out) } }
-    public func unpacki(src: BytesReader) { match (src) { case i_stmp: SimpleReader => unpack(i_stmp) case _ => unpack(src) } }
+    public func packi(out: BytesWriter) { match (out) { case _x: SimpleWriter => pack(_x) case _ => pack(out) } }
+    public func unpacki(src: BytesReader) { match (src) { case _x: SimpleReader => unpack(_x) case _ => unpack(src) } }
 
     public static func empty() { Cla_1() }
-    public static func fromBytes(src: Collection<Byte>) { let i_tmp = Cla_1(); i_tmp.unpack(src); i_tmp }
-    public static func fromBytes(src: BytesReader) { let i_tmp = Cla_1(); i_tmp.unpack(src); i_tmp }
-
-    protected func m_hashCode(): Int64 {
-        var _x = DefaultHasher()
-        if (!p_name.data.isEmpty()) { _x.write(p_name.data.hashCode()) }
-        return _x.finish()
-    }
-    public operator func !=(src: Cla_1): Bool { !(this == src) }
-    public operator func ==(src: Cla_1): Bool {
-        name == src.name
-    }
+    public static func newBuilder() { HelloRequest__Builder() }
+    public static func fromBytes(src: Collection<Byte>) { let _x = Cla_1(); _x.unpack(src); _x }
+    public static func fromBytes(src: BytesReader) { let _x = Cla_1(); _x.unpack(src); _x }
 }
 
 

@@ -44,17 +44,17 @@ public class GRPCServerTest {
 }
 
 public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
-    private var p_name: Pb3String
+    private var p_name: String
 
     public init(
         name!: String = ""
     ) {
-        this.p_name = Pb3String(name)
+        this.p_name = name
         m_init()
     }
 
     public init(src: HelloRequest__Builder) {
-        this.p_name = Pb3String(src.name)
+        this.p_name = src.name
         m_init()
     }
 
@@ -62,17 +62,17 @@ public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
         m_innerInit()
     }
 
-    public mut prop name: String { get() { p_name.get() } set(_v) { p_name.set(_v); markDirty() } }
+    public mut prop name: String { get() { p_name } set(_v) { p_name = _v; markDirty() } }
 
     protected func m_size(): Int64 {
         var _x = 0
-        if (!p_name.data.isEmpty()) { _x += 1 + binSize(p_name.data) }
+        if (!p_name.isEmpty()) { _x += 1 + binSize(p_name) }
         return _x
     }
 
     protected func m_hashCode(): Int64 {
         var _x = DefaultHasher()
-        if (!p_name.data.isEmpty()) { _x.write(p_name.data.hashCode()) }
+        if (!p_name.isEmpty()) { _x.write(p_name.hashCode()) }
         return _x.finish()
     }
 
@@ -81,13 +81,19 @@ public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
     }
 
     protected func m_clear(): Unit {
-        p_name.clear()
+        p_name = ""
     }
 
     public operator func !=(src: HelloRequest): Bool { !(this == src) }
     public operator func ==(src: HelloRequest): Bool {
         hashCode() == src.hashCode() && size == src.size && unknownFields == src.unknownFields &&
-        p_name.data == src.p_name.data
+        p_name == src.p_name
+    }
+
+    public func mergeFrom(src: HelloRequest): Unit {
+        if (!src.p_name.isEmpty()) { p_name = src.p_name }
+        if (!src.unknownFields.isEmpty()) { unknownFields.appendAll(src.unknownFields) }
+        markDirty()
     }
 
     public func copyFrom(src: HelloRequest): HelloRequest {
@@ -104,7 +110,7 @@ public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
         while (!src.isEmpty()) {
             let _x = src.parseTag()
             match (_x[0]) {
-                case 1 => p_name.unpack(src)
+                case 1 => p_name = src.parseString()
                 case _ => m_unknown(src, _x)
             }
         }
@@ -112,13 +118,13 @@ public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
     }
 
     public func pack<T>(out: T): Unit where T <: BytesWriter {
-        if (!p_name.data.isEmpty()) { out.append(10); out.packBin(p_name.data) }
+        if (!p_name.isEmpty()) { out.append(10); out.packBin(p_name) }
         m_unknown(out)
     }
 
     public func toString(): String {
         var _x = StructPrinter()
-        if (!p_name.data.isEmpty()) { _x.append("name", p_name.get()) }
+        if (!p_name.isEmpty()) { _x.append("name", p_name) }
         return _x.done().toString()
     }
 

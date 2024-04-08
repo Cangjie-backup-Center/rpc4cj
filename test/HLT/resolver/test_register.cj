@@ -34,7 +34,7 @@ public class GRPCResolverTest {
                                           {_: resolver.Target => },
                                           {_: resolver.ResolveNowOptions => },
                                           { => },
-                                          scheme
+                                          scheme, None
                                         )
     var str_1 :String = ##"
                             你好::>仓颉 
@@ -72,7 +72,7 @@ public class GRPCResolverTest {
                                                 {_: resolver.Target => },
                                                 {_: resolver.ResolveNowOptions => },
                                                 { => },
-                                                str_1
+                                                str_1, None
                                             )
         register(r)  
         var schemeName:String = r.scheme()

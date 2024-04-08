@@ -68,7 +68,7 @@ public class GRPCResolverTest {
                                                 {_: resolver.ResolveNowOptions => },
                                                 { => },
                                                 "passthrough",
-                                                cc:Cla_1()
+                                                Cla_1()
                                             )
         register(r)  // public func register(b: Builder): Unit
         var schemeName:String = r.scheme()

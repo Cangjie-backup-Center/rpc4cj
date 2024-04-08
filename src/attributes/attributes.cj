@@ -37,7 +37,7 @@ public class Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<
                 // o missing element of a
                 return false
             }
-            var ov = o.m[k]
+
             if (v != o.m[k]) {
                 return false
             }

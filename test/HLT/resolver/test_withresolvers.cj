@@ -58,7 +58,7 @@ public class GRPCResolverTest {
                                                 {_: resolver.Target => },
                                                 {_: resolver.ResolveNowOptions => },
                                                 { => },
-                                                "test"
+                                                "test", None
                                             )
         register(r)  // public func register(b: Builder): Unit
         var schemeName:String = r.scheme()

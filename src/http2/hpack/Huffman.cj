@@ -9,8 +9,6 @@
 
 package http2.hpack
 
-let HUFF_ACCEPTED: UInt16 = 0b100_0000_0000_0000
-let HUFF_SYM: UInt16 = 0b1000_0000_0000_0000
 
 /**
  * Huff encode count func.

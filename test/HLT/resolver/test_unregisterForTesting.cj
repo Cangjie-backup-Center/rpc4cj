@@ -35,7 +35,7 @@ public class GRPCResolverTest {
                                           {_: resolver.Target => },
                                           {_: resolver.ResolveNowOptions => },
                                           { => },
-                                          scheme
+                                          scheme, None
                                         )
     var str_1 :String = ##"
                             你好::>仓颉 

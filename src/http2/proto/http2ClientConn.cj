@@ -230,7 +230,7 @@ public open class H2ClientConn {
             }
             this.conn.flush()
             if (h2Stream.isEndStream.poll() < 0) {
-                throw Http2Exception("error in response result.")
+                throw Http2Exception("[doRequest]-error in response result.")
             }
             let resp = h2Stream.resp
             h2Stream.clear()
@@ -291,7 +291,7 @@ public open class H2ClientConn {
             let id = Int64(this.nextStreamID.load())
             var h2Stream = this.streamMap.get(id).getOrThrow().getOrThrow()
             if (h2Stream.resp.endStream != true) {
-                throw Http2Exception("error in response result.")
+                throw Http2Exception("[finish]-error in response result.")
             }
             h2Stream.clear()
             this.streamMap.put(id, Option<H2ClientStream>.None)
@@ -336,8 +336,7 @@ open class H2ClientConnReadLoop {
     private var socket: SyncSockClient
     private var hpackdecode: Decoder
     private var frist: Bool = true
-    private static let CRLF = "\r\n"
-    private static let CRLF_SIZE = CRLF.size
+
     private let lock = ReentrantMutex()
     private var errCode: ?ErrorCodes = None
     public mut prop errorCode: ?ErrorCodes {

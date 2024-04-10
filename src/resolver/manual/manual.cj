@@ -8,7 +8,7 @@ public func newBuilderWithScheme(scheme: String): ManualResolver {
         {_: resolver.Target => },
         {_: resolver.ResolveNowOptions => },
         { => },
-        scheme
+        scheme, None
         )
 }
 
@@ -33,7 +33,7 @@ public open class ManualResolver <: resolver.Builder & resolver.Resolver {
                  resolveNowCallback: (resolver.ResolveNowOptions) -> Unit,
                  closeCallback: () -> Unit,
                  scheme: String,
-                 cc!: Option<resolver.ClientConn> = Option<resolver.ClientConn>.None
+                 cc: Option<resolver.ClientConn>
                  ) {
         this.buildCallback = buildCallback
         this.resolveNowCallback = resolveNowCallback

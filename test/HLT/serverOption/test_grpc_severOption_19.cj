@@ -66,7 +66,7 @@ public class GRPCServerTest {
             con.invoke("/helloworld.Greeter/SayHello", req, resp)
         } catch (e2: Exception) {
             // println("e2:>> ${e2.toString()}")
-            @Assert(e2.message, "error in response result.")
+            @Assert(e2.message, "[doRequest]-error in response result.")
         }
         @Assert(resp.toString(), "{}")
     }

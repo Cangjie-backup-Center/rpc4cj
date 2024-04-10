@@ -187,7 +187,6 @@ var isTokenTable: Array<Bool> = [
     true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
     false, true, false, true, false
 ]
-let IS_TOKEN_TABLE_SIZE: Int64 = 127
 
 func validHeaderFieldName(str: String): Bool {
     if (str.size == 0) {
@@ -201,29 +200,6 @@ func validHeaderFieldName(str: String): Bool {
     return true
 }
 
-let badTrailer: Array<String> = [
-    "Authorization",
-    "Cache-Control",
-    "Connection",
-    "Content-Encoding",
-    "Content-Length",
-    "Content-Range",
-    "Content-Type",
-    "Expect",
-    "Host",
-    "Keep-Alive",
-    "Max-Forwards",
-    "Pragma",
-    "Proxy-Authenticate",
-    "Proxy-Authorization",
-    "Proxy-Connection",
-    "Range",
-    "Realm",
-    "Te",
-    "Trailer",
-    "Transfer-Encoding",
-    "Www-Authenticate"
-]
 
 func validHeaderFieldByte(c: Char): Bool {
     let index: Int64 = Int64(UInt32(c))
@@ -362,52 +338,3 @@ func getHeaderSize(header: HttpHeaders): Int64 {
     return num
 }
 
-let commonHeader: HashMap<String, String> = HashMap<String, String>([
-        ("Accept", "accept"), 
-        ("Accept-Charset", "accept-charset"), 
-        ("Accept-Encoding", "accept-encoding"), 
-        ("Accept-Language", "accept-language"), 
-        ("Accept-Ranges", "accept-ranges"), 
-        ("Age", "age"), 
-        ("Access-Control-Allow-Origin", "access-control-allow-origin"), 
-        ("Allow", "allow"), 
-        ("Authorization", "authorization"), 
-        ("Cache-Control", "cache-control"), 
-        ("Content-Disposition", "content-disposition"), 
-        ("Content-Encoding", "content-encoding"), 
-        ("Content-Language", "content-language"), 
-        ("Content-Length", "content-length"), 
-        ("Content-Location", "content-location"), 
-        ("Content-Range", "content-range"), 
-        ("Content-Type", "content-type"), 
-        ("Cookie", "cookie"), 
-        ("Date", "date"), 
-        ("Etag", "etag"), 
-        ("Expect", "expect"), 
-        ("Expires", "expires"), 
-        ("From", "from"), 
-        ("Host", "host"), 
-        ("If-Match", "if-match"), 
-        ("If-Modified-Since", "if-modified-since"), 
-        ("If-None-Match", "if-none-match"), 
-        ("If-Unmodified-Since", "if-unmodified-since"), 
-        ("Last-Modified", "last-modified"), 
-        ("Link", "link"), 
-        ("Location", "location"), 
-        ("Max-Forwards", "max-forwards"), 
-        ("Proxy-Authenticate", "proxy-authenticate"), 
-        ("Proxy-Authorization", "proxy-authorization"), 
-        ("Range", "range"), 
-        ("Referer", "referer"), 
-        ("Refresh", "refresh"), 
-        ("Retry-After", "retry-after"), 
-        ("Server", "server"), 
-        ("Set-Cookie", "set-cookie"), 
-        ("Strict-Transport-Security", "strict-transport-security"), 
-        ("Trailer", "trailer"), 
-        ("Transfer-Encoding", "transfer-encoding"), 
-        ("User-Agent", "user-agent"), 
-        ("Vary", "vary"), 
-        ("Via", "via"), 
-        ("Www-Authenticate", "www-authenticate")
-    ])

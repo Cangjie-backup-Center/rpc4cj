@@ -34,7 +34,7 @@ public class GRPCResolverTest {
                                           {_: resolver.Target => },
                                           {_: resolver.ResolveNowOptions => },
                                           Cla_1().closeTest,
-                                          "测试Resolver"
+                                          "测试Resolver", None
                                         )
 
     @TestCase

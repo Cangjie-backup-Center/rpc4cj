@@ -17,7 +17,6 @@ from std import sync.*
  * @since
  */
 public class BlockByteQueue {
-    private static let defaultCapacity: Int64 = 1024
 
     private var myData: Array<UInt8>
     private var start: Int64

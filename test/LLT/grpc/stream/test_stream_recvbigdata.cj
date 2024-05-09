@@ -70,7 +70,8 @@ main(): Int64 {
     let res: Option<String> = fut.get(1000 * 1000 * 1000 * 10 )
     
     match (res) {
-        case Some(v) => println(v)
+        //case Some(v) => println(v)
+        case Some(v) => println(v.size)
         case None => throw Exception("gprc request timeout")
     }
     return 0

@@ -3,8 +3,8 @@
         "Name": "grpc",
         "License": "Apache-2.0 license",
         "License File": "LICENSE",
-        "Version Number": "",
-        "Owner" : ""
+        "Version Number": "v1.55.0",
+        "Owner" : "grpc"
         "Upstream URL": "https://github.com/grpc/grpc-go",
         "Description": "Cangjie version of grpc library"
     }

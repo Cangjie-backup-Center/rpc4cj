@@ -1,3 +1,6 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ */
 package http2.http
 
 let STATUS_TEXT = HashMap<UInt16,String>(

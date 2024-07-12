@@ -1,3 +1,6 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ */
 package util
 
 public func getUInt32(data: Array<UInt8>): UInt32 {

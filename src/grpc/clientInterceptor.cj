@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package grpc
+package rpc4cj.grpc
 
 //unary interceptor
 public interface UnaryInvoker {

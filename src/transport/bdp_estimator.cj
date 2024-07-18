@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package transport
+package rpc4cj.transport
 
 //add arbitrary data to ping so that its ack can be recognized.
 var bdpPing: Ping = Ping(data: [2, 4, 16, 16, 9, 14, 7, 7])

@@ -1,15 +1,15 @@
 
 package helloworld;
 
-from std import socket.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from std import collection.*
-from protobuf import protobuf.*
-from protobuf import grpc.*
-from std import time.*
+public import std.socket.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import std.collection.*
+public import protobuf.*
+//from protobuf import grpc.*
+public import std.time.*
 
 var port: UInt16 = 0
 main (){

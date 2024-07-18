@@ -2,7 +2,7 @@
 // EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from std import socket.*
+public import std.socket.*
 
 main (){
     let st: ServerTransport = ServerHandlerTransport()

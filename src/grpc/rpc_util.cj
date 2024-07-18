@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package grpc
+package rpc4cj.grpc
 
 let EMPTY_ARRAY: Array<Byte> = Array<Byte>()
 

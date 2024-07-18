@@ -5,10 +5,10 @@
 /**
  * @file The file declars the Encoder class.
  */
-package http2.hpack
+package rpc4cj.http2.hpack
 
-import http2.buffer.*
-from std import sync.*
+internal import rpc4cj.http2.buffer.*
+internal import std.sync.*
 
 /**
  * The type Encoder.

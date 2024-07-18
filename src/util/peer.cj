@@ -6,7 +6,7 @@
  * @file
  * The file declars the class Peer.
  */
-package util
+package rpc4cj.util
 
 /**
  * Peer contains RPC peer information, such as address and authentication information.

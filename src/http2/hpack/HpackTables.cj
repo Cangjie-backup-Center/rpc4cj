@@ -6,10 +6,10 @@
  * @file The file declars the HeaderField class.
  */
 
-package http2.hpack
+package rpc4cj.http2.hpack
 
-from std import collection.*
-from std import runtime.*
+internal import std.collection.*
+internal import std.runtime.*
 
 /**
  * The type Header field.

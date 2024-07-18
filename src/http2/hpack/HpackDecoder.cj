@@ -6,9 +6,9 @@
  * @file The file declars the Decoder class.
  */
 
-package http2.hpack
+package rpc4cj.http2.hpack
 
-import http2.exceptions.*
+internal import rpc4cj.http2.exceptions.*
 
 /**
  * The enum Index type.

@@ -1,11 +1,11 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package internal.resolver.dns
+package rpc4cj.internal
 
-from std import format.*
+internal import std.format.*
 
-@When[os != "windows"]
+@When[os != "Windows"]
  @C
 struct addrinfo {
     var ai_flags: Int32 = 0
@@ -18,7 +18,7 @@ struct addrinfo {
     var ai_next: CPointer<addrinfo> = CPointer<addrinfo>()
 }
 
-@When[os == "windows"]
+@When[os == "Windows"]
  @C
 struct addrinfo {
     var ai_flags: Int32 = 0
@@ -78,18 +78,18 @@ struct sockaddr_in6 {
     foreign func freeaddrinfo(pAddrInfo: CPointer<addrinfo>): Unit
     foreign func malloc(size: Int64): CPointer<Int8>
     foreign func free(ptr: CPointer<UInt8>): Unit
-@When[os == "windows"]
+@When[os == "Windows"]
     foreign func WSAStartup(wVersionRequested: UInt16, lpWSAData: CPointer<UInt8>): Int32
-@When[os == "windows"]
+@When[os == "Windows"]
     foreign func WSACleanup(): Int32
 
 
 let AF_INET: Int32 = 2
 
-@When[os == "windows"]
+@When[os == "Windows"]
 let AF_INET6: Int32 = 23
 
-@When[os != "windows"]
+@When[os != "Windows"]
 let AF_INET6: Int32 = 10
 
 func okhttp_SOCKET_ConvertAddrPtr(res: CPointer<addrinfo>): CPointer<UInt8> {
@@ -180,7 +180,7 @@ func okhttp_SOCKET_ConvertAddrPtr(res: CPointer<addrinfo>): CPointer<UInt8> {
     return nullptr
 }
 
-@When[os == "windows"]
+@When[os == "Windows"]
 func WSAStartup4cj(): Int32 {
     var wVersionRequested: UInt16 = UInt16(2 & 0xff | (2 & 0xff) << 8)
     var wsaData = unsafe { CPointer<UInt8>(malloc(408)) }
@@ -195,17 +195,17 @@ func WSAStartup4cj(): Int32 {
     return ret
 }
 
-@When[os != "windows"]
+@When[os != "Windows"]
 func WSAStartup4cj(): Int32 {
     return 0
 }
 
-@When[os == "windows"]
+@When[os == "Windows"]
 func WSACleanup4cj(): Int32 {
     unsafe { WSACleanup() }
 }
 
-@When[os != "windows"]
+@When[os != "Windows"]
 func WSACleanup4cj(): Int32 {
     0
 }

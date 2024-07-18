@@ -6,7 +6,7 @@
  * @file The file declars the ByteBuffer class.
  */
 
-package http2.hpack
+package rpc4cj.http2.hpack
 
 
 /**

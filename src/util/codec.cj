@@ -6,7 +6,7 @@
  * @file
  * The file declars the BaseCodec class.
  */
-package util
+package rpc4cj.util
 
 /**
  * The class is BaseCodec

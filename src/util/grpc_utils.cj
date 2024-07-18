@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package util
+package rpc4cj.util
 
 public let EMPTY_HEADER_FIELD: HeaderField = HeaderField("", "")
 
@@ -42,7 +42,7 @@ public func encodeGrpcMessageUnchecked(str: String): String {
     var buf: StringBuilder = StringBuilder()
     while (msg.size > 0) {
         let (num, size): (Int32, Int64) = decodeRuneInString(msg)
-        let numArr: Array<UInt8> = Char(num).toString().toArray()
+        let numArr: Array<UInt8> = Rune(num).toString().toArray()
         for (b in numArr) {
             if (size > 1) {
                 buf.append(parseUInt8ToHexadecimal(b))
@@ -51,7 +51,7 @@ public func encodeGrpcMessageUnchecked(str: String): String {
 
             let bUInt32: UInt32 = UInt32(b)
             if (bUInt32 >= UInt32(spaceByte) && bUInt32 <= UInt32(tildeByte) && bUInt32 != UInt32(percentByte)) {
-                buf.append(Char(b))
+                buf.append(Rune(b))
             } else {
                 buf.append(parseUInt8ToHexadecimal(b))
             }

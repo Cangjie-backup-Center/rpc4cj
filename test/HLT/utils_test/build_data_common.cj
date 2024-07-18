@@ -270,11 +270,11 @@ public class Cla_Instance{
         return serverConfig
     }
 
-    public func getInstanceCla_Server():(grpc.Server,GRPCServerSocket,ServiceInfoInside){
+    public func getInstanceCla_Server():(grpcServer,GRPCServerSocket,ServiceInfoInside){
         let ins_1:GRPCServerSocket = getInstanceCla_GRPCServerSocket()[0]
         let ins_2:ServerTransport = getInstanceCla_ServerTransport()
         let ins_3:ServiceInfoInside = getInstance_ServiceInfoInside()[0]
-        let cal_Ins_Server = grpc.Server(lis:HashMap<GRPCServerSocket, Bool>([(ins_1,true),(ins_1,false)]),
+        let cal_Ins_Server = grpcServer(lis:HashMap<GRPCServerSocket, Bool>([(ins_1,true),(ins_1,false)]),
             conns:HashMap<String, HashMap<ServerTransport, Bool>>([("conns",HashMap<ServerTransport,Bool>([(ins_2,true)]))]),
             services:HashMap<String, ServiceInfoInside>([("ServiceInfoInside",ins_3)]) )
         return (cal_Ins_Server,ins_1,ins_3)

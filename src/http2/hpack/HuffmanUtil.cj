@@ -6,7 +6,7 @@
  * @file The file declars the HuffUtil class.
  */
 
-package http2.hpack
+package rpc4cj.http2.hpack
 
 let HUFF_SYM_TABLE: Array<(UInt32, UInt32)> = [
     (13, 0xffc00000), (23, 0xffffb000), (28, 0xfffffe20), (28, 0xfffffe30),

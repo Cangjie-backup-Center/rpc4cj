@@ -6,11 +6,11 @@
  * @file The file declars the H2Request class.
  */
 
-package http2.http
+package rpc4cj.http2.http
 
-import http2.hpack.*
-import http2.frame.*
-import http2.buffer.*
+internal import rpc4cj.http2.hpack.*
+internal import rpc4cj.http2.frame.*
+internal import rpc4cj.http2.buffer.*
 
 /**
  * The class is H2Request

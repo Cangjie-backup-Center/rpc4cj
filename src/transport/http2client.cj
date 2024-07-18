@@ -6,12 +6,12 @@
  * @file
  * The file declars the Http2Client class.
  */
-package transport
+package rpc4cj.transport
 
-from compress import zlib.*
-import http2.http.*
-import http2.proto.H2Transport
-import http2.tcp.SyncSockClient
+internal import compress.zlib.*
+internal import rpc4cj.http2.http.*
+internal import rpc4cj.http2.proto.H2Transport
+internal import rpc4cj.http2.tcp.SyncSockClient
 
 var DEFAULT_TIME_OUT: Int64 = 1000 * 1000 * 1000 * 3600 * 2  //default timeout 2 hour
 var REFRESH_TIME: Int64 = 10000000;

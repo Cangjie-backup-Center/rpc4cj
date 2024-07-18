@@ -1,12 +1,12 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package resolver
+package rpc4cj.resolver
 
-from std import collection.*
-import exceptions.*
-import attributes.*
-import net.url.*
+internal import std.collection.*
+internal import rpc4cj.exceptions.*
+internal import rpc4cj.attributes.*
+internal import rpc4cj.net.*
 
 var reslover_m = HashMap<String, Builder>()
 var defaultScheme = "passthrough"
@@ -20,7 +20,7 @@ public interface ClientConn {
 }
 
 public interface Builder{
-    func build(target: resolver.Target): (Resolver, GrpcError)
+    func build(target: Target): (Resolver, GrpcError)
 
     func scheme(): String
 }
@@ -79,7 +79,7 @@ public struct Address {
     // Deprecated: use Attributes instead.
     public var addrType: AddressType = 0
 
-    public var attributes: attributes.Attributes<Int64,String> = attributes.Attributes<Int64,String>()
+    public var attributes: Attributes<Int64,String> = Attributes<Int64,String>()
 
     /*
      * Equal returns whether a and o are identical.  Metadata is compared directly,

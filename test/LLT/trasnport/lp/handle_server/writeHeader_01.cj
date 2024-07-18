@@ -1,14 +1,14 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
 
-from net import http.*
-from std import io.*
-from std import collection.*
+public import net.http.*
+public import std.io.*
+public import std.collection.*
 
 var port: UInt16 = 0
 main (){

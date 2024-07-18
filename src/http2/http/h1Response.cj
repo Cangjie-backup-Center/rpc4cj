@@ -6,7 +6,7 @@
  * @file The file declars the H1Response class.
  */
 
-package http2.http
+package rpc4cj.http2.http
 
 
 public class SyncByteArrayStream <: InputStream & OutputStream {
@@ -30,7 +30,7 @@ public class SyncByteArrayStream <: InputStream & OutputStream {
         return this.stream.capacity()
     }
     public func isEmpty(): Bool {
-        return this.stream.isEmpty()
+        return this.stream.remainLength == 0
     }
 
     public func clone(): SyncByteArrayStream {

@@ -7,9 +7,9 @@
  * @file The file declars the BlockQueue class.
  */
 
-package buffer
+package rpc4cj.buffer
 
-from std import sync.*
+internal import std.sync.*
 
 /**
  * The class is BlockByteQueue

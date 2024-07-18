@@ -6,7 +6,7 @@
  * @file
  * The file declars the Info class.
  */
-package grpc
+package rpc4cj.grpc
 
 /*
  * The interface is TransportCredentials

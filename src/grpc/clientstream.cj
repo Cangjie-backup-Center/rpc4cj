@@ -6,9 +6,9 @@
  * @file
  * The file declars the StreamDesc class.
  */
-package grpc
+package rpc4cj.grpc
 
-import http2.http.*
+internal import rpc4cj.http2.http.*
 
 /**
  * The class is ClientStream inherited from Stream

@@ -6,7 +6,7 @@
  * @file
  * The file declars the ServerConfig class and Stream class.
  */
-package transport
+package rpc4cj.transport
 
 let streamActive: UInt32 = 0
 let streamWriteDone: UInt32 = 1

@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package transport
+package rpc4cj.transport
 
 /**
  * All frames contain a 9 byte frame header + different body sizes.
@@ -262,10 +262,10 @@ public class GrpcSettingsFrame <: Frame {
                 sb.append(name(i))
                 sb.append("=")
                 sb.append(parameters[i])
-                sb.append(' ')
+                sb.append(r' ')
             }
         }
-        sb.append(']')
+        sb.append(r']')
         return sb.toString()
     }
 

@@ -3,23 +3,23 @@
 //dependence:../utils_test/server_test_base.cj    ../utils_test/build_data_common.cj
 
 import secodeFuzz.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import collection.ArrayList
-from std import io.*
-from std import socket.*
-from rpc4cj import buffer.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from rpc4cj import http2.frame.*
-from rpc4cj import http2.hpack.*
-from rpc4cj import http2.buffer.*
-from std import sync.*
-from std import time.*
-from protobuf import protobuf.*
-from std import collection.*
+public import std.unittest.*
+public import std.unittest.testmacro.*
+public import std.collection.ArrayList
+public import std.io.*
+public import std.socket.*
+public import rpc4cj.buffer.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.http2.hpack.*
+public import rpc4cj.http2.buffer.*
+public import std.sync.*
+public import std.time.*
+public import protobuf.*
+public import std.collection.*
 
 
 func call_fuzz(str1:String){

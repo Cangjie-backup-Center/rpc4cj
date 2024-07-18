@@ -2,30 +2,32 @@
 //3rd_party_lib:rpc4cj/protobuf
 //dependence:../utils_test/server_test_base.cj   
 
-from std import io.*
-from std import socket.*
-from rpc4cj import buffer.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from rpc4cj import http2.frame.*
-from rpc4cj import http2.hpack.*
-from rpc4cj import http2.buffer.*
-from std import sync.*
-from std import time.*
-from protobuf import protobuf.*
-from std import collection.*
-from rpc4cj import resolver.*
-from rpc4cj import resolver.manual.*
-from rpc4cj import resolver.dns.*
+public import std.io.*
+public import std.socket.*
+public import rpc4cj.buffer.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.http2.hpack.*
+public import rpc4cj.http2.buffer.*
+public import std.sync.*
+public import std.time.*
+public import protobuf.*
+public import std.collection.*
+public import rpc4cj.resolver.*
+public import rpc4cj.resolver.manual.*
+public import rpc4cj.resolver.dns.*
+
+public import rpc4cj.grpc.ClientConn as grpcClientConn
 
 /* 
     public func withResolvers(rs: resolver.Builder): DialOption
     public func dial(target: String, opts: ArrayList<DialOption>): ClientConn
     public func setDefaultScheme(scheme: String)：Unit
     public func newBuilderWithScheme(scheme: String): Resolver
-    public func initialState(s: resolver.State) 
+    public func initialState(s: resolverState) 
 */
 
 var respStr="Hello >> "
@@ -68,13 +70,13 @@ public class GRPCResolverTest {
         var addr1 = Address()
         addr1.addr = "127.0.0.1:${port}"
         list.append(addr1)
-        var s = resolver.State(address: list)
+        var s = resolverState(address: list)
         r.initialState(s)
         var dialOption =  ArrayList<DialOption>()
         dialOption.append(withResolvers(r))
 		// public func dial(target: String, opts: ArrayList<DialOption>): ClientConn
          try {
-            var con:grpc.ClientConn = dial("test:///hello", dialOption) 
+            var con:grpcClientConn = dial("test:///hello", dialOption) 
             con.invoke("/helloworld.Greeter/SayHello", req, resp)  // https://gitee.com/HW-PLLab/grpc/issues/I62WBX?from=project-issue
             var state:ConState = con.getState()
             // println("state :: > ${state.toString()}")
@@ -107,13 +109,13 @@ public class GRPCResolverTest {
         var addr1 = Address()
         addr1.addr = "127.0.0.1:${port}"
         list.append(addr1)
-        var s = resolver.State(address: list)
+        var s = resolverState(address: list)
         r.initialState(s)
         var dialOption =  ArrayList<DialOption>()
         dialOption.append(withResolvers(r))
 		// public func dial(target: String, opts: ArrayList<DialOption>): ClientConn
          try {
-            var con:grpc.ClientConn = dial("passthrough:///hello", dialOption) 
+            var con:grpcClientConn = dial("passthrough:///hello", dialOption) 
             con.invoke("/helloworld.Greeter/SayHello", req, resp)  // https://gitee.com/HW-PLLab/grpc/issues/I62WBX?from=project-issue
             var state:ConState = con.getState()
             @Assert(state.toString(),"IDLE")
@@ -146,13 +148,13 @@ public class GRPCResolverTest {
         var addr1 = Address()
         addr1.addr = "127.0.0.1:${port}"
         list.append(addr1)
-        var s = resolver.State(address: list)
+        var s = resolverState(address: list)
         r.initialState(s)
         var dialOption =  ArrayList<DialOption>()
         dialOption.append(withResolvers(r))
 		// public func dial(target: String, opts: ArrayList<DialOption>): ClientConn
          try {
-            var con:grpc.ClientConn = dial("dns:///within dns", dialOption) 
+            var con:grpcClientConn = dial("dns:///within dns", dialOption) 
             con.invoke("/helloworld.Greeter/SayHello", req, resp)  // https://gitee.com/HW-PLLab/grpc/issues/I62WBX?from=project-issue
             var state:ConState = con.getState()
             @Assert(state.toString(),"IDLE")

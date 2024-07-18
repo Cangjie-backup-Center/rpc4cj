@@ -6,10 +6,10 @@
  * @file The file declars the utils.
  */
 
-package http2.proto
+package rpc4cj.http2.proto
 
-from encoding import base64.*
-from std import convert.*
+internal import encoding.base64.*
+internal import std.convert.*
 
 let RUNESELF: UInt32  = 0x80
 let NSMALLS: Int64 = 100
@@ -18,7 +18,7 @@ let digits: String = "0123456789abcdefghijklmnopqrstuvwxyz"
 let EMPTY_ARRAY: Array<UInt8> = Array<UInt8>()
 
 let SMALLS_STR: String = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899"
-let SMALLS_STRING: Array<Char> = SMALLS_STR.toRuneArray()
+let SMALLS_STRING: Array<Rune> = SMALLS_STR.toRuneArray()
 
 let a: Array<UInt8> = Array<UInt8>(64 + 1, item: 0) // +1 for sign of 64bit value in base 2
 
@@ -105,7 +105,7 @@ func formatBits(num: UInt64, base: Int64, neg: Bool, append_: Bool): String {
     // add sign, if any
     if (neg) {
         i--
-        a[i] = UInt8(UInt32('-'))
+        a[i] = UInt8(UInt32(r'-'))
     }
     if (append_) {
         return ""
@@ -200,13 +200,13 @@ func validHeaderFieldName(str: String): Bool {
 }
 
 
-func validHeaderFieldByte(c: Char): Bool {
+func validHeaderFieldByte(c: Rune): Bool {
     let index: Int64 = Int64(UInt32(c))
     return index > 0 && index < 0x7f && isTokenTable[index]
 }
 
 func canonicalMIMEHeaderKey(str: String): String {
-    var charArray: Array<Char> = str.toRuneArray()
+    var charArray: Array<Rune> = str.toRuneArray()
     var upper: Bool = true
     for (index in 0..charArray.size) {
         let c = charArray[index]
@@ -214,19 +214,19 @@ func canonicalMIMEHeaderKey(str: String): String {
             return str
         }
         // Capitalize the first letter after the first letter and -, and lower case the rest. No other processing is required
-        if (upper && 'a' <= c && c <= 'z') {
+        if (upper && r'a' <= c && c <= r'z') {
             charArray[index] = upperChar(c)
         }
-        if (!upper && 'A' <= c && c <= 'Z') {
+        if (!upper && r'A' <= c && c <= r'Z') {
             charArray[index] = lowerChar(c)
         }
-        upper = (c == '-')
+        upper = (c == r'-')
     }
     return String(charArray)
 }
 
 func validHeaderFieldValue(str: String): Bool {
-    for (c in str.toRuneArray() where (c < ' ' || UInt32(c) == 0x7f) && !(c == ' ' || c == '\t')) {
+    for (c in str.toRuneArray() where (c < r' ' || UInt32(c) == 0x7f) && !(c == r' ' || c == r'\t')) {
         return false
     }
     return true
@@ -304,9 +304,9 @@ func asciiToLower(str: String): (String, Bool) {
     return (str.toAsciiLower(), true)
 }
 
-func isASCIIPrint(chars: Array<Char>): Bool {
+func isASCIIPrint(chars: Array<Rune>): Bool {
     for (c in 0..chars.size) {
-        if (chars[c] < ' ' || chars[c] > '~') {
+        if (chars[c] < r' ' || chars[c] > r'~') {
             return false
         }
     }
@@ -314,16 +314,16 @@ func isASCIIPrint(chars: Array<Char>): Bool {
 }
 
 /* lower returns the ASCII lowercase version of b. */
-func lowerChar(b: Char): Char {
-    if ('A' <= b && b <= 'Z') {
-        return Char(UInt32(b) + 32)
+func lowerChar(b: Rune): Rune {
+    if (r'A' <= b && b <= r'Z') {
+        return Rune(UInt32(b) + 32)
     }
     return b
 }
 
-func upperChar(b: Char): Char {
-    if ('a' <= b && b <= 'z') {
-        return Char(UInt32(b) - 32)
+func upperChar(b: Rune): Rune {
+    if (r'a' <= b && b <= r'z') {
+        return Rune(UInt32(b) - 32)
     }
     return b
 }

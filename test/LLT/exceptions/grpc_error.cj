@@ -1,7 +1,7 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from rpc4cj import exceptions.*
+public import rpc4cj.exceptions.*
 
 main (){
     var err: StreamError = StreamError(cause: GrpcError(2, "has an error."))

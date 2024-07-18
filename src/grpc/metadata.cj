@@ -6,7 +6,7 @@
  * @file
  * The file declars the MetaData class.
  */
-package grpc
+package rpc4cj.grpc
 
 
 /**

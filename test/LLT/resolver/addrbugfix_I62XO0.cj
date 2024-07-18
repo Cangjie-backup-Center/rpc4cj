@@ -1,9 +1,9 @@
 // EXEC: cjc %import-path %L %l %f   %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from rpc4cj import grpc.*
-from rpc4cj import resolver.*
-from rpc4cj import resolver.manual.*
+public import rpc4cj.grpc.*
+public import rpc4cj.resolver.*
+public import rpc4cj.resolver.manual.*
 
 main() {
     var addrmap = newAddressMap()

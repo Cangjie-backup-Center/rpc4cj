@@ -6,7 +6,7 @@
  * @file
  * The file declars the MethodDesc class and ServiceDesc class and MethodInfo class and ServiceInfo class.
  */
-package grpc
+package rpc4cj.grpc
 
 
 let ErrCodeInternal: UInt32 = 0x2
@@ -90,7 +90,7 @@ public class ServiceDesc {
  * @since 0.32.5
  */
 public class MethodInfo {
-    //The name is only the method name and does not contain the service name or package name.
+    //The name is only the method name and does not contain the service name or package rpc4cj.name.
     public var name: String
 
     //Indicates whether RPC is client streaming RPC.

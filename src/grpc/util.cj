@@ -6,33 +6,33 @@
  * @file
  * The file declars some util func.
  */
-package grpc
+package rpc4cj.grpc
 
-from std import time.*
-from std import io.*
-from std import socket.*
-from std import math.*
-from net import tls.*
-from net import http.*
-from std import sync.*
-from std import collection.*
-from std import random.*
-from compress import zlib.*
-from encoding import base64.*
+internal import std.time.*
+internal import std.io.*
+internal import std.socket.*
+internal import std.math.*
+internal import net.tls.*
+internal import net.http.*
+internal import std.sync.*
+internal import std.collection.*
+internal import std.random.*
+internal import compress.zlib.*
+internal import encoding.base64.*
 
-from protobuf import protobuf.*
+internal import protobuf.*
 
-import http2.buffer.SyncQueue
-import http2.http.H2Response
-import http2.http.H2Request
-import http2.proto.H2ClientConn
-import http2.proto.H2Transport
-import http2.tcp.SyncSockClient
+internal import rpc4cj.http2.buffer.SyncQueue
+internal import rpc4cj.http2.http.H2Response
+internal import rpc4cj.http2.http.H2Request
+internal import rpc4cj.http2.proto.H2ClientConn
+internal import rpc4cj.http2.proto.H2Transport
+internal import rpc4cj.http2.tcp.SyncSockClient
 
-import exceptions.*
-import util.*
-import transport.*
-import buffer.*
+internal import rpc4cj.exceptions.*
+internal import rpc4cj.util.*
+internal import rpc4cj.transport.*
+internal import rpc4cj.buffer.*
 
 /* let member COMPRESSION_NONE type is UInt8 */
 let COMPRESSION_NONE: UInt8 = 0 // no compression

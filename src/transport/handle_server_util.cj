@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package transport
+package rpc4cj.transport
 
 /*
  * The non-zero error is returned to the corresponding error value, which is expected by the caller of grpc.parser.recvMsg.
@@ -43,7 +43,7 @@ public func splitHostPort(strHostPort: String): (String, String, String) {
         return (strHostPort, "", grpcMissingPort)
     }
 
-    if (UInt32(strHostPort[0]) == UInt32('[')) {
+    if (UInt32(strHostPort[0]) == UInt32(r'[')) {
         // The first "]" should precede the last ":"
         let end: Int64 = strHostPort.indexOf("]") ?? -1
         if (end < 0) {
@@ -53,7 +53,7 @@ public func splitHostPort(strHostPort: String): (String, String, String) {
         let colonNum: Int64 = end + 1
         if (colonNum != lastColonIndex && colonNum == strHostPort.size) {
             return (strHostPort, "", grpcMissingPort)
-        } else if (colonNum != lastColonIndex && UInt32(strHostPort[end + 1]) == UInt32(':')) {
+        } else if (colonNum != lastColonIndex && UInt32(strHostPort[end + 1]) == UInt32(r':')) {
             // "]" is not followed by the last colon.
             return (strHostPort, "", grpcTooManyColons)
         } else if (colonNum != lastColonIndex) {

@@ -6,7 +6,7 @@
  * @file
  * The file declars the ClientParameters class, class ServerParameters, class EnforcementPolicy.
  */
-package util
+package rpc4cj.util
 
 
 /*

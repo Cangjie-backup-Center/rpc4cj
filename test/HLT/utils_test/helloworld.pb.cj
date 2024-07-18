@@ -1,7 +1,7 @@
 //此文件由 ./protobuf_group.proto 编译生成
 
-from std import collection.*
-from protobuf import protobuf.*
+public import std.collection.*
+public import protobuf.*
 
 public class Person_Teacher <: MessageLite & TypedMessage<Person_Teacher> {
     private var p_name: String

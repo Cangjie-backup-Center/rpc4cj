@@ -1,3 +1,6 @@
+public import rpc4cj.resolver.State as resolverState
+public import rpc4cj.grpc.Server as grpcServer
+
 foreign func htons(port: UInt16): UInt16
 public func portTrans(port: UInt16): UInt16 {
     unsafe { htons(port) }
@@ -284,6 +287,6 @@ var Greeter_ServiceDesc = ServiceDesc(
 	metadata: "./helloworld.proto"
 )
 
-public  func registerGreeterServer(s: grpc.Server, srv: MessageLite) {
+public  func registerGreeterServer(s: grpcServer, srv: MessageLite) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }

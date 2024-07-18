@@ -1,11 +1,11 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from rpc4cj import http2.frame.*
-from rpc4cj import util.*
-from rpc4cj import transport.*
-from std import collection.*
-from net import http.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.util.*
+public import rpc4cj.transport.*
+public import std.collection.*
+public import net.http.*
 
 main (){
     try {

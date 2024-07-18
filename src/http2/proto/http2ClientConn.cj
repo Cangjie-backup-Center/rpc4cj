@@ -6,25 +6,25 @@
  * @file The file declars the xxxx class.
  */
 
-package http2.proto
+package rpc4cj.http2.proto
 
-from std import time.*
-from std import math.*
-from std import socket.*
-from std import collection.*
-from net import tls.*
-from std import os.posix.*
-import http2.buffer.*
-import http2.frame.*
-import http2.hpack.*
-import http2.http.*
-import http2.tcp.*
-import http2.exceptions.*
-from std import sync.*
-from std import runtime.*
-from std import unicode.*
-from std import fs.*
-from net import http.*
+internal import std.time.*
+internal import std.math.*
+internal import std.socket.*
+internal import std.collection.*
+internal import net.tls.*
+internal import std.os.posix.*
+internal import rpc4cj.http2.buffer.*
+internal import rpc4cj.http2.frame.*
+internal import rpc4cj.http2.hpack.*
+internal import rpc4cj.http2.http.*
+internal import rpc4cj.http2.tcp.*
+internal import rpc4cj.http2.exceptions.*
+internal import std.sync.*
+internal import std.runtime.*
+internal import std.unicode.*
+internal import std.fs.*
+internal import net.http.*
 
 /*
  * The preamble of the client sending connection is divided into three cases
@@ -44,7 +44,7 @@ from net import http.*
 
 let defaultUserAgent = "cangjie-http-client/2.0"
 
-let defaultRequestBytes = b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
+let defaultRequestBytes = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n".toArray()
 
 let PING = PingFrame(0, [0,0,0,0,0,0,0x04,0xd2])
 
@@ -137,7 +137,7 @@ public open class H2ClientConn {
      * @since 0.29.3
      */
     func readLoop(loop: H2ClientConnReadLoop) {
-        Timer(start: Duration.second *(15),period:Duration.second *(15), task:{ =>
+        Timer.repeat(Duration.second *(15), Duration.second *(15), { =>
             if(!isPong.load()){
                 try {
                     for ((_, stream) in this.streamMap) {
@@ -163,7 +163,7 @@ public open class H2ClientConn {
         spawn {
             try {
                 match(loop.run()) {
-                    case Some(v) => this.conn.write(GoAwayFrame(0, v.value(), b"Error frames that the server cannot process."))
+                    case Some(v) => this.conn.write(GoAwayFrame(0, v.value(), "Error frames that the server cannot process.".toArray()))
                     case None => ()
                 }
                 this.conn.flush()
@@ -428,8 +428,8 @@ open class H2ClientConnReadLoop {
                 let arr = this.cc.decode.decode(ByteBufferToArray(da))
                 for (headerField in arr ) {
                     if (headerField.name == ":path") {
-                        let path = fs.Path(getcwd()).join(headerField.value)
-                        stream.pushedFile = fs.File(path, CreateOrTruncate(true))
+                        let path = Path(getcwd()).join(headerField.value)
+                        stream.pushedFile = File(path, CreateOrTruncate(true))
                         isPath = true
                     }
                     if (headerField.name == ":method") {

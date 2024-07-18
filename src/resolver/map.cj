@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package resolver
+package rpc4cj.resolver
 
 public class addressMapEntry { 
     public var addr:  Address = Address()
@@ -114,7 +114,6 @@ func findAddressMapEntryList(map: addressMapEntryList, addr: Address): Int64 {
     }
     var i = 0
     for (v in map) {
-        (v as addressMapEntry).getOrThrow().addr.serverName
         if (v.addr.serverName == addr.serverName &&
             v.addr.attributes.Equal(addr.attributes)){
             return i

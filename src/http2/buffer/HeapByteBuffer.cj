@@ -6,7 +6,7 @@
  * @file
  * The file declars the HeapByteBuffer class.
  */
-package http2.buffer
+package rpc4cj.http2.buffer
 
 /**
  * The Function is ArrayCopy

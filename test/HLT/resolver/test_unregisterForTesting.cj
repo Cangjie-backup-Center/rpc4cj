@@ -2,23 +2,23 @@
 //3rd_party_lib:rpc4cj/protobuf
 //dependence:../utils_test/server_test_base.cj   
 
-from std import io.*
-from std import socket.*
-from rpc4cj import buffer.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from rpc4cj import http2.frame.*
-from rpc4cj import http2.hpack.*
-from rpc4cj import http2.buffer.*
-from std import sync.*
-from std import time.*
-from protobuf import protobuf.*
-from std import collection.*
-from rpc4cj import resolver.*
-from rpc4cj import resolver.manual.*
-from rpc4cj import resolver.dns.*
+public import std.io.*
+public import std.socket.*
+public import rpc4cj.buffer.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.http2.hpack.*
+public import rpc4cj.http2.buffer.*
+public import std.sync.*
+public import std.time.*
+public import protobuf.*
+public import std.collection.*
+public import rpc4cj.resolver.*
+public import rpc4cj.resolver.manual.*
+public import rpc4cj.resolver.dns.*
 /* 
 public func newBuilderWithScheme(scheme: String): Resolver
 public func register(b: Builder): Unit
@@ -32,8 +32,8 @@ public class GRPCResolverTest {
     var port: UInt16 = 0
     var scheme: String = ""
     var manualResolver =ManualResolver(
-                                          {_: resolver.Target => },
-                                          {_: resolver.ResolveNowOptions => },
+                                          {_: Target => },
+                                          {_: ResolveNowOptions => },
                                           { => },
                                           scheme, None
                                         )

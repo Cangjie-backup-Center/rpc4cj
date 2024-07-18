@@ -6,7 +6,7 @@
  * @file
  * The file declars the BackoffConfig class and Config class.
  */
-package grpc
+package rpc4cj.grpc
 
 
 /**

@@ -2,17 +2,19 @@
 // EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from std import socket.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from std import collection.*
-from std import io.*
-from protobuf import protobuf.*
-from net import http.*
-from std import sync.*
-from std import time.*
+public import std.socket.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import std.collection.*
+public import std.io.*
+public import protobuf.*
+public import net.http.*
+public import std.sync.*
+public import std.time.*
+
+internal import rpc4cj.grpc.Server as grpcServer
 
 foreign func htons(port: UInt16): UInt16
 public func portTrans(port: UInt16): UInt16 {
@@ -55,7 +57,7 @@ main() {
         println("ss=${ss.localAddress}")//127.0.0.1:50051/hello
         let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
 
-        let server: grpc.Server = grpc.Server()
+        let server: grpcServer = grpcServer()
         //let r: Request = Request(RequestMethod.POST, "127.0.0.1", ByteArrayStream())
         let r: HttpRequest = HttpRequestBuilder().version(HTTP2_0).method("POST").url("127.0.0.1").build()
         let rsp: ResponseWriteStream = aa()
@@ -81,6 +83,6 @@ main() {
 	return 0
 }
 
-func registerGreeterServer(s: grpc.Server, srv: MessageLite) {
+func registerGreeterServer(s: grpcServer, srv: MessageLite) {
 	s.registerService(Greeter_ServiceDesc, srv)
 }

@@ -6,17 +6,17 @@
  * @file The file declars the Http2Exception class.
  */
 
-package http2.buffer
+package rpc4cj.http2.buffer
 
-from std import log.LogLevel
-from std import log.Logger
-from std import io.*
-from std import fs.*
-from std import time.*
-from std import collection.*
-from std import math.*
-from std import sync.*
-from std import console.*
+internal import std.log.LogLevel
+internal import std.log.Logger
+internal import std.io.*
+internal import std.fs.*
+internal import std.time.*
+internal import std.collection.*
+internal import std.math.*
+internal import std.sync.*
+internal import std.console.*
 
 enum logOutput {
     | STREAM(OutputStream)

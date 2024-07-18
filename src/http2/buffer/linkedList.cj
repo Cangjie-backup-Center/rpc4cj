@@ -6,7 +6,7 @@
  * @file The file declars the LinkedListHttp2 class.
  */
 
-package http2.buffer
+package rpc4cj.http2.buffer
 
 public class Node<T> {
     Node(var prev!: ?Node<T>, var value!: T, var next!: ?Node<T>) {}
@@ -35,7 +35,7 @@ public class LinkedListHttp2<T> <: Collection<T> {
     }
 
     public func iterator(): Iterator<T> {
-        LinkedListIterator(this.first)
+        LinkedListIteratorHttp2(this.first)
     }
 
     public func getFirst(): T {
@@ -236,8 +236,8 @@ public class LinkedListHttp2<T> <: Collection<T> {
     }
 }
 
-public class LinkedListIterator<T> <: Iterator<T> {
-    LinkedListIterator(var current: ?Node<T>) {}
+public class LinkedListIteratorHttp2<T> <: Iterator<T> {
+    LinkedListIteratorHttp2(var current: ?Node<T>) {}
 
     public func next(): ?T {
         match (current) {
@@ -249,7 +249,4 @@ public class LinkedListIterator<T> <: Iterator<T> {
         }
     }
 
-    public func iterator(): Iterator<T> {
-        this
-    }
 }

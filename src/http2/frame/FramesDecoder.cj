@@ -2,10 +2,10 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package http2.frame
+package rpc4cj.http2.frame
 
-from std import collection.*
-import http2.buffer.*
+internal import std.collection.*
+internal import rpc4cj.http2.buffer.*
 
 public class FramesDecoder {
 
@@ -295,7 +295,7 @@ public class FramesDecoder {
         var byteCount: Int64 = bytecount
         while (byteCount > 0) {
             var remaining = this.currentBuffer.getOrThrow().remaining()
-            var extract = math.min(remaining, byteCount)
+            var extract = min(remaining, byteCount)
             this.currentBuffer.getOrThrow().position(this.currentBuffer.getOrThrow().position() + extract)
             byteCount -= remaining
             nextBuffer()
@@ -307,7 +307,7 @@ public class FramesDecoder {
         var offset: Int64 = 0
         var num: Int64 = number
         while (num > 0) {
-            let length: Int64 = math.min(num, this.currentBuffer.getOrThrow().remaining())
+            let length: Int64 = min(num, this.currentBuffer.getOrThrow().remaining())
             this.currentBuffer.getOrThrow().get(bytes, offset, length)
             offset += length
             num -= length
@@ -321,7 +321,7 @@ public class FramesDecoder {
         var bytecount: Int64 = byteCount
         while (bytecount > 0) {
             let remaining: Int64 = this.currentBuffer.getOrThrow().remaining()
-            let extract: Int64 = math.min(remaining, bytecount)
+            let extract: Int64 = min(remaining, bytecount)
             var extractedBuf: ByteBuffer
             if (isDataFrame) {
                 extractedBuf = sliceWithLimitedCapacity(extract)

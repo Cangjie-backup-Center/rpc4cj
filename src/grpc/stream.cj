@@ -6,7 +6,7 @@
  * @file
  * The file declars the Stream class.
  */
-package grpc
+package rpc4cj.grpc
 
 /**
  * The interface is Stream

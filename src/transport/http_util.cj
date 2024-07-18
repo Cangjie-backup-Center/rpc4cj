@@ -1,35 +1,35 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package transport
+package rpc4cj.transport
 
-from std import sync.*
-from std import collection.*
-from std import io.*
-from std import time.*
-from std import math.*
-from std import random.*
-from std import socket.*
-from net import tls.*
-from net import http.*
-from encoding import base64.*
+internal import std.sync.*
+internal import std.collection.*
+internal import std.io.*
+internal import std.time.*
+internal import std.math.*
+internal import std.random.*
+internal import std.socket.*
+internal import net.tls.*
+internal import net.http.*
+internal import encoding.base64.*
 
-import http2.hpack.HeaderField
-import http2.hpack.Decoder
-import http2.hpack.Encoder
-import http2.http.H2Response
-import http2.http.H1Response
-import http2.http.H2Request
-import http2.http.SyncByteArrayStream
-import http2.buffer.ByteBufferToArray
-import http2.frame.DataFrame
-import http2.proto.H2ClientConn
+internal import rpc4cj.http2.hpack.HeaderField
+internal import rpc4cj.http2.hpack.Decoder
+internal import rpc4cj.http2.hpack.Encoder
+internal import rpc4cj.http2.http.H2Response
+internal import rpc4cj.http2.http.H1Response
+internal import rpc4cj.http2.http.H2Request
+internal import rpc4cj.http2.http.SyncByteArrayStream
+internal import rpc4cj.http2.buffer.ByteBufferToArray
+internal import rpc4cj.http2.frame.DataFrame
+internal import rpc4cj.http2.proto.H2ClientConn
 
-from protobuf import protobuf.*
+internal import protobuf.*
 
-import util.*
-import exceptions.*
-import buffer.*
+internal import rpc4cj.util.*
+internal import rpc4cj.exceptions.*
+internal import rpc4cj.buffer.*
 
 
 //Standard fill character '=' ->61
@@ -257,18 +257,18 @@ public class BufWriter {
 
 
 
-public func timeoutUnitToDuration(char: Char): (Duration, Bool) {
-    if (char == 'H') {
+public func timeoutUnitToDuration(char: Rune): (Duration, Bool) {
+    if (char == r'H') {
         return (Duration.hour, true)
-    } else if (char == 'M') {
+    } else if (char == r'M') {
         return (Duration.minute, true)
-    } else if (char == 'S') {
+    } else if (char == r'S') {
         return (Duration.second, true)
-    } else if (char == 'm') {
+    } else if (char == r'm') {
         return (Duration.millisecond, true)
-    } else if (char == 'u') {
+    } else if (char == r'u') {
         return (Duration.microsecond, true)
-    } else if (char == 'n') {
+    } else if (char == r'n') {
         return (Duration.nanosecond, true)
     }
     return (EMPTY_TIME, false)
@@ -282,7 +282,7 @@ public func decodeTimeout(s: String): (Duration, GrpcError) {
     if (size > 9) {
         return (EMPTY_TIME, GrpcError(GrpcUnknown, "transport: timeout string is too long: ${s}."))
     }
-    let char: Char = Char(UInt32(s[size - 1]))
+    let char: Rune = Rune(UInt32(s[size - 1]))
     let (d, ok): (Duration, Bool) = timeoutUnitToDuration(char)
     if (!ok) {
         return (EMPTY_TIME, GrpcError(GrpcUnknown, "transport: timeout unit is not recognized: ${s}."))

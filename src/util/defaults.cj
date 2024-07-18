@@ -1,9 +1,9 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package util
+package rpc4cj.util
 
-from std import math.*
+internal import std.math.*
 
 public let EMPTY_ARRAY_UINT8: Array<UInt8> = Array<UInt8>()
 public let EMPTY_ARRAY_LIST_UINT8: ArrayList<UInt8> = ArrayList<UInt8>()
@@ -61,9 +61,9 @@ public let baseContentType: String = "application/grpc"
 public let binHdrSuffix: String = "-bin"
 public let trailerPrefix: String = "Trailer:"
 
-public let spaceByte: Char = ' '
-public let tildeByte: Char = '~'
-public let percentByte: Char = '%'
+public let spaceByte: Rune = r' '
+public let tildeByte: Rune = r'~'
+public let percentByte: Rune = r'%'
 
 public let minBatchSize: Int64 = 1000
 

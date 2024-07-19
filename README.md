@@ -3,7 +3,7 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.6-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v0.51.4-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-89.2%25-brightgreen" style="display: inline-block;" />
@@ -1006,6 +1006,9 @@ received: hr.name = World
 result: {message: "测试server端-20230224......哈哈哈哈，测试通了！"}
 result: {"message": "Hello World"}
 ```
+
+## 开源协议
+本项目基于 [Apache License 2.0 License](./LICENSE)，请自由的享受和参与开源。
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/>参与贡献
 

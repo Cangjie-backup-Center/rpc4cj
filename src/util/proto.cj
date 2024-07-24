@@ -6,9 +6,9 @@
  * @file
  * The file declars the Proto class.
  */
-package util
+package rpc4cj.util
 
-from protobuf import protobuf.*
+internal import protobuf.*
 
 /*
  * The class is Proto

@@ -1,22 +1,22 @@
 //3rd_party_lib:rpc4cj/build/rpc4cj
 //3rd_party_lib:rpc4cj/protobuf
 
-from std import io.*
-from std import socket.*
-from rpc4cj import buffer.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from rpc4cj import http2.frame.*
-from rpc4cj import http2.hpack.*
-from rpc4cj import http2.buffer.*
-from std import sync.*
-from std import time.*
-from protobuf import protobuf.*
-from std import collection.*
-from rpc4cj import resolver.*
-from rpc4cj import attributes.*
+public import std.io.*
+public import std.socket.*
+public import rpc4cj.buffer.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.http2.hpack.*
+public import rpc4cj.http2.buffer.*
+public import std.sync.*
+public import std.time.*
+public import protobuf.*
+public import std.collection.*
+public import rpc4cj.resolver.*
+public import rpc4cj.attributes.*
 
 /* public func new<K,V>(key: K, value: V): Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<V> */
 
@@ -33,10 +33,10 @@ public class GRPCResolverTest {
             var _:Attributes<Int64,String> = new<Int64,String>(123,"asdas")
             var _:Attributes<Int16,UInt32> = new<Int16,UInt32>(-123,3265)
             var _:Attributes<Float16,Bool> = new<Float16,Bool>(23.125,3265 > 12)
-            var _:Attributes<Char,Cla_1> = new<Char,Cla_1>('J',Cla_1(-69))
+            var _:Attributes<Rune,Cla_1> = new<Rune,Cla_1>(r'J',Cla_1(-69))
             var _:Attributes<Cla_1,String> = new<Cla_1,String>(Cla_1(-69),"Cla_1(-69)")
-            var _:Attributes<Struct_1,Char> = new<Struct_1,Char>(Struct_1(-69),'\u{20BB7}')
-            var _:Attributes<Enum_1,Char> = new<Enum_1,Char>(Enum_1.Week(-69),'\u{20BB7}')
+            var _:Attributes<Struct_1,Rune> = new<Struct_1,Rune>(Struct_1(-69),r'\u{20BB7}')
+            var _:Attributes<Enum_1,Rune> = new<Enum_1,Rune>(Enum_1.Week(-69),r'\u{20BB7}')
         }catch(e1:Exception){
             returnCode = 1
         }

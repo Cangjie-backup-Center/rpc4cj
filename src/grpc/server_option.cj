@@ -6,7 +6,7 @@
  * @file
  * The file declars the ServerOptions class and ServerOption interface.
  */
-package grpc
+package rpc4cj.grpc
 
 /**
  * The class is ServerOptions

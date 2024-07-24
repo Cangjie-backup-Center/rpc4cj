@@ -5,7 +5,7 @@
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.51.4-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.53.4-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-89.2%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -82,7 +82,7 @@
 
 #### linux x86 编译：
 
-需要依赖 protobuf-cj, 可在 https://gitee.com/HW-PLLab/protobuf-cj/tree/dev_develop/ 处编译获取
+需要依赖 protobuf4cj, 可在 https://gitcode.com/Cangjie-TPC/protobuf4cj.git 处编译获取
 将构建完成的的 protobuf 文件夹复制到 rpc4cj 项目根目录下面
 ```shell
 cjpm build
@@ -91,7 +91,7 @@ cjpm build
 #### windows x86 编译：
 前提：使用 openssl version 查看环境下有无 openssl, 版本为 OpenSSL 3.x.x,若无，可参考 https://github.com/openssl/openssl 官网的 Build and Install。
 
-需要依赖 protobuf-cj, 可在 https://gitee.com/HW-PLLab/protobuf-cj/tree/dev_develop/ 处编译获取
+需要依赖 protobuf4cj, 可在 https://gitcode.com/Cangjie-TPC/protobuf4cj.git 处编译获取
 将构建完成的的 protobuf 文件夹复制到 rpc4cj 项目根目录下面
 ```shell
 cjpm build
@@ -99,16 +99,16 @@ cjpm build
 
 ### 功能示例
 
-需要安装 protobuf 软件及 protobuf-cj 插件:
+需要安装 protobuf 软件及 protobuf4cj 插件:
 ubuntu 系统可使用以下命令安装 protobuf
 ```shell
 apt install -y protobuf-compiler
 protoc --version # 正确显示版本号即成功
 ```
 
-编译安装 protobuf-gen-cj 插件，可在 https://gitee.com/HW-PLLab/protobuf-cj/tree/dev_develop/ 处编译获取
+编译安装 protobuf-gen-cj 插件，可在 https://gitcode.com/Cangjie-TPC/protobuf4cj.git 处编译获取
 
-使用 protobuf-cj 用该 proto 文件生成 helloworld_pb.cj 文件, 放入test/LLT中，可以使用以下命令，参考 [README.md · PLLab/protobuf-cj - 码云 - 开源中国 (gitee.com)](https://gitee.com/HW-PLLab/protobuf-cj/blob/dev_develop/README.md)
+使用 protobuf4cj 用该 proto 文件生成 helloworld_pb.cj 文件, 放入test/LLT中，可以使用以下命令，参考 [README.md · Cangjie-TPC/protobuf4c - 码云 - 开源中国 (gitcode.com)](https://gitcode.com/Cangjie-TPC/protobuf4cj/blob/develop/README.md)
 
 ```shell
 protoc --cj_out=.  --proto_path=. $(proto_files) #--cj_out= 指定输出地址，--proto_path=指定proto文件路径

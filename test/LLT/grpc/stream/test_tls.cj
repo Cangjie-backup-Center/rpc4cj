@@ -6,19 +6,19 @@
 // EXEC: cjc %import-path %L %l %f ./server_test_base.cj  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from std import socket.*
-from std import io.*
-from std import collection.*
-from net import tls.*
-from crypto import x509.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from protobuf import protobuf.*
-from std import sync.*
-from std import time.*
-from std import fs.*
+public import std.socket.*
+public import std.io.*
+public import std.collection.*
+public import net. tls.*
+public import crypto.x509.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import protobuf.*
+public import std.sync.*
+public import std.time.*
+public import std.fs.*
 
 foreign func htons(port: UInt16): UInt16
 public func portTrans(port: UInt16): UInt16 {

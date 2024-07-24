@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package transport
+package rpc4cj.transport
 
 /*
  * Defines the functions that run before creating a new stream on the server side.

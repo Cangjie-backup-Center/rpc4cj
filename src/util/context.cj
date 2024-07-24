@@ -6,7 +6,7 @@
  * @file
  * The file declars the Context class.
  */
-package util
+package rpc4cj.util
 
 public interface Context {
     func value(key: Any): Any

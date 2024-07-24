@@ -6,7 +6,7 @@
  * @file
  * The file declars some random func.
  */
-package grpc
+package rpc4cj.grpc
 
 
 /* var member randMu type is ReentrantMutex */

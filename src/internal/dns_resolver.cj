@@ -1,37 +1,39 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package internal.resolver.dns
+package rpc4cj.internal
 
-import resolver.*
-import exceptions.*
+internal import rpc4cj.resolver.*
+internal import rpc4cj.exceptions.*
 
-public func NewBuilder(): resolver.Builder {
-    return dnsBuilder({_: resolver.Target => },
-        {_: resolver.ResolveNowOptions => },
+internal import rpc4cj.resolver.State as resolverState
+
+public func NewBuilder(): Builder {
+    return dnsBuilder({_: Target => },
+        {_: ResolveNowOptions => },
         { => },
         "dns")
 }
 
-public class dnsBuilder <: resolver.Builder & resolver.Resolver {
+public class dnsBuilder <: Builder & Resolver {
     // BuildCallback is called when the Build method is called.  Must not be
     // nil.  Must not be changed after the resolver may be built.
-    private var buildCallback: (resolver.Target) -> Unit
-    private var resolveNowCallback: (resolver.ResolveNowOptions) -> Unit
+    private var buildCallback: (Target) -> Unit
+    private var resolveNowCallback: (ResolveNowOptions) -> Unit
     private var closeCallback : () -> Unit
     private var builderScheme: String = ""
 
     // Fields actually belong to the resolver.
-    private var cc: Option<resolver.ClientConn>
-    private var bootstrapState: resolver.State = resolver.State()
+    private var cc: Option<ClientConn>
+    private var bootstrapState: resolverState = resolverState()
     //save resolved host address
-    public var target: resolver.Target = resolver.Target()
+    public var target: Target = Target()
 
-    public init (buildCallback: (resolver.Target) -> Unit,
-                 resolveNowCallback: (resolver.ResolveNowOptions) -> Unit,
+    public init (buildCallback: (Target) -> Unit,
+                 resolveNowCallback: (ResolveNowOptions) -> Unit,
                  closeCallback: () -> Unit,
                  scheme: String,
-                 cc!: Option<resolver.ClientConn> = Option<resolver.ClientConn>.None) {
+                 cc!: Option<ClientConn> = Option<ClientConn>.None) {
         this.buildCallback = buildCallback
         this.resolveNowCallback = resolveNowCallback
         this.closeCallback = closeCallback
@@ -39,11 +41,11 @@ public class dnsBuilder <: resolver.Builder & resolver.Resolver {
         this.cc = cc
     }
 
-    public func InitialState(s: resolver.State) {
+    public func InitialState(s: resolverState) {
         this.bootstrapState = s
     }
 
-    public func build(target: resolver.Target): (resolver.Resolver, GrpcError) {
+    public func build(target: Target): (Resolver, GrpcError) {
         this.buildCallback(target)
         this.target = target
         return (this, NULL_ERR)
@@ -53,7 +55,7 @@ public class dnsBuilder <: resolver.Builder & resolver.Resolver {
         return this.builderScheme
     }
 
-    public func resolveNow(o: resolver.ResolveNowOptions): Unit{
+    public func resolveNow(o: ResolveNowOptions): Unit{
         this.resolveNowCallback(o)
         var(address,port) = parseTarget(this.target.endpoint)
         this.target.url.Host = address + ":${port}"
@@ -65,7 +67,7 @@ public class dnsBuilder <: resolver.Builder & resolver.Resolver {
     }
 
     // UpdateState calls cc.UpdateState.
-    public func updateState(s: resolver.State): GrpcError {
+    public func updateState(s: resolverState): GrpcError {
         this.cc.getOrThrow().updateState(s)
     }
 

@@ -1,11 +1,11 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
-from std import io.*
-from std import fs.*
-from std import time.*
-from compress import zlib.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
+public import std.io.*
+public import std.fs.*
+public import std.time.*
+public import compress.zlib.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
 
 main (){
     var destFile: File = File("test", CreateOrAppend)

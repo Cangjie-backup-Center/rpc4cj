@@ -1,22 +1,22 @@
 //3rd_party_lib:rpc4cj/build/rpc4cj
 //3rd_party_lib:rpc4cj/protobuf
 
-from std import io.*
-from std import socket.*
-from rpc4cj import buffer.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from rpc4cj import http2.frame.*
-from rpc4cj import http2.hpack.*
-from rpc4cj import http2.buffer.*
-from std import sync.*
-from std import time.*
-from protobuf import protobuf.*
-from std import collection.*
-from rpc4cj import resolver.*
-from rpc4cj import attributes.*
+public import std.io.*
+public import std.socket.*
+public import rpc4cj.buffer.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.http2.hpack.*
+public import rpc4cj.http2.buffer.*
+public import std.sync.*
+public import std.time.*
+public import protobuf.*
+public import std.collection.*
+public import rpc4cj.resolver.*
+public import rpc4cj.attributes.*
 
 /* 
 public func newAddressMap(): AddressMap

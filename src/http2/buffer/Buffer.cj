@@ -6,7 +6,7 @@
  * @file
  * The file declars the Buffer class.
  */
-package http2.buffer
+package rpc4cj.http2.buffer
 
 /**
  * The class is Buffer inherited from Object & ToString

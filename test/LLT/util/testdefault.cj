@@ -1,8 +1,8 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from rpc4cj import util.*
-from std import io.*
+public import rpc4cj.util.*
+public import std.io.*
 
 main (){
     defaultAnyToUnit("test")

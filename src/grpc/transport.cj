@@ -6,7 +6,7 @@
  * @file
  * The file declars the TransportStream class.
  */
-package grpc
+package rpc4cj.grpc
 
 
 type GoAwayReason = UInt8

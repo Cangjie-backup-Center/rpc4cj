@@ -1,9 +1,9 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from rpc4cj import http2.frame.*
-from rpc4cj import util.*
-from std import collection.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.util.*
+public import std.collection.*
 
 main (){
     let ss: String = "application/grpc"

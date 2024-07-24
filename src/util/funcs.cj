@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package util
+package rpc4cj.util
 
 var curState: AtomicInt32 = AtomicInt32(0)
 

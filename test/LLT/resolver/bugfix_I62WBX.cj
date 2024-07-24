@@ -2,18 +2,20 @@
 // EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from std import socket.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from rpc4cj import grpc.*
-from rpc4cj import resolver.*
-from rpc4cj import resolver.manual.*
-from protobuf import protobuf.*
-from std import sync.*
-from std import time.*
+public import std.socket.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import rpc4cj.grpc.*
+public import rpc4cj.resolver.*
+public import rpc4cj.resolver.manual.*
+public import protobuf.*
+public import std.sync.*
+public import std.time.*
 
-from std import collection.*
+public import std.collection.*
+
+internal import rpc4cj.resolver.State as resolverState
 
 foreign func htons(port: UInt16): UInt16
 public func portTrans(port: UInt16): UInt16 {
@@ -53,7 +55,7 @@ main() {
     var addr1 = Address()
     addr1.addr = "127.0.0.1:${port}"
     list.append(addr1)
-    var s = resolver.State(address: list)
+    var s = resolverState(address: list)
     r.initialState(s)
     var dialOption =  ArrayList<DialOption>()
     dialOption.append(withResolvers(r))

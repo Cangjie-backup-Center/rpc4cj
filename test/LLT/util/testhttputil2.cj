@@ -1,10 +1,10 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
-from std import socket.*
-from net import tls.*
-from std import time.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
+public import std.socket.*
+public import net. tls.*
+public import std.time.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
 
 main () {
     var serverenum = GRPCServer.GrpcSocketS(TcpServerSocket(bindAt: 10000))

@@ -2,21 +2,21 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package util
+package rpc4cj.util
 
-from std import time.*
-from std import io.*
-from std import sync.*
-from std import collection.*
-from std import socket.*
-from net import http.*
-from encoding import base64.*
-from std import format.*
+internal import std.time.*
+internal import std.io.*
+internal import std.sync.*
+internal import std.collection.*
+internal import std.socket.*
+internal import net.http.*
+internal import encoding.base64.*
+internal import std.format.*
 
-import http2.hpack.HeaderField
+internal import rpc4cj.http2.hpack.HeaderField
 
-import exceptions.*
-import buffer.*
+internal import rpc4cj.exceptions.*
+internal import rpc4cj.buffer.*
 
 //public let TIME_UTC_ZONE: DateTime = DateTime.of(month: Month.January, timeZone: Location.UTC)
 public let TIME_UTC_ZONE: DateTime = DateTime.of(year: 1,month: Month.January,dayOfMonth: 1,timeZone: TimeZone.UTC)
@@ -41,7 +41,7 @@ public func validWireHeaderFieldName(v: String): Bool {
         if (!isTokenRune(Int64(UInt32(r)))) {
             return false
         }
-        if ('A' <= r && r <= 'Z') {
+        if (r'A' <= r && r <= r'Z') {
             return false
         }
     }
@@ -66,8 +66,8 @@ public func handleContentSubtype(contentType: String): (String, Bool) {
     // guaranteed since != baseContentType and has baseContentType prefix
     let charContentType: Array<Rune> = contentType.toRuneArray()
     let len: Int64 = baseContentType.toRuneArray().size
-    let char: Char = charContentType[len]
-    if (char == '+' || char == ';') {
+    let char: Rune = charContentType[len]
+    if (char == r'+' || char == r';') {
         /*
          * For "application/grpc+" or "application/grpc;", This will return true
          * The previous validContentType function was tested as valid,
@@ -100,7 +100,7 @@ public func clearHeadAndTailControlCharacters(contentType: String): String {
 //If msg contains any characters not in 0x20-0x7E(32-126)/(' ' - '~'), return true
 public func hasNotPrintable(msg: String): Bool {
     for (c in msg.toRuneArray()) {
-        if (c < ' ' || c > '~') {
+        if (c < r' ' || c > r'~') {
             return true
         }
     }

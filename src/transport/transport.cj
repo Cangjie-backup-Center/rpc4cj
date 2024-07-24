@@ -6,7 +6,7 @@
  * @file
  * he file declars the abstract class ServerTransport.
  */
-package transport
+package rpc4cj.transport
 
 /**
  * It is a common interface for all gRPC server side transport implementations.

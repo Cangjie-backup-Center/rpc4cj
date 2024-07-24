@@ -7,7 +7,7 @@
  * @file The file declars the SyncQueue class.
  */
 
-package http2.buffer
+package rpc4cj.http2.buffer
 
 /**
  * The class is SyncQueue<T>

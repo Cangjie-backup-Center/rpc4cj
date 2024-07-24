@@ -6,7 +6,7 @@
  * @file The file declars the ConnectionState class.
  */
 
-package http2.proto
+package rpc4cj.http2.proto
 
 
 enum ConnectionState {

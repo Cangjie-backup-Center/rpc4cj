@@ -6,9 +6,9 @@
  * @file The file declars the Http2Frame class.
  */
 
-package http2.frame
+package rpc4cj.http2.frame
 
-from std import math.*
+internal import std.math.*
 
 let FRAME_HEADER_SIZE: Int64 = 9
 let NO_FLAGS = 0

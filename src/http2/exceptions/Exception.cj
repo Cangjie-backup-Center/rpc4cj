@@ -6,7 +6,7 @@
  * @file The file declars the Http2Exception class.
  */
 
-package http2.exceptions
+package rpc4cj.http2.exceptions
 
 
 /**

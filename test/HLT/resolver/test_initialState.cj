@@ -2,28 +2,28 @@
 //3rd_party_lib:rpc4cj/protobuf
 //dependence:../utils_test/server_test_base.cj   
 
-from std import io.*
-from std import socket.*
-from rpc4cj import buffer.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from rpc4cj import http2.frame.*
-from rpc4cj import http2.hpack.*
-from rpc4cj import http2.buffer.*
-from std import sync.*
-from std import time.*
-from protobuf import protobuf.*
-from std import collection.*
-from rpc4cj import resolver.*
-from rpc4cj import resolver.manual.*
+public import std.io.*
+public import std.socket.*
+public import rpc4cj.buffer.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.http2.hpack.*
+public import rpc4cj.http2.buffer.*
+public import std.sync.*
+public import std.time.*
+public import protobuf.*
+public import std.collection.*
+public import rpc4cj.resolver.*
+public import rpc4cj.resolver.manual.*
 
 /* 
     public func withResolvers(rs: resolver.Builder): DialOption
     public func newBuilderWithScheme(scheme: String): Resolver
-    public func initialState(s: resolver.State) 
-    public func build(target: resolver.Target): (resolver.Resolver, GrpcError)
+    public func initialState(s: resolverState) 
+    public func build(target: Target): (resolver.Resolver, GrpcError)
 */
 
 @Test
@@ -41,7 +41,7 @@ public class GRPCResolverTest {
         var addr1 = Address()
         addr1.addr = "127.0.0.1:${port}"
         list.append(addr1)
-        var s = resolver.State(address: list)
+        var s = resolverState(address: list)
         r.initialState(s)
 
         @Assert(returnCode ,0)
@@ -57,7 +57,7 @@ public class GRPCResolverTest {
         var addr1 = Address() //空实例
         // addr1.addr = "127.0.0.1:${port}"
         list.append(addr1)
-        var s = resolver.State(address: list)
+        var s = resolverState(address: list)
         try{
             r.initialState(s)
         }catch(e1:Exception){
@@ -74,7 +74,7 @@ public class GRPCResolverTest {
         @Assert(schemeName ,"dns")
 
         var list:ArrayList<Address> = getAddressList(520) //批量
-        var s = resolver.State(address: list)
+        var s = resolverState(address: list)
         try{
             r.initialState(s) 
         }catch(e2:Exception){

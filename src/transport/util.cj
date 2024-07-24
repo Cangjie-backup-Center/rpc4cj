@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package transport
+package rpc4cj.transport
 
 /* let member COMPRESSION_NONE type is UInt8 */
 let COMPRESSION_NONE: UInt8 = 0 // no compression

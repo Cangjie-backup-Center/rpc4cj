@@ -2,16 +2,16 @@
 // EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj ./build_data_common.cj  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from std import socket.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from std import collection.*
-from std import time.*
-from std import io.*
-from protobuf import protobuf.*
-from std import sync.*
+public import std.socket.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import std.collection.*
+public import std.time.*
+public import std.io.*
+public import protobuf.*
+public import std.sync.*
 
 foreign func htons(port: UInt16): UInt16
 public func portTrans(port: UInt16): UInt16 {

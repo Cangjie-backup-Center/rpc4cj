@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package transport
+package rpc4cj.transport
 
 public let FLAG_ACK: UInt8 = 0x1
 public let FLAG_END_STREAM: UInt8 = 0x1

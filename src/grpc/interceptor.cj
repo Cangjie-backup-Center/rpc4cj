@@ -6,7 +6,7 @@
  * @file
  * The file declars the UnaryServerInfo class and StreamServerInfo class.
  */
-package grpc
+package rpc4cj.grpc
 
 /**
  * Contains various information about server-side unary RPC.

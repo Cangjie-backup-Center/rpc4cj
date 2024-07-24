@@ -5,9 +5,9 @@
  * @file The file declars the xxxx class.
  */
 
-package http2.proto
+package rpc4cj.http2.proto
 
-from std import io.*
+internal import std.io.*
 
 let errNilRequestURL: String = "http2: Request.URI is nil"
 let errRequestHeaderListSize: String = "http2: request header list larger than peer's advertised limit"
@@ -36,7 +36,7 @@ public class H2ClientStream {
     protected var reqBodyContentLength: Int64 = 0 /* -1 means unknown */
     protected var reqBodyClosed: Bool = false /* body has been closed */
     public var allHttp2Frame: LinkedListHttp2<Http2Frame> = LinkedListHttp2<Http2Frame>()
-    protected var pushedFile: ?fs.File = None
+    protected var pushedFile: ?File = None
     protected var dataLength = 0
     /**
      * The Function is init constructor
@@ -295,7 +295,7 @@ public class H2ClientStream {
                 }
                 hlSize += enumerateHeader("cookie", str[0..p], isFirst, arr)
                 p++
-                while (p + 1 <= str.size && UInt32(str[p]) == UInt32(' ')) {
+                while (p + 1 <= str.size && UInt32(str[p]) == UInt32(r' ')) {
                     p++
                 }
                 str = str[p..str.size]

@@ -6,11 +6,11 @@
  * @file
  * The file declars the ClientConn class.
  */
-package grpc
+package rpc4cj.grpc
 
-from std import convert.*
-import net.url.*
-import resolver.passthrough.*
+internal import std.convert.*
+internal import rpc4cj.net.*
+internal import rpc4cj.resolver.passthrough.*
 
 
 
@@ -42,7 +42,7 @@ public class ClientConn {
     /* var member mkp type is ClientParameters */
     var mkp: ClientParameters = ClientParameters()
     var dopts=             defaultDialOptions()
-    var parsedTarget: resolver.Target = resolver.Target()
+    var parsedTarget: Target = Target()
     protected var h2conn: Option<H2ClientConn> = Option<H2ClientConn>.None
     protected var unary: Option<UnaryInvoker> = Option<UnaryInvoker>.None
     protected var Streamunary: Option<StreamClientInterceptor> = Option<StreamClientInterceptor>.None
@@ -186,8 +186,8 @@ public class ClientConn {
         throw Exception("method: ${method} not found")
     }
 
-    func parseTargetAndFindResolver(): (resolver.Builder) {
-        var rb: resolver.Builder
+    func parseTargetAndFindResolver(): (Builder) {
+        var rb: Builder
         if(!this.target.contains("/")) {
             this.parsedTarget.endpoint = this.target
             return get(getDefaultScheme())
@@ -202,13 +202,13 @@ public class ClientConn {
         }
     }
 
-    func getResolver(scheme: String): resolver.Builder {
+    func getResolver(scheme: String): Builder {
         for (rb in this.dopts.resolvers) {
             if (scheme == rb.scheme()) {
                 return rb
             }
         }
-        return resolver.get(scheme)
+        return get(scheme)
     }
 
     /**
@@ -279,7 +279,7 @@ func dialContext(target: String, opts: ArrayList<DialOption>, cfg: TlsClientConf
     // Determine the resolver to use.
     var resolverBuilder = con.parseTargetAndFindResolver()
     var (res,_) = resolverBuilder.build(con.parsedTarget)
-    res.resolveNow(resolver.ResolveNowOptions())
+    res.resolveNow(ResolveNowOptions())
     var resolved = res.getTarget()
     res.close()
     let (ip, port) = handleTarget(resolved)
@@ -409,7 +409,7 @@ class AddrConn {
     }
 }
 
-func parseTarget(target: String): (resolver.Target, GrpcError) {
+func parseTarget(target: String): (Target, GrpcError) {
     var u = Parse(target)
     // For targets of the form "[scheme]://[authority]/endpoint, the endpoint
     // value returned from url.Parse() contains a leading "/". Although this is
@@ -424,7 +424,7 @@ func parseTarget(target: String): (resolver.Target, GrpcError) {
         endpoint = u.Opaque
     }
     endpoint = trimPrefix(endpoint, "/")
-    var newtarget = resolver.Target()
+    var newtarget = Target()
     newtarget.scheme = u.Scheme
     newtarget.authority = u.Host
     newtarget.endpoint = endpoint

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package grpc
+package rpc4cj.grpc
 
 /*
  * If the input md contains invalid keys or values, Validate returns an error.
@@ -12,12 +12,12 @@ package grpc
  */
 public func validate(md: HashMap<String, Array<String>>): String {
     for ((k, vals) in md) {
-        if (UInt32(k[0]) == UInt32(':')) {
+        if (UInt32(k[0]) == UInt32(r':')) {
             continue
         }
         let kChars: Array<Rune> = k.toRuneArray()
         for (c in kChars) {
-            if (!(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '.' && c != '-' && c != '_') {
+            if (!(c >= r'a' && c <= r'z') && !(c >= r'0' && c <= r'9') && c != r'.' && c != r'-' && c != r'_') {
                 return "header key ${k} contains illegal characters not in [0-9a-z-_.]"
             }
         }

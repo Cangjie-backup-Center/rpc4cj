@@ -1,16 +1,16 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package http2.tcp
+package rpc4cj.http2.tcp
 
-from std import socket.*
-from std import collection.*
-from std import sync.*
-from std import time.*
-from std import io.*
-from net import tls.*
-import http2.frame.*
-import http2.buffer.*
+internal import std.socket.*
+internal import std.collection.*
+internal import std.sync.*
+internal import std.time.*
+internal import std.io.*
+internal import net.tls.*
+internal import rpc4cj.http2.frame.*
+internal import rpc4cj.http2.buffer.*
 
 public enum SockServer <: Hashable & Equatable<SockServer> {
     | SocketS(TcpServerSocket)

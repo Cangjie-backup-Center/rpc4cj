@@ -6,11 +6,11 @@
  * @file The file declars the util function.
  */
 
-package http2.http
+package rpc4cj.http2.http
 
-from encoding import hex.*
-from std import time.*
-import http2.exceptions.*
+internal import encoding.hex.*
+internal import std.time.*
+internal import rpc4cj.http2.exceptions.*
 
 /**
  * The Function is basicAuth

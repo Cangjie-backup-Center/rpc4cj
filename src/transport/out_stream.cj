@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights resvered.
  */
 
-package transport
+package rpc4cj.transport
 
 let EMPTY_OUTSTREAM: OutStream = OutStream(isNone: true)
 

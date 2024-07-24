@@ -1,8 +1,8 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from rpc4cj import grpc.*
-from std import collection.*
+public import rpc4cj.grpc.*
+public import std.collection.*
 
 main(): Int64 {
     var map = HashMap<String,ArrayList<String>>()

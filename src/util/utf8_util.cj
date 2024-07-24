@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package util
+package rpc4cj.util
 
 //Error glyph or Unicode replacement character
 let RuneError: Int32 = 65533

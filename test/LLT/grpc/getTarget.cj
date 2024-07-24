@@ -1,11 +1,11 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from std import socket.*
-from rpc4cj import transport.*
-from rpc4cj import grpc.*
-from std import sync.*
-from std import time.*
+public import std.socket.*
+public import rpc4cj.transport.*
+public import rpc4cj.grpc.*
+public import std.sync.*
+public import std.time.*
 
 foreign func htons(port: UInt16): UInt16
 public func portTrans(port: UInt16): UInt16 {

@@ -1,9 +1,9 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package attributes
+package rpc4cj.attributes
 
-from std import collection.*
+internal import std.collection.*
 
 /**
  * Attributes is an immutable struct for storing and retrieving generic

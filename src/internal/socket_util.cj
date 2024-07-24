@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package internal.resolver.dns
+package rpc4cj.internal
 
 let SOCK_ADDR_IPV4_LEN: Int64 = 4
 let SOCK_ADDR_IPV6_LEN: Int64 = 16

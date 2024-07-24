@@ -2,21 +2,23 @@
 //3rd_party_lib:rpc4cj/protobuf
 //dependence:../../utils_test/server_test_base.cj   ../../utils_test/parsestringdata.cj  ../../utils_test/build_data_common.cj
 
-from std import io.*
-from std import socket.*
-from rpc4cj import buffer.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from rpc4cj import http2.frame.*
-from rpc4cj import http2.hpack.*
-from rpc4cj import http2.buffer.*
-from std import sync.*
-from std import time.*
-from protobuf import protobuf.*
-from std import collection.*
-from net import http.*
+public import std.io.*
+public import std.socket.*
+public import rpc4cj.buffer.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.http2.hpack.*
+public import rpc4cj.http2.buffer.*
+public import std.sync.*
+public import std.time.*
+public import protobuf.*
+public import std.collection.*
+public import net.http.*
+
+
 
 /*
 	public func serveHTTP(w: ResponseWriteStream, r: Request): Unit
@@ -70,7 +72,7 @@ public class GRPCServerTest {
 		port = portTrans(ss.localAddress.port)
 		spawn{ =>
 			let lis: GRPCServerSocket = GRPCServerSocket(GrpcSocketS(ss))
-			let serverIns: grpc.Server = cla_Instance.getInstanceCla_Server()[0] //定制server
+			let serverIns: grpcServer = cla_Instance.getInstanceCla_Server()[0] //定制server
 			registerGreeterServer(serverIns, ServerTest())
 
 			var _: ByteArrayStream = ByteArrayStream()

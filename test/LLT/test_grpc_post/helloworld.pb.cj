@@ -1,7 +1,7 @@
 package helloworld
 
-from std import collection.*
-from protobuf import protobuf.*
+public import std.collection.*
+public import protobuf.*
 
 public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {
     private var p_name: String

@@ -1,10 +1,10 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package internal.resolver.dns
+package rpc4cj.internal
 
-from std import socket.*
-from std import collection.*
+internal import std.socket.*
+internal import std.collection.*
 
 let AI_IPPROTO_TCP: UInt8 = 6
 let AI_IPPROTO_UDP: UInt8 = 17

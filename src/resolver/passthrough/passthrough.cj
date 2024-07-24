@@ -1,12 +1,17 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package resolver.passthrough
+package rpc4cj.resolver.passthrough
 
-from std import collection.*
+internal import std.collection.*
 
-import resolver.*
-import exceptions.*
+internal import rpc4cj.resolver.*
+internal import rpc4cj.exceptions.*
+
+internal import rpc4cj.resolver.Address as resolverAddress
+internal import rpc4cj.resolver.Builder as resolverBuilder
+internal import rpc4cj.resolver.Target as resolverTarget
+internal import rpc4cj.resolver.Resolver as resolverResolver
 
 /**
  * Package passthrough implements a pass-through resolver. It sends the target
@@ -20,8 +25,8 @@ var defaultScheme = "passthrough"
  * @author chenshushen
  * @since 0.33.5
  */
-class passthroughBuilder <: resolver.Builder {
-    public func build(target: resolver.Target): (resolver.Resolver, GrpcError) {
+class passthroughBuilder <: resolverBuilder {
+    public func build(target: resolverTarget): (resolverResolver, GrpcError) {
         var r = passthroughResolver(target)
         r.start()
         return (r,NULL_ERR)
@@ -37,10 +42,10 @@ class passthroughBuilder <: resolver.Builder {
  * @author chenshushen
  * @since 0.33.5
  */
-class passthroughResolver <: resolver.Resolver {
-    var target: resolver.Target
+class passthroughResolver <: Resolver {
+    var target: Target
 
-    init(target: resolver.Target) {
+    init(target: Target) {
         this.target = target
     }
     
@@ -48,7 +53,7 @@ class passthroughResolver <: resolver.Resolver {
      * The Function is start a resolver
      */
     func start() {
-        var arr =ArrayList<resolver.Address>()
+        var arr =ArrayList<resolverAddress>()
         var addr = Address()
         addr.addr = this.target.endpoint
         arr.append(addr)
@@ -57,7 +62,7 @@ class passthroughResolver <: resolver.Resolver {
     /*
      * The Function is implement the interface Resolver
      */
-    public func  resolveNow(_: resolver.ResolveNowOptions): Unit {}
+    public func  resolveNow(_: ResolveNowOptions): Unit {}
     
     /*
      * The Function is implement the interface Resolver
@@ -73,5 +78,5 @@ class passthroughResolver <: resolver.Resolver {
  * The Function is register a pass-through Builder into system resolver
  */
 public func initPassThrough() {
-    resolver.register(passthroughBuilder())
+    register(passthroughBuilder())
 }

@@ -6,7 +6,7 @@
  * @file The file declars the ItemList class.
  */
 
-package buffer
+package rpc4cj.buffer
 
 /*
  * The class is ItemNode<T>
@@ -513,14 +513,4 @@ public class LinkedListIterator<T> <: Iterator<T> {
         }
     }
 
-    /**
-     * The Function is iterator
-     *
-     *
-     * @return Type of Iterator<T>
-     * @since 0.28.4
-     */
-    public func iterator(): Iterator<T> {
-        return this
-    }
 }

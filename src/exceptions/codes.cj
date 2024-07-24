@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package exceptions
+package rpc4cj.exceptions
 
 public let OK: UInt32 = 0
 public let Canceled: UInt32 = 1

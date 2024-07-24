@@ -1,9 +1,9 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package grpc
+package rpc4cj.grpc
 
-from std import unicode.*
+internal import std.unicode.*
 
 /**
  * Parse parses a raw url into a URL structure.
@@ -62,7 +62,7 @@ func parse(rawURL: String, viaRequest: Bool): URL {
     // Cannot contain escaped characters.
     var (scheme, rest) = getScheme(rawURL)
     url.Scheme = scheme.toAsciiLower()
-    if (! (UInt32(rest[0]) == UInt32('/'))) {
+    if (! (UInt32(rest[0]) == UInt32(r'/'))) {
         throw Exception("first path segment in URL is not '/'") 
     }
     if (url.Scheme != "" || !viaRequest && !(rest[..3] == "///") && !(rest[..2] == "//")) {
@@ -88,7 +88,7 @@ func parse(rawURL: String, viaRequest: Bool): URL {
  */
 func stringContainsCTLByte(s: String): Bool {
     for (b in s.toRuneArray()) {
-        if (b < ' ' || b =='\u{127}') {
+        if (b < r' ' || b == r'\u{127}') {
             return true
         }
     }
@@ -104,18 +104,18 @@ func getScheme(rawURLStr: String): (String, String) {
     var i = 0
     let rawURL: Array<Rune> = rawURLStr.toRuneArray()
     for (c in rawURL) {
-        if ('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z') {
+        if (r'a' <= c && c <= r'z' || r'A' <= c && c <= r'Z') {
             i++
             continue 
         }
-        else if ('0' <= c && c <= '9' || c == '+' || c == '-' || c == '.') {
+        else if (r'0' <= c && c <= r'9' || c == r'+' || c == r'-' || c == r'.') {
             if (i == 0) {
                 throw Exception("scheme firest character cannot be ${c}")
             }
             i++
             continue
         }
-        else if (c == ':') {
+        else if (c == r':') {
             if (i == 0) {
                 throw Exception("missing protocol scheme")
             }

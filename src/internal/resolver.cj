@@ -1,9 +1,9 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package internal.resolver.dns
+package rpc4cj.internal
 
-from std import convert.*
+internal import std.convert.*
 
 var DEFAULT_PORT = "443"
 

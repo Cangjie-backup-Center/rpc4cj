@@ -6,7 +6,7 @@
  * @file
  * The file declars the ConState enum.
  */
-package grpc
+package rpc4cj.grpc
 
 public enum ConState {
     |IDLE

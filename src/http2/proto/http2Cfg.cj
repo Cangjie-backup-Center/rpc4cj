@@ -5,9 +5,9 @@
 /**
  * @file The file declars the Http2ConnPool class.
  */
-package http2.proto
+package rpc4cj.http2.proto
 
-from std import log.*
+internal import std.log.*
 /* 
  * The sender is allowed to notify the remote endpoint of the maximum size of the header compression table used to decode the header block in octets. 
  * The encoder can select any size equal to or less than this value by using a signal specific to the header compression format within the header block (see COMPRESSION). 

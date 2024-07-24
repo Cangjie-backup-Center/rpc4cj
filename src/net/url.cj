@@ -1,10 +1,10 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
-package net.url
+package rpc4cj.net
 
-from std import unicode.*
-import exceptions.*
+internal import std.unicode.*
+internal import rpc4cj.exceptions.*
 
 public struct URL {
     public var Scheme: String = ""

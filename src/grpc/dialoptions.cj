@@ -6,9 +6,9 @@
  * @file
  * The file declars the DialOptions class.
  */
-package grpc
+package rpc4cj.grpc
 
-import resolver.*
+internal import rpc4cj.resolver.*
 
 let HealthChecker = { _: (String) -> Any, _: (ConState) -> Unit, _: String => }
 
@@ -50,7 +50,7 @@ public class DialOptions{
     var disableHealthCheck: Bool = false
     var defaultServiceConfigRawJSON: String = ""
     var healthCheckFunc = HealthChecker
-    var resolvers = ArrayList<resolver.Builder>()
+    var resolvers = ArrayList<Builder>()
     var unaryInt:  Option<UnaryInvoker> = Option<UnaryInvoker>.None
     var streamInt:  Option<StreamClientInterceptor> = Option<StreamClientInterceptor>.None
 
@@ -362,7 +362,7 @@ public func withDefaultServiceConfig(s: String): DialOption {
  *
  * @return Type of DialOption
  */
-public func withResolvers(rs: resolver.Builder): DialOption {
+public func withResolvers(rs: Builder): DialOption {
     return newFuncDialOption({dos: DialOptions =>
         dos.resolvers.append(rs)
     })

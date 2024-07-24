@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
-package transport
+package rpc4cj.transport
 
 /*
  * Receive frames from the control buffer.
@@ -635,7 +635,7 @@ let digits: String = "0123456789abcdefghijklmnopqrstuvwxyz"
 let RUNESELF: UInt32  = 0x80
 let NSMALLS: Int64 = 100
 let SMALLS_STR: String = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899"
-let SMALLS_STRING: Array<Char> = SMALLS_STR.toRuneArray()
+let SMALLS_STRING: Array<Rune> = SMALLS_STR.toRuneArray()
 let a: Array<UInt8> = Array<UInt8>(64 + 1, item: 0) // +1 for sign of 64bit value in base 2
 
 
@@ -691,7 +691,7 @@ func formatBits(nums: UInt64, base: Int64, neg: Bool, append_: Bool): String {
     // add sign, if any
     if (neg) {
         index--
-        a[index] = UInt8(UInt32('-'))
+        a[index] = UInt8(UInt32(r'-'))
     }
     if (append_) {
         return ""

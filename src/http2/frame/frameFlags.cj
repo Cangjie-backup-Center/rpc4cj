@@ -6,9 +6,9 @@
  * @file The file declars the FrameFlag class.
  */
 
-package http2.frame
+package rpc4cj.http2.frame
 
-import http2.exceptions.*
+internal import rpc4cj.http2.exceptions.*
 
 
 /**

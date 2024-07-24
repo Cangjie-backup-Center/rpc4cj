@@ -1,8 +1,8 @@
 // EXEC: cjc %import-path %L %l %f  %project-path %project-L/protobuf  -l protobuf-cj
 // EXEC: ./main
 
-from rpc4cj import grpc.*
-from rpc4cj import util.*
+public import rpc4cj.grpc.*
+public import rpc4cj.util.*
 
 main(): Int64 {
     var authinfo: CommonAuthInfo = CommonAuthInfo()

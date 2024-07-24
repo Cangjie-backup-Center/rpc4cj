@@ -5,9 +5,9 @@
  * @file The file declars the xxxx class.
  */
 
-package http2.proto
+package rpc4cj.http2.proto
 
-from encoding import url.*
+internal import encoding.url.*
 
 public open class H2Transport {
     /*

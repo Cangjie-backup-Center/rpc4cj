@@ -1,10 +1,10 @@
 
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from std import collection.*
-from protobuf import protobuf.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import std.collection.*
+public import protobuf.*
 
 
 public class HelloRequest <: MessageLite & TypedMessage<HelloRequest> {

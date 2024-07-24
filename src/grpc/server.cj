@@ -6,9 +6,9 @@
  * @file
  * The file declars the Server class.
  */
-package grpc
+package rpc4cj.grpc
 
-from std import console.*
+internal import std.console.*
 
 
 /**
@@ -127,7 +127,7 @@ public class Server {
 
     /**
      * Returns the mapping from service name to service information.
-     * The service name includes the package name in the form of<package>and<Service>.
+     * The service name includes the package rpc4cj.name in the form of<package>and<Service>.
      *
      * @return Type of HashMap<String, ServiceInfo>
      * @since 0.32.5
@@ -295,7 +295,7 @@ public class Server {
     func handleStream(t: ServerTransport, stream: Stream): Unit {
         var sm: String = stream.getMethod()
         sm = clearHeadAndTailControlCharacters(sm)
-        if (!sm.isEmpty() && UInt32(sm[0]) == UInt32('/')) {
+        if (!sm.isEmpty() && UInt32(sm[0]) == UInt32(r'/')) {
             sm = sm[1..sm.size]
         }
         let pos: Int64 = sm.lastIndexOf("/") ?? -1

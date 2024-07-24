@@ -6,7 +6,7 @@
  * @file
  * The file declars the interface RPCStats and its implementation class, interface ConnStats and its implementation class.
  */
-package transport
+package rpc4cj.transport
 
 /**
  * The interface is RPCStats

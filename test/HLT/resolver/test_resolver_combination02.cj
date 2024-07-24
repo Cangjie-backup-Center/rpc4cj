@@ -2,27 +2,29 @@
 //3rd_party_lib:rpc4cj/protobuf
 //dependence:../utils_test/server_test_base.cj   
 
-from std import io.*
-from std import socket.*
-from rpc4cj import buffer.*
-from rpc4cj import grpc.*
-from rpc4cj import transport.*
-from rpc4cj import exceptions.*
-from rpc4cj import util.*
-from rpc4cj import http2.frame.*
-from rpc4cj import http2.hpack.*
-from rpc4cj import http2.buffer.*
-from std import sync.*
-from std import time.*
-from protobuf import protobuf.*
-from std import collection.*
-from rpc4cj import resolver.*
-from rpc4cj import resolver.manual.*
+public import std.io.*
+public import std.socket.*
+public import rpc4cj.buffer.*
+public import rpc4cj.grpc.*
+public import rpc4cj.transport.*
+public import rpc4cj.exceptions.*
+public import rpc4cj.util.*
+public import rpc4cj.http2.frame.*
+public import rpc4cj.http2.hpack.*
+public import rpc4cj.http2.buffer.*
+public import std.sync.*
+public import std.time.*
+public import protobuf.*
+public import std.collection.*
+public import rpc4cj.resolver.*
+public import rpc4cj.resolver.manual.*
+
+internal import rpc4cj.resolver.ClientConn as resolverClientConn
 
 /* 
     public func newBuilderWithScheme(scheme: String): Resolver
-    public func initialState(s: resolver.State) 
-    public func updateState(s: resolver.State): GrpcError
+    public func initialState(s: resolverState) 
+    public func updateState(s: resolverState): GrpcError
     public func reportError(err: GrpcError): Unit
 */
 @Test
@@ -41,7 +43,7 @@ public class GRPCResolverTest {
         var addr1 = Address()
         addr1.addr = "127.0.0.1:${port}"
         list.append(addr1)
-        var s = resolver.State(address: list)
+        var s = resolverState(address: list)
         r.initialState(s)
         var error:GrpcError  = GrpcError()
         try{
@@ -64,8 +66,8 @@ public class GRPCResolverTest {
     func testResolverCombination02():Unit{
         returnCode = 0
         var r:ManualResolver = ManualResolver(  
-                                                {_: resolver.Target => },
-                                                {_: resolver.ResolveNowOptions => },
+                                                {_: Target => },
+                                                {_: ResolveNowOptions => },
                                                 { => },
                                                 "passthrough",
                                                 Cla_1()
@@ -77,7 +79,7 @@ public class GRPCResolverTest {
         var addr1 = Address()
         addr1.addr = "127.0.0.1:${port}"
         list.append(addr1)
-        var s = resolver.State(address: list)
+        var s = resolverState(address: list)
         r.initialState(s)
         var error:GrpcError  = GrpcError()
         try{
@@ -109,7 +111,7 @@ public class GRPCResolverTest {
         var addr1 = Address()
         addr1.addr = "127.0.0.1:${port}"
         list.append(addr1)
-        var s = resolver.State(address: list)
+        var s = resolverState(address: list)
         r.initialState(s)
         var error:GrpcError  = GrpcError()
         try{
@@ -132,8 +134,8 @@ public class GRPCResolverTest {
 }
 
 
- class Cla_1 <:resolver.ClientConn{  // interface ClientConn
-   public func updateState(state: resolver.State): GrpcError{
+ class Cla_1 <:resolverClientConn{  // interface ClientConn
+   public func updateState(state: resolverState): GrpcError{
         var bb:ArrayList<Address> = state.addresses
         var code :UInt32 = UInt32(bb[0].addr.size)
         var grpcError:GrpcError = GrpcError()

@@ -49,15 +49,15 @@ public enum SockServer <: Hashable & Equatable<SockServer> {
 
     public func hashCode(): Int64 {
         return match (this) {
-            case SocketS(v) => v.toString().hashCode() << 16 | Int64(v.localAddress.port)
-            case TlsS(v) => v.toString().hashCode() << 16 | Int64(v.localAddress.port)
+            case SocketS(v) => v.toString().hashCode() << 16 | Int64((v.localAddress as IPSocketAddress).getOrThrow().port)
+            case TlsS(v) => v.toString().hashCode() << 16 | Int64((v.localAddress as IPSocketAddress).getOrThrow().port)
         }
     }
 
     public operator func ==(that: SockServer): Bool {
         return match ((this, that)) {
             case (SocketS(n), SocketS(m)) =>
-                if (n.localAddress.port != m.localAddress.port) {
+                if ((n.localAddress as IPSocketAddress).getOrThrow().port != (m.localAddress as IPSocketAddress).getOrThrow().port) {
                     return false
                 }
                 if (n.localAddress != m.localAddress) {
@@ -65,7 +65,7 @@ public enum SockServer <: Hashable & Equatable<SockServer> {
                 }
                 return true
             case (TlsS(n), TlsS(m)) =>
-                if (n.localAddress.port != m.localAddress.port) {
+                if ((n.localAddress as IPSocketAddress).getOrThrow().port != (m.localAddress as IPSocketAddress).getOrThrow().port) {
                     return false
                 }
                 if (n.localAddress != m.localAddress) {

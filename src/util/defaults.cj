@@ -7,7 +7,7 @@ internal import std.math.*
 
 public let EMPTY_ARRAY_UINT8: Array<UInt8> = Array<UInt8>()
 public let EMPTY_ARRAY_LIST_UINT8: ArrayList<UInt8> = ArrayList<UInt8>()
-public let EMPTY_ADDR: SocketAddress = SocketAddress("0.0.0.0", 0)
+public let EMPTY_ADDR: SocketAddress = IPSocketAddress("0.0.0.0", 0)
 public func defaultAnyToUnit(_: Any): Unit {}
 public func defaultErrorToUnit(_: Any): Unit {}
 public func defaultUInt32ToUnit(_: UInt32): Unit {}

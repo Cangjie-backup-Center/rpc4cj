@@ -132,7 +132,7 @@ public class ClientConn {
      */
     public func newAddrConn(addr: String): Unit {
         let (ip, port) = handleTarget(addr)
-        let socket: TcpSocket = TcpSocket(ip, portTrans(port))
+        let socket: TcpSocket = TcpSocket(ip,port)
         socket.connect()
         var newaddr = AddrConn(ClientConn(addr,socket))
         newaddr.updateConnectivityState(ConState.CONNECTING)
@@ -289,7 +289,7 @@ func dialContext(target: String, opts: ArrayList<DialOption>, cfg: TlsClientConf
         case TrustAll => true
         case _ => false
     }
-    let socket: TcpSocket = TcpSocket(ip, portTrans(port))
+    let socket: TcpSocket = TcpSocket(ip, port)
     let tlsSocket = TlsSocket.client(socket,clientConfig: cfg)
     socket.keepAlive = SocketKeepAliveConfig(
         interval: Duration.hour * 24,

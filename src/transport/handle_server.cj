@@ -311,13 +311,13 @@ public class ServerHandlerTransport <: ServerTransport {
     public func getRemoteAddr(): SocketAddress {
         let remoteAddr: String = this.req.url.hostName+":"+this.req.url.port
         if (this.req.url.hostName.isEmpty()) {
-            return SocketAddress("0.0.0.0", 0)
+            return IPSocketAddress("0.0.0.0", 0)
         }
         let (host, port, err): (String, String, String) = splitHostPort(remoteAddr)
         if(!err.isEmpty()){
-            return SocketAddress("0.0.0.0", 0)
+            return IPSocketAddress("0.0.0.0", 0)
         }
-        return SocketAddress(host, UInt16.parse(port))
+        return IPSocketAddress(host, UInt16.parse(port))
     }
 
     public func incrMsgSent(): Unit {}

@@ -55,7 +55,7 @@ public class Http2Client {
                 var address = ipaddress.split(":")
                 var ip = address[0].toString()
                 var port = UInt16.parse(address[1].toString())
-                let socket: TcpSocket = TcpSocket(ip, portTrans(port))
+                let socket: TcpSocket = TcpSocket(ip, port)
                 socket.connect()
                 var nh2conn = H2ClientConn.createClientConn(H2Transport(), SyncSockClient.build(socket))
                 return nh2conn.doRequest(req)

@@ -87,7 +87,7 @@ public class RPCTagInfo {
 
 }
 
-let DEFAULT_SADDRESS: SocketAddress = SocketAddress("0.0.0.0", 0)
+let DEFAULT_SADDRESS: SocketAddress = IPSocketAddress("0.0.0.0", 0)
 
 /**
  * Define the relevant information required to connect the context marker.

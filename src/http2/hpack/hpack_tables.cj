@@ -301,7 +301,7 @@ public open class DynamicTables {
         if ((bs - HpkConf.CONST_32_I64 * maxEntries) != 0) {
             maxEntries++
         }
-        this.dynamicArr = Array<Option<HeaderField>>(maxEntries, item: NULL)
+        this.dynamicArr = Array<Option<HeaderField>>(maxEntries, repeat: NULL)
         this.head = 0
         this.tail = 0
         this.mySize = 0
@@ -488,7 +488,7 @@ public open class DynamicTables {
         if (this.dynamicArr.size == maxEntries) {
             return false
         }
-        let newFields: Array<Option<HeaderField>> = Array<Option<HeaderField>>(maxEntries, item: NULL)
+        let newFields: Array<Option<HeaderField>> = Array<Option<HeaderField>>(maxEntries, repeat: NULL)
         this.hashDynamicTable.clear()
         let len: Int64 = this.length()
         var cur: Int64 = this.tail

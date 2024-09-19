@@ -25,14 +25,14 @@ internal import net.http.*
 internal import std.convert.*
 internal import std.sync.*
 internal import std.unicode.*
-internal import std.socket.*
+internal import std.net.*
 
 /**
  * The class is H2Response
  * @since 0.29.3
  */
 let default = HeaderStaticTable.getIndex(1)
-let headerFields = Array<HeaderField>(128, item: default)
+let headerFields = Array<HeaderField>(128, repeat: default)
 let myproto: String = "HTTP/2.0"
 
 
@@ -49,7 +49,7 @@ public open class H2Response {
     protected var myheaders: LinkedListHttp2<HeadersFrame>
     protected var mydatas: ArrayList<DataFrame>
     protected let unknownFrames: LinkedListHttp2<Http2Frame>
-    var tempBuf: Array<UInt8> = Array<UInt8>(1024, item: 0)
+    var tempBuf: Array<UInt8> = Array<UInt8>(1024, repeat: 0)
     protected var isGzip: Bool = false
     public let streamQueue: SyncQueue<Option<Array<Byte>>> = SyncQueue<Option<Array<Byte>>>()
     
@@ -186,7 +186,7 @@ public open class H2Response {
                     statInt = Int64.parse(headerFields[index].value)
                     allData.write("${myproto} ${headerFields[index].value}\n".toArray())
                     if(headerFields[index].name.startsWith(":")) {
-                        this.myheader.add(headerFields[index].name.trimLeft(":"), headerFields[index].value)
+                        this.myheader.add(headerFields[index].name.removePrefix(":"), headerFields[index].value)
                     } else {
                         this.myheader.add(headerFields[index].name, headerFields[index].value)    
                     }
@@ -198,7 +198,7 @@ public open class H2Response {
                     }
                     allData.write("${headerFields[i].name}: ${headerFields[i].value}\n".toArray())
                     if(headerFields[i].name.startsWith(":")) {
-                        this.myheader.add(headerFields[i].name.trimLeft(":"), headerFields[i].value)
+                        this.myheader.add(headerFields[i].name.removePrefix(":"), headerFields[i].value)
                     } else {
                         this.myheader.add(headerFields[i].name, headerFields[i].value)
                     }

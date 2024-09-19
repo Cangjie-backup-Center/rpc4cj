@@ -118,7 +118,7 @@ public var clientPreface: Array<UInt8> = clientPrefaceStr.toArray()
  *     (ErrCodeInadequateSecurity, PermissionDenied),
  *     (ErrCodeHTTP11Required,     insideInternal)
  */
-public var http2ErrConvTab: Array<UInt32> = Array<UInt32>([
+public var http2ErrConvTab: Array<UInt32> = [
     insideInternal,
     insideInternal,
     insideInternal,
@@ -133,7 +133,7 @@ public var http2ErrConvTab: Array<UInt32> = Array<UInt32>([
     ResourceExhausted,
     PermissionDenied,
     insideInternal
-])
+]
 
 //HTTPStatusConvTab is the HTTP status code to gRPC error code conversion table.
 public var hTTPStatusConvTab: HashMap<UInt16, UInt32> = HashMap<UInt16, UInt32>([

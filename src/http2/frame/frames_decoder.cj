@@ -303,7 +303,7 @@ public class FramesDecoder {
     }
 
     private func getBytes(number: Int64): Array<UInt8> {
-        var bytes: Array<UInt8> = Array<UInt8>(number, item: 0)
+        var bytes: Array<UInt8> = Array<UInt8>(number, repeat: 0)
         var offset: Int64 = 0
         var num: Int64 = number
         while (num > 0) {

@@ -54,7 +54,7 @@ public class H2ClientStream {
         this.resp = H2Response(cc.decode)
 
         let bas: ByteArrayStream = ByteArrayStream(4096)
-        let buffer: Array<Byte> = Array<Byte>(4096, item: 0)
+        let buffer: Array<Byte> = Array<Byte>(4096, repeat: 0)
         while (true) {
             let num: Int64 = reqBody.read(buffer)
             if (num < 4096) {
@@ -164,7 +164,7 @@ public class H2ClientStream {
         var path: String = streamreq.requestURI
         if (!validPseudoPath(path)) {
             let orig: String = path
-            path = path.trimLeft(streamreq.url.scheme+"://"+host)
+            path = path.removePrefix(streamreq.url.scheme+"://"+host)
             if (!validPseudoPath(path)) {
                 if (!streamreq.url.opaque.isEmpty()) {
                     return (EMPTY_ARRAY, "invalid request :path ${orig} from URL.Opaque = ${streamreq.url.opaque}")
@@ -374,7 +374,7 @@ public class H2ClientStream {
                 writeHeader(lowKey, v, encode)
             }
         }
-        return (Array<Byte>(2028, item: 0), "")
+        return (Array<Byte>(2028, repeat: 0), "")
     }
 
     func writeHeader(name: String, value: String, _: Encoder) {
@@ -468,7 +468,7 @@ public class H2ClientStream {
 
         let maxFrameSize: Int64 = Int64(cc.conf.MAX_FRAME_SIZE)
         let scratchLen: Int64 = frameScratchBufferLen(cc.conf.MAX_FRAME_SIZE)
-        var buf: Array<Byte> = Array<Byte>(scratchLen, item: 0)
+        var buf: Array<Byte> = Array<Byte>(scratchLen, repeat: 0)
 
         var sawEOF: Bool = false
         while (!sawEOF) {

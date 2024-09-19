@@ -50,7 +50,7 @@ func chainUnaryServerInterceptors(s: Server): Unit {
     } else if (interceptors.size == 1) {
         chainedInt = Some(interceptors[0])
     } else {
-        chainedInt = Some(chainUnaryInterceptors(Array<UnaryServerInterceptor>(interceptors)))
+        chainedInt = Some(chainUnaryInterceptors(interceptors.toArray()))
     }
     s.opts.unaryInt = chainedInt
 }
@@ -89,7 +89,7 @@ func chainStreamServerInterceptors(s: Server): Unit {
     } else if (interceptors.size == 1) {
         chainedInt = Some(interceptors[0])
     } else {
-        chainedInt = Some(chainStreamInterceptors(Array<StreamServerInterceptor>(interceptors)))
+        chainedInt = Some(chainStreamInterceptors(interceptors.toArray()))
     }
 
     s.opts.streamInt = chainedInt

@@ -142,7 +142,7 @@ public class Http2Server <: ServerTransport {
         func errClose() {
             if (!err.isNull()) { t.close() }
         }
-        var preface: Array<UInt8> = Array<UInt8>(clientPreface.size, item: 0)
+        var preface: Array<UInt8> = Array<UInt8>(clientPreface.size, repeat: 0)
         var num: Int64 = 0
         try {
             num = t.conn.read(preface)
@@ -236,7 +236,7 @@ public class Http2Server <: ServerTransport {
             conn: conn, remoteAddr: conn.getRemoteAddr(), localAddr: conn.getLocalAddr(),
             authInfo: authInfo, framer: framer, loopy: loopy, maxStreams: maxStreams,
             inTapHandle: config.inTapHandle, fc: TrInFlow(UInt32(icwz)), state: reachable,
-            stats: Array<GrpcHandler>(config.statsHandlers), kp: kp, idle: DateTime.now(), kep: kep, initialWindowSize: iwz
+            stats: config.statsHandlers.toArray(), kp: kp, idle: DateTime.now(), kep: kep, initialWindowSize: iwz
         )
         newServerTransportH2Server(h2Server, dynamicWindow)
         return(framer, loopy, h2Server, NULL_ERR)
@@ -827,7 +827,7 @@ public class Http2Server <: ServerTransport {
         let flagCompress: Bool = compress == "gzip"
         if (flagCompress) { len++ }
 
-        var headerFields: Array<HeaderField> = Array<HeaderField>(len, item: EMPTY_HEADER_FIELD)
+        var headerFields: Array<HeaderField> = Array<HeaderField>(len, repeat: EMPTY_HEADER_FIELD)
         if (!flag) {
             if (s.header.size > 0) {
                 let err: GrpcError = this.writeHeaderLocked(s)
@@ -870,7 +870,7 @@ public class Http2Server <: ServerTransport {
             len++
         }
 
-        var headerFields: Array<HeaderField> = Array<HeaderField>(len, item: EMPTY_HEADER_FIELD)
+        var headerFields: Array<HeaderField> = Array<HeaderField>(len, repeat: EMPTY_HEADER_FIELD)
         headerFields[0] = HeaderField(":status", "200")
 
         let ctValue: String = contentType(s.contentSubtype)

@@ -67,7 +67,7 @@ public class ClientStream <: GrpcStream {
         if(!this.cc.compressor.isEmpty()) {
             hdr[0] = COMPRESSION_MADE
         }
-        return (hdr, payload, Array<Byte>(data))
+        return (hdr, payload, data)
     }
 
     /**
@@ -98,7 +98,7 @@ public class ClientStream <: GrpcStream {
             case None => ()
         }
         var target = this.cc.getTarget() + method
-        var data = Array<UInt8>([0])
+        var data: Array<UInt8> = [0]
         var body = ByteArrayStream()
         body.write(data)
         let req: H2Request = H2Request(RequestMethod.POST,"http://${target}",body.readToEnd())
@@ -204,7 +204,7 @@ public class ClientStream <: GrpcStream {
                     match(streamData.poll()) {
                     case None =>  return false
                     case Some(b)  => 
-                        var tempdata: Array<Byte> = Array<Byte>(res.size+b.size, item: 0)
+                        var tempdata: Array<Byte> = Array<Byte>(res.size+b.size, repeat: 0)
                         res.copyTo(tempdata,0,0,res.size)
                         b.copyTo(tempdata,0,res.size,b.size)
                         res = tempdata

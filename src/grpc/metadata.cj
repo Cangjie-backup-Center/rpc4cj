@@ -74,7 +74,7 @@ public class MetaData  {
      * @return Type of MetaData
      */
     public func copy(): MetaData {
-        var arr = Array<MetaData>([this])
+        let arr: Array<MetaData> = [this]
         return join(arr)
     }
 

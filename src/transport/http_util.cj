@@ -9,7 +9,7 @@ internal import std.io.*
 internal import std.time.*
 internal import std.math.*
 internal import std.random.*
-internal import std.socket.*
+internal import std.net.*
 internal import net.tls.*
 internal import net.http.*
 internal import encoding.base64.*
@@ -188,7 +188,7 @@ public class BufWriter {
     protected var err       : GrpcError = NULL_ERR
 
     public init(batchSize: Int64, conn: GRPCConnSocket, err!: GrpcError = NULL_ERR) {
-        this.buf = Array<UInt8>(batchSize * 2, item: 0)
+        this.buf = Array<UInt8>(batchSize * 2, repeat: 0)
         this.batchSize = batchSize
         this.conn = conn
         this.err = err

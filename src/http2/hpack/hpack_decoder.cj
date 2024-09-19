@@ -329,7 +329,7 @@ public class Decoder <: ToString {
             }
             src[index..length]
         } else {  // HUFFMAN
-            let arr = Array<UInt8>((length - idx) * 2, item: 0)
+            let arr = Array<UInt8>((length - idx) * 2, repeat: 0)
             let (arrSize, str) = huff_decode(src[idx..length], arr)
             match (str) {
                 case Some(v) => throw InvalidHuffmanCodeException(v)

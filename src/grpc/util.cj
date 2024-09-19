@@ -10,7 +10,7 @@ package rpc4cj.grpc
 
 internal import std.time.*
 internal import std.io.*
-internal import std.socket.*
+internal import std.net.*
 internal import std.math.*
 internal import net.tls.*
 internal import net.http.*
@@ -116,7 +116,7 @@ func encode(bc: BaseCodec, msg: Any): Array<Byte> {
  * @return Type of (Array<Byte>, Array<Byte>)
  */
 func msgHeader(data: Array<Byte>): (Array<Byte>, Array<Byte>) {
-    let hdr: Array<Byte> = Array<Byte>(Int64(HEADER_LEN), item: 0)
+    let hdr: Array<Byte> = Array<Byte>(Int64(HEADER_LEN), repeat: 0)
     hdr[0] = COMPRESSION_NONE
     let s: Int64 = data.size
     hdr[1] = UInt8((s >> 24) & 0xff)

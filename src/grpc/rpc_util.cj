@@ -34,9 +34,9 @@ public class Parser {
     protected var r: InputStream = ByteArrayStream()
 
     //The title of the GRPC message.
-    protected var header: Array<UInt8> = Array<UInt8>(5, item: 0)
+    protected var header: Array<UInt8> = Array<UInt8>(5, repeat: 0)
 
-    public init(r!: InputStream = ByteArrayStream(), header!: Array<UInt8> = Array<UInt8>(5, item: 0)){
+    public init(r!: InputStream = ByteArrayStream(), header!: Array<UInt8> = Array<UInt8>(5, repeat: 0)){
         this.r = r
         this.header = header
     }
@@ -68,7 +68,7 @@ public class Parser {
             return (0, EMPTY_ARRAY_UINT8, GrpcError(ResourceExhausted, "grpc: received message larger than max (${length} vs. ${maxReceiveMessageSize})"))
         }
 
-        var msg: Array<UInt8> = Array<UInt8>(Int64(length), item: 0)
+        var msg: Array<UInt8> = Array<UInt8>(Int64(length), repeat: 0)
         try {
             num = this.r.read(msg)
         } catch (e: Exception) {
@@ -169,7 +169,7 @@ public func compressGRPC(inbuf: Array<Byte>): (Array<Byte>, GrpcError) {
  */
 public func msgHeader(buf: Array<Byte>, compData: Array<Byte>): (Array<Byte>, Array<Byte>) {
     var data: Array<Byte> = buf
-    let hdr: Array<Byte> = Array<Byte>(Int64(HEADER_LEN), item: 0)
+    let hdr: Array<Byte> = Array<Byte>(Int64(HEADER_LEN), repeat: 0)
     if (compData.size != 0) {
         hdr[0] = COMPRESSION_MADE
         data = compData

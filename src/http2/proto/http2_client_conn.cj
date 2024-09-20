@@ -10,7 +10,7 @@ package rpc4cj.http2.proto
 
 internal import std.time.*
 internal import std.math.*
-internal import std.socket.*
+internal import std.net.*
 internal import std.collection.*
 internal import net.tls.*
 internal import std.os.posix.*
@@ -242,7 +242,7 @@ public open class H2ClientConn {
         synchronized(muLock) {
             let id = this.nextStreamID
             this.nextStreamID.fetchAdd(2)
-            var arr = Array<UInt8>([0])
+            var arr: Array<UInt8> = [0]
             var emptybody = ByteArrayStream()
             emptybody.write(arr)
             let h2Stream: H2ClientStream = H2ClientStream.newStream(Int64(id.load()), this, emptybody)
@@ -386,7 +386,7 @@ open class H2ClientConnReadLoop {
         let framedecode = FramesDecoder(doProcessFrames)
         try {
             while (!this.cc.closed.load() && this.isNoError) {
-                let connReadArray: Array<UInt8> = Array<UInt8>(1024, item: 0)
+                let connReadArray: Array<UInt8> = Array<UInt8>(1024, repeat: 0)
                 let length = this.socket.read(connReadArray)
                 if (length == 0) {
                     continue
@@ -552,7 +552,7 @@ open class H2ClientConnReadLoop {
                     ping.flags = 1
                     this.cc.conn.write(ping)
                 } else {
-                    let timeDifference = Duration.since(this.cc.timeout)
+                    let timeDifference = DateTime.now() - this.cc.timeout
                     this.cc.timeout = DateTime.now()
                     if(timeDifference.toSeconds() > 15) {// timeout
                         this.errCode = CONNECT_ERROR

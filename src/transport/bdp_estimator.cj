@@ -98,7 +98,7 @@ public class BdpEstimator {
             return
         }
         synchronized(this.mu) {
-            let rttSample: Float64 = Float64(Duration.since(this.sentAt).toSeconds())
+            let rttSample: Float64 = Float64((DateTime.now() - this.sentAt).toSeconds())
             if (this.sampleCount < 10) {
                 this.rtt += (rttSample - this.rtt) / Float64(this.sampleCount)
             } else {

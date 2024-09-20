@@ -73,7 +73,7 @@ public func join(mds: HashMap<String, Array<String>>, md: HashMap<String, Array<
                 case Some(v) => arr = v
                 case None => ()
             }
-            let vals: Array<String> = Array<String>(arr.size + vv.size, item: "")
+            let vals: Array<String> = Array<String>(arr.size + vv.size, repeat: "")
             vv.copyTo(vals, 0, 0, vv.size)
             arr.copyTo(vals, 0, vv.size, arr.size)
             mds.put(k, vals)
@@ -97,7 +97,7 @@ public func appendHeaderFieldsFromMD(headerFields: Array<HeaderField>, md: HashM
             buf.append(HeaderField(k, encodeMetadataHeader(k, vv[i])))
         }
     }
-    return Array<HeaderField>(buf)
+    return buf.toArray()
 }
 
 public func encodeMetadataHeader(k: String, v: String): String {

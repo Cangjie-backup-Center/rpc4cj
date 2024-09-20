@@ -145,7 +145,7 @@ public class ServerHandlerTransport <: ServerTransport {
         s.trReader = TransportReader(reader: reader)
         spawn { =>
             let readSize: Int64 = 8196
-            var buf: Array<UInt8> = Array<UInt8>(readSize, item: 0)
+            var buf: Array<UInt8> = Array<UInt8>(readSize, repeat: 0)
             while (true) {
                 var err: GrpcError = NULL_ERR
                 var n: Int64 = 0
@@ -166,7 +166,7 @@ public class ServerHandlerTransport <: ServerTransport {
                     return
                 }
                 if (buf.size == 0) {
-                    buf = Array<UInt8>(readSize, item: 0)
+                    buf = Array<UInt8>(readSize, repeat: 0)
                 }
             }
         }

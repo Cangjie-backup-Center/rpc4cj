@@ -8,7 +8,7 @@ internal import std.time.*
 internal import std.io.*
 internal import std.sync.*
 internal import std.collection.*
-internal import std.socket.*
+internal import std.net.*
 internal import net.http.*
 internal import encoding.base64.*
 internal import std.format.*
@@ -25,8 +25,7 @@ public let TIME_UTC_ZONE: DateTime = DateTime.of(year: 1,month: Month.January,da
 
 //Nanoseconds elapsed since UTC on January 1, 1970(1970.01.01)
 public func unixNano(): Int64 {
-    let oldTime: DateTime = DateTime.of(year: 1970,month: Month.January,dayOfMonth: 1,timeZone: TimeZone.UTC)
-    return Duration.since(oldTime).toNanoseconds()
+    return DateTime.now().toUnixTimeStamp().toNanoseconds()
 }
 
 public func validStreamID(streamID: UInt32): Bool {
@@ -85,7 +84,7 @@ public func clearHeadAndTailControlCharacters(contentType: String): String {
     }
     let arr: Array<UInt8> = contentType.toArray()
     let ctSize: Int64 = arr.size
-    let res: Array<UInt8> = Array<UInt8>(ctSize, item: 0)
+    let res: Array<UInt8> = Array<UInt8>(ctSize, repeat: 0)
     var index: Int64 = 0
     for(i in 0..ctSize) {
         let num: UInt8 = arr[i]
@@ -111,19 +110,19 @@ public func appendHashMapValue(map: HashMap<String, Array<String>>, name: String
     if (map.contains(name)) {
         let arr: Array<String> = map[name]
         if (arr.size == 0) {
-            map.put(name, Array<String>([value]))
+            map.put(name, [value])
         } else {
-            let rst: Array<String> = Array<String>(arr.size + 1, item: "")
+            let rst: Array<String> = Array<String>(arr.size + 1, repeat: "")
             arr.copyTo(rst, 0, 0, arr.size)
             rst[arr.size] = value
             map.put(name, rst)
         }
     } else {
-        map.put(name, Array<String>([value]))
+        map.put(name, [value])
     }
 }
 
-var isTokenTables: Array<Bool> = Array<Bool>([
+var isTokenTables: Array<Bool> = [
     false,
     false, false, false, false, false, false, false, false, false, false,
     false, false, false, false, false, false, false, false, false, false,
@@ -137,7 +136,7 @@ var isTokenTables: Array<Bool> = Array<Bool>([
     false, false, false, true, true, true,
     true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
     false, true, false, true, false
-])
+]
 
 let IS_TOKEN_TABLE_SIZE: Int64 = 127
 

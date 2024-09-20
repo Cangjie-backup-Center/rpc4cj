@@ -19,7 +19,7 @@ func compress(inbuf: Array<Byte>): Array<Byte> {
     try {
         var buf: ByteArrayStream = ByteArrayStream(1024)
         var com: CompressOutputStream = CompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
-        com.write(Array<Byte>(inbuf))
+        com.write(inbuf)
         com.flush()
         com.close()
         dest = buf.readToEnd()
@@ -31,7 +31,7 @@ func compress(inbuf: Array<Byte>): Array<Byte> {
 }
 
 func newmsgHeader(data: Array<Byte>): Array<Byte> {
-    let hdr: Array<Byte> = Array<Byte>(Int64(HEADER_LEN), item: 0)
+    let hdr: Array<Byte> = Array<Byte>(Int64(HEADER_LEN), repeat: 0)
     hdr[0] = COMPRESSION_MADE
     let s: Int64 = data.size
     hdr[1] = UInt8((s >> 24) & 0xff)

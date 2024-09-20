@@ -3,7 +3,7 @@
  */
 package rpc4cj.internal
 
-internal import std.socket.*
+internal import std.net.*
 internal import std.collection.*
 
 let AI_IPPROTO_TCP: UInt8 = 6
@@ -32,7 +32,7 @@ public func resolveDomain(net: SocketNet, domain: String): ArrayList<(AddressFam
             unsafe { free(ip) }
             throw Exception("parse domain = ${domain} fail ")
         }
-        let ips = Array<UInt8>(sz, item: 0)
+        let ips = Array<UInt8>(sz, repeat: 0)
         for (i in 0..sz) {
             ips[i] = unsafe { ip.read(i + index) }
         }

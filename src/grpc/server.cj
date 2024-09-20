@@ -137,7 +137,7 @@ public class Server {
         let mif: MethodInfo = MethodInfo()
         for ((n, srv) in this.services) {
             let capacity: Int64 = srv.methods.size + srv.streams.size
-            let methods: Array<MethodInfo> = Array<MethodInfo>(capacity, item: mif)
+            let methods: Array<MethodInfo> = Array<MethodInfo>(capacity, repeat: mif)
             var index: Int64 = 0
             for ((m, _) in srv.methods) {
                 methods[index] = MethodInfo(name: m, isClientStream: false, isServerStream: false)
@@ -280,7 +280,7 @@ public class Server {
      * @since 0.32.5
      */
     public func serveHTTP(w: ResponseWriteStream, r: HttpRequest): Unit {
-        let (st, err): (ServerTransport, GrpcError) = ServerHandlerTransport.newServerHandlerTransport(w, r, Array<GrpcHandler>(this.opts.statsHandlers))
+        let (st, err): (ServerTransport, GrpcError) = ServerHandlerTransport.newServerHandlerTransport(w, r, this.opts.statsHandlers.toArray())
         if (!err.isNull()) {
             return
         }
@@ -339,7 +339,7 @@ public class Server {
     }
 
     func processUnaryRPC(t: ServerTransport, stream: Stream, info: ServiceInfoInside, md: MethodDesc): GrpcError {
-        let shs: Array<GrpcHandler> = Array<GrpcHandler>(this.opts.statsHandlers)
+        let shs: Array<GrpcHandler> = this.opts.statsHandlers.toArray()
         var err: GrpcError = GrpcError()
         let (hasLastStep, statsBegin): (Bool, Begin) = this.processUnaryRPCStart(shs)
         func lastStep() {
@@ -433,7 +433,7 @@ public class Server {
 
     func processStreamingRPC(t: ServerTransport, stream: Stream, info: ServiceInfoInside, sd: StreamDesc): GrpcError {
         info
-        let shs: Array<GrpcHandler> = Array<GrpcHandler>(this.opts.statsHandlers)
+        let shs: Array<GrpcHandler> = this.opts.statsHandlers.toArray()
 
         let (statsBegin, ss): (Begin, ServerStream) = this. processStreamingRPCStart(shs, t, stream, sd)
 

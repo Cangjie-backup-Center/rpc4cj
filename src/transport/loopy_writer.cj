@@ -422,7 +422,7 @@ public class LoopyWriter {
             } else {
                 endHeaders = true
             }
-            let buf: Array<Byte> = Array<Byte>(size, item: 0)
+            let buf: Array<Byte> = Array<Byte>(size, repeat: 0)
             let num: Int64 = this.hBuf.read(buf)
             if (num != size) {
                 return GrpcError(GrpcUnknown, "read from this.hBuf fail!")
@@ -549,7 +549,7 @@ public class LoopyWriter {
             if (dSize == 0) {
                 buf = dataItem.h
             } else {
-                var localBuf: Array<UInt8> = Array<UInt8>(size, item: 0)
+                var localBuf: Array<UInt8> = Array<UInt8>(size, repeat: 0)
                 var v3 = dataItem.h.size
                 try {
                 v1.copyTo(localBuf, 0, 0, hSize)
@@ -636,7 +636,7 @@ let RUNESELF: UInt32  = 0x80
 let NSMALLS: Int64 = 100
 let SMALLS_STR: String = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899"
 let SMALLS_STRING: Array<Rune> = SMALLS_STR.toRuneArray()
-let a: Array<UInt8> = Array<UInt8>(64 + 1, item: 0) // +1 for sign of 64bit value in base 2
+let a: Array<UInt8> = Array<UInt8>(64 + 1, repeat: 0) // +1 for sign of 64bit value in base 2
 
 
 func itoa(nums: Int64): String {

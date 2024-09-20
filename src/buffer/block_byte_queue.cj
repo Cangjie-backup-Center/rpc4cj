@@ -25,7 +25,7 @@ public class BlockByteQueue {
     private var notEmpty: ConditionID
 
     public init(size: Int64) {
-        this.myData = Array<UInt8>(size, item: 0)
+        this.myData = Array<UInt8>(size, repeat: 0)
         this.start = 0
         this.length_ = 0
         synchronized(m) {
@@ -67,7 +67,7 @@ public class BlockByteQueue {
         if (newCapacity < minCapacity) {
             newCapacity = minCapacity
         }
-        let newData: Array<UInt8> = Array<UInt8>(newCapacity, item: 0)
+        let newData: Array<UInt8> = Array<UInt8>(newCapacity, repeat: 0)
 
         this.myData.copyTo(newData, 0, 0, this.start + this.length_)
         this.myData = newData
@@ -92,7 +92,7 @@ public class BlockByteQueue {
     }
 
     public func getAll(): Array<UInt8> {
-        let buf: Array<UInt8> = Array<UInt8>(this.length_, item: 0)
+        let buf: Array<UInt8> = Array<UInt8>(this.length_, repeat: 0)
         this.myData.copyTo(buf, this.start, 0, this.length_)
         this.start = 0
         this.length_ = 0

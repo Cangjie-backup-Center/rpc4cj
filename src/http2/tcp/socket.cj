@@ -3,7 +3,7 @@
  */
 package rpc4cj.http2.tcp
 
-internal import std.socket.*
+internal import std.net.*
 internal import std.collection.*
 internal import std.sync.*
 internal import std.time.*

@@ -218,7 +218,7 @@ public class GrpcRSTStreamFrame <: Frame {
 
 // setting
 public class GrpcSettingsFrame <: Frame {
-    private var myParameters: Array<UInt32> = Array<UInt32>([0, 0, 0, 0, 0, 0])
+    private var myParameters: Array<UInt32> = [0, 0, 0, 0, 0, 0]
     private var headerBlocks: Array<UInt8>
 
     public static let MAX_PARAM: Int64 = 0x6

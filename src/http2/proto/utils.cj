@@ -20,7 +20,7 @@ let EMPTY_ARRAY: Array<UInt8> = Array<UInt8>()
 let SMALLS_STR: String = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899"
 let SMALLS_STRING: Array<Rune> = SMALLS_STR.toRuneArray()
 
-let a: Array<UInt8> = Array<UInt8>(64 + 1, item: 0) // +1 for sign of 64bit value in base 2
+let a: Array<UInt8> = Array<UInt8>(64 + 1, repeat: 0) // +1 for sign of 64bit value in base 2
 
 func writeHeadersFrame(streamID: Int64, chunk: Array<UInt8>, endStream: Bool, endHeaders: Bool, padLength: Int64): HeadersFrame {
     var flags: Int64 = 0

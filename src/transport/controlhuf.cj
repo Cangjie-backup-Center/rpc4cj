@@ -191,7 +191,7 @@ public class Ping <: CbItem {
     protected var ack: Bool
     protected var data: Array<UInt8>
 
-    public init(ack!: Bool = false, data!: Array<UInt8> = Array<UInt8>(8, item: 0)) {
+    public init(ack!: Bool = false, data!: Array<UInt8> = Array<UInt8>(8, repeat: 0)) {
         this.ack = ack
         this.data = data
     }

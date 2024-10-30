@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -317,6 +317,6 @@ public abstract class Buffer <: Object & ToString {
     }
 }
 
-public func ByteBufferToArray(buf: ByteBuffer): Array<Byte> {
+public func ByteBufferToArray(buf: RpcByteBuffer): Array<Byte> {
     return buf.array()[buf.arrayOffset()..buf.limit()+buf.arrayOffset()]
 }

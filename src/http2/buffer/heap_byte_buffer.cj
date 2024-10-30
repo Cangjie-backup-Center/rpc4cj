@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -23,11 +23,11 @@ public func ArrayCopy(src: Array<Byte>, srcPos: Int64, dest: Array<Byte>, destPo
 }
 
 /**
- * The class is HeapByteBuffer inherited from ByteBuffer & ToString
+ * The class is HeapByteBuffer inherited from RpcByteBuffer & ToString
  * @author liyanqing14
  * @since 0.32.5
  */
-public open class HeapByteBuffer <: ByteBuffer & ToString {
+public open class HeapByteBuffer <: RpcByteBuffer & ToString {
 
     init (cap: Int64, lim: Int64) {
         super (-1, 0, lim, cap, Array<Byte>(cap, repeat: 0), 0)
@@ -44,10 +44,10 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
     /**
      * The Function is slice
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func slice(): ByteBuffer {
+    public override func slice(): RpcByteBuffer {
         return HeapByteBuffer(this.hb, -1, 0, this.remaining(), this.remaining(), this.position() + offset)
     }
 
@@ -57,10 +57,10 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @param pos of Int64
      * @param lim of Int64
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func slice (pos: Int64, lim: Int64): ByteBuffer {
+    public override func slice (pos: Int64, lim: Int64): RpcByteBuffer {
         let rem = lim - pos
         return HeapByteBuffer(hb, -1, 0, rem, rem, pos + offset)
     }
@@ -68,20 +68,20 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
     /**
      * The Function is duplicate
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func duplicate(): ByteBuffer {
+    public override func duplicate(): RpcByteBuffer {
         return HeapByteBuffer(hb, this.markValue(), this.position(), this.limit(), this.capacity(), offset)
     }
 
     /**
      * The Function is asReadOnlyBuffer
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func asReadOnlyBuffer(): ByteBuffer {
+    public override func asReadOnlyBuffer(): RpcByteBuffer {
         return HeapByteBuffer(hb, this.markValue(), this.position(), this.limit(), this.capacity(), offset)
     }
 
@@ -126,10 +126,10 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @param offset of Int64
      * @param length of Int64
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func get(dst: Array<Byte>, offset: Int64, length: Int64): ByteBuffer {
+    public override func get(dst: Array<Byte>, offset: Int64, length: Int64): RpcByteBuffer {
         checkBounds(offset, length, dst.size)
         if (length > this.remaining()) {
             throw Exception() // BufferUnderflowException
@@ -144,10 +144,10 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      *
      * @param x of Byte
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func put(x: Byte): ByteBuffer {
+    public override func put(x: Byte): RpcByteBuffer {
         hb[ix(nextGetIndex())] = x
         return this
     }
@@ -158,10 +158,10 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @param i of Int64
      * @param x of Byte
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func put(i: Int64, x: Byte): ByteBuffer {
+    public override func put(i: Int64, x: Byte): RpcByteBuffer {
         hb[ix(checkIndex(i))] = x
         return this
     }
@@ -174,10 +174,10 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      * @param offset of Int64
      * @param length of Int64
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func put(src: Array<Byte>, offset: Int64, length: Int64): ByteBuffer {
+    public override func put(src: Array<Byte>, offset: Int64, length: Int64): RpcByteBuffer {
         checkBounds(offset, length, src.size)
         if (length > remaining()) {
             throw Exception() // BufferOverflowException
@@ -190,12 +190,12 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
     /**
      * The Function is put
      *
-     * @param src of ByteBuffer
+     * @param src of RpcByteBuffer
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func put(src: ByteBuffer): ByteBuffer {
+    public override func put(src: RpcByteBuffer): RpcByteBuffer {
         if (src is HeapByteBuffer) {
             if (src == this) {
                 throw createSameBufferException()
@@ -218,10 +218,10 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
     /**
      * The Function is compact
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public override func compact(): ByteBuffer {
+    public override func compact(): RpcByteBuffer {
         ArrayCopy(hb, ix(position()), hb, ix(0), remaining())
         position(remaining())
         limit(capacity())
@@ -234,11 +234,11 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      *
      * @param value of Int64
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.33.3
      */
     @OverflowWrapping
-    public override func putLong(value: Int64): ByteBuffer {
+    public override func putLong(value: Int64): RpcByteBuffer {
         this.putUInt64(UInt64(value))
     }
 
@@ -247,11 +247,11 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      *
      * @param value of Int32
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.33.3
      */
     @OverflowWrapping
-    public override func putInt(value: Int32): ByteBuffer {
+    public override func putInt(value: Int32): RpcByteBuffer {
         this.putUInt32(UInt32(value))
     }
 
@@ -260,11 +260,11 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
      *
      * @param value of Int16
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.33.3
      */
     @OverflowWrapping
-    public override func putShort(value: Int16): ByteBuffer {
+    public override func putShort(value: Int16): RpcByteBuffer {
         this.putUInt16(UInt16(value))
     }
     
@@ -302,7 +302,7 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
     }
 
     @OverflowWrapping
-    public func putUInt64(value: UInt64): ByteBuffer {
+    public func putUInt64(value: UInt64): RpcByteBuffer {
         return this.put(UInt8((value >> 56) & 0xff))
         .put(UInt8((value >> 48) & 0xff))
         .put(UInt8((value >> 40) & 0xff))
@@ -314,7 +314,7 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
     }
 
     @OverflowWrapping
-    public func putUInt32(value: UInt32): ByteBuffer {
+    public func putUInt32(value: UInt32): RpcByteBuffer {
         return this.put(UInt8((value >> 24) & 0xff))
         .put(UInt8((value >> 16) & 0xff))
         .put(UInt8((value >> 8) & 0xff))
@@ -322,7 +322,7 @@ public open class HeapByteBuffer <: ByteBuffer & ToString {
     }
 
     @OverflowWrapping
-    public func putUInt16(value: UInt16): ByteBuffer {
+    public func putUInt16(value: UInt16): RpcByteBuffer {
         return this.put(UInt8((value >> 8) & 0xff))
         .put(UInt8(value & 0xff))
     }

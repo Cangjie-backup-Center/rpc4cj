@@ -1,19 +1,19 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
  * @file
- * The file declars the ByteBuffer class.
+ * The file declars the RpcByteBuffer class.
  */
 package rpc4cj.http2.buffer
 
 /**
- * The class is ByteBuffer inherited from Buffer & ToString & Hashable & Equatable<Buffer>
+ * The class is RpcByteBuffer inherited from Buffer & ToString & Hashable & Equatable<Buffer>
  * @author liyanqing14
  * @since 0.32.5
  */
-public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buffer>  {
+public abstract class RpcByteBuffer <: Buffer & ToString & Hashable & Equatable<Buffer>  {
 
     let hb: Array<Byte> 
 
@@ -30,10 +30,10 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      *
      * @param capacity of Int64
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public static func allocate(capacity: Int64): ByteBuffer {
+    public static func allocate(capacity: Int64): RpcByteBuffer {
         if (capacity < 0) {
             throw IllegalArgumentException()
         }
@@ -47,10 +47,10 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @param offset of Int64
      * @param length of Int64
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public static func wrap(array: Array<UInt8>, offset: Int64, length: Int64): ByteBuffer {
+    public static func wrap(array: Array<UInt8>, offset: Int64, length: Int64): RpcByteBuffer {
         try{
             return HeapByteBuffer(array,offset,length)
         } catch (e: IllegalArgumentException) {
@@ -63,10 +63,10 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      *
      * @param array of Array<UInt8>
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public static func wrap(array: Array<UInt8>): ByteBuffer {
+    public static func wrap(array: Array<UInt8>): RpcByteBuffer {
         return wrap(array, 0, array.size)
     }
 
@@ -76,7 +76,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public func slice(): ByteBuffer
+    public func slice(): RpcByteBuffer
 
     /**
      * The Function is duplicate
@@ -84,7 +84,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public func duplicate(): ByteBuffer
+    public func duplicate(): RpcByteBuffer
 
     /**
      * The Function is asReadOnlyBuffer
@@ -92,7 +92,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public func asReadOnlyBuffer(): ByteBuffer
+    public func asReadOnlyBuffer(): RpcByteBuffer
 
     /**
      * The Function is get
@@ -110,7 +110,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public func put(b: UInt8): ByteBuffer
+    public func put(b: UInt8): RpcByteBuffer
 
     /**
      * The Function is get
@@ -131,14 +131,14 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public func put(index: Int64, b: UInt8): ByteBuffer
+    public func put(index: Int64, b: UInt8): RpcByteBuffer
 
-    public func putLong(value: Int64): ByteBuffer
-    public func putInt(value: Int32): ByteBuffer
-    public func putShort(value: Int16): ByteBuffer
-    public func putUInt64(value: UInt64): ByteBuffer
-    public func putUInt32(value: UInt32): ByteBuffer
-    public func putUInt16(value: UInt16): ByteBuffer
+    public func putLong(value: Int64): RpcByteBuffer
+    public func putInt(value: Int32): RpcByteBuffer
+    public func putShort(value: Int16): RpcByteBuffer
+    public func putUInt64(value: UInt64): RpcByteBuffer
+    public func putUInt32(value: UInt32): RpcByteBuffer
+    public func putUInt16(value: UInt16): RpcByteBuffer
 
     public func getLong(): Int64
     public func getInt(): Int32
@@ -156,7 +156,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public func get(dst: Array<UInt8>, offset: Int64, length: Int64) : ByteBuffer
+    public func get(dst: Array<UInt8>, offset: Int64, length: Int64) : RpcByteBuffer
 
     /**
      * The Function is get
@@ -166,19 +166,19 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public open func get(dst: Array<UInt8>): ByteBuffer {
+    public open func get(dst: Array<UInt8>): RpcByteBuffer {
         return get(dst, 0, dst.size)
     }
 
     /**
      * The Function is put
      *
-     * @param src of ByteBuffer
+     * @param src of RpcByteBuffer
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public func put(src: ByteBuffer) : ByteBuffer
+    public func put(src: RpcByteBuffer) : RpcByteBuffer
 
     /**
      * The Function is put
@@ -190,7 +190,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public func put(src: Array<UInt8>, offset:Int64, length: Int64): ByteBuffer
+    public func put(src: Array<UInt8>, offset:Int64, length: Int64): RpcByteBuffer
 
     /**
      * The Function is put
@@ -200,7 +200,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public open func put(src: Array<UInt8>): ByteBuffer {
+    public open func put(src: Array<UInt8>): RpcByteBuffer {
         return this.put(src, 0, src.size)
     }
 
@@ -243,7 +243,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public override func position(newPosition: Int64): ByteBuffer {
+    public override func position(newPosition: Int64): RpcByteBuffer {
         super.position(newPosition)
         return this
     }
@@ -256,7 +256,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public override func limit(newLimit: Int64): ByteBuffer {
+    public override func limit(newLimit: Int64): RpcByteBuffer {
         super.limit(newLimit)
         return this
     }
@@ -267,7 +267,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public override func reset(): ByteBuffer {
+    public override func reset(): RpcByteBuffer {
         super.reset()
         return this
     }
@@ -289,7 +289,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public override func flip(): ByteBuffer {
+    public override func flip(): RpcByteBuffer {
         super.flip()
         return this
     }
@@ -300,7 +300,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @return Type of Buffer
      * @since 0.32.5
      */
-    public override func rewind(): ByteBuffer {
+    public override func rewind(): RpcByteBuffer {
         super.rewind()
         return this
     }
@@ -308,10 +308,10 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
     /**
      * The Function is compact
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public func compact(): ByteBuffer
+    public func compact(): RpcByteBuffer
 
     /**
      * The Function is toString
@@ -321,7 +321,7 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      */
     public open func toString(): String {
         let sb = StringBuilder()
-        sb.append("ByteBuffer: [offset=")
+        sb.append("RpcByteBuffer: [offset=")
         sb.append(this.offset)
         sb.append(" mark=")
         sb.append(this.mar)
@@ -382,9 +382,9 @@ public abstract class ByteBuffer <: Buffer & ToString & Hashable & Equatable<Buf
      * @param pos of Int64
      * @param lim of Int64
      *
-     * @return Type of ByteBuffer
+     * @return Type of RpcByteBuffer
      * @since 0.32.5
      */
-    public func slice(pos: Int64, lim: Int64): ByteBuffer
+    public func slice(pos: Int64, lim: Int64): RpcByteBuffer
     
 }

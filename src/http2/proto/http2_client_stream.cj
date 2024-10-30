@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 /**
  * @file The file declars the xxxx class.
@@ -43,7 +43,7 @@ public class H2ClientStream {
      *
      * @param ids of UInt32
      * @param cc of H2ClientConn
-     * @param reqBody of ByteArrayStream
+     * @param reqBody of ByteBuffer
      * @since 0.29.3
      */
     public init (ids: Int64, cc: H2ClientConn, reqBody: InputStream) {
@@ -53,7 +53,7 @@ public class H2ClientStream {
         this.reqBody = reqBody
         this.resp = H2Response(cc.decode)
 
-        let bas: ByteArrayStream = ByteArrayStream(4096)
+        let bas: ByteBuffer = ByteBuffer(4096)
         let buffer: Array<Byte> = Array<Byte>(4096, repeat: 0)
         while (true) {
             let num: Int64 = reqBody.read(buffer)
@@ -92,7 +92,7 @@ public class H2ClientStream {
      *
      * @param ids of UInt32
      * @param cc of H2ClientConn
-     * @param reqBody of ByteArrayStream
+     * @param reqBody of ByteBuffer
      *
      * @return Type of H2ClientStream
      * @since 0.29.3

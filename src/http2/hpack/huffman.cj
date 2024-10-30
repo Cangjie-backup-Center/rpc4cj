@@ -1,9 +1,9 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
- * @file The file declars the ByteBuffer class.
+ * @file The file declars the RpcByteBuffer class.
  */
 
 package rpc4cj.http2.hpack

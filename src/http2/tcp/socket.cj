@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 package rpc4cj.http2.tcp
 
@@ -189,7 +189,7 @@ public class SyncSockClient <: OutputStream {
     }
 
     func getUInt8FromFrames(frame: Http2Frame): Unit {
-        func callback(bb: ByteBuffer): Unit {
+        func callback(bb: RpcByteBuffer): Unit {
             this.write(ByteBufferToArray(bb))
         }
         fe.encodeFrame(frame, callback)

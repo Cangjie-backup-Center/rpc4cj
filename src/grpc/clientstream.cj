@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -99,9 +99,9 @@ public class ClientStream <: GrpcStream {
         }
         var target = this.cc.getTarget() + method
         var data: Array<UInt8> = [0]
-        var body = ByteArrayStream()
+        var body = ByteBuffer()
         body.write(data)
-        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}",body.readToEnd())
+        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}", readToEnd(body))
         req.header.set("content-type", "application/grpc")
         req.header.set("te", "trailers")
         for ((k,v) in md.md) {
@@ -130,9 +130,9 @@ public class ClientStream <: GrpcStream {
             case None => ()
         }
         let (hdr, _, body): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(message, codec)
-        let data: ByteArrayStream = handleStreamData(hdr, body)
+        let data: ByteBuffer = handleStreamData(hdr, body)
         try {
-            this.cc.h2conn.getOrThrow().sendStreamMsg(data.readToEnd())
+            this.cc.h2conn.getOrThrow().sendStreamMsg(readToEnd(data))
         } catch (e: Exception) {
             throw Exception("data send failed")
         }
@@ -145,10 +145,10 @@ public class ClientStream <: GrpcStream {
      * @param hdr of ArrayList<Byte>
      * @param data of ArrayList<Byte>
      *
-     * @return Type of ByteArrayStream
+     * @return Type of ByteBuffer
      */
-    func handleStreamData(hdr: Array<Byte>, data: Array<Byte>): ByteArrayStream {
-        var ss: ByteArrayStream = ByteArrayStream()
+    func handleStreamData(hdr: Array<Byte>, data: Array<Byte>): ByteBuffer {
+        var ss: ByteBuffer = ByteBuffer()
         ss.write(hdr)
         ss.write(data)
         return ss

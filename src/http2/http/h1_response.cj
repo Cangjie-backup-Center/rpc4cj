@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -11,15 +11,15 @@ package rpc4cj.http2.http
 
 public class SyncByteArrayStream <: InputStream & OutputStream {
     private let lock :ReentrantMutex = ReentrantMutex()
-    private let stream: ByteArrayStream
-    public init(stream: ByteArrayStream) {
+    private let stream: ByteBuffer
+    public init(stream: ByteBuffer) {
         this.stream = stream
     }
     public init() {
-        this.stream =ByteArrayStream()
+        this.stream =ByteBuffer()
     }
     public init(size: Int64) {
-        this.stream =ByteArrayStream(size)
+        this.stream =ByteBuffer(size)
     }
     public prop length: Int64 {
         get() {
@@ -27,7 +27,7 @@ public class SyncByteArrayStream <: InputStream & OutputStream {
         }
     }
     public func capacity(): Int64 {
-        return this.stream.capacity()
+        return this.stream.capacity
     }
     public func isEmpty(): Bool {
         return this.stream.remainLength == 0
@@ -42,12 +42,12 @@ public class SyncByteArrayStream <: InputStream & OutputStream {
 
     public func readToEnd(): Array<Byte> {
         synchronized(lock) {
-            return this.stream.readToEnd()
+            return readToEnd(this.stream)
         }
     }
     public func copyTo(output: OutputStream): Unit {
         synchronized(lock) {
-            return this.stream.copyTo(output)
+            copy(this.stream,to: output)
         }
     }
     public func read(buffer: Array<Byte>): Int64 {
@@ -72,7 +72,7 @@ public class H1Response {
     public prop body: InputStream {
         get() { this.body_ }
     }
-    public var allData: ByteArrayStream = ByteArrayStream(0)
+    public var allData: ByteBuffer = ByteBuffer(0)
 
     public var protoMajor: Int64 = 0
     public var protoMinor: Int64 = 0
@@ -96,7 +96,7 @@ public class H1Response {
     public init() {}
 
     public init(proto: String, statusCode: UInt16, header: HttpHeaders,
-                    trailer: HttpHeaders, body: InputStream, allData: ByteArrayStream, 
+                    trailer: HttpHeaders, body: InputStream, allData: ByteBuffer, 
                     protoMajor: Int64, protoMinor: Int64, contentLength: Int64) {
         this.proto = proto
         this.status = "${statusCode} ${STATUS_TEXT[statusCode]}"

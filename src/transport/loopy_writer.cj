@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 package rpc4cj.transport
@@ -36,7 +36,7 @@ public class LoopyWriter {
 
     protected var framer: Framer
 
-    protected var hBuf: ByteArrayStream = ByteArrayStream()
+    protected var hBuf: ByteBuffer = ByteBuffer()
     protected var hEnc: Encoder = Encoder.newEncoder()
 
     protected var bdpEst: BdpEstimator = BdpEstimator()
@@ -51,7 +51,7 @@ public class LoopyWriter {
             estdStreams!: HashMap<UInt32, OutStream> = HashMap<UInt32, OutStream>(),
             activeStreams!: OutStreamList = OutStreamList.newOutStreamList(),
             framer!: Framer,
-            hBuf!: ByteArrayStream = ByteArrayStream(),
+            hBuf!: ByteBuffer = ByteBuffer(),
             hEnc!: Encoder = Encoder.newEncoder(),
             bdpEst!: BdpEstimator = BdpEstimator(),
             draining!: Bool = false,

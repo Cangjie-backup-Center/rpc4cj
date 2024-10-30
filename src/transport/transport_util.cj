@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -89,10 +89,10 @@ public class ServerConfig {
  */
 public class RecvMsg {
 
-    protected var buffer: ByteArrayStream
+    protected var buffer: ByteBuffer
     protected var err: GrpcError
 
-    public init(buffer!: ByteArrayStream = ByteArrayStream(), err!: GrpcError = NULL_ERR) {
+    public init(buffer!: ByteBuffer = ByteBuffer(), err!: GrpcError = NULL_ERR) {
         this.buffer = buffer
         this.err = err
     }
@@ -126,15 +126,15 @@ public class RecvBufferReader <: InputStream {
 
     protected var recv: RecvBuffer = RecvBuffer()
 
-    protected var last: ByteArrayStream = ByteArrayStream(1024)
+    protected var last: ByteBuffer = ByteBuffer(1024)
     protected var err: GrpcError = NULL_ERR
-    protected var freeBuffer: (ByteArrayStream) -> Unit
+    protected var freeBuffer: (ByteBuffer) -> Unit
 
     public init(closeStream!: Option<(GrpcError) -> Unit> = None,
             recv!: RecvBuffer = RecvBuffer(),
-            last!: ByteArrayStream = ByteArrayStream(1024),
+            last!: ByteBuffer = ByteBuffer(1024),
             err!: GrpcError = NULL_ERR,
-            freeBuffer!: (ByteArrayStream) -> Unit = defaultByteArrayStreamToUnit) {
+            freeBuffer!: (ByteBuffer) -> Unit = defaultByteArrayStreamToUnit) {
         this.closeStream = closeStream
         this.recv = recv
         this.last = last
@@ -207,7 +207,7 @@ public open class Stream <: InputStream {
     protected var sendCompress : String = ""
 
     protected var buf          : RecvBuffer = RecvBuffer()
-    protected var trReader     : InputStream = ByteArrayStream()
+    protected var trReader     : InputStream = ByteBuffer()
     protected var dataReader   : BlockByteQueue = BlockByteQueue(4096)
 
     protected var fc           : InFlow = NULL_INFLOW

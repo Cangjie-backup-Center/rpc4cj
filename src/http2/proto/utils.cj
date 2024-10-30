@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -33,7 +33,7 @@ func writeHeadersFrame(streamID: Int64, chunk: Array<UInt8>, endStream: Bool, en
     if (endHeaders) {
         flags |= HeaderFrame.END_HEADERS
     }
-    return HeadersFrame(Int64(streamID), flags, [ByteBuffer.wrap(chunk)], padLength)
+    return HeadersFrame(Int64(streamID), flags, [RpcByteBuffer.wrap(chunk)], padLength)
 }
 
 func writeDataPadded(streamID: Int64, endStream: Bool, chunk: Array<UInt8>, padLength: Int64): DataFrame {
@@ -44,14 +44,14 @@ func writeDataPadded(streamID: Int64, endStream: Bool, chunk: Array<UInt8>, padL
     if (padLength != 0) {
         flags |= DataFrame.PADDED
     }
-    return DataFrame(Int64(streamID), flags, [ByteBuffer.wrap(chunk)], padLength)
+    return DataFrame(Int64(streamID), flags, [RpcByteBuffer.wrap(chunk)], padLength)
 }
 
 func writeContinuation(streamID: Int64, endHeaders: Bool, headerBlockFragment: Array<UInt8>): ContinuationFrame {
     if (endHeaders) {
-        return ContinuationFrame(Int64(streamID), ContinuationFrame.END_HEADERS, [ByteBuffer.wrap(headerBlockFragment)])
+        return ContinuationFrame(Int64(streamID), ContinuationFrame.END_HEADERS, [RpcByteBuffer.wrap(headerBlockFragment)])
     }
-    return ContinuationFrame(Int64(streamID), 0, [ByteBuffer.wrap(headerBlockFragment)])
+    return ContinuationFrame(Int64(streamID), 0, [RpcByteBuffer.wrap(headerBlockFragment)])
 }
 
 

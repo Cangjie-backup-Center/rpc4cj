@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -20,7 +20,7 @@ internal import rpc4cj.http2.buffer.*
 public open class H2Request {
     protected var hReq:         ?HttpRequest            = None
     protected var decode:       ?Decoder            = None
-    protected var myBodyStream: ?ByteArrayStream    = None
+    protected var myBodyStream: ?ByteBuffer    = None
     protected var isEndStream:  Bool                = false
     protected var isEndHeader:  Bool                = false
     protected var isdecoded:    Bool                = false
@@ -88,7 +88,7 @@ public open class H2Request {
         this.mydatas = LinkedListHttp2<DataFrame>()
         this.unknownFrames = LinkedListHttp2<Http2Frame>()
         match (req.body) {
-            case byteStr: ByteArrayStream => this.myBodyStream = byteStr
+            case byteStr: ByteBuffer => this.myBodyStream = byteStr
             case _ => ()
         }
     }
@@ -274,7 +274,7 @@ public open class H2Request {
             }
         }
         this.isdecoded = true
-        let body = (this.req.body as ByteArrayStream).getOrThrow()
+        let body = (this.req.body as ByteBuffer).getOrThrow()
         for (d in this.mydatas) {
             for (data in d.data) {
                 body.write(ByteBufferToArray(data))

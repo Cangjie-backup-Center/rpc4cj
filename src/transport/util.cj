@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 package rpc4cj.transport
@@ -17,12 +17,12 @@ func compress(inbuf: Array<Byte>): Array<Byte> {
     }
     var dest: Array<Byte> = EMPTY_ARRAY
     try {
-        var buf: ByteArrayStream = ByteArrayStream(1024)
+        var buf: ByteBuffer = ByteBuffer(1024)
         var com: CompressOutputStream = CompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
         com.write(inbuf)
         com.flush()
         com.close()
-        dest = buf.readToEnd()
+        dest = readToEnd(buf)
         buf.clear()
     } catch (e: Exception) {
         throw Exception("compress failed")

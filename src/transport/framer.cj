@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 package rpc4cj.transport
@@ -11,7 +11,7 @@ public class Framer {
     protected var reader: InputStream
 
     //Used to save the byte data just read from conn
-    protected var readSocket: ByteArrayStream = ByteArrayStream(4096)
+    protected var readSocket: ByteBuffer = ByteBuffer(4096)
 
     protected var lastFrame: Frame = ERROR_FRAME
 
@@ -42,7 +42,7 @@ public class Framer {
     public var maxHeaderListSize: UInt32 = 16 * 1024
     protected let lengthByte: Int64 = 3
 
-    public init(conn: GRPCConnSocket, writeSize: Int64, reader!: InputStream = ByteArrayStream(), lastHeaderStream!: UInt32 = 0) {
+    public init(conn: GRPCConnSocket, writeSize: Int64, reader!: InputStream = ByteBuffer(), lastHeaderStream!: UInt32 = 0) {
         var writeBufferSize: Int64 = writeSize
         if (writeBufferSize < 0) {
             writeBufferSize = 0
@@ -357,7 +357,7 @@ public class Framer {
          * and encapsulate them into the headerPayloads.
          * Decompression is performed uniformly.
          */
-        let payloads: ByteArrayStream = ByteArrayStream(1024)
+        let payloads: ByteBuffer = ByteBuffer(1024)
         var hc: Frame = hf
         while(true) {
             if (hc.types == FREAM_HEADERS) {
@@ -375,7 +375,7 @@ public class Framer {
                 hc = frame
             }
         }
-        let headerPayloads: Array<Byte> = payloads.readToEnd()
+        let headerPayloads: Array<Byte> = readToEnd(payloads)
         let arrHeaderFields: Array<HeaderField> = hdec.decode(headerPayloads)
 
         mh.fields = arrHeaderFields

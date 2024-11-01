@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 
@@ -10,17 +10,17 @@ public class FramesEncoder {
 
     public init(){}
 
-    var callback: (ByteBuffer) -> Unit = {_ => return ()}
+    var callback: (RpcByteBuffer) -> Unit = {_ => return ()}
     
-    public func encodeFrames(frames: Collection<Http2Frame>): Collection<ByteBuffer> {
-       let bufs = LinkedListHttp2<ByteBuffer>()
+    public func encodeFrames(frames: Collection<Http2Frame>): Collection<RpcByteBuffer> {
+       let bufs = LinkedListHttp2<RpcByteBuffer>()
        for (frame in frames) {
            bufs.appendAll(encodeFrame(frame))
        }
        return bufs
    }
     
-    public func encodeFrame(frame: Http2Frame): Collection<ByteBuffer> {
+    public func encodeFrame(frame: Http2Frame): Collection<RpcByteBuffer> {
        return match (frame.TYPE) {
            case 0x00 => encodeDataFrame        ((frame as DataFrame).getOrThrow())
            case 0x01 => encodeHeadersFrame     ((frame as HeadersFrame).getOrThrow())
@@ -36,7 +36,7 @@ public class FramesEncoder {
        }
    }
 
-    public func encodeFrame(frame: Http2Frame, callBack: (ByteBuffer) -> Unit): Unit {
+    public func encodeFrame(frame: Http2Frame, callBack: (RpcByteBuffer) -> Unit): Unit {
         this.callback = callBack
         return match (frame.TYPE) {
             case 0x00 => encodeDataFrameCallBack        ((frame as DataFrame).getOrThrow())
@@ -62,7 +62,7 @@ public class FramesEncoder {
         }
     }
 
-    private func encodeDataFrame(frame: DataFrame): Collection<ByteBuffer> {
+    private func encodeDataFrame(frame: DataFrame): Collection<RpcByteBuffer> {
         this.checkStreamid(true, frame.streamid)
         let buf = this.encodeDataFrameStart(frame)
         if (frame.getFlag(DataFrame.PADDED)) {
@@ -80,7 +80,7 @@ public class FramesEncoder {
         return joinCallBack(buf, frame.data)
     }
 
-    private func encodeHeadersFrame(frame: HeadersFrame): Collection<ByteBuffer> {
+    private func encodeHeadersFrame(frame: HeadersFrame): Collection<RpcByteBuffer> {
         this.checkStreamid(true, frame.streamid)
         let buf = this.encodeHeadersFrameStart(frame)
         if (frame.getFlag(HeadersFrame.PADDED)) {
@@ -98,7 +98,7 @@ public class FramesEncoder {
         return joinCallBack(buf, frame.headerBlocks)
     }
 
-    private func encodePriorityFrame(frame: PriorityFrame): Collection<ByteBuffer> {
+    private func encodePriorityFrame(frame: PriorityFrame): Collection<RpcByteBuffer> {
         this.checkStreamid(true, frame.streamid)
         let length = 5
         let buf = this.getBuffer(FRAME_HEADER_SIZE + length)
@@ -118,10 +118,10 @@ public class FramesEncoder {
         callback(buf)
     }
 
-    private func encodeResetFrame(frame: ResetFrame): Collection<ByteBuffer> {
+    private func encodeResetFrame(frame: ResetFrame): Collection<RpcByteBuffer> {
         this.checkStreamid(true, frame.streamid)
         let length: Int64 = 4
-        var buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + length)
+        var buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + length)
         this.putHeader(buf, length, frame.TYPE, NO_FLAGS, frame.streamid)
         buf.putInt(Int32(frame.errorCode))
         buf.flip()
@@ -131,17 +131,17 @@ public class FramesEncoder {
     private func encodeResetFrameCallBack(frame: ResetFrame): Unit {
         this.checkStreamid(true, frame.streamid)
         let length: Int64 = 4
-        var buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + length)
+        var buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + length)
         this.putHeader(buf, length, frame.TYPE, NO_FLAGS, frame.streamid)
         buf.putInt(Int32(frame.errorCode))
         buf.flip()
         callback(buf)
     }
 
-    private func encodeSettingsFrame(frame: SettingsFrame): Collection<ByteBuffer> {
+    private func encodeSettingsFrame(frame: SettingsFrame): Collection<RpcByteBuffer> {
         this.checkStreamid(false, frame.streamid)
         let length: Int64 = frame.length
-        var buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + length)
+        var buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + length)
         this.putSettingsFrame(buf, frame, length)
         buf.flip()
         return [buf]
@@ -150,13 +150,13 @@ public class FramesEncoder {
     private func encodeSettingsFrameCallBack(frame: SettingsFrame): Unit {
         this.checkStreamid(false, frame.streamid)
         let length: Int64 = frame.length
-        var buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + length)
+        var buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + length)
         this.putSettingsFrame(buf, frame, length)
         buf.flip()
         callback(buf)
     }
 
-    private func encodePushPromiseFrame(frame: PushPromiseFrame): Collection<ByteBuffer> {
+    private func encodePushPromiseFrame(frame: PushPromiseFrame): Collection<RpcByteBuffer> {
         this.checkStreamid(true, frame.streamid)
         let isPadded = frame.getFlag(frame.PADDED)
         let length = if (isPadded) {
@@ -164,7 +164,7 @@ public class FramesEncoder {
         } else {
             frame.headerLength + 4
         }
-        let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + if (isPadded) {5} else {4})
+        let buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + if (isPadded) {5} else {4})
         this.putHeader(buf, length, frame.TYPE, frame.flags, frame.streamid)
         if (isPadded) {
             buf.put(UInt8(frame.padLength))
@@ -185,7 +185,7 @@ public class FramesEncoder {
         } else {
             frame.headerLength + 4
         }
-        let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + if (isPadded) {5} else {4})
+        let buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + if (isPadded) {5} else {4})
         this.putHeader(buf, length, frame.TYPE, frame.flags, frame.streamid)
         if (isPadded) {
             buf.put(UInt8(frame.padLength))
@@ -198,7 +198,7 @@ public class FramesEncoder {
         return joinCallBack(buf, frame.headerBlocks)
     }
 
-    private func encodePingFrame(frame: PingFrame): Collection<ByteBuffer> {
+    private func encodePingFrame(frame: PingFrame): Collection<RpcByteBuffer> {
         this.checkStreamid(false, frame.streamid)
         let buf = this.getBuffer(FRAME_HEADER_SIZE + frame.length)
         this.putHeader(buf, frame.length, frame.TYPE, frame.flags, ZERO_STREAM)
@@ -216,9 +216,9 @@ public class FramesEncoder {
         callback(buf)
     }
 
-    private func encodeGoAwayFrame(frame: GoAwayFrame): Collection<ByteBuffer> {
+    private func encodeGoAwayFrame(frame: GoAwayFrame): Collection<RpcByteBuffer> {
         this.checkStreamid(false, frame.streamid)
-        let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + frame.length)
+        let buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + frame.length)
         this.putHeader(buf, frame.length, frame.TYPE, NO_FLAGS, ZERO_STREAM)
         buf.putInt(Int32(frame.lastStream))
         buf.putInt(Int32(frame.errorCode))
@@ -231,7 +231,7 @@ public class FramesEncoder {
 
     private func encodeGoAwayFrameCallBack(frame: GoAwayFrame): Unit {
         this.checkStreamid(false, frame.streamid)
-        let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + frame.length)
+        let buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + frame.length)
         this.putHeader(buf, frame.length, frame.TYPE, NO_FLAGS, ZERO_STREAM)
         buf.putInt(Int32(frame.lastStream))
         buf.putInt(Int32(frame.errorCode))
@@ -242,8 +242,8 @@ public class FramesEncoder {
         callback(buf)
     }
 
-    private func encodeWindowUpdateFrame(frame: WindowUpdateFrame): Collection<ByteBuffer> {
-        let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + frame.length)
+    private func encodeWindowUpdateFrame(frame: WindowUpdateFrame): Collection<RpcByteBuffer> {
+        let buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + frame.length)
         this.putHeader(buf, frame.length, frame.TYPE, NO_FLAGS, frame.streamid)
         buf.putInt(Int32(frame.update))
         buf.flip()
@@ -251,17 +251,17 @@ public class FramesEncoder {
     }
 
     private func encodeWindowUpdateFrameCallBack(frame: WindowUpdateFrame): Unit {
-        let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + frame.length)
+        let buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + frame.length)
         this.putHeader(buf, frame.length, frame.TYPE, NO_FLAGS, frame.streamid)
         buf.putInt(Int32(frame.update))
         buf.flip()
         callback(buf)
     }
 
-    private func encodeContinuationFrame(frame: ContinuationFrame): Collection<ByteBuffer> {
+    private func encodeContinuationFrame(frame: ContinuationFrame): Collection<RpcByteBuffer> {
         this.checkStreamid(true, frame.streamid)
-        let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE)
-        let bufs = LinkedListHttp2<ByteBuffer>()
+        let buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE)
+        let bufs = LinkedListHttp2<RpcByteBuffer>()
         this.putHeader(buf, frame.length, frame.TYPE, frame.flags, frame.streamid)
         buf.flip()
         bufs.append(buf)
@@ -271,7 +271,7 @@ public class FramesEncoder {
 
     private func encodeContinuationFrameCallBack(frame: ContinuationFrame): Unit {
         this.checkStreamid(true, frame.streamid)
-        let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE)
+        let buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE)
         this.putHeader(buf, frame.length, frame.TYPE, frame.flags, frame.streamid)
         buf.flip()
         callback(buf)
@@ -280,15 +280,15 @@ public class FramesEncoder {
         }
     }
 
-    private func putSettingsFrame(buf: ByteBuffer, frame: SettingsFrame, length: Int64): Unit {
+    private func putSettingsFrame(buf: RpcByteBuffer, frame: SettingsFrame, length: Int64): Unit {
         this.putHeader(buf, length, frame.TYPE, frame.flags, ZERO_STREAM)
         frame.toByteBuffer(buf)
     }
 
-    private func encodeDataFrameStart(frame: DataFrame): ByteBuffer {
+    private func encodeDataFrameStart(frame: DataFrame): RpcByteBuffer {
         let isPadded = frame.getFlag(DataFrame.PADDED)
         let length = frame.length
-        let buf: ByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + if (isPadded) { 1 } else { 0 })
+        let buf: RpcByteBuffer = this.getBuffer(FRAME_HEADER_SIZE + if (isPadded) { 1 } else { 0 })
         this.putHeader(buf, length, frame.TYPE, frame.flags, frame.streamid)
         if (isPadded) {
             buf.put(UInt8(frame.padLength))
@@ -297,7 +297,7 @@ public class FramesEncoder {
         return buf
     }
 
-    private func encodeHeadersFrameStart(frame: HeadersFrame): ByteBuffer {
+    private func encodeHeadersFrameStart(frame: HeadersFrame): RpcByteBuffer {
         let isPadded = frame.getFlag(HeadersFrame.PADDED)
         let hasPriority = frame.getFlag(HeadersFrame.PRIORITY)
         let length = frame.headerLength + match ((isPadded, hasPriority)) {
@@ -323,7 +323,7 @@ public class FramesEncoder {
         return buf
     }
 
-    private func joinWithPadding(buf: ByteBuffer, data: Collection<ByteBuffer>, padLength: Int64): Collection<ByteBuffer> {
+    private func joinWithPadding(buf: RpcByteBuffer, data: Collection<RpcByteBuffer>, padLength: Int64): Collection<RpcByteBuffer> {
         if (data.size == 0) {
             return [buf, getPadding(padLength)]
         }
@@ -334,14 +334,14 @@ public class FramesEncoder {
             let it = data.iterator()
             return [buf, it.next().getOrThrow(), it.next().getOrThrow(), getPadding(padLength)]
         }
-        let list = LinkedListHttp2<ByteBuffer>()
+        let list = LinkedListHttp2<RpcByteBuffer>()
         list.append(buf)
         list.appendAll(data)
         list.append(getPadding(padLength))
         return list
     }
 
-    private func joinWithPaddingCallBack(buf: ByteBuffer, data: Collection<ByteBuffer>, padLength: Int64): Unit {
+    private func joinWithPaddingCallBack(buf: RpcByteBuffer, data: Collection<RpcByteBuffer>, padLength: Int64): Unit {
         if (data.size == 0) {
             // return [buf, getPadding(padLength)]
             callback(buf)
@@ -371,7 +371,7 @@ public class FramesEncoder {
         callback(getPadding(padLength))
     }
 
-    private func join(buf: ByteBuffer, data: Collection<ByteBuffer>): Collection<ByteBuffer> {
+    private func join(buf: RpcByteBuffer, data: Collection<RpcByteBuffer>): Collection<RpcByteBuffer> {
         if (data.size == 0) {
             return [buf]
         }
@@ -382,13 +382,13 @@ public class FramesEncoder {
             let it = data.iterator()
             return [buf, it.next().getOrThrow(), it.next().getOrThrow()]
         }
-        let list = LinkedListHttp2<ByteBuffer>()
+        let list = LinkedListHttp2<RpcByteBuffer>()
         list.append(buf)
         list.appendAll(data)
         return list
     }
 
-    private func joinCallBack(buf: ByteBuffer, data: Collection<ByteBuffer>): Unit {
+    private func joinCallBack(buf: RpcByteBuffer, data: Collection<RpcByteBuffer>): Unit {
         if (data.size == 0) {
             callback(buf)
             return
@@ -412,14 +412,14 @@ public class FramesEncoder {
     }
 
     @OverflowWrapping
-    private func putHeader(buf: ByteBuffer, length: Int64, types: Int64, flags: Int64, streamId: Int64): Unit {
+    private func putHeader(buf: RpcByteBuffer, length: Int64, types: Int64, flags: Int64, streamId: Int64): Unit {
         let num: Int64 = (length << 8) + types
         buf.putInt(Int32(num))
         buf.put(UInt8(flags))
         buf.putInt(Int32(streamId))
     }
 
-    private func putPriority(buf: ByteBuffer, exclusive: Bool, streamDependency: Int64, weight: Int64): Unit {
+    private func putPriority(buf: RpcByteBuffer, exclusive: Bool, streamDependency: Int64, weight: Int64): Unit {
         let num: Int64 = if (exclusive) {
             streamDependency + (1 << 31)
         } else {
@@ -429,14 +429,14 @@ public class FramesEncoder {
         buf.put(UInt8(weight))
     }
 
-    private func getBuffer(capacity: Int64): ByteBuffer {
-        return ByteBuffer.allocate(capacity)
+    private func getBuffer(capacity: Int64): RpcByteBuffer {
+        return RpcByteBuffer.allocate(capacity)
     }
 
-    protected func getPadding(length: Int64): ByteBuffer {
+    protected func getPadding(length: Int64): RpcByteBuffer {
         if (length > 255) {
             throw Exception("Padding too big!")
         }
-        return ByteBuffer.allocate(length)
+        return RpcByteBuffer.allocate(length)
     }
 }

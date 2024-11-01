@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -33,8 +33,8 @@ public class Http2Client {
      * @return Type of Array<UInt8>
      */
     public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>, md: HashMap<String,ArrayList<String>>): Array<UInt8> {
-        var ss: ByteArrayStream = handleData(hdr, data)
-        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}",ss.readToEnd())
+        var ss: ByteBuffer = handleData(hdr, data)
+        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}", readToEnd(ss))
         if (hdr[0] == 1) {
             req.header.set("grpc-encoding", "gzip")
         }
@@ -111,13 +111,13 @@ public class Http2Client {
                 if (compress.isEmpty() || compress != "gzip") {
                     throw Exception("unknow compress method")
                 }
-                var buf: ByteArrayStream = ByteArrayStream(1024)
+                var buf: ByteBuffer = ByteBuffer(1024)
                 var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
                 let temp: Array<Byte> = data[5..5+dataSize]
                 dc.write(temp)
                 dc.flush()
                 dc.close()
-                let uncompressdata: Array<Byte> = buf.readToEnd()
+                let uncompressdata: Array<Byte> = readToEnd(buf)
                 return uncompressdata
             }
             return data[5..5+dataSize]
@@ -150,13 +150,13 @@ public class Http2Client {
         var res: ArrayList<Array<UInt8>> = ArrayList<Array<UInt8>>()
         let dataframes: Array<DataFrame> = resp.data
         let len: Int64 = dataframes.size
-        let byteArray: ByteArrayStream = ByteArrayStream()
+        let byteArray: ByteBuffer = ByteBuffer()
         for (i in 0..len) {
             let dataframe: DataFrame = dataframes[i]
             for (v in dataframe.data) {
                 byteArray.write(ByteBufferToArray(v))
             }
-            let data: Array<Byte> = byteArray.readToEnd()
+            let data: Array<Byte> = readToEnd(byteArray)
             if(data.size < 5) {
                 continue
             }
@@ -168,13 +168,13 @@ public class Http2Client {
                 if (compress.isEmpty() || compress != "gzip") {
                     throw Exception("unknow compress method")
                 }
-                var buf: ByteArrayStream = ByteArrayStream(1024)
+                var buf: ByteBuffer = ByteBuffer(1024)
                 var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
                 var temp: Array<Byte> = data[5..5+size]
                 dc.write(temp)
                 dc.flush()
                 dc.close()
-                var uncompressdata = buf.readToEnd()
+                var uncompressdata = readToEnd(buf)
                 res.append(uncompressdata)
                 continue
             }
@@ -211,13 +211,13 @@ public class Http2Client {
                  return Array<UInt8>()
             }
             if (data[0] == 1) {
-                var buf: ByteArrayStream = ByteArrayStream(0)
+                var buf: ByteBuffer = ByteBuffer(0)
                 var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
                 var temp: Array<Byte> = data[5..5+size]
                 dc.write(temp)
                 dc.flush()
                 dc.close()
-                var uncompressdata = buf.readToEnd()
+                var uncompressdata = readToEnd(buf)
                 return (uncompressdata)
             }
             return (data[5..5+size])
@@ -316,16 +316,16 @@ public func getRefreshTime(): Int64 {
  *
  * @return Type of StringStream
  */
-func handleData(hdr: Array<Byte>, data: Array<Byte>): ByteArrayStream {
+func handleData(hdr: Array<Byte>, data: Array<Byte>): ByteBuffer {
     if(hdr[0] == 1) {
         let compdata: Array<Byte> = compress(data)
         let header: Array<Byte> = newmsgHeader(compdata)
-        var ss: ByteArrayStream = ByteArrayStream()
+        var ss: ByteBuffer = ByteBuffer()
         ss.write(header)
         ss.write(compdata)
         return ss
     }
-    var ss: ByteArrayStream = ByteArrayStream()
+    var ss: ByteBuffer = ByteBuffer()
     ss.write(hdr)
     ss.write(data)
     return ss

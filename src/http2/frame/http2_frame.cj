@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -15,7 +15,7 @@ let NO_FLAGS = 0
 let ZERO_STREAM = 0
 
 
-func remaining(datas: Collection<ByteBuffer>, _: Int64): Int64 {
+func remaining(datas: Collection<RpcByteBuffer>, _: Int64): Int64 {
     var remain = 0
     for (data in datas) {
         remain += data.remaining()
@@ -120,7 +120,7 @@ public abstract class Http2Frame <: ToString {
 // data
 public class DataFrame <: Http2Frame {
     private var myPadLength: Int64 = 0
-    private var myData: Collection<ByteBuffer>
+    private var myData: Collection<RpcByteBuffer>
     private var myDataLength: Int64 = -1
     public static let END_STREAM: Int64 = 0x1
     public static let PADDED: Int64 = 0x8
@@ -140,7 +140,7 @@ public class DataFrame <: Http2Frame {
         }
     }
 
-    public prop data: Collection<ByteBuffer> {
+    public prop data: Collection<RpcByteBuffer> {
         get() {
             return myData
         }
@@ -162,17 +162,17 @@ public class DataFrame <: Http2Frame {
         }
     }
 
-    public init(streamid: Int64, flags: Int64, data: ByteBuffer) {
+    public init(streamid: Int64, flags: Int64, data: RpcByteBuffer) {
         this(streamid, flags, [data])
     }
 
-    public init(streamid: Int64, flags: Int64, datas: Collection<ByteBuffer>) {
+    public init(streamid: Int64, flags: Int64, datas: Collection<RpcByteBuffer>) {
         super(streamid, flags)
         this.myData = datas
         this.myDataLength = remaining(datas, Int64(Int32.Max))
     }
 
-    public init(streamid: Int64, flags: Int64, datas: Collection<ByteBuffer>, padLength: Int64) {
+    public init(streamid: Int64, flags: Int64, datas: Collection<RpcByteBuffer>, padLength: Int64) {
         this(streamid, flags, datas)
         if (padLength > 0) {
             this.myPadLength = padLength
@@ -183,13 +183,13 @@ public class DataFrame <: Http2Frame {
 
 // header
 public abstract class HeaderFrame <: Http2Frame {
-    let myHeaderBlocks: Collection<ByteBuffer>
+    let myHeaderBlocks: Collection<RpcByteBuffer>
     let myHeaderLength: Int64
 
     public static let END_STREAM: Int64 = 0x1
     public static let END_HEADERS: Int64 = 0x4
 
-    public prop headerBlocks: Collection<ByteBuffer>{
+    public prop headerBlocks: Collection<RpcByteBuffer>{
         get() {
             return myHeaderBlocks
         }
@@ -201,7 +201,7 @@ public abstract class HeaderFrame <: Http2Frame {
         }
     }
 
-    public init(streamid: Int64, flags: Int64, headersBlocks: Collection<ByteBuffer>) {
+    public init(streamid: Int64, flags: Int64, headersBlocks: Collection<RpcByteBuffer>) {
         super(streamid, flags)
         this.myHeaderBlocks = headersBlocks
         this.myHeaderLength = remaining(headersBlocks, Int64(Int32.Max))
@@ -263,7 +263,7 @@ public class HeadersFrame <: HeaderFrame {
         }
     }
     
-    public init (streamid: Int64, flags: Int64, headerBlocks: Collection<ByteBuffer>, padLength: Int64) {
+    public init (streamid: Int64, flags: Int64, headerBlocks: Collection<RpcByteBuffer>, padLength: Int64) {
         super(streamid, flags, headerBlocks)
         if (padLength > 0) {
             this.myPadLength = padLength
@@ -271,11 +271,11 @@ public class HeadersFrame <: HeaderFrame {
         }
     }
 
-     public init (streamid: Int64, flags: Int64, headerBlocks: Collection<ByteBuffer>) {
+     public init (streamid: Int64, flags: Int64, headerBlocks: Collection<RpcByteBuffer>) {
          super(streamid, flags, headerBlocks)
      }
 
-     public init (streamid: Int64, flags: Int64, headerBlock: ByteBuffer) {
+     public init (streamid: Int64, flags: Int64, headerBlock: RpcByteBuffer) {
          super(streamid, flags, [headerBlock])
      }
 
@@ -417,7 +417,7 @@ public class SettingsFrame <: Http2Frame {
         return parameters[paramID - 1]
     }
 
-    func toByteBuffer(buf: ByteBuffer) {
+    func toByteBuffer(buf: RpcByteBuffer) {
         for (i in 0..6) {
             match (parameters[i]) {
                 case Some(v) => 
@@ -469,7 +469,7 @@ public class PushPromiseFrame <: HeaderFrame {
         }
     }
 
-    public init(streamid: Int64, flags: Int64, promisedStream: Int64, buffers: Collection<ByteBuffer>, padLength: Int64){
+    public init(streamid: Int64, flags: Int64, promisedStream: Int64, buffers: Collection<RpcByteBuffer>, padLength: Int64){
         super(streamid, flags, buffers)
         this.mypromisedStream = promisedStream
         if (padLength > 0) {
@@ -591,11 +591,11 @@ public class ContinuationFrame <: HeaderFrame {
         }
     }
 
-    public init(streamid: Int64, flags: Int64, headerBlocks: Collection<ByteBuffer>) {
+    public init(streamid: Int64, flags: Int64, headerBlocks: Collection<RpcByteBuffer>) {
         super(streamid, flags, headerBlocks)
     }
 
-    public init(streamid: Int64, headerBlocks: Collection<ByteBuffer>) {
+    public init(streamid: Int64, headerBlocks: Collection<RpcByteBuffer>) {
         super(streamid, 0, headerBlocks)
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -16,7 +16,7 @@ internal import std.fs.*
 internal import std.io.*
 internal import rpc4cj.http2.buffer.*
 internal import encoding.json.*
-internal import std.os.posix.*
+internal import std.posix.*
 internal import encoding.hex.*
 internal import std.time.*
 internal import rpc4cj.http2.exceptions.*
@@ -111,7 +111,7 @@ public open class H2Response {
                 this.body.write(bytes)
             }
         } else {
-            let gzipinput = ByteArrayStream()
+            let gzipinput = ByteBuffer()
             for (d in data.data) {
                 let bytes = ByteBufferToArray(d)
                 gzipinput.write(bytes)
@@ -171,7 +171,7 @@ public open class H2Response {
 
     private func doCreateResponse(requ: H2Request) {
         var contentLen = 0
-        let allData = ByteArrayStream()
+        let allData = ByteBuffer()
         var statInt = 200
         for (h in this.myheaders) {
             for (block in h.headerBlocks) {
@@ -215,7 +215,7 @@ public open class H2Response {
     }
 
     public func rawCreatResponse(requ: H2Request): Bool {
-        let allData = ByteArrayStream()
+        let allData = ByteBuffer()
         try {
             doCreateResponse(requ)
             match (requ.req.method) {
@@ -223,7 +223,7 @@ public open class H2Response {
                 case _ =>
                     allData.write("\n".toArray())
                     if (this.isGzip) {
-                        gzipDeCompress(ByteArrayStream(), body, allData)
+                        gzipDeCompress(ByteBuffer(), body, allData)
                     } else {
                         dataCopy(body, allData)
                     }
@@ -245,7 +245,7 @@ public open class H2Response {
         }
     }
 
-    func gzipDeCompress(input: ByteArrayStream, output1: OutputStream, output2: OutputStream): Unit {
+    func gzipDeCompress(input: ByteBuffer, output1: OutputStream, output2: OutputStream): Unit {
         for (d in this.mydatas) {
             for (data in d.data) {
                 input.write(ByteBufferToArray(data))
@@ -271,9 +271,9 @@ public open class H2Response {
      * @since 0.29.3
      */
     public func getBody(): Array<Byte> {
-        let byteas = ByteArrayStream()
+        let byteas = ByteBuffer()
         resp.copyTo(byteas)
-        return byteas.readToEnd()
+        return readToEnd(byteas)
     }
 
     public prop resp: H1Response {

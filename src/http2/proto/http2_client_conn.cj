@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 /**
@@ -13,7 +13,7 @@ internal import std.math.*
 internal import std.net.*
 internal import std.collection.*
 internal import net.tls.*
-internal import std.os.posix.*
+internal import std.posix.*
 internal import rpc4cj.http2.buffer.*
 internal import rpc4cj.http2.frame.*
 internal import rpc4cj.http2.hpack.*
@@ -199,7 +199,7 @@ public open class H2ClientConn {
     public func closeSend(): Unit {
         synchronized(muLock) {
             let _ = this.nextStreamID
-            var data = DataFrame(Int64(this.nextStreamID.load()), 1, ByteBuffer.allocate(0))
+            var data = DataFrame(Int64(this.nextStreamID.load()), 1, RpcByteBuffer.allocate(0))
             this.conn.write(data)
             this.conn.flush()
         }
@@ -243,7 +243,7 @@ public open class H2ClientConn {
             let id = this.nextStreamID
             this.nextStreamID.fetchAdd(2)
             var arr: Array<UInt8> = [0]
-            var emptybody = ByteArrayStream()
+            var emptybody = ByteBuffer()
             emptybody.write(arr)
             let h2Stream: H2ClientStream = H2ClientStream.newStream(Int64(id.load()), this, emptybody)
             h2Stream.writeStreamRequest(req)
@@ -255,7 +255,7 @@ public open class H2ClientConn {
     }
     public func sendStreamMsg(msg: Array<UInt8>){
         synchronized(muLock) {
-            var data = DataFrame(Int64(this.nextStreamID.load()), 0, ByteBuffer.wrap(msg))
+            var data = DataFrame(Int64(this.nextStreamID.load()), 0, RpcByteBuffer.wrap(msg))
             this.conn.write(data)
             this.conn.flush()
         }
@@ -264,7 +264,7 @@ public open class H2ClientConn {
     public func closeAndRecv(): H2Response{
         synchronized(muLock) {
             let id = this.nextStreamID
-            var data = DataFrame(Int64(this.nextStreamID.load()), 1, ByteBuffer.allocate(0))
+            var data = DataFrame(Int64(this.nextStreamID.load()), 1, RpcByteBuffer.allocate(0))
             this.conn.write(data)
             this.conn.flush()
             var h2Stream = this.streamMap.get(Int64(id.load())).getOrThrow().getOrThrow()
@@ -391,7 +391,7 @@ open class H2ClientConnReadLoop {
                 if (length == 0) {
                     continue
                 }
-                framedecode.decode(ByteBuffer.wrap(connReadArray, 0, length))
+                framedecode.decode(RpcByteBuffer.wrap(connReadArray, 0, length))
             }
             return errorCode
         } catch (e: SocketException) {
@@ -419,7 +419,7 @@ open class H2ClientConnReadLoop {
     }
 
     func processPushered(pushed: PushPromiseFrame): Unit {
-        let stream = H2ClientStream(pushed.promisedStream, this.cc, ByteArrayStream())
+        let stream = H2ClientStream(pushed.promisedStream, this.cc, ByteBuffer())
         stream.isPushed.store(false)
         try {
             var isPath = false

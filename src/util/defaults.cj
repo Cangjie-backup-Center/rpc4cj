@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 package rpc4cj.util
 
@@ -26,7 +26,7 @@ public func defaultUInt32ToGrpcError(it: UInt32): GrpcError {
     return NULL_ERR
 }
 
-public func defaultByteArrayStreamToUnit(_: ByteArrayStream): Unit {}
+public func defaultByteArrayStreamToUnit(_: ByteBuffer): Unit {}
 
 public func defaultServerInHandle(info: String): GrpcError {
     info

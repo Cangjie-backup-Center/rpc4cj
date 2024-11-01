@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
  */
 
 package rpc4cj.grpc
@@ -31,12 +31,12 @@ public class ChannelzDataInside {
 public class Parser {
 
     //r is the underlying reader.
-    protected var r: InputStream = ByteArrayStream()
+    protected var r: InputStream = ByteBuffer()
 
     //The title of the GRPC message.
     protected var header: Array<UInt8> = Array<UInt8>(5, repeat: 0)
 
-    public init(r!: InputStream = ByteArrayStream(), header!: Array<UInt8> = Array<UInt8>(5, repeat: 0)){
+    public init(r!: InputStream = ByteBuffer(), header!: Array<UInt8> = Array<UInt8>(5, repeat: 0)){
         this.r = r
         this.header = header
     }
@@ -146,14 +146,14 @@ public func compressGRPC(inbuf: Array<Byte>): (Array<Byte>, GrpcError) {
     var dest: Array<Byte> = EMPTY_ARRAY
     var err: GrpcError = NULL_ERR
     try {
-        var buf: ByteArrayStream = ByteArrayStream(1024)
+        var buf: ByteBuffer = ByteBuffer(1024)
         var comp: CompressOutputStream = CompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
 
         comp.write(inbuf)
         comp.flush()
         comp.close()
 
-        dest = buf.readToEnd()
+        dest = readToEnd(buf)
         buf.clear()
     } catch (e: Exception) {
         err = GrpcError(GrpcUnknown, e.message)
@@ -254,14 +254,14 @@ public func decompress(dcbuf: Array<UInt8>, maxReceiveMessageSize: Int64): (Arra
     var err: GrpcError = NULL_ERR
     var sum: Int64 = 0
     try {
-        var buf: ByteArrayStream = ByteArrayStream(1024)
+        var buf: ByteBuffer = ByteBuffer(1024)
         var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
 
         dc.write(dcbuf)
         dc.flush()
         dc.close()
 
-        data = buf.readToEnd()
+        data = readToEnd(buf)
         sum = data.size
         buf.clear()
     } catch (e: Exception) {

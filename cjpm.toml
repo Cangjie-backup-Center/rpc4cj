@@ -2,7 +2,7 @@
 [dependencies]
 
 [package]
-  cjc-version = "0.54.3"
+  cjc-version = "0.53.13"
   compile-option = "-O2"
   description = "nothing here"
   link-option = ""

@@ -51,9 +51,9 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
      * @return The return type of Option<V>
      * @since
      */
-    public func put(key: K, value: V): Option<V>{
+    public func add(key: K, value: V): Option<V>{
         synchronized(lock) {
-            return this.map.put(key, value)
+            return this.map.add(key, value)
         }
     }
 
@@ -76,15 +76,15 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
             return this.map.contains(key)
         }
     }
-    public func containsAll(keys: Collection<K>): Bool{
+    public func contains(all!: Collection<K>): Bool{
         synchronized(lock) {
-            return this.map.containsAll(keys)
+            return this.map.contains(all: all)
         }
     }
 
-    public func putAll(elements: Collection<(K, V)>): Unit{
+    public func add(all!: Collection<(K, V)>): Unit{
         synchronized(lock) {
-            this.map.putAll(elements)
+            this.map.add(all: all)
         }
     }
     public func remove(key: K): Option<V>{
@@ -92,9 +92,9 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
             return this.map.remove(key)
         }
     }
-    public func removeAll(keys: Collection<K>): Unit{
+    public func remove(all!: Collection<K>): Unit{
         synchronized(lock) {
-            this.map.removeAll(keys)
+            this.map.remove(all: all)
         }
     }
     public func removeIf(predicate: (K, V) -> Bool): Unit{
@@ -114,7 +114,7 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
     }
     public func capacity(): Int64{
         synchronized(lock) {
-            return this.map.capacity()
+            return this.map.capacity
         }
     }
     public func clone(): HashMap<K, V>{
@@ -151,12 +151,18 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
     }
     public operator func [](key: K, value!: V): Unit{
         synchronized(lock) {
-            this.map.put(key,value)
+            this.map.add(key,value)
         }
     }
     public operator func [](key: K): V{
         synchronized(lock) {
             return this.map[key]
+        }
+    }
+    
+    public func entryView(key: K): MapEntryView<K, V> {
+        synchronized(lock) {
+            return this.map.entryView(key)
         }
     }
 }

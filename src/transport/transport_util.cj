@@ -116,7 +116,7 @@ public class RecvBuffer {
                 return
             }
             this.err = rMsg.err
-            this.backlog.append(rMsg)
+            this.backlog.add(rMsg)
         }
     }
 }

@@ -76,9 +76,9 @@ public func join(mds: HashMap<String, Array<String>>, md: HashMap<String, Array<
             let vals: Array<String> = Array<String>(arr.size + vv.size, repeat: "")
             vv.copyTo(vals, 0, 0, vv.size)
             arr.copyTo(vals, 0, vv.size, arr.size)
-            mds.put(k, vals)
+            mds.add(k, vals)
         } else {
-            mds.put(k, vv)
+            mds.add(k, vv)
         }
     }
     return
@@ -94,7 +94,7 @@ public func appendHeaderFieldsFromMD(headerFields: Array<HeaderField>, md: HashM
         }
         let num: Int64 = vv.size
         for (i in 0..num) {
-            buf.append(HeaderField(k, encodeMetadataHeader(k, vv[i])))
+            buf.add(HeaderField(k, encodeMetadataHeader(k, vv[i])))
         }
     }
     return buf.toArray()

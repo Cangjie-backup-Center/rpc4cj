@@ -136,7 +136,7 @@ public class ClientConn {
         socket.connect()
         var newaddr = AddrConn(ClientConn(addr,socket))
         newaddr.updateConnectivityState(ConState.CONNECTING)
-        this.conns.append(newaddr)
+        this.conns.add(newaddr)
     }
 
     /**

@@ -103,7 +103,7 @@ type AddressType = UInt8
  * registered with the same name, the one registered last will take effect.
  */
 public func register(b: Builder): Unit {
-    reslover_m.put(b.scheme(),b)
+    reslover_m.add(b.scheme(),b)
 }
 
 /**

@@ -175,10 +175,10 @@ public class Http2Client {
                 dc.flush()
                 dc.close()
                 var uncompressdata = readToEnd(buf)
-                res.append(uncompressdata)
+                res.add(uncompressdata)
                 continue
             }
-            res.append(data[5..5+size])
+            res.add(data[5..5+size])
         }
         return res
     }

@@ -91,7 +91,7 @@ public class ServerHandlerTransport <: ServerTransport {
             st.timeout = to
         }
         var metakv: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
-        metakv.put("content-type", [cType])
+        metakv.add("content-type", [cType])
         if (!r.url.hostName.isEmpty()) {
             appendHashMapValue(metakv, ":authority", r.url.hostName+":"+r.url.port)
         }

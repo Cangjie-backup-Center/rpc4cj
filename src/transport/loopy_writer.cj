@@ -248,7 +248,7 @@ public class LoopyWriter {
             state: empty,
             wq:    h.wq
         )
-        this.estdStreams.put(h.streamID, str)
+        this.estdStreams.add(h.streamID, str)
         return NULL_ERR
     }
 
@@ -303,7 +303,7 @@ public class LoopyWriter {
         if (!err.isNull()){
             return err
         }
-        this.estdStreams.put(str.id, str)
+        this.estdStreams.add(str.id, str)
         return NULL_ERR
     }
 

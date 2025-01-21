@@ -181,7 +181,7 @@ func newFuncServerOption(soFunc: (ServerOptions) -> Unit): FuncServerOption {
  */
 public func chainStreamInterceptor(interceptors: Array<StreamServerInterceptor>): ServerOption {
     return newFuncServerOption({so: ServerOptions =>
-        so.chainStreamInts.appendAll(interceptors)
+        so.chainStreamInts.add(all: interceptors)
     })
 }
 
@@ -198,7 +198,7 @@ public func chainStreamInterceptor(interceptors: Array<StreamServerInterceptor>)
  */
 public func chainUnaryInterceptor(interceptors: Array<UnaryServerInterceptor>): ServerOption {
     return newFuncServerOption({so: ServerOptions =>
-        so.chainUnaryInts.appendAll(interceptors)
+        so.chainUnaryInts.add(all: interceptors)
     })
 }
 
@@ -440,7 +440,7 @@ public func readBufferSize(s: Int64): ServerOption {
  */
 public func statsHandler(h: GrpcHandler): ServerOption {
     return newFuncServerOption({so: ServerOptions =>
-        so.statsHandlers.append(h)
+        so.statsHandlers.add(h)
     })
 }
 

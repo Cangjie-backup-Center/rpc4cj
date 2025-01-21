@@ -54,6 +54,6 @@ public class Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<
  */
 public func new<K,V>(key: K, value: V): Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<V> {
     var attr = Attributes<K,V>()
-    attr.m.put(key,value)
+    attr.m.add(key,value)
     return attr
 }

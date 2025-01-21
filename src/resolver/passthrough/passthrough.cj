@@ -56,7 +56,7 @@ class passthroughResolver <: Resolver {
         var arr =ArrayList<resolverAddress>()
         var addr = Address()
         addr.addr = this.target.endpoint
-        arr.append(addr)
+        arr.add(addr)
     }
 
     /*

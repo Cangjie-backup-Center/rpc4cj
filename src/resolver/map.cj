@@ -40,8 +40,8 @@ public class AddressMap {
         }
         if (!m.contains(addr.addr)) {
             var val = addressMapEntryList()
-            val.append(addressMapEntry(addr, value))
-            m.put(addr.addr,val)
+            val.add(addressMapEntry(addr, value))
+            m.add(addr.addr,val)
             // this.m[addr.addr][0].value = value
             // this.m[addr.addr][0].addr = addr
             return
@@ -53,8 +53,8 @@ public class AddressMap {
             return
         }
         var val = addressMapEntryList()
-        val.append(addressMapEntry(addr, value))
-        this.m.put(addr.addr, val)
+        val.add(addressMapEntry(addr, value))
+        this.m.add(addr.addr, val)
     }
 
     // Delete removes addr from the map.
@@ -67,7 +67,7 @@ public class AddressMap {
         if (entryList.size == 1) {
             entryList = ArrayList<addressMapEntry>()
         } else {
-            entryList.remove(entry)
+            entryList.remove(at: entry)
         }
         this.m[addr.addr] = entryList
     }
@@ -86,7 +86,7 @@ public class AddressMap {
         var ret  = ArrayList<Address>(this.len())
         for ((_, entryList) in this.m) {
             for (entry in entryList) {
-                ret.append(entry.addr)
+                ret.add(entry.addr)
             }
         }
         return ret

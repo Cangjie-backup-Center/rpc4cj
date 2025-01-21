@@ -32,7 +32,7 @@ public func huff_encode(bufs: ArrayList<UInt8>, src: Array<UInt8>) {
     var code: UInt64 = 0
     var nbits: Int64 = 0
     var index = bufs.size
-    var avail: Int64 = bufs.capacity() - index
+    var avail: Int64 = bufs.capacity - index
     for (i in 0..src.size) {
         let sym = HUFF_SYM_TABLE[Int64(src[i])]
         code |= UInt64(UInt64(sym[1]) << (32 - nbits))
@@ -42,10 +42,10 @@ public func huff_encode(bufs: ArrayList<UInt8>, src: Array<UInt8>) {
         }
         if (avail >= 4) {
             let temp = code >> 32
-            bufs.append(UInt8((temp >> 24) & 0xff))
-            bufs.append(UInt8((temp >> 16) & 0xff))
-            bufs.append(UInt8((temp >> 8) & 0xff))
-            bufs.append(UInt8(temp & 0xff))
+            bufs.add(UInt8((temp >> 24) & 0xff))
+            bufs.add(UInt8((temp >> 16) & 0xff))
+            bufs.add(UInt8((temp >> 8) & 0xff))
+            bufs.add(UInt8(temp & 0xff))
             index += 4
             avail -= 4
             code <<= UInt64(32)
@@ -54,21 +54,21 @@ public func huff_encode(bufs: ArrayList<UInt8>, src: Array<UInt8>) {
         }
 
         while (nbits >= 8) {
-            bufs.append(UInt8(code >> 56))
+            bufs.add(UInt8(code >> 56))
             index += 1
             code <<= UInt64(8)
             nbits -= 8
         }
-        avail = bufs.capacity() - index
+        avail = bufs.capacity - index
     }
     while (nbits >= 8) {
-        bufs.append(UInt8(code >> 56))
+        bufs.add(UInt8(code >> 56))
         index += 1
         code <<= UInt64(8)
         nbits -= 8
     }
     if (nbits != 0) {
-        bufs.append(UInt8(code >> 56) | UInt8(((1 << (8 - nbits)) - 1)))
+        bufs.add(UInt8(code >> 56) | UInt8(((1 << (8 - nbits)) - 1)))
         index += 1
     }
 }

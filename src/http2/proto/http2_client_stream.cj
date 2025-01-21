@@ -66,7 +66,7 @@ public class H2ClientStream {
         this.reqBodyContentLength = bas.length
         this.reqBody = bas
 
-        cc.streamMap.put(ids, this)
+        cc.streamMap.add(ids, this)
     }
 
     public func rawCreatResponse() {

@@ -223,7 +223,7 @@ public open class H2ClientConn {
             this.nextStreamID.fetchAdd(2)
             let h2Stream: H2ClientStream = H2ClientStream.newStream(id, this, req.body)
             h2Stream.doRequestHttp2(req)
-            this.streamMap.put(id, Some(h2Stream))
+            this.streamMap.add(id, Some(h2Stream))
             for (frame in h2Stream.getFrames()) {
                 this.conn.write(frame)
             }
@@ -233,7 +233,7 @@ public open class H2ClientConn {
             }
             let resp = h2Stream.resp
             h2Stream.clear()
-            this.streamMap.put(id, Option<H2ClientStream>.None)
+            this.streamMap.add(id, Option<H2ClientStream>.None)
             return resp
         }
     }
@@ -250,7 +250,7 @@ public open class H2ClientConn {
             for (frame in h2Stream.getFrames()) {
                 this.conn.write(frame)
             }
-            this.streamMap.put(Int64(id.load()), h2Stream)
+            this.streamMap.add(Int64(id.load()), h2Stream)
         }
     }
     public func sendStreamMsg(msg: Array<UInt8>){
@@ -271,7 +271,7 @@ public open class H2ClientConn {
             while (h2Stream.resp.endStream != true) {}
             let resp = h2Stream.resp
             h2Stream.clear()
-            this.streamMap.put(Int64(id.load()), Option<H2ClientStream>.None)
+            this.streamMap.add(Int64(id.load()), Option<H2ClientStream>.None)
             return resp
         }
     }
@@ -293,7 +293,7 @@ public open class H2ClientConn {
                 throw Http2Exception("[finish]-error in response result.")
             }
             h2Stream.clear()
-            this.streamMap.put(id, Option<H2ClientStream>.None)
+            this.streamMap.add(id, Option<H2ClientStream>.None)
         }
     }
 }
@@ -429,7 +429,7 @@ open class H2ClientConnReadLoop {
                 for (headerField in arr ) {
                     if (headerField.name == ":path") {
                         let path = Path(getcwd()).join(headerField.value)
-                        stream.pushedFile = File(path, CreateOrTruncate(true))
+                        stream.pushedFile = File(path, OpenMode.Write)
                         isPath = true
                     }
                     if (headerField.name == ":method") {
@@ -499,7 +499,7 @@ open class H2ClientConnReadLoop {
                 if ((data.flags & 0) == 0) {
                     let bytes = ArrayList<Byte>()
                     for (da in data.data) {
-                        bytes.appendAll(ByteBufferToArray(da))
+                        bytes.add(all: ByteBufferToArray(da))
                     }
                     stream.pushedFile.getOrThrow().write(unsafe { bytes.getRawArray()[0..bytes.size] })
                     stream.isPushedStream.put(1)

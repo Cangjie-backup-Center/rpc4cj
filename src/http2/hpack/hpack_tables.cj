@@ -359,10 +359,10 @@ public open class DynamicTables {
         }
         this.dynamicArr[head] = header
         match (this.hashDynamicTable.get(header.name)) {
-            case Some(v) => v.append(head)
+            case Some(v) => v.add(head)
             case None => 
                 let list = ArrayList<Int64>()
-                list.append(head)
+                list.add(head)
                 this.hashDynamicTable[header.name] = list
         }
         this.head++
@@ -430,7 +430,7 @@ public open class DynamicTables {
                 if (list.size == 1) {
                     this.hashDynamicTable.remove(v.name)
                 } else {
-                    list.remove(index)
+                    list.remove(at: index)
                 }
                 this.dynamicArr[this.tail] = NULL
                 this.tail++
@@ -496,10 +496,10 @@ public open class DynamicTables {
             newFields[i] = this.dynamicArr[cur]
             let name = this.dynamicArr[cur].getOrThrow().name
             match (this.hashDynamicTable.get(name)) {
-                case Some(v) => v.append(i)
+                case Some(v) => v.add(i)
                 case None => 
                     let list = ArrayList<Int64>()
-                    list.append(i)
+                    list.add(i)
                     this.hashDynamicTable[name] = list
             }
             cur++

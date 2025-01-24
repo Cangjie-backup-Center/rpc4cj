@@ -203,12 +203,12 @@ public class Http2Server <: ServerTransport {
         var framer: Framer = Framer(conn, writeBufSize)//有--1
         let loopy: LoopyWriter = LoopyWriter(framer: framer)//有--2
         var settings: HashMap<UInt16, UInt32> = HashMap<UInt16, UInt32>()
-        settings.put(UInt16(SettingMaxFrameSize), UInt32(http2MaxFrameLen))
+        settings.add(UInt16(SettingMaxFrameSize), UInt32(http2MaxFrameLen))
         var maxStreams: UInt32 = config.maxStreams
         if (maxStreams == 0) {
             maxStreams = UInt32.Max
         } else {
-            settings.put(UInt16(SettingMaxConcurrentStreams), UInt32(maxStreams))
+            settings.add(UInt16(SettingMaxConcurrentStreams), UInt32(maxStreams))
         }
 
         let (dynamicWindow, iwz, icwz): (Bool, Int32, Int32) = newServerTransportSettings(settings, config)
@@ -255,13 +255,13 @@ public class Http2Server <: ServerTransport {
             dynamicWindow = false
         }
         if (iwz != defaultWindowSize) {
-            settings.put(UInt16(SettingInitialWindowSize), UInt32(iwz))
+            settings.add(UInt16(SettingInitialWindowSize), UInt32(iwz))
         }
         if (config.maxHeaderListSize != 0) {
-            settings.put(UInt16(SettingInitialWindowSize), UInt32(config.maxHeaderListSize))
+            settings.add(UInt16(SettingInitialWindowSize), UInt32(config.maxHeaderListSize))
         }
         if (config.headerTableSize != 0) {
-            settings.put(UInt16(SettingHeaderTableSize), UInt32(config.headerTableSize))
+            settings.add(UInt16(SettingHeaderTableSize), UInt32(config.headerTableSize))
         }
         return (dynamicWindow, iwz, icwz)
     }
@@ -501,7 +501,7 @@ public class Http2Server <: ServerTransport {
         for (i in 0..num) {
             let val: UInt32 = parameters[i]
             if (val != 0) {
-                ss.put(i, val)
+                ss.add(i, val)
             }
         }
         let incomingSettings: IncomingSettings = IncomingSettings(ss: ss)
@@ -680,7 +680,7 @@ public class Http2Server <: ServerTransport {
             return false
         }
         if (authorityLen == 0 && lenHost > 0) {
-            mdata.put(":authority", host)
+            mdata.add(":authority", host)
         } else {
             mdata.remove("host")
         }
@@ -735,7 +735,7 @@ public class Http2Server <: ServerTransport {
                     return false
                 }
             }
-            this.activeStreams.put(streamID, s)
+            this.activeStreams.add(streamID, s)
             if (this.activeStreams.size == 1) {
                 //0001-01-01 00:00:00 +0000 UTC
                 this.idle = TIME_UTC_ZONE

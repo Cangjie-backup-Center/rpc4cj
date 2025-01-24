@@ -270,7 +270,7 @@ public class Decoder <: ToString {
         if (indexA < 0 || indexB < 0) {
             this.dynTab.add(header)
         }
-        buf.append(header)
+        buf.add(header)
         return newIndex
     }
 
@@ -351,7 +351,7 @@ public class Decoder <: ToString {
             return -1
         }
         let (idx, newIndex) = readVarInt(src, index, HpkConf.INDEXD_SUCCESS)
-        buf.append(this.getHeader(idx))
+        buf.add(this.getHeader(idx))
         return newIndex
     }
 

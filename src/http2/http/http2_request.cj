@@ -154,7 +154,7 @@ public open class H2Request {
             case None => ()
         }
         for (bytes in head.headerBlocks) {
-            this.blocksArr.appendAll(ByteBufferToArray(bytes))
+            this.blocksArr.add(all: ByteBufferToArray(bytes))
         }
         if (head.getFlag(0x4)) {
             this.isEndHeader = true

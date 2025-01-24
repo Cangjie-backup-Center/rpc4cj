@@ -11,7 +11,7 @@ internal import std.collection.*
 internal import std.net.*
 internal import net.http.*
 internal import encoding.base64.*
-internal import std.format.*
+internal import std.convert.*
 
 internal import rpc4cj.http2.hpack.HeaderField
 
@@ -110,15 +110,15 @@ public func appendHashMapValue(map: HashMap<String, Array<String>>, name: String
     if (map.contains(name)) {
         let arr: Array<String> = map[name]
         if (arr.size == 0) {
-            map.put(name, [value])
+            map.add(name, [value])
         } else {
             let rst: Array<String> = Array<String>(arr.size + 1, repeat: "")
             arr.copyTo(rst, 0, 0, arr.size)
             rst[arr.size] = value
-            map.put(name, rst)
+            map.add(name, rst)
         }
     } else {
-        map.put(name, [value])
+        map.add(name, [value])
     }
 }
 

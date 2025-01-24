@@ -3,7 +3,7 @@
  */
 package rpc4cj.internal
 
-internal import std.format.*
+internal import std.convert.*
 
 @When[os != "Windows"]
  @C

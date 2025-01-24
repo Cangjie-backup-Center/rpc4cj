@@ -38,8 +38,8 @@ public func resolveDomain(net: SocketNet, domain: String): ArrayList<(AddressFam
         }
         index += sz
         match {
-            case sz == SOCK_ADDR_IPV4_LEN => arr.append((AddressFamily.INET, ips))
-            case sz == SOCK_ADDR_IPV6_LEN => arr.append((AddressFamily.INET6, ips))
+            case sz == SOCK_ADDR_IPV4_LEN => arr.add((AddressFamily.INET, ips))
+            case sz == SOCK_ADDR_IPV6_LEN => arr.add((AddressFamily.INET6, ips))
             case _ => ()
         }
     }

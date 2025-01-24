@@ -32,7 +32,7 @@ public class MetaData  {
     public init(m: HashMap<String,ArrayList<String>>) {
         for ((k,v) in m){
             var key = k.toAsciiLower()
-            md.put(key, v)
+            md.add(key, v)
         }
     }
 
@@ -51,8 +51,8 @@ public class MetaData  {
         while (i < kv.size) {
             var key = kv[i].toAsciiLower()
             var val = ArrayList<String>()
-            val.append(kv[i+1])
-            md.put(key, val)
+            val.add(kv[i+1])
+            md.add(key, val)
             i += 2
         }
         return this
@@ -104,7 +104,7 @@ public class MetaData  {
             return
         }
         var key = k.toAsciiLower()
-        md.put(key, v)
+        md.add(key, v)
     }
 
 /*
@@ -122,11 +122,11 @@ public class MetaData  {
         var key = k.toAsciiLower()
         if (md.contains(key)) {
             var newval = get(key)
-            newval.appendAll(v)
+            newval.add(all: v)
             md[key] = newval
             return
         }
-        md.put(key,v)
+        md.add(key,v)
     }
 
 /*

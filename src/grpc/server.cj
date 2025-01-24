@@ -114,14 +114,14 @@ public class Server {
             let numm: Int64 = sd.methods.size
             for (i in 0..numm) {
                 let md: MethodDesc = sd.methods[i]
-                info.methods.put(md.methodName, md)
+                info.methods.add(md.methodName, md)
             }
             let nums: Int64 = sd.streams.size
             for (i in 0..nums) {
                 let sDesc: StreamDesc = sd.streams[i]
-                info.streams.put(sDesc.streamName, sDesc)
+                info.streams.add(sDesc.streamName, sDesc)
             }
-            this.services.put(sd.serviceName, info)
+            this.services.add(sd.serviceName, info)
         }
     }
 
@@ -148,7 +148,7 @@ public class Server {
                 index++
             }
 
-            ret.put(n, ServiceInfo(
+            ret.add(n, ServiceInfo(
                 methods:  methods,
                 metadata: srv.mdata
             ))
@@ -172,7 +172,7 @@ public class Server {
     public func serve(ss: GRPCServerSocket): GrpcError {
         synchronized(this.mu){
             this.server = true
-            this.lis.put(ss, true)
+            this.lis.add(ss, true)
         }
         func lastStep() {
             synchronized(this.mu) {
@@ -227,8 +227,8 @@ public class Server {
                 stb = this.conns[addr]
             }
 
-            stb.put(st, true)
-            this.conns.put(addr, stb)
+            stb.add(st, true)
+            this.conns.add(addr, stb)
             return true
         }
     }

@@ -40,7 +40,7 @@ func chainUnaryServerInterceptors(s: Server): Unit {
     //If there is a link blocker, Prepend selects unanint, because unanint will be executed before any other link blocker.
     var interceptors: ArrayList<UnaryServerInterceptor> = s.opts.chainUnaryInts
     match(s.opts.unaryInt) {
-        case Some(v) => interceptors.append(v)
+        case Some(v) => interceptors.add(v)
         case None => ()
     }
 
@@ -79,7 +79,7 @@ func chainStreamServerInterceptors(s: Server): Unit {
      */
     var interceptors: ArrayList<StreamServerInterceptor> = s.opts.chainStreamInts
     match(s.opts.streamInt) {
-        case Some(v) => interceptors.append(v)
+        case Some(v) => interceptors.add(v)
         case None => ()
     }
 

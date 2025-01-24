@@ -182,7 +182,7 @@ public func withInitialConnWindowSize(s: Int32): DialOption {
  */
 public func withMaxMsgSize(s: Int64): DialOption {
     var arr = ArrayList<CallOption>()
-    arr.append(maxCallRecvMsgSize(s))
+    arr.add(maxCallRecvMsgSize(s))
     return withDefaultCallOptions(arr)
 }
 
@@ -195,7 +195,7 @@ public func withMaxMsgSize(s: Int64): DialOption {
  */
 func withDefaultCallOptions(cos: ArrayList<CallOption>): DialOption {
     return newFuncDialOption({dos: DialOptions => 
-        dos.callOptions.appendAll(cos)
+        dos.callOptions.add(all: cos)
     })
 }
 
@@ -208,7 +208,7 @@ func withDefaultCallOptions(cos: ArrayList<CallOption>): DialOption {
  */
 public func withCodec(c: BaseCodec): DialOption {
     var arr = ArrayList<CallOption>()
-    arr.append(callCustomCodec(c))
+    arr.add(callCustomCodec(c))
     return withDefaultCallOptions(arr)
 }
 
@@ -364,7 +364,7 @@ public func withDefaultServiceConfig(s: String): DialOption {
  */
 public func withResolvers(rs: Builder): DialOption {
     return newFuncDialOption({dos: DialOptions =>
-        dos.resolvers.append(rs)
+        dos.resolvers.add(rs)
     })
 }
 

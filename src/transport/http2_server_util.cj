@@ -119,7 +119,7 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
         } else {
             this.ss.accept()
         }
-        this.acceptSockets.append(conn)
+        this.acceptSockets.add(conn)
         return conn
     }
 

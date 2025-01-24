@@ -7,7 +7,6 @@
  */
 package rpc4cj.http2.proto
 
-internal import std.log.*
 /* 
  * The sender is allowed to notify the remote endpoint of the maximum size of the header compression table used to decode the header block in octets. 
  * The encoder can select any size equal to or less than this value by using a signal specific to the header compression format within the header block (see COMPRESSION). 

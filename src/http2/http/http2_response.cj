@@ -143,7 +143,7 @@ public open class H2Response {
         if (this.isEndStream) {
             return this.unknownFrames.append(data)
         }
-        this.mydatas.append(data)
+        this.mydatas.add(data)
         if (data.getFlag(0x1)) {
             this.isEndStream = true
         }

@@ -8,8 +8,10 @@
 
 package rpc4cj.http2.buffer
 
-internal import std.log.LogLevel
-internal import std.log.Logger
+internal import log.LogLevel
+internal import log.Logger
+internal import log.LogRecord
+internal import log.Attr
 internal import std.io.*
 internal import std.fs.*
 internal import std.time.*
@@ -32,8 +34,8 @@ enum logOutput {
 
 // Simple asynchronous log tool
 public class Http2Logger <: Logger {
-    protected var h2level: LogLevel = OFF
-    protected let queue = SyncQueue<(LogLevel, String)>()
+    protected var h2level: LogLevel = LogLevel.OFF
+    protected let queue = SyncQueue<LogRecord>()
     protected let opening: AtomicBool = AtomicBool(true)
     private var out: logOutput = STDOUT
 
@@ -79,8 +81,10 @@ public class Http2Logger <: Logger {
     public init() {
         spawn {
             while (opening.load()) {
-                let (thatLevel, msg) = queue.poll()
-                let time = DateTime.now()
+                let logRecord: LogRecord = queue.poll()
+                let thatLevel = logRecord.level
+                let msg = logRecord.message
+                let time = logRecord.time
                 let msg1 = "${time} ${time.nanosecond}"
                 match (h2level) {
                     case OFF => ()
@@ -110,30 +114,52 @@ public class Http2Logger <: Logger {
         this.out = STREAM(output)
     }
     public func trace(msg: String): Unit {
-        this.queue.put((TRACE, msg))
+        this.queue.put(LogRecord(DateTime.now(), LogLevel.TRACE, msg, Array<Attr>()))
     }
     public func debug(msg: String): Unit {
-        this.queue.put((DEBUG, msg))
+        this.queue.put(LogRecord(DateTime.now(), LogLevel.DEBUG, msg, Array<Attr>()))
     }
     public func info(msg: String): Unit {
-        this.queue.put((INFO, msg))
+        this.queue.put(LogRecord(DateTime.now(), LogLevel.INFO, msg, Array<Attr>()))
     }
     public func warn(msg: String): Unit {
-        this.queue.put((WARN, msg))
+        this.queue.put(LogRecord(DateTime.now(), LogLevel.WARN, msg, Array<Attr>()))
     }
     public func error(msg: String): Unit {
-        this.queue.put((ERROR, msg))
+        this.queue.put(LogRecord(DateTime.now(), LogLevel.ERROR, msg, Array<Attr>()))
     }
-    public func log(level: LogLevel, msg: String): Unit {
-        this.queue.put((level, msg))
+    public func log(level: LogLevel, msg: String, attrs: Array<Attr>): Unit {
+        this.queue.put(LogRecord(DateTime.now(), level, msg, attrs))
+    }
+    public func log(level: LogLevel, message: () -> String, attrs: Array<Attr>): Unit {
+        let record: LogRecord = LogRecord(DateTime.now(), level, message(), attrs)
+        this.queue.put(record)
+    }
+    public func log(record: LogRecord): Unit {
+       var attrs = record.attrs.clone()
+        for (i in 0..attrs.size) {
+            var attr = attrs[i]
+            if (attr[0] == "password") {
+                attrs[i] = (attr[0], "***")
+            }
+        }
+        let re = LogRecord(record.time, record.level, record.message, attrs)
+        this.queue.put(re)
     }
     public func close(): Unit {
         try {
             opening.store(false)
-            this.queue.put((OFF, ""))
+            this.queue.put(LogRecord(DateTime.now(), LogLevel.OFF, ""))
         } catch (e: Exception) {
             ()
         }
+    }
+    
+    public func isClosed(): Bool {
+        return opening.load()
+    }
+    public func withAttrs(attrs: Array<Attr>): Logger {
+        this
     }
 }
 

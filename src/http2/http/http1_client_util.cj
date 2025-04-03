@@ -8,7 +8,7 @@
 
 package rpc4cj.http2.http
 
-internal import encoding.hex.*
+internal import stdx.encoding.hex.*
 internal import std.time.*
 internal import rpc4cj.http2.exceptions.*
 

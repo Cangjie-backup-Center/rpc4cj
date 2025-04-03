@@ -8,7 +8,7 @@ internal import std.collection.*
 internal import std.sync.*
 internal import std.time.*
 internal import std.io.*
-internal import net.tls.*
+internal import stdx.net.tls.*
 internal import rpc4cj.http2.frame.*
 internal import rpc4cj.http2.buffer.*
 

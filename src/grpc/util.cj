@@ -12,13 +12,13 @@ internal import std.time.*
 internal import std.io.*
 internal import std.net.*
 internal import std.math.*
-internal import net.tls.*
-internal import net.http.*
+internal import stdx.net.tls.*
+internal import stdx.net.http.*
 internal import std.sync.*
 internal import std.collection.*
 internal import std.random.*
-internal import compress.zlib.*
-internal import encoding.base64.*
+internal import stdx.compress.zlib.*
+internal import stdx.encoding.base64.*
 
 internal import protobuf.*
 

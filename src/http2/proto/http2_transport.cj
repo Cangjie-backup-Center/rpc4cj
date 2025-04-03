@@ -7,7 +7,7 @@
 
 package rpc4cj.http2.proto
 
-internal import encoding.url.*
+internal import stdx.encoding.url.*
 
 public open class H2Transport {
     /*

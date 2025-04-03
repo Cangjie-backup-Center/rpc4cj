@@ -8,20 +8,20 @@
 
 package rpc4cj.http2.http
 
-internal import compress.zlib.*
+internal import stdx.compress.zlib.*
 internal import std.collection.*
-internal import encoding.url.*
-internal import net.tls.*
+internal import stdx.encoding.url.*
+internal import stdx.net.tls.*
 internal import std.fs.*
 internal import std.io.*
 internal import rpc4cj.http2.buffer.*
-internal import encoding.json.*
+internal import stdx.encoding.json.*
 internal import std.posix.*
-internal import encoding.hex.*
+internal import stdx.encoding.hex.*
 internal import std.time.*
 internal import rpc4cj.http2.exceptions.*
 internal import rpc4cj.http2.tcp.*
-internal import net.http.*
+internal import stdx.net.http.*
 internal import std.convert.*
 internal import std.sync.*
 internal import std.unicode.*

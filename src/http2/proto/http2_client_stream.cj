@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 /**
  * @file The file declars the xxxx class.
@@ -43,7 +43,7 @@ public class H2ClientStream {
      *
      * @param ids of UInt32
      * @param cc of H2ClientConn
-     * @param reqBody of ByteBuffer
+     * @param reqBody of ByteArrayStream
      * @since 0.29.3
      */
     public init (ids: Int64, cc: H2ClientConn, reqBody: InputStream) {
@@ -53,8 +53,8 @@ public class H2ClientStream {
         this.reqBody = reqBody
         this.resp = H2Response(cc.decode)
 
-        let bas: ByteBuffer = ByteBuffer(4096)
-        let buffer: Array<Byte> = Array<Byte>(4096, repeat: 0)
+        let bas: ByteArrayStream = ByteArrayStream(4096)
+        let buffer: Array<Byte> = Array<Byte>(4096, item: 0)
         while (true) {
             let num: Int64 = reqBody.read(buffer)
             if (num < 4096) {
@@ -66,7 +66,7 @@ public class H2ClientStream {
         this.reqBodyContentLength = bas.length
         this.reqBody = bas
 
-        cc.streamMap.add(ids, this)
+        cc.streamMap.put(ids, this)
     }
 
     public func rawCreatResponse() {
@@ -92,7 +92,7 @@ public class H2ClientStream {
      *
      * @param ids of UInt32
      * @param cc of H2ClientConn
-     * @param reqBody of ByteBuffer
+     * @param reqBody of ByteArrayStream
      *
      * @return Type of H2ClientStream
      * @since 0.29.3
@@ -164,7 +164,7 @@ public class H2ClientStream {
         var path: String = streamreq.requestURI
         if (!validPseudoPath(path)) {
             let orig: String = path
-            path = path.removePrefix(streamreq.url.scheme+"://"+host)
+            path = path.trimLeft(streamreq.url.scheme+"://"+host)
             if (!validPseudoPath(path)) {
                 if (!streamreq.url.opaque.isEmpty()) {
                     return (EMPTY_ARRAY, "invalid request :path ${orig} from URL.Opaque = ${streamreq.url.opaque}")
@@ -374,7 +374,7 @@ public class H2ClientStream {
                 writeHeader(lowKey, v, encode)
             }
         }
-        return (Array<Byte>(2028, repeat: 0), "")
+        return (Array<Byte>(2028, item: 0), "")
     }
 
     func writeHeader(name: String, value: String, _: Encoder) {
@@ -468,7 +468,7 @@ public class H2ClientStream {
 
         let maxFrameSize: Int64 = Int64(cc.conf.MAX_FRAME_SIZE)
         let scratchLen: Int64 = frameScratchBufferLen(cc.conf.MAX_FRAME_SIZE)
-        var buf: Array<Byte> = Array<Byte>(scratchLen, repeat: 0)
+        var buf: Array<Byte> = Array<Byte>(scratchLen, item: 0)
 
         var sawEOF: Bool = false
         while (!sawEOF) {

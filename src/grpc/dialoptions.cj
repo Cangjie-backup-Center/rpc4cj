@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -182,7 +182,7 @@ public func withInitialConnWindowSize(s: Int32): DialOption {
  */
 public func withMaxMsgSize(s: Int64): DialOption {
     var arr = ArrayList<CallOption>()
-    arr.add(maxCallRecvMsgSize(s))
+    arr.append(maxCallRecvMsgSize(s))
     return withDefaultCallOptions(arr)
 }
 
@@ -195,7 +195,7 @@ public func withMaxMsgSize(s: Int64): DialOption {
  */
 func withDefaultCallOptions(cos: ArrayList<CallOption>): DialOption {
     return newFuncDialOption({dos: DialOptions => 
-        dos.callOptions.add(all: cos)
+        dos.callOptions.appendAll(cos)
     })
 }
 
@@ -208,7 +208,7 @@ func withDefaultCallOptions(cos: ArrayList<CallOption>): DialOption {
  */
 public func withCodec(c: BaseCodec): DialOption {
     var arr = ArrayList<CallOption>()
-    arr.add(callCustomCodec(c))
+    arr.append(callCustomCodec(c))
     return withDefaultCallOptions(arr)
 }
 
@@ -364,7 +364,7 @@ public func withDefaultServiceConfig(s: String): DialOption {
  */
 public func withResolvers(rs: Builder): DialOption {
     return newFuncDialOption({dos: DialOptions =>
-        dos.resolvers.add(rs)
+        dos.resolvers.append(rs)
     })
 }
 

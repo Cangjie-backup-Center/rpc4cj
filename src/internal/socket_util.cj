@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.internal
 
@@ -12,7 +12,7 @@ public let DEFAULT_ARRAY_UINT8: Array<UInt8> = Array<UInt8>()
 
 func parseIPv4(address: String): (Array<UInt8>, Bool) {
     var it = address.lazySplit(".")
-    var ip = Array<UInt8>(SOCK_ADDR_IPV4_LEN, repeat: 0)
+    var ip = Array<UInt8>(SOCK_ADDR_IPV4_LEN, item: 0)
     for(i in 0..SOCK_ADDR_IPV4_LEN) {
         match (it.next()) {
             case Some(v) =>

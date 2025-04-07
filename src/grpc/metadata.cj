@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -32,7 +32,7 @@ public class MetaData  {
     public init(m: HashMap<String,ArrayList<String>>) {
         for ((k,v) in m){
             var key = k.toAsciiLower()
-            md.add(key, v)
+            md.put(key, v)
         }
     }
 
@@ -51,8 +51,8 @@ public class MetaData  {
         while (i < kv.size) {
             var key = kv[i].toAsciiLower()
             var val = ArrayList<String>()
-            val.add(kv[i+1])
-            md.add(key, val)
+            val.append(kv[i+1])
+            md.put(key, val)
             i += 2
         }
         return this
@@ -74,7 +74,7 @@ public class MetaData  {
      * @return Type of MetaData
      */
     public func copy(): MetaData {
-        let arr: Array<MetaData> = [this]
+        var arr = Array<MetaData>([this])
         return join(arr)
     }
 
@@ -104,7 +104,7 @@ public class MetaData  {
             return
         }
         var key = k.toAsciiLower()
-        md.add(key, v)
+        md.put(key, v)
     }
 
 /*
@@ -122,11 +122,11 @@ public class MetaData  {
         var key = k.toAsciiLower()
         if (md.contains(key)) {
             var newval = get(key)
-            newval.add(all: v)
+            newval.appendAll(v)
             md[key] = newval
             return
         }
-        md.add(key,v)
+        md.put(key,v)
     }
 
 /*

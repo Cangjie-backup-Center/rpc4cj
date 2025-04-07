@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -132,11 +132,11 @@ public class ClientConn {
      */
     public func newAddrConn(addr: String): Unit {
         let (ip, port) = handleTarget(addr)
-        let socket: TcpSocket = TcpSocket(ip,port)
+        let socket: TcpSocket = TcpSocket(ip, portTrans(port))
         socket.connect()
         var newaddr = AddrConn(ClientConn(addr,socket))
         newaddr.updateConnectivityState(ConState.CONNECTING)
-        this.conns.add(newaddr)
+        this.conns.append(newaddr)
     }
 
     /**
@@ -289,7 +289,7 @@ func dialContext(target: String, opts: ArrayList<DialOption>, cfg: TlsClientConf
         case TrustAll => true
         case _ => false
     }
-    let socket: TcpSocket = TcpSocket(ip, port)
+    let socket: TcpSocket = TcpSocket(ip, portTrans(port))
     let tlsSocket = TlsSocket.client(socket,clientConfig: cfg)
     socket.keepAlive = SocketKeepAliveConfig(
         interval: Duration.hour * 24,

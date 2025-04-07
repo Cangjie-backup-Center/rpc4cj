@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -51,9 +51,9 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
      * @return The return type of Option<V>
      * @since
      */
-    public func add(key: K, value: V): Option<V>{
+    public func put(key: K, value: V): Option<V>{
         synchronized(lock) {
-            return this.map.add(key, value)
+            return this.map.put(key, value)
         }
     }
 
@@ -76,15 +76,15 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
             return this.map.contains(key)
         }
     }
-    public func contains(all!: Collection<K>): Bool{
+    public func containsAll(keys: Collection<K>): Bool{
         synchronized(lock) {
-            return this.map.contains(all: all)
+            return this.map.containsAll(keys)
         }
     }
 
-    public func add(all!: Collection<(K, V)>): Unit{
+    public func putAll(elements: Collection<(K, V)>): Unit{
         synchronized(lock) {
-            this.map.add(all: all)
+            this.map.putAll(elements)
         }
     }
     public func remove(key: K): Option<V>{
@@ -92,9 +92,9 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
             return this.map.remove(key)
         }
     }
-    public func remove(all!: Collection<K>): Unit{
+    public func removeAll(keys: Collection<K>): Unit{
         synchronized(lock) {
-            this.map.remove(all: all)
+            this.map.removeAll(keys)
         }
     }
     public func removeIf(predicate: (K, V) -> Bool): Unit{
@@ -114,7 +114,7 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
     }
     public func capacity(): Int64{
         synchronized(lock) {
-            return this.map.capacity
+            return this.map.capacity()
         }
     }
     public func clone(): HashMap<K, V>{
@@ -151,18 +151,12 @@ public class SyncMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
     }
     public operator func [](key: K, value!: V): Unit{
         synchronized(lock) {
-            this.map.add(key,value)
+            this.map.put(key,value)
         }
     }
     public operator func [](key: K): V{
         synchronized(lock) {
             return this.map[key]
-        }
-    }
-    
-    public func entryView(key: K): MapEntryView<K, V> {
-        synchronized(lock) {
-            return this.map.entryView(key)
         }
     }
 }

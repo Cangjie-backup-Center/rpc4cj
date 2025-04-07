@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.util
 
@@ -7,7 +7,7 @@ internal import std.math.*
 
 public let EMPTY_ARRAY_UINT8: Array<UInt8> = Array<UInt8>()
 public let EMPTY_ARRAY_LIST_UINT8: ArrayList<UInt8> = ArrayList<UInt8>()
-public let EMPTY_ADDR: SocketAddress = IPSocketAddress("0.0.0.0", 0)
+public let EMPTY_ADDR: SocketAddress = SocketAddress("0.0.0.0", 0)
 public func defaultAnyToUnit(_: Any): Unit {}
 public func defaultErrorToUnit(_: Any): Unit {}
 public func defaultUInt32ToUnit(_: UInt32): Unit {}
@@ -26,7 +26,7 @@ public func defaultUInt32ToGrpcError(it: UInt32): GrpcError {
     return NULL_ERR
 }
 
-public func defaultByteArrayStreamToUnit(_: ByteBuffer): Unit {}
+public func defaultByteArrayStreamToUnit(_: ByteArrayStream): Unit {}
 
 public func defaultServerInHandle(info: String): GrpcError {
     info
@@ -118,7 +118,7 @@ public var clientPreface: Array<UInt8> = clientPrefaceStr.toArray()
  *     (ErrCodeInadequateSecurity, PermissionDenied),
  *     (ErrCodeHTTP11Required,     insideInternal)
  */
-public var http2ErrConvTab: Array<UInt32> = [
+public var http2ErrConvTab: Array<UInt32> = Array<UInt32>([
     insideInternal,
     insideInternal,
     insideInternal,
@@ -133,7 +133,7 @@ public var http2ErrConvTab: Array<UInt32> = [
     ResourceExhausted,
     PermissionDenied,
     insideInternal
-]
+])
 
 //HTTPStatusConvTab is the HTTP status code to gRPC error code conversion table.
 public var hTTPStatusConvTab: HashMap<UInt16, UInt32> = HashMap<UInt16, UInt32>([

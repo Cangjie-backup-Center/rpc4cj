@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.transport
 
@@ -119,7 +119,7 @@ public class GRPCServerSocket <: Hashable & Equatable<GRPCServerSocket> {
         } else {
             this.ss.accept()
         }
-        this.acceptSockets.add(conn)
+        this.acceptSockets.append(conn)
         return conn
     }
 

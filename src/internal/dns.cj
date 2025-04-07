@@ -1,9 +1,9 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.internal
 
-internal import std.convert.*
+internal import std.format.*
 
 @When[os != "Windows"]
  @C
@@ -94,7 +94,7 @@ let AF_INET6: Int32 = 10
 
 func okhttp_SOCKET_ConvertAddrPtr(res: CPointer<addrinfo>): CPointer<UInt8> {
     let arraddrlen = 400
-    var tmpaddr = Array<UInt8>(arraddrlen, repeat: 0)
+    var tmpaddr = Array<UInt8>(arraddrlen, item: 0)
     var ip4cnt = 0
     var ip6cnt = 0
     let ip4bytes = 5

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 package rpc4cj.transport
@@ -11,7 +11,7 @@ public class Framer {
     protected var reader: InputStream
 
     //Used to save the byte data just read from conn
-    protected var readSocket: ByteBuffer = ByteBuffer(4096)
+    protected var readSocket: ByteArrayStream = ByteArrayStream(4096)
 
     protected var lastFrame: Frame = ERROR_FRAME
 
@@ -42,7 +42,7 @@ public class Framer {
     public var maxHeaderListSize: UInt32 = 16 * 1024
     protected let lengthByte: Int64 = 3
 
-    public init(conn: GRPCConnSocket, writeSize: Int64, reader!: InputStream = ByteBuffer(), lastHeaderStream!: UInt32 = 0) {
+    public init(conn: GRPCConnSocket, writeSize: Int64, reader!: InputStream = ByteArrayStream(), lastHeaderStream!: UInt32 = 0) {
         var writeBufferSize: Int64 = writeSize
         if (writeBufferSize < 0) {
             writeBufferSize = 0
@@ -64,7 +64,7 @@ public class Framer {
      * [-1, 4194, -1, 0, -1 1048]
      */
     public func writeSettings(settings: HashMap<UInt16, UInt32>): (Array<UInt8>, GrpcError) {
-        var buf: Array<UInt8> = Array<UInt8>(settings.size * 6 + frameHeaderLen, repeat: 0)
+        var buf: Array<UInt8> = Array<UInt8>(settings.size * 6 + frameHeaderLen, item: 0)
         this.startWrite(buf, FREAM_SETTINGS, 0, 0)
         var index: Int64 = frameHeaderLen
         for ((k, v) in settings) {
@@ -78,7 +78,7 @@ public class Framer {
     }
 
     public func writeSettingsAck(): (Array<UInt8>, GrpcError) {
-        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen, repeat: 0)
+        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen, item: 0)
         this.startWrite(buf, FREAM_SETTINGS, FLAG_ACK, 0)
         let err: GrpcError = this.endWrite(buf, 0)
         this.writer.flush()
@@ -90,7 +90,7 @@ public class Framer {
         if (ack) {
             flags = FLAG_ACK
         }
-        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + 8, repeat: 0)
+        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + 8, item: 0)
         this.startWrite(buf, FREAM_PING, flags, 0)
         putByteArray(buf, data, frameHeaderLen)
         let err: GrpcError = this.endWrite(buf, 8)
@@ -108,7 +108,7 @@ public class Framer {
         if ((incr < 1 || incr > 2147483647) && !this.allowIllegalWrites) {
             return (EMPTY_ARRAY_UINT8, GrpcError(GrpcUnknown, "illegal window increment value"))
         }
-        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + 4, repeat: 0)
+        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + 4, item: 0)
         this.startWrite(buf, FREAM_WINDOW_UPDATE, 0, streamID)
         putUInt32(buf, incr, frameHeaderLen)
         let err: GrpcError = this.endWrite(buf, 4)
@@ -124,7 +124,7 @@ public class Framer {
         if (padLength > 0) {
             length++
         }
-        var buf: Array<UInt8> = Array<UInt8>(length, repeat: 0)
+        var buf: Array<UInt8> = Array<UInt8>(length, item: 0)
         var flags: UInt8 = 0
         if (padLength != 0) {
             flags |= FLAG_PADDED
@@ -143,7 +143,7 @@ public class Framer {
         }
         putByteArray(buf, chunk, index)
         if (padLength > 0) {
-            let src: Array<Byte> = Array<Byte>(padLength, repeat: 0)
+            let src: Array<Byte> = Array<Byte>(padLength, item: 0)
             putByteArray(buf, src, index + chunk.size)
         }
         let err: GrpcError = this.endWrite(buf, chunk.size + padLength)
@@ -157,7 +157,7 @@ public class Framer {
         if (!validStreamID(streamID) && !this.allowIllegalWrites) {
             return (EMPTY_ARRAY_UINT8, GrpcError(GrpcUnknown, "invalid stream ID"))
         }
-        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + 4, repeat: 0)
+        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + 4, item: 0)
         this.startWrite(buf, FREAM_RST_STREAM, 0, streamID)
         putUInt32(buf, code, frameHeaderLen)
         let err: GrpcError = this.endWrite(buf, 4)
@@ -173,7 +173,7 @@ public class Framer {
         if (endHeaders) {
             flags |= FLAG_END_HEADERS
         }
-        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + headerBlockFragment.size, repeat: 0)
+        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + headerBlockFragment.size, item: 0)
         this.startWrite(buf, FREAM_CONTINUATION, flags, streamID)
         putByteArray(buf, headerBlockFragment, frameHeaderLen)
         let err: GrpcError = this.endWrite(buf, headerBlockFragment.size)
@@ -181,7 +181,7 @@ public class Framer {
     }
 
     public func writeGoAway(maxStreamID: UInt32, code: UInt32, debugData: Array<UInt8>): (Array<UInt8>, GrpcError) {
-        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + 8 + debugData.size, repeat: 0)
+        var buf: Array<UInt8> = Array<UInt8>(frameHeaderLen + 8 + debugData.size, item: 0)
         this.startWrite(buf, FREAM_GOAWAY, 0, 0)
         var index: Int64 = frameHeaderLen
         putUInt32(buf, maxStreamID, index)
@@ -226,7 +226,7 @@ public class Framer {
         if (pad.size > 0) {
             length++
         }
-        var buf: Array<UInt8> = Array<UInt8>(length, repeat: 0)
+        var buf: Array<UInt8> = Array<UInt8>(length, item: 0)
         this.startWrite(buf, FREAM_DATA, flags, streamID)
         var index: Int64 = frameHeaderLen
         if (pad.size > 0) {
@@ -248,7 +248,7 @@ public class Framer {
 
     //Generate at least one frame or read all the time
     func readAllToFrame(len: Int64): Unit {
-        let buf: Array<UInt8> = Array<UInt8>(1024, repeat: 0)
+        let buf: Array<UInt8> = Array<UInt8>(1024, item: 0)
         while(true) {
             let (num, err): (Int64, GrpcError) = this.writer.read(buf)
             if(num <= 0 || !err.isNull()) { break }
@@ -265,7 +265,7 @@ public class Framer {
     public func readFrame(): (Frame, Bool, GrpcError) {
         let isMHFrame: Bool = false
 
-        let headerBuf: Array<UInt8> = Array<UInt8>(9, repeat: 0)
+        let headerBuf: Array<UInt8> = Array<UInt8>(9, item: 0)
 
         if (this.readSocket.remainLength == 0) {
             this.readSocket.clear()
@@ -281,7 +281,7 @@ public class Framer {
         }
 
         let length: Int64 = Int64(fh.length)
-        let payload: Array<UInt8> = Array<UInt8>(length, repeat: 0)
+        let payload: Array<UInt8> = Array<UInt8>(length, item: 0)
 
         if (length > 0) {
             if (this.readSocket.remainLength < length) {
@@ -357,7 +357,7 @@ public class Framer {
          * and encapsulate them into the headerPayloads.
          * Decompression is performed uniformly.
          */
-        let payloads: ByteBuffer = ByteBuffer(1024)
+        let payloads: ByteArrayStream = ByteArrayStream(1024)
         var hc: Frame = hf
         while(true) {
             if (hc.types == FREAM_HEADERS) {
@@ -375,7 +375,7 @@ public class Framer {
                 hc = frame
             }
         }
-        let headerPayloads: Array<Byte> = readToEnd(payloads)
+        let headerPayloads: Array<Byte> = payloads.readToEnd()
         let arrHeaderFields: Array<HeaderField> = hdec.decode(headerPayloads)
 
         mh.fields = arrHeaderFields

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -10,10 +10,10 @@ package rpc4cj.http2.proto
 
 internal import std.time.*
 internal import std.math.*
-internal import std.net.*
+internal import std.socket.*
 internal import std.collection.*
 internal import net.tls.*
-internal import std.posix.*
+internal import std.os.posix.*
 internal import rpc4cj.http2.buffer.*
 internal import rpc4cj.http2.frame.*
 internal import rpc4cj.http2.hpack.*
@@ -199,7 +199,7 @@ public open class H2ClientConn {
     public func closeSend(): Unit {
         synchronized(muLock) {
             let _ = this.nextStreamID
-            var data = DataFrame(Int64(this.nextStreamID.load()), 1, RpcByteBuffer.allocate(0))
+            var data = DataFrame(Int64(this.nextStreamID.load()), 1, ByteBuffer.allocate(0))
             this.conn.write(data)
             this.conn.flush()
         }
@@ -223,7 +223,7 @@ public open class H2ClientConn {
             this.nextStreamID.fetchAdd(2)
             let h2Stream: H2ClientStream = H2ClientStream.newStream(id, this, req.body)
             h2Stream.doRequestHttp2(req)
-            this.streamMap.add(id, Some(h2Stream))
+            this.streamMap.put(id, Some(h2Stream))
             for (frame in h2Stream.getFrames()) {
                 this.conn.write(frame)
             }
@@ -233,7 +233,7 @@ public open class H2ClientConn {
             }
             let resp = h2Stream.resp
             h2Stream.clear()
-            this.streamMap.add(id, Option<H2ClientStream>.None)
+            this.streamMap.put(id, Option<H2ClientStream>.None)
             return resp
         }
     }
@@ -242,20 +242,20 @@ public open class H2ClientConn {
         synchronized(muLock) {
             let id = this.nextStreamID
             this.nextStreamID.fetchAdd(2)
-            var arr: Array<UInt8> = [0]
-            var emptybody = ByteBuffer()
+            var arr = Array<UInt8>([0])
+            var emptybody = ByteArrayStream()
             emptybody.write(arr)
             let h2Stream: H2ClientStream = H2ClientStream.newStream(Int64(id.load()), this, emptybody)
             h2Stream.writeStreamRequest(req)
             for (frame in h2Stream.getFrames()) {
                 this.conn.write(frame)
             }
-            this.streamMap.add(Int64(id.load()), h2Stream)
+            this.streamMap.put(Int64(id.load()), h2Stream)
         }
     }
     public func sendStreamMsg(msg: Array<UInt8>){
         synchronized(muLock) {
-            var data = DataFrame(Int64(this.nextStreamID.load()), 0, RpcByteBuffer.wrap(msg))
+            var data = DataFrame(Int64(this.nextStreamID.load()), 0, ByteBuffer.wrap(msg))
             this.conn.write(data)
             this.conn.flush()
         }
@@ -264,14 +264,14 @@ public open class H2ClientConn {
     public func closeAndRecv(): H2Response{
         synchronized(muLock) {
             let id = this.nextStreamID
-            var data = DataFrame(Int64(this.nextStreamID.load()), 1, RpcByteBuffer.allocate(0))
+            var data = DataFrame(Int64(this.nextStreamID.load()), 1, ByteBuffer.allocate(0))
             this.conn.write(data)
             this.conn.flush()
             var h2Stream = this.streamMap.get(Int64(id.load())).getOrThrow().getOrThrow()
             while (h2Stream.resp.endStream != true) {}
             let resp = h2Stream.resp
             h2Stream.clear()
-            this.streamMap.add(Int64(id.load()), Option<H2ClientStream>.None)
+            this.streamMap.put(Int64(id.load()), Option<H2ClientStream>.None)
             return resp
         }
     }
@@ -293,7 +293,7 @@ public open class H2ClientConn {
                 throw Http2Exception("[finish]-error in response result.")
             }
             h2Stream.clear()
-            this.streamMap.add(id, Option<H2ClientStream>.None)
+            this.streamMap.put(id, Option<H2ClientStream>.None)
         }
     }
 }
@@ -386,12 +386,12 @@ open class H2ClientConnReadLoop {
         let framedecode = FramesDecoder(doProcessFrames)
         try {
             while (!this.cc.closed.load() && this.isNoError) {
-                let connReadArray: Array<UInt8> = Array<UInt8>(1024, repeat: 0)
+                let connReadArray: Array<UInt8> = Array<UInt8>(1024, item: 0)
                 let length = this.socket.read(connReadArray)
                 if (length == 0) {
                     continue
                 }
-                framedecode.decode(RpcByteBuffer.wrap(connReadArray, 0, length))
+                framedecode.decode(ByteBuffer.wrap(connReadArray, 0, length))
             }
             return errorCode
         } catch (e: SocketException) {
@@ -419,7 +419,7 @@ open class H2ClientConnReadLoop {
     }
 
     func processPushered(pushed: PushPromiseFrame): Unit {
-        let stream = H2ClientStream(pushed.promisedStream, this.cc, ByteBuffer())
+        let stream = H2ClientStream(pushed.promisedStream, this.cc, ByteArrayStream())
         stream.isPushed.store(false)
         try {
             var isPath = false
@@ -429,7 +429,7 @@ open class H2ClientConnReadLoop {
                 for (headerField in arr ) {
                     if (headerField.name == ":path") {
                         let path = Path(getcwd()).join(headerField.value)
-                        stream.pushedFile = File(path, OpenMode.Write)
+                        stream.pushedFile = File(path, CreateOrTruncate(true))
                         isPath = true
                     }
                     if (headerField.name == ":method") {
@@ -499,7 +499,7 @@ open class H2ClientConnReadLoop {
                 if ((data.flags & 0) == 0) {
                     let bytes = ArrayList<Byte>()
                     for (da in data.data) {
-                        bytes.add(all: ByteBufferToArray(da))
+                        bytes.appendAll(ByteBufferToArray(da))
                     }
                     stream.pushedFile.getOrThrow().write(unsafe { bytes.getRawArray()[0..bytes.size] })
                     stream.isPushedStream.put(1)
@@ -552,7 +552,7 @@ open class H2ClientConnReadLoop {
                     ping.flags = 1
                     this.cc.conn.write(ping)
                 } else {
-                    let timeDifference = DateTime.now() - this.cc.timeout
+                    let timeDifference = Duration.since(this.cc.timeout)
                     this.cc.timeout = DateTime.now()
                     if(timeDifference.toSeconds() > 15) {// timeout
                         this.errCode = CONNECT_ERROR

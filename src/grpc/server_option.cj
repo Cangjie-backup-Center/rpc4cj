@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -181,7 +181,7 @@ func newFuncServerOption(soFunc: (ServerOptions) -> Unit): FuncServerOption {
  */
 public func chainStreamInterceptor(interceptors: Array<StreamServerInterceptor>): ServerOption {
     return newFuncServerOption({so: ServerOptions =>
-        so.chainStreamInts.add(all: interceptors)
+        so.chainStreamInts.appendAll(interceptors)
     })
 }
 
@@ -198,7 +198,7 @@ public func chainStreamInterceptor(interceptors: Array<StreamServerInterceptor>)
  */
 public func chainUnaryInterceptor(interceptors: Array<UnaryServerInterceptor>): ServerOption {
     return newFuncServerOption({so: ServerOptions =>
-        so.chainUnaryInts.add(all: interceptors)
+        so.chainUnaryInts.appendAll(interceptors)
     })
 }
 
@@ -440,7 +440,7 @@ public func readBufferSize(s: Int64): ServerOption {
  */
 public func statsHandler(h: GrpcHandler): ServerOption {
     return newFuncServerOption({so: ServerOptions =>
-        so.statsHandlers.add(h)
+        so.statsHandlers.append(h)
     })
 }
 

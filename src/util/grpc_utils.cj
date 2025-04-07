@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.util
 
@@ -73,12 +73,12 @@ public func join(mds: HashMap<String, Array<String>>, md: HashMap<String, Array<
                 case Some(v) => arr = v
                 case None => ()
             }
-            let vals: Array<String> = Array<String>(arr.size + vv.size, repeat: "")
+            let vals: Array<String> = Array<String>(arr.size + vv.size, item: "")
             vv.copyTo(vals, 0, 0, vv.size)
             arr.copyTo(vals, 0, vv.size, arr.size)
-            mds.add(k, vals)
+            mds.put(k, vals)
         } else {
-            mds.add(k, vv)
+            mds.put(k, vv)
         }
     }
     return
@@ -94,10 +94,10 @@ public func appendHeaderFieldsFromMD(headerFields: Array<HeaderField>, md: HashM
         }
         let num: Int64 = vv.size
         for (i in 0..num) {
-            buf.add(HeaderField(k, encodeMetadataHeader(k, vv[i])))
+            buf.append(HeaderField(k, encodeMetadataHeader(k, vv[i])))
         }
     }
-    return buf.toArray()
+    return Array<HeaderField>(buf)
 }
 
 public func encodeMetadataHeader(k: String, v: String): String {

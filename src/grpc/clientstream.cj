@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -67,7 +67,7 @@ public class ClientStream <: GrpcStream {
         if(!this.cc.compressor.isEmpty()) {
             hdr[0] = COMPRESSION_MADE
         }
-        return (hdr, payload, data)
+        return (hdr, payload, Array<Byte>(data))
     }
 
     /**
@@ -98,10 +98,10 @@ public class ClientStream <: GrpcStream {
             case None => ()
         }
         var target = this.cc.getTarget() + method
-        var data: Array<UInt8> = [0]
-        var body = ByteBuffer()
+        var data = Array<UInt8>([0])
+        var body = ByteArrayStream()
         body.write(data)
-        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}", readToEnd(body))
+        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}",body.readToEnd())
         req.header.set("content-type", "application/grpc")
         req.header.set("te", "trailers")
         for ((k,v) in md.md) {
@@ -130,9 +130,9 @@ public class ClientStream <: GrpcStream {
             case None => ()
         }
         let (hdr, _, body): (Array<Byte>, Array<Byte>, Array<Byte>) = prepareMsg(message, codec)
-        let data: ByteBuffer = handleStreamData(hdr, body)
+        let data: ByteArrayStream = handleStreamData(hdr, body)
         try {
-            this.cc.h2conn.getOrThrow().sendStreamMsg(readToEnd(data))
+            this.cc.h2conn.getOrThrow().sendStreamMsg(data.readToEnd())
         } catch (e: Exception) {
             throw Exception("data send failed")
         }
@@ -145,10 +145,10 @@ public class ClientStream <: GrpcStream {
      * @param hdr of ArrayList<Byte>
      * @param data of ArrayList<Byte>
      *
-     * @return Type of ByteBuffer
+     * @return Type of ByteArrayStream
      */
-    func handleStreamData(hdr: Array<Byte>, data: Array<Byte>): ByteBuffer {
-        var ss: ByteBuffer = ByteBuffer()
+    func handleStreamData(hdr: Array<Byte>, data: Array<Byte>): ByteArrayStream {
+        var ss: ByteArrayStream = ByteArrayStream()
         ss.write(hdr)
         ss.write(data)
         return ss
@@ -204,7 +204,7 @@ public class ClientStream <: GrpcStream {
                     match(streamData.poll()) {
                     case None =>  return false
                     case Some(b)  => 
-                        var tempdata: Array<Byte> = Array<Byte>(res.size+b.size, repeat: 0)
+                        var tempdata: Array<Byte> = Array<Byte>(res.size+b.size, item: 0)
                         res.copyTo(tempdata,0,0,res.size)
                         b.copyTo(tempdata,0,res.size,b.size)
                         res = tempdata

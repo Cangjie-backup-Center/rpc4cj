@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -16,7 +16,7 @@ internal import std.fs.*
 internal import std.io.*
 internal import rpc4cj.http2.buffer.*
 internal import encoding.json.*
-internal import std.posix.*
+internal import std.os.posix.*
 internal import encoding.hex.*
 internal import std.time.*
 internal import rpc4cj.http2.exceptions.*
@@ -25,14 +25,14 @@ internal import net.http.*
 internal import std.convert.*
 internal import std.sync.*
 internal import std.unicode.*
-internal import std.net.*
+internal import std.socket.*
 
 /**
  * The class is H2Response
  * @since 0.29.3
  */
 let default = HeaderStaticTable.getIndex(1)
-let headerFields = Array<HeaderField>(128, repeat: default)
+let headerFields = Array<HeaderField>(128, item: default)
 let myproto: String = "HTTP/2.0"
 
 
@@ -49,7 +49,7 @@ public open class H2Response {
     protected var myheaders: LinkedListHttp2<HeadersFrame>
     protected var mydatas: ArrayList<DataFrame>
     protected let unknownFrames: LinkedListHttp2<Http2Frame>
-    var tempBuf: Array<UInt8> = Array<UInt8>(1024, repeat: 0)
+    var tempBuf: Array<UInt8> = Array<UInt8>(1024, item: 0)
     protected var isGzip: Bool = false
     public let streamQueue: SyncQueue<Option<Array<Byte>>> = SyncQueue<Option<Array<Byte>>>()
     
@@ -111,7 +111,7 @@ public open class H2Response {
                 this.body.write(bytes)
             }
         } else {
-            let gzipinput = ByteBuffer()
+            let gzipinput = ByteArrayStream()
             for (d in data.data) {
                 let bytes = ByteBufferToArray(d)
                 gzipinput.write(bytes)
@@ -143,7 +143,7 @@ public open class H2Response {
         if (this.isEndStream) {
             return this.unknownFrames.append(data)
         }
-        this.mydatas.add(data)
+        this.mydatas.append(data)
         if (data.getFlag(0x1)) {
             this.isEndStream = true
         }
@@ -171,7 +171,7 @@ public open class H2Response {
 
     private func doCreateResponse(requ: H2Request) {
         var contentLen = 0
-        let allData = ByteBuffer()
+        let allData = ByteArrayStream()
         var statInt = 200
         for (h in this.myheaders) {
             for (block in h.headerBlocks) {
@@ -186,7 +186,7 @@ public open class H2Response {
                     statInt = Int64.parse(headerFields[index].value)
                     allData.write("${myproto} ${headerFields[index].value}\n".toArray())
                     if(headerFields[index].name.startsWith(":")) {
-                        this.myheader.add(headerFields[index].name.removePrefix(":"), headerFields[index].value)
+                        this.myheader.add(headerFields[index].name.trimLeft(":"), headerFields[index].value)
                     } else {
                         this.myheader.add(headerFields[index].name, headerFields[index].value)    
                     }
@@ -198,7 +198,7 @@ public open class H2Response {
                     }
                     allData.write("${headerFields[i].name}: ${headerFields[i].value}\n".toArray())
                     if(headerFields[i].name.startsWith(":")) {
-                        this.myheader.add(headerFields[i].name.removePrefix(":"), headerFields[i].value)
+                        this.myheader.add(headerFields[i].name.trimLeft(":"), headerFields[i].value)
                     } else {
                         this.myheader.add(headerFields[i].name, headerFields[i].value)
                     }
@@ -215,7 +215,7 @@ public open class H2Response {
     }
 
     public func rawCreatResponse(requ: H2Request): Bool {
-        let allData = ByteBuffer()
+        let allData = ByteArrayStream()
         try {
             doCreateResponse(requ)
             match (requ.req.method) {
@@ -223,7 +223,7 @@ public open class H2Response {
                 case _ =>
                     allData.write("\n".toArray())
                     if (this.isGzip) {
-                        gzipDeCompress(ByteBuffer(), body, allData)
+                        gzipDeCompress(ByteArrayStream(), body, allData)
                     } else {
                         dataCopy(body, allData)
                     }
@@ -245,7 +245,7 @@ public open class H2Response {
         }
     }
 
-    func gzipDeCompress(input: ByteBuffer, output1: OutputStream, output2: OutputStream): Unit {
+    func gzipDeCompress(input: ByteArrayStream, output1: OutputStream, output2: OutputStream): Unit {
         for (d in this.mydatas) {
             for (data in d.data) {
                 input.write(ByteBufferToArray(data))
@@ -271,9 +271,9 @@ public open class H2Response {
      * @since 0.29.3
      */
     public func getBody(): Array<Byte> {
-        let byteas = ByteBuffer()
+        let byteas = ByteArrayStream()
         resp.copyTo(byteas)
-        return readToEnd(byteas)
+        return byteas.readToEnd()
     }
 
     public prop resp: H1Response {

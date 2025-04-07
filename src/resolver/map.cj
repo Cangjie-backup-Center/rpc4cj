@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.resolver
 
@@ -40,8 +40,8 @@ public class AddressMap {
         }
         if (!m.contains(addr.addr)) {
             var val = addressMapEntryList()
-            val.add(addressMapEntry(addr, value))
-            m.add(addr.addr,val)
+            val.append(addressMapEntry(addr, value))
+            m.put(addr.addr,val)
             // this.m[addr.addr][0].value = value
             // this.m[addr.addr][0].addr = addr
             return
@@ -53,8 +53,8 @@ public class AddressMap {
             return
         }
         var val = addressMapEntryList()
-        val.add(addressMapEntry(addr, value))
-        this.m.add(addr.addr, val)
+        val.append(addressMapEntry(addr, value))
+        this.m.put(addr.addr, val)
     }
 
     // Delete removes addr from the map.
@@ -67,7 +67,7 @@ public class AddressMap {
         if (entryList.size == 1) {
             entryList = ArrayList<addressMapEntry>()
         } else {
-            entryList.remove(at: entry)
+            entryList.remove(entry)
         }
         this.m[addr.addr] = entryList
     }
@@ -86,7 +86,7 @@ public class AddressMap {
         var ret  = ArrayList<Address>(this.len())
         for ((_, entryList) in this.m) {
             for (entry in entryList) {
-                ret.add(entry.addr)
+                ret.append(entry.addr)
             }
         }
         return ret

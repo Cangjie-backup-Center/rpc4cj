@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.resolver.passthrough
 
@@ -56,7 +56,7 @@ class passthroughResolver <: Resolver {
         var arr =ArrayList<resolverAddress>()
         var addr = Address()
         addr.addr = this.target.endpoint
-        arr.add(addr)
+        arr.append(addr)
     }
 
     /*

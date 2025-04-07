@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -114,14 +114,14 @@ public class Server {
             let numm: Int64 = sd.methods.size
             for (i in 0..numm) {
                 let md: MethodDesc = sd.methods[i]
-                info.methods.add(md.methodName, md)
+                info.methods.put(md.methodName, md)
             }
             let nums: Int64 = sd.streams.size
             for (i in 0..nums) {
                 let sDesc: StreamDesc = sd.streams[i]
-                info.streams.add(sDesc.streamName, sDesc)
+                info.streams.put(sDesc.streamName, sDesc)
             }
-            this.services.add(sd.serviceName, info)
+            this.services.put(sd.serviceName, info)
         }
     }
 
@@ -137,7 +137,7 @@ public class Server {
         let mif: MethodInfo = MethodInfo()
         for ((n, srv) in this.services) {
             let capacity: Int64 = srv.methods.size + srv.streams.size
-            let methods: Array<MethodInfo> = Array<MethodInfo>(capacity, repeat: mif)
+            let methods: Array<MethodInfo> = Array<MethodInfo>(capacity, item: mif)
             var index: Int64 = 0
             for ((m, _) in srv.methods) {
                 methods[index] = MethodInfo(name: m, isClientStream: false, isServerStream: false)
@@ -148,7 +148,7 @@ public class Server {
                 index++
             }
 
-            ret.add(n, ServiceInfo(
+            ret.put(n, ServiceInfo(
                 methods:  methods,
                 metadata: srv.mdata
             ))
@@ -172,7 +172,7 @@ public class Server {
     public func serve(ss: GRPCServerSocket): GrpcError {
         synchronized(this.mu){
             this.server = true
-            this.lis.add(ss, true)
+            this.lis.put(ss, true)
         }
         func lastStep() {
             synchronized(this.mu) {
@@ -227,8 +227,8 @@ public class Server {
                 stb = this.conns[addr]
             }
 
-            stb.add(st, true)
-            this.conns.add(addr, stb)
+            stb.put(st, true)
+            this.conns.put(addr, stb)
             return true
         }
     }
@@ -280,7 +280,7 @@ public class Server {
      * @since 0.32.5
      */
     public func serveHTTP(w: ResponseWriteStream, r: HttpRequest): Unit {
-        let (st, err): (ServerTransport, GrpcError) = ServerHandlerTransport.newServerHandlerTransport(w, r, this.opts.statsHandlers.toArray())
+        let (st, err): (ServerTransport, GrpcError) = ServerHandlerTransport.newServerHandlerTransport(w, r, Array<GrpcHandler>(this.opts.statsHandlers))
         if (!err.isNull()) {
             return
         }
@@ -339,7 +339,7 @@ public class Server {
     }
 
     func processUnaryRPC(t: ServerTransport, stream: Stream, info: ServiceInfoInside, md: MethodDesc): GrpcError {
-        let shs: Array<GrpcHandler> = this.opts.statsHandlers.toArray()
+        let shs: Array<GrpcHandler> = Array<GrpcHandler>(this.opts.statsHandlers)
         var err: GrpcError = GrpcError()
         let (hasLastStep, statsBegin): (Bool, Begin) = this.processUnaryRPCStart(shs)
         func lastStep() {
@@ -433,7 +433,7 @@ public class Server {
 
     func processStreamingRPC(t: ServerTransport, stream: Stream, info: ServiceInfoInside, sd: StreamDesc): GrpcError {
         info
-        let shs: Array<GrpcHandler> = this.opts.statsHandlers.toArray()
+        let shs: Array<GrpcHandler> = Array<GrpcHandler>(this.opts.statsHandlers)
 
         let (statsBegin, ss): (Begin, ServerStream) = this. processStreamingRPCStart(shs, t, stream, sd)
 

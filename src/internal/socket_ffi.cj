@@ -1,15 +1,15 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.internal
 
-internal import std.net.*
+internal import std.socket.*
 internal import std.collection.*
 
 let AI_IPPROTO_TCP: UInt8 = 6
 let AI_IPPROTO_UDP: UInt8 = 17
 
-public func resolveDomain(net: SocketNet, domain: String): ArrayList<(AddressFamily, Array<UInt8>)> {
+public func resolveDomain(net: SocketNet, domain: String): ArrayList<(SocketAddressKind, Array<UInt8>)> {
     var protocol = match (net) {
         case TCP => AI_IPPROTO_TCP
         case UDP => AI_IPPROTO_UDP
@@ -23,7 +23,7 @@ public func resolveDomain(net: SocketNet, domain: String): ArrayList<(AddressFam
     }
     let size = Int64(unsafe { ip.read() })
 
-    let arr = ArrayList<(AddressFamily, Array<UInt8>)>()
+    let arr = ArrayList<(SocketAddressKind, Array<UInt8>)>()
     var index = 1
     for (_ in 0..size) {
         let sz = Int64(unsafe { ip.read(index) })
@@ -32,14 +32,14 @@ public func resolveDomain(net: SocketNet, domain: String): ArrayList<(AddressFam
             unsafe { free(ip) }
             throw Exception("parse domain = ${domain} fail ")
         }
-        let ips = Array<UInt8>(sz, repeat: 0)
+        let ips = Array<UInt8>(sz, item: 0)
         for (i in 0..sz) {
             ips[i] = unsafe { ip.read(i + index) }
         }
         index += sz
         match {
-            case sz == SOCK_ADDR_IPV4_LEN => arr.add((AddressFamily.INET, ips))
-            case sz == SOCK_ADDR_IPV6_LEN => arr.add((AddressFamily.INET6, ips))
+            case sz == SOCK_ADDR_IPV4_LEN => arr.append((IPv4, ips))
+            case sz == SOCK_ADDR_IPV6_LEN => arr.append((IPv6, ips))
             case _ => ()
         }
     }

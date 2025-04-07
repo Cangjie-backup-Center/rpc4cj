@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -33,8 +33,8 @@ public class Http2Client {
      * @return Type of Array<UInt8>
      */
     public func write(target: String, h2conn: H2ClientConn, hdr: Array<Byte>, data: Array<Byte>, md: HashMap<String,ArrayList<String>>): Array<UInt8> {
-        var ss: ByteBuffer = handleData(hdr, data)
-        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}", readToEnd(ss))
+        var ss: ByteArrayStream = handleData(hdr, data)
+        let req: H2Request = H2Request(RequestMethod.POST,"http://${target}",ss.readToEnd())
         if (hdr[0] == 1) {
             req.header.set("grpc-encoding", "gzip")
         }
@@ -55,7 +55,7 @@ public class Http2Client {
                 var address = ipaddress.split(":")
                 var ip = address[0].toString()
                 var port = UInt16.parse(address[1].toString())
-                let socket: TcpSocket = TcpSocket(ip, port)
+                let socket: TcpSocket = TcpSocket(ip, portTrans(port))
                 socket.connect()
                 var nh2conn = H2ClientConn.createClientConn(H2Transport(), SyncSockClient.build(socket))
                 return nh2conn.doRequest(req)
@@ -63,7 +63,7 @@ public class Http2Client {
             
         }
         //process Timeout
-        let res: Option<H2Response> = fut.get(Duration.nanosecond * DEFAULT_TIME_OUT)
+        let res: Option<H2Response> = fut.get(DEFAULT_TIME_OUT)
         match (res) {
             case Some(v) => return handleResponse(v)
             case None => throw Exception("gprc request timeout")
@@ -111,13 +111,13 @@ public class Http2Client {
                 if (compress.isEmpty() || compress != "gzip") {
                     throw Exception("unknow compress method")
                 }
-                var buf: ByteBuffer = ByteBuffer(1024)
+                var buf: ByteArrayStream = ByteArrayStream(1024)
                 var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
                 let temp: Array<Byte> = data[5..5+dataSize]
                 dc.write(temp)
                 dc.flush()
                 dc.close()
-                let uncompressdata: Array<Byte> = readToEnd(buf)
+                let uncompressdata: Array<Byte> = buf.readToEnd()
                 return uncompressdata
             }
             return data[5..5+dataSize]
@@ -150,13 +150,13 @@ public class Http2Client {
         var res: ArrayList<Array<UInt8>> = ArrayList<Array<UInt8>>()
         let dataframes: Array<DataFrame> = resp.data
         let len: Int64 = dataframes.size
-        let byteArray: ByteBuffer = ByteBuffer()
+        let byteArray: ByteArrayStream = ByteArrayStream()
         for (i in 0..len) {
             let dataframe: DataFrame = dataframes[i]
             for (v in dataframe.data) {
                 byteArray.write(ByteBufferToArray(v))
             }
-            let data: Array<Byte> = readToEnd(byteArray)
+            let data: Array<Byte> = byteArray.readToEnd()
             if(data.size < 5) {
                 continue
             }
@@ -168,17 +168,17 @@ public class Http2Client {
                 if (compress.isEmpty() || compress != "gzip") {
                     throw Exception("unknow compress method")
                 }
-                var buf: ByteBuffer = ByteBuffer(1024)
+                var buf: ByteArrayStream = ByteArrayStream(1024)
                 var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
                 var temp: Array<Byte> = data[5..5+size]
                 dc.write(temp)
                 dc.flush()
                 dc.close()
-                var uncompressdata = readToEnd(buf)
-                res.add(uncompressdata)
+                var uncompressdata = buf.readToEnd()
+                res.append(uncompressdata)
                 continue
             }
-            res.add(data[5..5+size])
+            res.append(data[5..5+size])
         }
         return res
     }
@@ -211,13 +211,13 @@ public class Http2Client {
                  return Array<UInt8>()
             }
             if (data[0] == 1) {
-                var buf: ByteBuffer = ByteBuffer(0)
+                var buf: ByteArrayStream = ByteArrayStream(0)
                 var dc: DecompressOutputStream = DecompressOutputStream(buf, wrap: GzipFormat, bufLen: 1024)
                 var temp: Array<Byte> = data[5..5+size]
                 dc.write(temp)
                 dc.flush()
                 dc.close()
-                var uncompressdata = readToEnd(buf)
+                var uncompressdata = buf.readToEnd()
                 return (uncompressdata)
             }
             return (data[5..5+size])
@@ -316,16 +316,16 @@ public func getRefreshTime(): Int64 {
  *
  * @return Type of StringStream
  */
-func handleData(hdr: Array<Byte>, data: Array<Byte>): ByteBuffer {
+func handleData(hdr: Array<Byte>, data: Array<Byte>): ByteArrayStream {
     if(hdr[0] == 1) {
         let compdata: Array<Byte> = compress(data)
         let header: Array<Byte> = newmsgHeader(compdata)
-        var ss: ByteBuffer = ByteBuffer()
+        var ss: ByteArrayStream = ByteArrayStream()
         ss.write(header)
         ss.write(compdata)
         return ss
     }
-    var ss: ByteBuffer = ByteBuffer()
+    var ss: ByteArrayStream = ByteArrayStream()
     ss.write(hdr)
     ss.write(data)
     return ss

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -177,7 +177,7 @@ public class Encoder <: ToString {
      *
      */
     func addNewField(f: HeaderField, indexing: Bool, myBuffer: ArrayList<UInt8>){
-        myBuffer.add(encodeTypeByte(indexing, f.sensitive))
+        myBuffer.append(encodeTypeByte(indexing, f.sensitive))
         addHpackString(f.name, myBuffer)
         addHpackString(f.value, myBuffer)
     }
@@ -240,8 +240,8 @@ public class Encoder <: ToString {
             huff_encode(myBuffer, strArr)
             myBuffer[first] |= 0x80
         } else {
-            myBuffer.add(UInt8(strArr.size))
-            myBuffer.add(all: strArr)
+            myBuffer.append(UInt8(strArr.size))
+            myBuffer.appendAll(strArr)
         }
     }
 
@@ -263,16 +263,16 @@ public class Encoder <: ToString {
     func addByteInt(N: Int64, v: UInt64, myBuffer: ArrayList<UInt8>) {
         let line: UInt8 = UInt8((1 << N) - 1)
         if (v < UInt64(line)) {
-            myBuffer.add(UInt8(v))
+            myBuffer.append(UInt8(v))
             return
         }
         var n: UInt64 = v - UInt64(line)
-        myBuffer.add(line)
+        myBuffer.append(line)
         while (n >= 128) {
-            myBuffer.add(UInt8(n & 0x7f | 0x80))
+            myBuffer.append(UInt8(n & 0x7f | 0x80))
             n >>= 7    // n = n / 128
         }
-        myBuffer.add(UInt8(n))
+        myBuffer.append(UInt8(n))
     }
 
     /**

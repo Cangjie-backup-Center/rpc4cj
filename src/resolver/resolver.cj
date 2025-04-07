@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.resolver
 
@@ -103,7 +103,7 @@ type AddressType = UInt8
  * registered with the same name, the one registered last will take effect.
  */
 public func register(b: Builder): Unit {
-    reslover_m.add(b.scheme(),b)
+    reslover_m.put(b.scheme(),b)
 }
 
 /**

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.exceptions
 
@@ -42,3 +42,9 @@ var strToCode: Array<String> = [
     "DATA_LOSS",           // DataLoss = 15
     "UNAUTHENTICATED"      // Unauthenticated = 16
 ]
+
+foreign func htons(port: UInt16): UInt16
+public func portTrans(port: UInt16): UInt16 {
+    unsafe { htons(port) }
+}
+

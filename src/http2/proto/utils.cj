@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -20,7 +20,7 @@ let EMPTY_ARRAY: Array<UInt8> = Array<UInt8>()
 let SMALLS_STR: String = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899"
 let SMALLS_STRING: Array<Rune> = SMALLS_STR.toRuneArray()
 
-let a: Array<UInt8> = Array<UInt8>(64 + 1, repeat: 0) // +1 for sign of 64bit value in base 2
+let a: Array<UInt8> = Array<UInt8>(64 + 1, item: 0) // +1 for sign of 64bit value in base 2
 
 func writeHeadersFrame(streamID: Int64, chunk: Array<UInt8>, endStream: Bool, endHeaders: Bool, padLength: Int64): HeadersFrame {
     var flags: Int64 = 0
@@ -33,7 +33,7 @@ func writeHeadersFrame(streamID: Int64, chunk: Array<UInt8>, endStream: Bool, en
     if (endHeaders) {
         flags |= HeaderFrame.END_HEADERS
     }
-    return HeadersFrame(Int64(streamID), flags, [RpcByteBuffer.wrap(chunk)], padLength)
+    return HeadersFrame(Int64(streamID), flags, [ByteBuffer.wrap(chunk)], padLength)
 }
 
 func writeDataPadded(streamID: Int64, endStream: Bool, chunk: Array<UInt8>, padLength: Int64): DataFrame {
@@ -44,14 +44,14 @@ func writeDataPadded(streamID: Int64, endStream: Bool, chunk: Array<UInt8>, padL
     if (padLength != 0) {
         flags |= DataFrame.PADDED
     }
-    return DataFrame(Int64(streamID), flags, [RpcByteBuffer.wrap(chunk)], padLength)
+    return DataFrame(Int64(streamID), flags, [ByteBuffer.wrap(chunk)], padLength)
 }
 
 func writeContinuation(streamID: Int64, endHeaders: Bool, headerBlockFragment: Array<UInt8>): ContinuationFrame {
     if (endHeaders) {
-        return ContinuationFrame(Int64(streamID), ContinuationFrame.END_HEADERS, [RpcByteBuffer.wrap(headerBlockFragment)])
+        return ContinuationFrame(Int64(streamID), ContinuationFrame.END_HEADERS, [ByteBuffer.wrap(headerBlockFragment)])
     }
-    return ContinuationFrame(Int64(streamID), 0, [RpcByteBuffer.wrap(headerBlockFragment)])
+    return ContinuationFrame(Int64(streamID), 0, [ByteBuffer.wrap(headerBlockFragment)])
 }
 
 

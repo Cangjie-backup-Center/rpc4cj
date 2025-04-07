@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.transport
 
@@ -142,7 +142,7 @@ public class Http2Server <: ServerTransport {
         func errClose() {
             if (!err.isNull()) { t.close() }
         }
-        var preface: Array<UInt8> = Array<UInt8>(clientPreface.size, repeat: 0)
+        var preface: Array<UInt8> = Array<UInt8>(clientPreface.size, item: 0)
         var num: Int64 = 0
         try {
             num = t.conn.read(preface)
@@ -203,12 +203,12 @@ public class Http2Server <: ServerTransport {
         var framer: Framer = Framer(conn, writeBufSize)//有--1
         let loopy: LoopyWriter = LoopyWriter(framer: framer)//有--2
         var settings: HashMap<UInt16, UInt32> = HashMap<UInt16, UInt32>()
-        settings.add(UInt16(SettingMaxFrameSize), UInt32(http2MaxFrameLen))
+        settings.put(UInt16(SettingMaxFrameSize), UInt32(http2MaxFrameLen))
         var maxStreams: UInt32 = config.maxStreams
         if (maxStreams == 0) {
             maxStreams = UInt32.Max
         } else {
-            settings.add(UInt16(SettingMaxConcurrentStreams), UInt32(maxStreams))
+            settings.put(UInt16(SettingMaxConcurrentStreams), UInt32(maxStreams))
         }
 
         let (dynamicWindow, iwz, icwz): (Bool, Int32, Int32) = newServerTransportSettings(settings, config)
@@ -236,7 +236,7 @@ public class Http2Server <: ServerTransport {
             conn: conn, remoteAddr: conn.getRemoteAddr(), localAddr: conn.getLocalAddr(),
             authInfo: authInfo, framer: framer, loopy: loopy, maxStreams: maxStreams,
             inTapHandle: config.inTapHandle, fc: TrInFlow(UInt32(icwz)), state: reachable,
-            stats: config.statsHandlers.toArray(), kp: kp, idle: DateTime.now(), kep: kep, initialWindowSize: iwz
+            stats: Array<GrpcHandler>(config.statsHandlers), kp: kp, idle: DateTime.now(), kep: kep, initialWindowSize: iwz
         )
         newServerTransportH2Server(h2Server, dynamicWindow)
         return(framer, loopy, h2Server, NULL_ERR)
@@ -255,13 +255,13 @@ public class Http2Server <: ServerTransport {
             dynamicWindow = false
         }
         if (iwz != defaultWindowSize) {
-            settings.add(UInt16(SettingInitialWindowSize), UInt32(iwz))
+            settings.put(UInt16(SettingInitialWindowSize), UInt32(iwz))
         }
         if (config.maxHeaderListSize != 0) {
-            settings.add(UInt16(SettingInitialWindowSize), UInt32(config.maxHeaderListSize))
+            settings.put(UInt16(SettingInitialWindowSize), UInt32(config.maxHeaderListSize))
         }
         if (config.headerTableSize != 0) {
-            settings.add(UInt16(SettingHeaderTableSize), UInt32(config.headerTableSize))
+            settings.put(UInt16(SettingHeaderTableSize), UInt32(config.headerTableSize))
         }
         return (dynamicWindow, iwz, icwz)
     }
@@ -501,7 +501,7 @@ public class Http2Server <: ServerTransport {
         for (i in 0..num) {
             let val: UInt32 = parameters[i]
             if (val != 0) {
-                ss.add(i, val)
+                ss.put(i, val)
             }
         }
         let incomingSettings: IncomingSettings = IncomingSettings(ss: ss)
@@ -680,7 +680,7 @@ public class Http2Server <: ServerTransport {
             return false
         }
         if (authorityLen == 0 && lenHost > 0) {
-            mdata.add(":authority", host)
+            mdata.put(":authority", host)
         } else {
             mdata.remove("host")
         }
@@ -735,7 +735,7 @@ public class Http2Server <: ServerTransport {
                     return false
                 }
             }
-            this.activeStreams.add(streamID, s)
+            this.activeStreams.put(streamID, s)
             if (this.activeStreams.size == 1) {
                 //0001-01-01 00:00:00 +0000 UTC
                 this.idle = TIME_UTC_ZONE
@@ -827,7 +827,7 @@ public class Http2Server <: ServerTransport {
         let flagCompress: Bool = compress == "gzip"
         if (flagCompress) { len++ }
 
-        var headerFields: Array<HeaderField> = Array<HeaderField>(len, repeat: EMPTY_HEADER_FIELD)
+        var headerFields: Array<HeaderField> = Array<HeaderField>(len, item: EMPTY_HEADER_FIELD)
         if (!flag) {
             if (s.header.size > 0) {
                 let err: GrpcError = this.writeHeaderLocked(s)
@@ -870,7 +870,7 @@ public class Http2Server <: ServerTransport {
             len++
         }
 
-        var headerFields: Array<HeaderField> = Array<HeaderField>(len, repeat: EMPTY_HEADER_FIELD)
+        var headerFields: Array<HeaderField> = Array<HeaderField>(len, item: EMPTY_HEADER_FIELD)
         headerFields[0] = HeaderField(":status", "200")
 
         let ctValue: String = contentType(s.contentSubtype)

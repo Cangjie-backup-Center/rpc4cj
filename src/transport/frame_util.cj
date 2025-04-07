@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 package rpc4cj.transport
@@ -79,7 +79,7 @@ func readFrameHeader(buf: Array<UInt8>): FrameHeader {
 
 type FrameParser = (FrameHeader, (String) -> Unit, Array<UInt8>, Bool) -> (Frame, GrpcError)
 
-let frameParsers: Array<FrameParser> = [
+let frameParsers = Array<FrameParser>([
     parseDataFrame,
     parseHeadersFrame,
     parsePriorityFrame,
@@ -90,7 +90,7 @@ let frameParsers: Array<FrameParser> = [
     parseGoAwayFrame,
     parseWindowUpdateFrame,
     parseContinuationFrame
-]
+])
 
 func typeFrameParser(t: UInt8): FrameParser {
     if (t >= 0 && t < 10) {

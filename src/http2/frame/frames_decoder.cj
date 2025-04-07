@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 package rpc4cj.http2.frame
@@ -9,9 +9,9 @@ internal import rpc4cj.http2.buffer.*
 
 public class FramesDecoder {
 
-    private var currentBuffer: ?RpcByteBuffer
+    private var currentBuffer: ?ByteBuffer
 
-    private let tailBuffers: LinkedListHttp2<RpcByteBuffer> = LinkedListHttp2<RpcByteBuffer>()
+    private let tailBuffers: LinkedListHttp2<ByteBuffer> = LinkedListHttp2<ByteBuffer>()
     private var tailSize: Int64
     private var frameHeaderParsed: Bool
     private var frameLength: Int64
@@ -42,7 +42,7 @@ public class FramesDecoder {
         this.doProcessFrames = doFrames
     }
 
-    public func decode(byteBuffer: RpcByteBuffer): Unit {
+    public func decode(byteBuffer: ByteBuffer): Unit {
         if (closed) {
             byteBuffer.position(byteBuffer.limit())
             return
@@ -52,7 +52,7 @@ public class FramesDecoder {
             match (this.currentBuffer) {
                 case None => this.currentBuffer = byteBuffer
                 case Some(v) => 
-                    var b: RpcByteBuffer = v
+                    var b: ByteBuffer = v
                     if (!this.tailBuffers.isEmpty()) {
                         b = this.tailBuffers.getLast()
                     }
@@ -303,7 +303,7 @@ public class FramesDecoder {
     }
 
     private func getBytes(number: Int64): Array<UInt8> {
-        var bytes: Array<UInt8> = Array<UInt8>(number, repeat: 0)
+        var bytes: Array<UInt8> = Array<UInt8>(number, item: 0)
         var offset: Int64 = 0
         var num: Int64 = number
         while (num > 0) {
@@ -316,13 +316,13 @@ public class FramesDecoder {
         return bytes
     }
 
-    private func getBuffers(isDataFrame: Bool, byteCount: Int64): Collection<RpcByteBuffer> {
-        var res: LinkedListHttp2<RpcByteBuffer> = LinkedListHttp2<RpcByteBuffer>()
+    private func getBuffers(isDataFrame: Bool, byteCount: Int64): Collection<ByteBuffer> {
+        var res: LinkedListHttp2<ByteBuffer> = LinkedListHttp2<ByteBuffer>()
         var bytecount: Int64 = byteCount
         while (bytecount > 0) {
             let remaining: Int64 = this.currentBuffer.getOrThrow().remaining()
             let extract: Int64 = min(remaining, bytecount)
-            var extractedBuf: RpcByteBuffer
+            var extractedBuf: ByteBuffer
             if (isDataFrame) {
                 extractedBuf = sliceWithLimitedCapacity(extract)
             } else {
@@ -405,7 +405,7 @@ public class FramesDecoder {
         return UInt32(res)
     }
 
-    private func sliceWithLimitedCapacity(amount: Int64): RpcByteBuffer {
+    private func sliceWithLimitedCapacity(amount: Int64): ByteBuffer {
         match (this.currentBuffer) {
             case Some(buffer) => 
                 let index: Int64 = buffer.position() + amount
@@ -415,7 +415,7 @@ public class FramesDecoder {
                 } else {
                     buffer.limit(buffer.capacity())
                 }
-                var newb: RpcByteBuffer = buffer.slice()
+                var newb: ByteBuffer = buffer.slice()
                 buffer.position(index)
                 buffer.limit(limit)
                 newb.limit(amount)

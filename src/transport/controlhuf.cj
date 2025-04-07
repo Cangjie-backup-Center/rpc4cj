@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 package rpc4cj.transport
@@ -191,7 +191,7 @@ public class Ping <: CbItem {
     protected var ack: Bool
     protected var data: Array<UInt8>
 
-    public init(ack!: Bool = false, data!: Array<UInt8> = Array<UInt8>(8, repeat: 0)) {
+    public init(ack!: Bool = false, data!: Array<UInt8> = Array<UInt8>(8, item: 0)) {
         this.ack = ack
         this.data = data
     }

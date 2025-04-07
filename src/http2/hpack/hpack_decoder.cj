@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -270,7 +270,7 @@ public class Decoder <: ToString {
         if (indexA < 0 || indexB < 0) {
             this.dynTab.add(header)
         }
-        buf.add(header)
+        buf.append(header)
         return newIndex
     }
 
@@ -329,7 +329,7 @@ public class Decoder <: ToString {
             }
             src[index..length]
         } else {  // HUFFMAN
-            let arr = Array<UInt8>((length - idx) * 2, repeat: 0)
+            let arr = Array<UInt8>((length - idx) * 2, item: 0)
             let (arrSize, str) = huff_decode(src[idx..length], arr)
             match (str) {
                 case Some(v) => throw InvalidHuffmanCodeException(v)
@@ -351,7 +351,7 @@ public class Decoder <: ToString {
             return -1
         }
         let (idx, newIndex) = readVarInt(src, index, HpkConf.INDEXD_SUCCESS)
-        buf.add(this.getHeader(idx))
+        buf.append(this.getHeader(idx))
         return newIndex
     }
 

@@ -1,12 +1,12 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.util
 
 public func getUInt32(data: Array<UInt8>): UInt32 {
     var buf: Array<Byte> = data
     if (buf.size < 4) {
-        buf = Array<Byte>(4, repeat: 0)
+        buf = Array<Byte>(4, item: 0)
         data.copyTo(buf, 0, 0, data.size)
     }
     return UInt32(buf[3]) | UInt32(buf[2])<<8 | UInt32(buf[1])<<16 | UInt32(buf[0])<<24

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.grpc
 
@@ -40,7 +40,7 @@ func chainUnaryServerInterceptors(s: Server): Unit {
     //If there is a link blocker, Prepend selects unanint, because unanint will be executed before any other link blocker.
     var interceptors: ArrayList<UnaryServerInterceptor> = s.opts.chainUnaryInts
     match(s.opts.unaryInt) {
-        case Some(v) => interceptors.add(v)
+        case Some(v) => interceptors.append(v)
         case None => ()
     }
 
@@ -50,7 +50,7 @@ func chainUnaryServerInterceptors(s: Server): Unit {
     } else if (interceptors.size == 1) {
         chainedInt = Some(interceptors[0])
     } else {
-        chainedInt = Some(chainUnaryInterceptors(interceptors.toArray()))
+        chainedInt = Some(chainUnaryInterceptors(Array<UnaryServerInterceptor>(interceptors)))
     }
     s.opts.unaryInt = chainedInt
 }
@@ -79,7 +79,7 @@ func chainStreamServerInterceptors(s: Server): Unit {
      */
     var interceptors: ArrayList<StreamServerInterceptor> = s.opts.chainStreamInts
     match(s.opts.streamInt) {
-        case Some(v) => interceptors.add(v)
+        case Some(v) => interceptors.append(v)
         case None => ()
     }
 
@@ -89,7 +89,7 @@ func chainStreamServerInterceptors(s: Server): Unit {
     } else if (interceptors.size == 1) {
         chainedInt = Some(interceptors[0])
     } else {
-        chainedInt = Some(chainStreamInterceptors(interceptors.toArray()))
+        chainedInt = Some(chainStreamInterceptors(Array<StreamServerInterceptor>(interceptors)))
     }
 
     s.opts.streamInt = chainedInt

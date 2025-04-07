@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 /**
@@ -301,7 +301,7 @@ public open class DynamicTables {
         if ((bs - HpkConf.CONST_32_I64 * maxEntries) != 0) {
             maxEntries++
         }
-        this.dynamicArr = Array<Option<HeaderField>>(maxEntries, repeat: NULL)
+        this.dynamicArr = Array<Option<HeaderField>>(maxEntries, item: NULL)
         this.head = 0
         this.tail = 0
         this.mySize = 0
@@ -359,10 +359,10 @@ public open class DynamicTables {
         }
         this.dynamicArr[head] = header
         match (this.hashDynamicTable.get(header.name)) {
-            case Some(v) => v.add(head)
+            case Some(v) => v.append(head)
             case None => 
                 let list = ArrayList<Int64>()
-                list.add(head)
+                list.append(head)
                 this.hashDynamicTable[header.name] = list
         }
         this.head++
@@ -430,7 +430,7 @@ public open class DynamicTables {
                 if (list.size == 1) {
                     this.hashDynamicTable.remove(v.name)
                 } else {
-                    list.remove(at: index)
+                    list.remove(index)
                 }
                 this.dynamicArr[this.tail] = NULL
                 this.tail++
@@ -488,7 +488,7 @@ public open class DynamicTables {
         if (this.dynamicArr.size == maxEntries) {
             return false
         }
-        let newFields: Array<Option<HeaderField>> = Array<Option<HeaderField>>(maxEntries, repeat: NULL)
+        let newFields: Array<Option<HeaderField>> = Array<Option<HeaderField>>(maxEntries, item: NULL)
         this.hashDynamicTable.clear()
         let len: Int64 = this.length()
         var cur: Int64 = this.tail
@@ -496,10 +496,10 @@ public open class DynamicTables {
             newFields[i] = this.dynamicArr[cur]
             let name = this.dynamicArr[cur].getOrThrow().name
             match (this.hashDynamicTable.get(name)) {
-                case Some(v) => v.add(i)
+                case Some(v) => v.append(i)
                 case None => 
                     let list = ArrayList<Int64>()
-                    list.add(i)
+                    list.append(i)
                     this.hashDynamicTable[name] = list
             }
             cur++

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 package rpc4cj.attributes
 
@@ -54,6 +54,6 @@ public class Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<
  */
 public func new<K,V>(key: K, value: V): Attributes<K,V> where K <: Hashable & Equatable<K>, V <: Equatable<V> {
     var attr = Attributes<K,V>()
-    attr.m.add(key,value)
+    attr.m.put(key,value)
     return attr
 }

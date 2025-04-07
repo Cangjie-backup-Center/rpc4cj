@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights resvered.
  */
 
 package rpc4cj.transport
@@ -91,7 +91,7 @@ public class ServerHandlerTransport <: ServerTransport {
             st.timeout = to
         }
         var metakv: HashMap<String, Array<String>> = HashMap<String, Array<String>>()
-        metakv.add("content-type", [cType])
+        metakv.put("content-type", [cType])
         if (!r.url.hostName.isEmpty()) {
             appendHashMapValue(metakv, ":authority", r.url.hostName+":"+r.url.port)
         }
@@ -145,7 +145,7 @@ public class ServerHandlerTransport <: ServerTransport {
         s.trReader = TransportReader(reader: reader)
         spawn { =>
             let readSize: Int64 = 8196
-            var buf: Array<UInt8> = Array<UInt8>(readSize, repeat: 0)
+            var buf: Array<UInt8> = Array<UInt8>(readSize, item: 0)
             while (true) {
                 var err: GrpcError = NULL_ERR
                 var n: Int64 = 0
@@ -166,7 +166,7 @@ public class ServerHandlerTransport <: ServerTransport {
                     return
                 }
                 if (buf.size == 0) {
-                    buf = Array<UInt8>(readSize, repeat: 0)
+                    buf = Array<UInt8>(readSize, item: 0)
                 }
             }
         }
@@ -311,13 +311,13 @@ public class ServerHandlerTransport <: ServerTransport {
     public func getRemoteAddr(): SocketAddress {
         let remoteAddr: String = this.req.url.hostName+":"+this.req.url.port
         if (this.req.url.hostName.isEmpty()) {
-            return IPSocketAddress("0.0.0.0", 0)
+            return SocketAddress("0.0.0.0", 0)
         }
         let (host, port, err): (String, String, String) = splitHostPort(remoteAddr)
         if(!err.isEmpty()){
-            return IPSocketAddress("0.0.0.0", 0)
+            return SocketAddress("0.0.0.0", 0)
         }
-        return IPSocketAddress(host, UInt16.parse(port))
+        return SocketAddress(host, UInt16.parse(port))
     }
 
     public func incrMsgSent(): Unit {}

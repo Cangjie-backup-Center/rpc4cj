@@ -10,9 +10,9 @@ internal import std.time.*
 internal import std.math.*
 internal import std.random.*
 internal import std.net.*
-internal import net.tls.*
-internal import net.http.*
-internal import encoding.base64.*
+internal import stdx.net.tls.*
+internal import stdx.net.http.*
+internal import stdx.encoding.base64.*
 
 internal import rpc4cj.http2.hpack.HeaderField
 internal import rpc4cj.http2.hpack.Decoder

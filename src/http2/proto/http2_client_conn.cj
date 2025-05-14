@@ -12,7 +12,7 @@ internal import std.time.*
 internal import std.math.*
 internal import std.net.*
 internal import std.collection.*
-internal import net.tls.*
+internal import stdx.net.tls.*
 internal import std.posix.*
 internal import rpc4cj.http2.buffer.*
 internal import rpc4cj.http2.frame.*
@@ -24,7 +24,7 @@ internal import std.sync.*
 internal import std.runtime.*
 internal import std.unicode.*
 internal import std.fs.*
-internal import net.http.*
+internal import stdx.net.http.*
 
 /*
  * The preamble of the client sending connection is divided into three cases

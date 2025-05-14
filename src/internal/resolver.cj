@@ -21,12 +21,8 @@ func parseTarget(target: String, defaultPort!: String = DEFAULT_PORT): (String, 
         return (host, UInt16.parse(port))
     }
     //reslove
-    var ipArr = resolveDomain(TCP, host)
-    var (_,arr) = ipArr[0]
-    var ip = arr[0].toString() + "." +
-             arr[1].toString() + "." +
-             arr[2].toString() + "." +
-             arr[3].toString()
+    var ipArr: ArrayList<IPAddress> = resolveDomain(host)
+    var ip = ipArr[0].toString()
     return (ip, UInt16.parse(port))
 }
 

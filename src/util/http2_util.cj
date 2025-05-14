@@ -9,8 +9,8 @@ internal import std.io.*
 internal import std.sync.*
 internal import std.collection.*
 internal import std.net.*
-internal import net.http.*
-internal import encoding.base64.*
+internal import stdx.net.http.*
+internal import stdx.encoding.base64.*
 internal import std.convert.*
 
 internal import rpc4cj.http2.hpack.HeaderField

@@ -8,7 +8,7 @@
 
 package rpc4cj.http2.proto
 
-internal import encoding.base64.*
+internal import stdx.encoding.base64.*
 internal import std.convert.*
 
 let RUNESELF: UInt32  = 0x80

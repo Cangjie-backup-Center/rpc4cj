@@ -8,7 +8,7 @@
  */
 package rpc4cj.transport
 
-internal import compress.zlib.*
+internal import stdx.compress.zlib.*
 internal import rpc4cj.http2.http.*
 internal import rpc4cj.http2.proto.H2Transport
 internal import rpc4cj.http2.tcp.SyncSockClient

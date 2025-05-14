@@ -5,7 +5,7 @@
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.59.6-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.60.5-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-89.2%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -82,8 +82,6 @@
 
 #### linux x86 编译：
 
-需要依赖 protobuf4cj, 可在 https://gitcode.com/Cangjie-TPC/protobuf4cj.git 处编译获取
-将构建完成的的 protobuf 文件夹复制到 rpc4cj 项目根目录下面
 ```shell
 cjpm build
 ```
@@ -91,8 +89,6 @@ cjpm build
 #### windows x86 编译：
 前提：使用 openssl version 查看环境下有无 openssl, 版本为 OpenSSL 3.x.x,若无，可参考 https://github.com/openssl/openssl 官网的 Build and Install。
 
-需要依赖 protobuf4cj, 可在 https://gitcode.com/Cangjie-TPC/protobuf4cj.git 处编译获取
-将构建完成的的 protobuf 文件夹复制到 rpc4cj 项目根目录下面
 ```shell
 cjpm build
 ```
@@ -150,7 +146,7 @@ message HelloReply {
 
 ```cangjie
 // DEPENDENCE: ./helloworld.pb.cj
-// EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj  %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: cjc %import-path %L %l %f ./helloworld.pb.cj
 // EXEC: ./main
 
 public import std.net.*
@@ -202,7 +198,7 @@ cangjie 双向流式调用的示例如下:
 public import std.socket.*
 public import std.io.*
 public import std.collection.*
-public import net. tls.*
+public import stdx.net.tls.*
 public import crypto.x509.*
 public import rpc4cj.grpc.*
 public import rpc4cj.transport.*
@@ -834,13 +830,13 @@ TLS 是一种网络传输层安全协议，可以为 rpc4cj 客户端应用程�
 ```cangjie
 // DEPENDENCE: ./example-cert.pem
 // DEPENDENCE: ./example-key.pem
-// EXEC: cjc %import-path %L %l %f %project-path %project-L/protobuf  -l protobuf-cj
+// EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 
 public import std.net.*
 public import std.io.*
 public import std.collection.*
-public import net. tls.*
+public import stdx.net.tls.*
 public import crypto.x509.*
 public import rpc4cj.grpc.*
 public import rpc4cj.transport.*

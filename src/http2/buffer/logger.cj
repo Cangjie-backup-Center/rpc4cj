@@ -8,10 +8,10 @@
 
 package rpc4cj.http2.buffer
 
-internal import log.LogLevel
-internal import log.Logger
-internal import log.LogRecord
-internal import log.Attr
+internal import stdx.log.LogLevel
+internal import stdx.log.Logger
+internal import stdx.log.LogRecord
+internal import stdx.log.Attr
 internal import std.io.*
 internal import std.fs.*
 internal import std.time.*
